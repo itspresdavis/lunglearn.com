@@ -54,12 +54,12 @@ account service. Secrets must be supplied in Vercel's protected environment.
 Intended team: Preston Davis (`anlos`, `team_mkHPIjbhDOvDqj697UDMDlWX`).
 Confirmed project: `lunglearn.com` (`prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH`).
 Repository: `itspresdavis/lunglearn.com`. GitHub integration deploys pushes to main.
-PR #2 merged as `6e16096077d53ed71c3f017a45150bdad726bc26`; Vercel reported
-production build success at https://vercel.com/anlos/lunglearn.com/BnN1Qt66AC4Tk9JwfP7v2wBH2eGv.
-The preview requires Vercel login. Both custom domains and the historical
-`lunglearncom.vercel.app` alias still returned Vercel 404 after deployment.
-Connector access to the confirmed project returns 404; team access was requested.
-Build success does not establish public availability.
+The framework preset was incorrectly set to Other, so deployments published
+only the four files in public/anatomy and the homepage returned Vercel 404.
+The authenticated Chrome dashboard exposed this despite connector access errors.
+Set the project preset to Next.js and retain `vercel.json` with `framework: nextjs`
+to keep future deployments consistent. Production deploys from main.
+The custom domains have valid configuration and are assigned to Production.
 
 Stage a production deployment, verify public pages plus registration, sign-in,
 saved notes across separate instances, logout, and absence of runtime errors.

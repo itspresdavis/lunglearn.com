@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated November 28, 2026, America/New_York. Launch work was merged to `main` through PR #2. Vercel reports a successful production build, but public domains still return 404. Counts below are the arrays in this commit, also rendered by `resourceCounts()`.
+Updated November 28, 2026, America/New_York. Launch work was merged to `main` through PR #2. The public site is live at https://lunglearn.com after correcting the Vercel framework preset to Next.js. Counts below are the arrays in this commit, also rendered by `resourceCounts()`.
 
 ## Working in this repository
 
@@ -52,7 +52,10 @@ Updated November 28, 2026, America/New_York. Launch work was merged to `main` th
 - Browser checks: desktop/mobile homepage, mobile menu and Escape, theme switch,
   search, P/F calculator (80 / 0.8 = 100), and practice scoring. Local HTTP checks:
   registration, login/logout, saved note, and persistence after login.
-- Release blockers: production build succeeded through GitHub, but custom domains
-  still return Vercel 404. The connector cannot access the confirmed project; team
-  access was requested. Supabase organization choice is pending. Stripe and named
-  clinical reviews remain unfinished. Search-engine indexing is not proven.
+- Public launch verified: lunglearn.com, www.lunglearn.com, and the Vercel alias
+  return HTTP 200 without authentication. Fourteen hosted URLs/assets passed;
+  browser search returned 19 oxygen results. The previous Other framework preset
+  published only anatomy assets. Corrected the dashboard and added vercel.json.
+- Remaining product requirements: dedicated production database and secrets,
+  Stripe configuration, and named clinical reviews. Search-engine indexing is
+  asynchronous and has not been verified.

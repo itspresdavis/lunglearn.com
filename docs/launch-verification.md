@@ -19,22 +19,25 @@ Source: `itspresdavis/lunglearn.com`, merged to `main` through PR #2 as
 
 ## Hosted evidence
 
-GitHub CI passed for the branch, PR, and merged main commit. Vercel reports
-production deployment success: https://vercel.com/anlos/lunglearn.com/BnN1Qt66AC4Tk9JwfP7v2wBH2eGv.
-The preview redirects to Vercel login. After deployment, `lunglearn.com`,
-`www.lunglearn.com`, and `lunglearncom.vercel.app` each returned Vercel 404.
-Both custom domains resolve to Vercel; project assignment is unverified.
-The connector returns 404 for the confirmed project ID. Team access requested.
+Live release: `c4482ee97b2b929340763e59d08e49e8857f6346`.
+Deployment: https://vercel.com/anlos/lunglearn.com/75BLdf5ZUJCUw9ufyyVjYV9kSmDr.
 
-## Still required before declaring a complete live release
+The prior Other framework preset published only four anatomy assets. Changed
+it to Next.js in the authenticated Chrome dashboard and added vercel.json to
+keep the deployment framework explicit in source control.
 
-1. Restore Vercel settings access for the existing project; inspect domain assignments.
-2. Confirm the separate database's organization and any cost before provisioning.
-3. Set production database and encryption/session secrets in protected environment.
-4. Test accounts and saves across hosted function instances with the real TLS pool.
-5. Attach domain, check DNS/HTTPS, and test without a logged-in Vercel session.
-6. Configure billing if paid memberships are to launch; otherwise retain the
-   explicit unavailable membership state. Clinical drafts require named review.
+Unauthenticated HTTPS returned 200 for lunglearn.com, www.lunglearn.com, the
+Vercel alias, atlas, academy, calculators, search, board prep, pricing, signup,
+robots.txt, sitemap.xml, social image, and the complete 8,041,132-byte model.
+A browser without Vercel login loaded the homepage and returned 19 search
+results for oxygen. The public site is live; domain configuration is valid.
+
+## Remaining product configuration
+
+1. Confirm the separate database's organization and any cost before provisioning.
+2. Set production database and encryption/session secrets in protected environment.
+3. Test accounts and saves across hosted function instances with the real TLS pool.
+4. Configure billing before offering memberships. Clinical drafts need named review.
 
 The single-row JSONB adapter is an initial deployment solution, not a high-volume
 architecture claim. Its scaling limitation is documented in DEPLOYMENT.md.
