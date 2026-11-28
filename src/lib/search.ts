@@ -25,7 +25,11 @@ function excerpt(text: string, terms: string[]): string {
   return `${start > 0 ? "…" : ""}${slice}${end < clean.length ? "…" : ""}`;
 }
 
-export function searchDocuments(documents: SearchDocument[], query: string, limit = 24): SearchHit[] {
+export function searchDocuments(
+  documents: SearchDocument[],
+  query: string,
+  limit = 24,
+): SearchHit[] {
   const terms = query
     .toLowerCase()
     .split(/[^a-z0-9+]+/)
@@ -46,7 +50,8 @@ export function searchDocuments(documents: SearchDocument[], query: string, limi
         matched += 1;
       }
     }
-    if (matched === terms.length) hits.push({ ...document, score, excerpt: excerpt(document.text, terms) });
+    if (matched === terms.length)
+      hits.push({ ...document, score, excerpt: excerpt(document.text, terms) });
   }
   hits.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
   return hits.slice(0, limit);

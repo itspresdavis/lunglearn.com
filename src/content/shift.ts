@@ -1,11 +1,32 @@
 export const shiftTools = [
-  { slug: "predicted-body-weight", why: "Height and sex, then the 6 mL/kg figure as arithmetic." },
-  { slug: "pf-ratio", why: "Where the ratio sits in the Berlin oxygenation bands." },
-  { slug: "rsbi", why: "The index next to the Yang and Tobin landmark of 105." },
-  { slug: "static-compliance", why: "Tidal volume divided by plateau pressure minus PEEP." },
-  { slug: "airway-resistance", why: "The gap between peak and plateau, divided by flow." },
-  { slug: "cylinder-duration", why: "A conventional estimate of minutes left in an E or H cylinder." },
-  { slug: "minute-ventilation", why: "Tidal volume times rate, in liters per minute." },
+  {
+    slug: "predicted-body-weight",
+    why: "Height and sex, then the 6 mL/kg figure as arithmetic.",
+  },
+  {
+    slug: "pf-ratio",
+    why: "Where the ratio sits in the Berlin oxygenation bands.",
+  },
+  {
+    slug: "rsbi",
+    why: "The index next to the Yang and Tobin landmark of 105.",
+  },
+  {
+    slug: "static-compliance",
+    why: "Tidal volume divided by plateau pressure minus PEEP.",
+  },
+  {
+    slug: "airway-resistance",
+    why: "The gap between peak and plateau, divided by flow.",
+  },
+  {
+    slug: "cylinder-duration",
+    why: "A conventional estimate of minutes left in an E or H cylinder.",
+  },
+  {
+    slug: "minute-ventilation",
+    why: "Tidal volume times rate, in liters per minute.",
+  },
   { slug: "acid-base", why: "pH, PaCO2, and bicarbonate, in that order." },
 ] as const;
 

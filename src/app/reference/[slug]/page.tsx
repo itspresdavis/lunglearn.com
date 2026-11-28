@@ -9,14 +9,22 @@ export function generateStaticParams() {
   return referenceArticles.map((article) => ({ slug: article.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const article = getReferenceArticle(slug);
   if (!article) return {};
   return { title: article.title, robots: { index: false, follow: true } };
 }
 
-export default async function ReferenceArticlePage({ params }: { params: Promise<Params> }) {
+export default async function ReferenceArticlePage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
   const { slug } = await params;
   const article = getReferenceArticle(slug);
   if (!article) notFound();

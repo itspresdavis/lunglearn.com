@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "anatomy": "python3 scripts/build_anatomy_glb.py"
+    "anatomy": "python3 scripts/build_anatomy_glb.py",
+    "format": "prettier --write src tests next.config.ts vitest.config.mts",
+    "format:check": "prettier --check src tests next.config.ts vitest.config.mts"
   },
   "repository": {
     "type": "git",
@@ -24,6 +26,7 @@
   "homepage": "https://github.com/itspresdavis/Lunglearn.com#readme",
   "dependencies": {
     "next": "^15.5.29",
+    "postgres": "4.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "stripe": "^23.2.0",
@@ -31,6 +34,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-socket": "0.3.1",
     "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",
@@ -39,8 +44,12 @@
     "@types/three": "^0.187.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
+    "prettier": "3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1"
+  },
+  "overrides": {
+    "postcss": "8.5.34"
   }
 }

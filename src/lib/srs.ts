@@ -17,7 +17,11 @@ export function startingCard(today: string): SrsCard {
   return { ease: 2.5, intervalDays: 0, repetitions: 0, dueOn: today };
 }
 
-export function reviewCard(card: SrsCard, grade: ReviewGrade, today: string): SrsCard {
+export function reviewCard(
+  card: SrsCard,
+  grade: ReviewGrade,
+  today: string,
+): SrsCard {
   let ease = card.ease + (0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02));
   if (ease < 1.3) ease = 1.3;
   if (grade < 3) {
@@ -28,6 +32,14 @@ export function reviewCard(card: SrsCard, grade: ReviewGrade, today: string): Sr
   let intervalDays = 1;
   if (repetitions === 1) intervalDays = grade >= 5 ? 4 : 1;
   else if (repetitions === 2) intervalDays = grade >= 5 ? 7 : 6;
-  else intervalDays = Math.round(card.intervalDays * ease * (grade >= 5 ? 1.3 : 1));
-  return { ease, intervalDays, repetitions, dueOn: addDays(today, intervalDays) };
+  else
+    intervalDays = Math.round(
+      card.intervalDays * ease * (grade >= 5 ? 1.3 : 1),
+    );
+  return {
+    ease,
+    intervalDays,
+    repetitions,
+    dueOn: addDays(today, intervalDays),
+  };
 }

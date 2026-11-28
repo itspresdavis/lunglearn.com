@@ -4,13 +4,24 @@ import { PageMotion } from "@/components/page-motion";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 
-const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
-const serif = Source_Serif_4({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-serif" });
+const sans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+});
+const serif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-serif",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com",
+  ),
   title: { default: "Lung Learn", template: "%s · Lung Learn" },
-  description: "The home of respiratory education. Learn anatomy. Understand disease. Master respiratory care.",
+  description:
+    "The home of respiratory education. Learn anatomy. Understand disease. Master respiratory care.",
   openGraph: {
     title: "Lung Learn",
     description: "Learn anatomy. Understand disease. Master respiratory care.",
@@ -19,7 +30,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>

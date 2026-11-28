@@ -1,0 +1,31 @@
+# Launch verification — November 28, 2026
+
+Source: `itspresdavis/lunglearn.com`, branch
+`codex/professional-live-launch-20261128`.
+
+## Checked locally
+
+- Prettier formatting, ESLint, TypeScript, production build (126 prerendered entries).
+- Production HTTP sweep: 106 routes returned 200; registration without a database returned 503 as designed.
+- 35 automated tests: original 27 and 8 PostgreSQL adapter tests using PGlite.
+- Account/session persistence across new store instances and a closed/reopened pool.
+- Concurrent note writes, duplicate registration, shared rate limits, encrypted
+  verification bytes, production role protection, session revocation, fail-closed
+  serverless configuration.
+- Browser at 1440px and 390px: homepage, no horizontal overflow, mobile menu,
+  Escape dismissal, dark/light mode. Site search returns matching records.
+- P/F calculator returns 100 for 80 and 0.8; public practice form scores and reviews.
+- HTTP registration, save note, logout, login, and retained note in local development.
+
+## Still required before declaring a complete live release
+
+1. Obtain working Vercel project-creation/deployment access for the intended team.
+2. Confirm the separate database's organization and any cost before provisioning.
+3. Set production database and encryption/session secrets in protected environment.
+4. Test accounts and saves across hosted function instances with the real TLS pool.
+5. Attach domain, check DNS/HTTPS, and test without a logged-in Vercel session.
+6. Configure billing if paid memberships are to launch; otherwise retain the
+   explicit unavailable membership state. Clinical drafts require named review.
+
+The single-row JSONB adapter is an initial deployment solution, not a high-volume
+architecture claim. Its scaling limitation is documented in DEPLOYMENT.md.

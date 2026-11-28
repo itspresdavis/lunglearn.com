@@ -2,27 +2,47 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Blocks, EditorialNote, Locked, References } from "@/components/prose";
-import { AddTermsButton, BookmarkButton, CompleteLessonButton } from "@/components/interactive";
+import {
+  AddTermsButton,
+  BookmarkButton,
+  CompleteLessonButton,
+} from "@/components/interactive";
 import { LessonChecks } from "@/components/lesson-check";
 import { getAnatomy } from "@/content/anatomy";
-import { coursePlace, findLesson, getCourse, getLesson, lessons } from "@/content/curriculum";
+import {
+  coursePlace,
+  findLesson,
+  getCourse,
+  getLesson,
+  lessons,
+} from "@/content/curriculum";
 import { canAccess } from "@/lib/entitlements";
 import { currentSession } from "@/lib/session";
 
 type Params = { course: string; slug: string };
 
 export function generateStaticParams() {
-  return lessons.filter((lesson) => lesson.access === "free").map((lesson) => ({ course: lesson.course, slug: lesson.slug }));
+  return lessons
+    .filter((lesson) => lesson.access === "free")
+    .map((lesson) => ({ course: lesson.course, slug: lesson.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
   if (!lesson) return {};
   return { title: lesson.title, robots: { index: false, follow: true } };
 }
 
-export default async function LessonPage({ params }: { params: Promise<Params> }) {
+export default async function LessonPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
   if (!lesson) notFound();
@@ -38,7 +58,9 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
   }
   return (
     <article className="section wrap reading">
-      <p className="kicker">Lesson {place.index + 1} of {place.total}</p>
+      <p className="kicker">
+        Lesson {place.index + 1} of {place.total}
+      </p>
       <h1>{lesson.title}</h1>
       <p className="meta">
         <span>{courseRecord?.title ?? "Academy"}</span>
@@ -48,16 +70,26 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
       </p>
       <EditorialNote editorial={lesson.editorial} />
       <p className="actions">
-        <BookmarkButton href={`/academy/${lesson.course}/${lesson.slug}`} title={lesson.title} />
+        <BookmarkButton
+          href={`/academy/${lesson.course}/${lesson.slug}`}
+          title={lesson.title}
+        />
       </p>
       <h2>Objectives</h2>
-      <ul>{lesson.objectives.map((item) => <li key={item}>{item}</li>)}</ul>
+      <ul>
+        {lesson.objectives.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
       <Blocks blocks={lesson.blocks} />
       <h2>Terms</h2>
       <p className="actions">
         <AddTermsButton
           sourceHref={`/academy/${lesson.course}/${lesson.slug}`}
-          terms={lesson.terms.map((term) => ({ front: term.term, back: term.definition }))}
+          terms={lesson.terms.map((term) => ({
+            front: term.term,
+            back: term.definition,
+          }))}
         />
       </p>
       <dl>
@@ -69,11 +101,19 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
         ))}
       </dl>
       <h2>Clinical notes</h2>
-      <ul>{lesson.clinical.map((item) => <li key={item}>{item}</li>)}</ul>
+      <ul>
+        {lesson.clinical.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
       {lesson.example ? (
         <section>
           <h2>{lesson.example.title}</h2>
-          <ol>{lesson.example.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+          <ol>
+            {lesson.example.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
         </section>
       ) : null}
       <h2>Misconceptions</h2>
@@ -122,7 +162,9 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
             <li key={item}>
               <Link href={`/academy/${related.course}/${related.slug}`}>
                 <span className="row-title">{related.title}</span>
-                <span className="row-meta">{getCourse(related.course)?.title ?? "Lesson"}</span>
+                <span className="row-meta">
+                  {getCourse(related.course)?.title ?? "Lesson"}
+                </span>
               </Link>
             </li>
           );
@@ -130,9 +172,23 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
       </ul>
       <References references={lesson.references} />
       <nav className="actions" aria-label="Lesson order">
-        {place.previous ? <Link className="btn-quiet" href={`/academy/${place.previous.course}/${place.previous.slug}`}>Previous: {place.previous.title}</Link> : null}
+        {place.previous ? (
+          <Link
+            className="btn-quiet"
+            href={`/academy/${place.previous.course}/${place.previous.slug}`}
+          >
+            Previous: {place.previous.title}
+          </Link>
+        ) : null}
         <CompleteLessonButton slug={`${lesson.course}/${lesson.slug}`} />
-        {place.next ? <Link className="btn" href={`/academy/${place.next.course}/${place.next.slug}`}>Next: {place.next.title}</Link> : null}
+        {place.next ? (
+          <Link
+            className="btn"
+            href={`/academy/${place.next.course}/${place.next.slug}`}
+          >
+            Next: {place.next.title}
+          </Link>
+        ) : null}
       </nav>
     </article>
   );

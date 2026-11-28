@@ -79,7 +79,8 @@ export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
         <span>{editorial.author}</span>
         {editorial.reviewer ? (
           <span>
-            Reviewed by {editorial.reviewer.name}, {editorial.reviewer.credentials}
+            Reviewed by {editorial.reviewer.name},{" "}
+            {editorial.reviewer.credentials}
             {editorial.reviewedOn ? ` on ${editorial.reviewedOn}` : ""}
           </span>
         ) : (
@@ -90,7 +91,9 @@ export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
   }
   return (
     <div className="banner">
-      <strong>{STATUS_LABEL[editorial.status]}.</strong> This page is an educational draft. It is not a medically verified protocol, and it is kept out of the search index until review is complete.
+      <strong>{STATUS_LABEL[editorial.status]}.</strong> This page is an
+      educational draft. It is not a medically verified protocol, and it is kept
+      out of the search index until review is complete.
       <span className="meta">
         <span>Author: {editorial.author}</span>
         <span>Version {editorial.version}</span>
@@ -125,7 +128,10 @@ export function Locked({ title }: { title: string }) {
   return (
     <section className="card">
       <h2>{title}</h2>
-      <p>This item is part of the individual library. A verified student plan or a standard plan opens it. The free library stays available either way.</p>
+      <p>
+        This item is part of the individual library. A verified student plan or
+        a standard plan opens it. The free library stays available either way.
+      </p>
       <p>
         <Link className="btn" href="/pricing">
           See pricing

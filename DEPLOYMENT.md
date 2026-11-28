@@ -1,29 +1,69 @@
 # Deployment
 
-The app builds with `npm run build` and starts with `npm run start`. No Vercel project and no Supabase project were created.
+The application builds with `npm run build` and starts with `npm start`.
+A successful local build is not evidence of a public deployment.
+
+## Release checks
+
+Run `npm run format:check`, `npm run lint`, `npm test`, and `npm run build`.
+The integration suite uses an ephemeral PGlite database over the PostgreSQL wire
+protocol. Also verify a staged Vercel deployment with its actual database, TLS,
+and connection pool before calling persistent accounts production-ready.
+
+## Production database
+
+Use a dedicated Lung Learn PostgreSQL database, never the RWN database. Apply
+`db/production-store.sql` to initialize the private `lung_learn` schema. Set the
+server-only `DATABASE_URL` to a pooled connection with access to that schema.
+The earlier `db/migrations/001_initial.sql` is an unused relational design;
+it is not the schema used by this adapter.
+
+All application operations are awaited. Each operation locks the state row,
+executes the existing business rules, and commits the new JSONB state and any
+verification-file changes in one transaction. Verification ciphertext is kept
+in a separate table and loaded only for authorized, unexpired file tokens.
+The schema is not exposed through a public Data API; RLS is enabled and PUBLIC
+has no privileges. Use the schema owner or a suitably restricted server role.
+Never place database credentials in NEXT_PUBLIC variables.
+
+This adapter is suitable for an initial small deployment. The single state row
+serializes operations and reads the application snapshot; benchmark before
+higher traffic and migrate hot collections to relational tables before scaling.
+It does not claim a production load-test result. Local development can use the
+file adapter. Production never falls back to /tmp or a local JSON database.
 
 ## Environment
 
-Copy `.env.example` to `.env`. Before a public server:
+- `NEXT_PUBLIC_SITE_URL`: the verified public origin for metadata and sitemap.
+- `DATABASE_URL`: required for production accounts and saved work.
+- `SESSION_SECRET`: strong random secret for session-token hashes.
+- `APP_ENCRYPTION_KEY`: 32 random bytes encoded as base64 for files and MFA.
+- `ADMIN_EMAILS`: development only. Public production registration always creates
+  a learner. Verify the owner's identity before provisioning an administrator
+  through an authenticated database administration workflow.
+- Stripe keys and price IDs: leave unset until billing is explicitly configured.
+  Access pages state that memberships are unavailable and offer the free library.
+- Tutor configuration: the optional tutor uses the keys documented in `.env.example`.
 
-- `NEXT_PUBLIC_SITE_URL` is the canonical origin, used for metadata, the sitemap, and Stripe return URLs.
-- `SESSION_SECRET` peppers session-token hashes. Production throws if it is missing when a token is hashed.
-- `APP_ENCRYPTION_KEY` encrypts verification files. Production throws if it is missing when a file is stored. Use 32 bytes of base64, or any long secret. The code hashes a non-32-byte value to 32 bytes.
-- `ADMIN_EMAILS` is a comma-separated list. Matching addresses become administrators at registration.
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STUDENT`, and `STRIPE_PRICE_STANDARD` turn on checkout. Leave them empty and checkout responds that no charge was created.
-- `STRIPE_AUTOMATIC_TAX=true` only after Stripe Tax is configured. The default in the example is false.
-- `AI_TUTOR_URL` and `AI_TUTOR_KEY` are optional. Unset means retrieval only.
-- `DATA_DIR` is the writable directory for the JSON store and verification ciphertext. On a serverless host this must be a persistent volume, or the store must be moved to Postgres using `db/migrations/001_initial.sql`.
-- `DATABASE_URL` is reserved. The running store does not read it yet.
+Without a production database, account forms explain that saving is unavailable,
+and write APIs return 503. This is a fail-closed deployment state, not a complete
+account service. Secrets must be supplied in Vercel's protected environment.
 
-## Webhook
+## Vercel and domain
 
-Point Stripe at `/api/stripe/webhook`. The route reads the raw body and checks `stripe-signature`. It does not trust an unsigned JSON post.
+Intended team: Preston Davis (`anlos`, `team_mkHPIjbhDOvDqj697UDMDlWX`).
+Intended project name: `lunglearncom`. Repository: `itspresdavis/lunglearn.com`.
+Do not infer an existing project from the repository's historical homepage URL.
 
-## Anatomy file
+Stage a production deployment, verify public pages plus registration, sign-in,
+saved notes across separate instances, logout, and absence of runtime errors.
+Then assign the verified `lunglearn.com` and `www.lunglearn.com` domains. Confirm
+DNS, HTTPS, unauthenticated HTTP 200, sitemap, robots.txt, and social preview.
+Search-engine indexing is asynchronous and cannot be guaranteed by deploying.
 
-`public/anatomy/adult-male-thoracic.glb` is about 8 MB and is served as a static file. A CDN in front of the host is appropriate. The file is already a reduced subset. Do not replace it with a generated mesh.
+## Content and assets
 
-## What not to do on the first deploy
-
-Do not point the app at a production database and run the SQL until row-level security is enabled. Do not put verification ciphertext in a public bucket. Do not set clinical content to published to “fill the sitemap.”
+Clinical drafts retain review notices and noindex metadata. A named reviewer is
+required before publication; deployment must not silently mark drafts reviewed.
+The homepage preview is captured from the existing BodyParts3D model; its license
+and provenance are recorded under `public/anatomy` and `docs/design`.

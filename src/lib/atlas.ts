@@ -19,8 +19,16 @@ export function readGlbMeshes(filePath: string): GlbMesh[] {
   const jsonType = buffer.toString("utf8", 16, 20);
   if (jsonType !== "JSON") throw new Error("Missing glTF JSON chunk.");
   const json = JSON.parse(buffer.toString("utf8", 20, 20 + jsonLength)) as {
-    meshes: { name: string; primitives: { attributes: { POSITION: number }; indices: number }[] }[];
-    accessors: { bufferView: number; count: number; componentType: number; type: string }[];
+    meshes: {
+      name: string;
+      primitives: { attributes: { POSITION: number }; indices: number }[];
+    }[];
+    accessors: {
+      bufferView: number;
+      count: number;
+      componentType: number;
+      type: string;
+    }[];
     bufferViews: { byteOffset?: number; byteLength: number }[];
   };
   const binStart = 20 + jsonLength + 8;
@@ -35,8 +43,16 @@ export function readGlbMeshes(filePath: string): GlbMesh[] {
     const indexOffset = binStart + (indexView.byteOffset ?? 0);
     meshes.push({
       name: mesh.name,
-      positions: new Float32Array(buffer.buffer, buffer.byteOffset + positionOffset, position.count * 3),
-      indices: new Uint32Array(buffer.buffer, buffer.byteOffset + indexOffset, index.count),
+      positions: new Float32Array(
+        buffer.buffer,
+        buffer.byteOffset + positionOffset,
+        position.count * 3,
+      ),
+      indices: new Uint32Array(
+        buffer.buffer,
+        buffer.byteOffset + indexOffset,
+        index.count,
+      ),
     });
   }
   return meshes;
@@ -48,16 +64,27 @@ export function meshHits(
   direction: [number, number, number],
 ): number {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(mesh.positions, 3));
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(mesh.positions, 3),
+  );
   geometry.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
   const material = new THREE.MeshBasicMaterial();
   const object = new THREE.Mesh(geometry, material);
   const raycaster = new THREE.Raycaster();
-  raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...direction).normalize());
+  raycaster.set(
+    new THREE.Vector3(...origin),
+    new THREE.Vector3(...direction).normalize(),
+  );
   const hits = raycaster.intersectObject(object, false);
   geometry.dispose();
   material.dispose();
   return hits.length;
 }
 
-export const ATLAS_GLB_PATH = path.join(process.cwd(), "public", "anatomy", "adult-male-thoracic.glb");
+export const ATLAS_GLB_PATH = path.join(
+  process.cwd(),
+  "public",
+  "anatomy",
+  "adult-male-thoracic.glb",
+);

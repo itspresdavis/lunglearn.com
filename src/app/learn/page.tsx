@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account-panels";
-import { coursePlace, getCourse, getLesson, lessons } from "@/content/curriculum";
+import {
+  coursePlace,
+  getCourse,
+  getLesson,
+  lessons,
+} from "@/content/curriculum";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
-import { getStore } from "@/server/store";
+import { getStore } from "@/server/runtime-store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My learning", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "My learning",
+  robots: { index: false, follow: false },
+};
 
 export default async function LearnPage() {
   const session = await currentSession();
@@ -17,26 +25,43 @@ export default async function LearnPage() {
         <h1>My learning</h1>
         <p>Sign in to keep your place, notes, and cards.</p>
         <p className="actions">
-          <Link className="btn" href="/sign-in">Sign in</Link>
-          <Link className="btn-quiet" href="/sign-up">Create an account</Link>
+          <Link className="btn" href="/sign-in">
+            Sign in
+          </Link>
+          <Link className="btn-quiet" href="/sign-up">
+            Create an account
+          </Link>
         </p>
       </section>
     );
   }
   const store = getStore();
-  const progress = store.progressFor(session.user.id);
+  const progress = await store.progressFor(session.user.id);
   const done = new Set(progress.map((item) => item.lessonSlug));
-  const next = lessons.find((lesson) => !done.has(`${lesson.course}/${lesson.slug}`));
+  const next = lessons.find(
+    (lesson) => !done.has(`${lesson.course}/${lesson.slug}`),
+  );
   const today = new Date().toISOString().slice(0, 10);
-  const due = store.flashcardsFor(session.user.id).filter((card) => card.dueOn <= today);
-  const miss = store.latestMiss(session.user.id);
+  const due = (await store.flashcardsFor(session.user.id)).filter(
+    (card) => card.dueOn <= today,
+  );
+  const miss = await store.latestMiss(session.user.id);
   const missLink = miss ? topicStudyLinks[miss.topic] : undefined;
-  const missLesson = missLink ? getLesson(missLink.course, missLink.slug) : undefined;
-  const plan = session.entitlement === "individual_premium" ? "Individual library" : session.entitlement === "institutional" ? "Institutional" : "Free";
+  const missLesson = missLink
+    ? getLesson(missLink.course, missLink.slug)
+    : undefined;
+  const plan =
+    session.entitlement === "individual_premium"
+      ? "Individual library"
+      : session.entitlement === "institutional"
+        ? "Institutional"
+        : "Free";
   return (
     <section className="section wrap">
       <h1>My learning</h1>
-      <p className="muted">{session.user.email} · {plan}</p>
+      <p className="muted">
+        {session.user.email} · {plan}
+      </p>
       <ul className="rows">
         <li>
           {next ? (
@@ -47,13 +72,21 @@ export default async function LearnPage() {
           ) : (
             <Link href="/academy">
               <span className="row-title">Lessons</span>
-              <span className="row-meta">Every lesson on your list is marked complete</span>
+              <span className="row-meta">
+                Every lesson on your list is marked complete
+              </span>
             </Link>
           )}
         </li>
         <li>
           <Link href="/study">
-            <span className="row-title">{due.length === 0 ? "No cards are due" : due.length === 1 ? "1 card is due" : `${due.length} cards are due`}</span>
+            <span className="row-title">
+              {due.length === 0
+                ? "No cards are due"
+                : due.length === 1
+                  ? "1 card is due"
+                  : `${due.length} cards are due`}
+            </span>
             <span className="row-meta">Study desk</span>
           </Link>
         </li>
@@ -80,7 +113,8 @@ export default async function LearnPage() {
               <Link href={`/academy/${lesson.course}/${lesson.slug}`}>
                 <span className="row-title">{lesson.title}</span>
                 <span className="row-meta">
-                  {getCourse(lesson.course)?.title} · {place.index + 1} of {place.total} · {done.has(key) ? "Done" : "Not started"}
+                  {getCourse(lesson.course)?.title} · {place.index + 1} of{" "}
+                  {place.total} · {done.has(key) ? "Done" : "Not started"}
                 </span>
               </Link>
             </li>
@@ -88,7 +122,9 @@ export default async function LearnPage() {
         })}
       </ul>
       <p className="muted">
-        <Link href="/study">Study desk</Link> · <Link href="/account/billing">Billing</Link> · <Link href="/account/verification">Verification</Link>
+        <Link href="/study">Study desk</Link> ·{" "}
+        <Link href="/account/billing">Billing</Link> ·{" "}
+        <Link href="/account/verification">Verification</Link>
       </p>
       <SignOutButton />
     </section>

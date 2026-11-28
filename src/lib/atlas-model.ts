@@ -39,7 +39,10 @@ export function visibleMeshIds(
   const allow = new Set(enabled);
   const hide = new Set(hidden);
   return meshes
-    .filter((mesh) => mesh.layers.some((layer) => allow.has(layer)) && !hide.has(mesh.mesh))
+    .filter(
+      (mesh) =>
+        mesh.layers.some((layer) => allow.has(layer)) && !hide.has(mesh.mesh),
+    )
     .map((mesh) => mesh.mesh);
 }
 

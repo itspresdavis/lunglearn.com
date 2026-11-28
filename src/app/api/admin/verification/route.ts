@@ -1,13 +1,23 @@
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
-import { getStore } from "@/server/store";
+import { getStore } from "@/server/runtime-store";
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request)) return NextResponse.json({ error: "Cross-site request rejected." }, { status: 403 });
+  if (!sameOrigin(request))
+    return NextResponse.json(
+      { error: "Cross-site request rejected." },
+      { status: 403 },
+    );
   const session = await currentSession();
-  if (!session || (session.user.role !== "admin" && session.user.role !== "reviewer")) {
-    return NextResponse.json({ error: "Reviewer access required." }, { status: 403 });
+  if (
+    !session ||
+    (session.user.role !== "admin" && session.user.role !== "reviewer")
+  ) {
+    return NextResponse.json(
+      { error: "Reviewer access required." },
+      { status: 403 },
+    );
   }
   const body = (await request.json().catch(() => null)) as {
     verificationId?: string;
@@ -16,10 +26,16 @@ export async function POST(request: Request) {
     enrollmentEnd?: string;
     evidenceHasDates?: boolean;
   } | null;
-  if (!body?.verificationId || (body.decision !== "approved" && body.decision !== "rejected")) {
-    return NextResponse.json({ error: "A decision is required." }, { status: 400 });
+  if (
+    !body?.verificationId ||
+    (body.decision !== "approved" && body.decision !== "rejected")
+  ) {
+    return NextResponse.json(
+      { error: "A decision is required." },
+      { status: 400 },
+    );
   }
-  const result = getStore().decideVerification({
+  const result = await getStore().decideVerification({
     reviewerId: session.user.id,
     verificationId: body.verificationId,
     decision: body.decision,
@@ -27,7 +43,8 @@ export async function POST(request: Request) {
     enrollmentEnd: body.enrollmentEnd,
     evidenceHasDates: Boolean(body.evidenceHasDates),
   });
-  if ("error" in result) return NextResponse.json({ error: result.error }, { status: 400 });
-  getStore().purgeVerificationFiles();
+  if ("error" in result)
+    return NextResponse.json({ error: result.error }, { status: 400 });
+  await getStore().purgeVerificationFiles();
   return NextResponse.json({ ok: true });
 }

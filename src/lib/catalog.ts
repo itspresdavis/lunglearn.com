@@ -8,6 +8,7 @@ import { schools } from "@/content/schools";
 import { simulations } from "@/content/simulation-cases";
 import { statisticReleases } from "@/content/statistics";
 import { calculators, referenceArticles } from "@/content/tools";
+import { calculatorIsFree, FREE_ANATOMY_MONOGRAPHS } from "@/lib/entitlements";
 import { isIndexable } from "@/lib/editorial";
 import { searchDocuments, type SearchDocument } from "@/lib/search";
 
@@ -16,10 +17,22 @@ export function documents(): SearchDocument[] {
   for (const article of allCareerArticles()) {
     docs.push({
       id: `career-${article.slug}`,
-      type: specialties.some((item) => item.slug === article.slug) ? "Specialty" : "Career",
+      type: specialties.some((item) => item.slug === article.slug)
+        ? "Specialty"
+        : "Career",
       title: article.title,
-      href: specialties.some((item) => item.slug === article.slug) ? `/explore/specialties/${article.slug}` : `/explore/${article.slug}`,
-      text: article.blocks.map((block) => ("text" in block ? block.text : "items" in block ? block.items.join(" ") : "")).join(" "),
+      href: specialties.some((item) => item.slug === article.slug)
+        ? `/explore/specialties/${article.slug}`
+        : `/explore/${article.slug}`,
+      text: article.blocks
+        .map((block) =>
+          "text" in block
+            ? block.text
+            : "items" in block
+              ? block.items.join(" ")
+              : "",
+        )
+        .join(" "),
       access: "free",
     });
   }
@@ -29,8 +42,15 @@ export function documents(): SearchDocument[] {
       type: "Anatomy",
       title: record.name,
       href: `/atlas/${record.id}`,
-      text: [record.location, record.function, record.respiratoryRelevance, record.synonyms.join(" ")].filter(Boolean).join(" "),
-      access: "free",
+      text: [
+        record.location,
+        record.function,
+        record.respiratoryRelevance,
+        record.synonyms.join(" "),
+      ]
+        .filter(Boolean)
+        .join(" "),
+      access: FREE_ANATOMY_MONOGRAPHS.has(record.id) ? "free" : "premium",
     });
   }
   for (const lesson of lessons) {
@@ -39,7 +59,9 @@ export function documents(): SearchDocument[] {
       type: "Lesson",
       title: lesson.title,
       href: `/academy/${lesson.course}/${lesson.slug}`,
-      text: lesson.blocks.map((block) => ("text" in block ? block.text : "")).join(" "),
+      text: lesson.blocks
+        .map((block) => ("text" in block ? block.text : ""))
+        .join(" "),
       access: lesson.access,
     });
   }
@@ -49,7 +71,12 @@ export function documents(): SearchDocument[] {
       type: "Disease",
       title: disease.title,
       href: `/diseases/${disease.slug}`,
-      text: [disease.definition, disease.pathophysiology, disease.synonyms.join(" "), disease.categories.join(" ")].join(" "),
+      text: [
+        disease.definition,
+        disease.pathophysiology,
+        disease.synonyms.join(" "),
+        disease.categories.join(" "),
+      ].join(" "),
       access: "free",
     });
   }
@@ -62,7 +89,9 @@ export function documents(): SearchDocument[] {
       text: [
         medication.className,
         medication.mechanism,
-        medication.brands.length ? `Brand names: ${medication.brands.join(", ")}.` : "",
+        medication.brands.length
+          ? `Brand names: ${medication.brands.join(", ")}.`
+          : "",
         medication.indications,
       ].join(" "),
       access: "free",
@@ -75,7 +104,7 @@ export function documents(): SearchDocument[] {
       title: calculator.title,
       href: `/calculators/${calculator.slug}`,
       text: calculator.formula,
-      access: "free",
+      access: calculatorIsFree(calculator.slug) ? "free" : "premium",
     });
   }
   for (const article of referenceArticles) {
@@ -126,7 +155,9 @@ export function queryCatalog(query: string) {
 }
 
 export function resourceCounts() {
-  const flashcards = lessons.reduce((sum, lesson) => sum + lesson.terms.length, 0) + diseases.length;
+  const flashcards =
+    lessons.reduce((sum, lesson) => sum + lesson.terms.length, 0) +
+    diseases.length;
   return {
     lessons: lessons.length,
     courses: courses.length,
@@ -147,13 +178,31 @@ export function resourceCounts() {
 }
 
 export function indexablePaths(): string[] {
-  const paths = ["/", "/explore", "/schools", "/atlas", "/calculators", "/pricing", "/board-prep"];
+  const paths = [
+    "/",
+    "/explore",
+    "/schools",
+    "/atlas",
+    "/calculators",
+    "/pricing",
+    "/board-prep",
+  ];
   for (const article of allCareerArticles()) {
-    paths.push(specialties.some((item) => item.slug === article.slug) ? `/explore/specialties/${article.slug}` : `/explore/${article.slug}`);
+    paths.push(
+      specialties.some((item) => item.slug === article.slug)
+        ? `/explore/specialties/${article.slug}`
+        : `/explore/${article.slug}`,
+    );
   }
   for (const school of schools) paths.push(`/schools/${school.slug}`);
   for (const calculator of calculators) {
-    if (isIndexable({ references: calculator.references, editorial: calculator.editorial })) {
+    if (
+      calculatorIsFree(calculator.slug) &&
+      isIndexable({
+        references: calculator.references,
+        editorial: calculator.editorial,
+      })
+    ) {
       paths.push(`/calculators/${calculator.slug}`);
     }
   }

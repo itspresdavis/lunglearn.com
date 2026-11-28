@@ -8,14 +8,25 @@ export function generateStaticParams() {
   return schools.map((school) => ({ slug: school.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const school = schools.find((item) => item.slug === slug);
   if (!school) return {};
-  return { title: `${school.institution} respiratory therapy`, description: school.program };
+  return {
+    title: `${school.institution} respiratory therapy`,
+    description: school.program,
+  };
 }
 
-export default async function SchoolPage({ params }: { params: Promise<Params> }) {
+export default async function SchoolPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
   const { slug } = await params;
   const school = schools.find((item) => item.slug === slug);
   if (!school) notFound();
@@ -26,7 +37,10 @@ export default async function SchoolPage({ params }: { params: Promise<Params> }
       <p className="lede">{school.program}</p>
       <p>{school.degreeLabel}</p>
       <p>{school.accreditationNote}</p>
-      <p>Tuition: not stored. Outcomes: not stored. Last read of the program page: {school.reviewedOn}.</p>
+      <p>
+        Tuition: not stored. Outcomes: not stored. Last read of the program
+        page: {school.reviewedOn}.
+      </p>
       <p>
         <a href={school.url}>Program website</a>
       </p>

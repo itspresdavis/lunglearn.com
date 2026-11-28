@@ -8,11 +8,15 @@ export function SchoolFilters() {
   const [state, setState] = useState("all");
   const [degree, setDegree] = useState("all");
   const [query, setQuery] = useState("");
-  const states = useMemo(() => [...new Set(schools.map((school) => school.state))].sort(), []);
+  const states = useMemo(
+    () => [...new Set(schools.map((school) => school.state))].sort(),
+    [],
+  );
   const shown = schools.filter((school) => {
     if (state !== "all" && school.state !== state) return false;
     if (degree !== "all" && school.degree !== degree) return false;
-    const haystack = `${school.institution} ${school.program} ${school.city ?? ""}`.toLowerCase();
+    const haystack =
+      `${school.institution} ${school.program} ${school.city ?? ""}`.toLowerCase();
     return haystack.includes(query.toLowerCase());
   });
   return (
@@ -20,7 +24,10 @@ export function SchoolFilters() {
       <div className="filters">
         <label>
           State{" "}
-          <select value={state} onChange={(event) => setState(event.target.value)}>
+          <select
+            value={state}
+            onChange={(event) => setState(event.target.value)}
+          >
             <option value="all">All</option>
             {states.map((item) => (
               <option key={item}>{item}</option>
@@ -29,7 +36,10 @@ export function SchoolFilters() {
         </label>
         <label>
           Degree{" "}
-          <select value={degree} onChange={(event) => setDegree(event.target.value)}>
+          <select
+            value={degree}
+            onChange={(event) => setDegree(event.target.value)}
+          >
             <option value="all">All</option>
             <option value="associate">Associate</option>
             <option value="bachelor">Bachelor</option>
@@ -43,7 +53,10 @@ export function SchoolFilters() {
         </label>
         <label>
           Institution{" "}
-          <input value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </label>
       </div>
       <table>
@@ -60,7 +73,9 @@ export function SchoolFilters() {
           {shown.map((school) => (
             <tr key={school.slug}>
               <td>
-                <Link href={`/schools/${school.slug}`}>{school.institution}</Link>
+                <Link href={`/schools/${school.slug}`}>
+                  {school.institution}
+                </Link>
               </td>
               <td>{school.state}</td>
               <td>{school.degree}</td>
@@ -70,7 +85,9 @@ export function SchoolFilters() {
           ))}
         </tbody>
       </table>
-      {shown.length === 0 ? <p>No program in this short list matches those filters.</p> : null}
+      {shown.length === 0 ? (
+        <p>No program in this short list matches those filters.</p>
+      ) : null}
     </div>
   );
 }
