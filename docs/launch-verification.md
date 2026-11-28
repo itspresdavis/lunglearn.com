@@ -1,7 +1,7 @@
 # Launch verification — November 28, 2026
 
-Source: `itspresdavis/lunglearn.com`, branch
-`codex/professional-live-launch-20261128`.
+Source: `itspresdavis/lunglearn.com`, merged to `main` through PR #2 as
+`6e16096077d53ed71c3f017a45150bdad726bc26`.
 
 ## Checked locally
 
@@ -17,9 +17,18 @@ Source: `itspresdavis/lunglearn.com`, branch
 - P/F calculator returns 100 for 80 and 0.8; public practice form scores and reviews.
 - HTTP registration, save note, logout, login, and retained note in local development.
 
+## Hosted evidence
+
+GitHub CI passed for the branch, PR, and merged main commit. Vercel reports
+production deployment success: https://vercel.com/anlos/lunglearn.com/BnN1Qt66AC4Tk9JwfP7v2wBH2eGv.
+The preview redirects to Vercel login. After deployment, `lunglearn.com`,
+`www.lunglearn.com`, and `lunglearncom.vercel.app` each returned Vercel 404.
+Both custom domains resolve to Vercel; project assignment is unverified.
+The connector returns 404 for the confirmed project ID. Team access requested.
+
 ## Still required before declaring a complete live release
 
-1. Obtain working Vercel project-creation/deployment access for the intended team.
+1. Restore Vercel settings access for the existing project; inspect domain assignments.
 2. Confirm the separate database's organization and any cost before provisioning.
 3. Set production database and encryption/session secrets in protected environment.
 4. Test accounts and saves across hosted function instances with the real TLS pool.

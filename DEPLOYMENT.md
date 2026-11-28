@@ -52,8 +52,14 @@ account service. Secrets must be supplied in Vercel's protected environment.
 ## Vercel and domain
 
 Intended team: Preston Davis (`anlos`, `team_mkHPIjbhDOvDqj697UDMDlWX`).
-Intended project name: `lunglearncom`. Repository: `itspresdavis/lunglearn.com`.
-Do not infer an existing project from the repository's historical homepage URL.
+Confirmed project: `lunglearn.com` (`prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH`).
+Repository: `itspresdavis/lunglearn.com`. GitHub integration deploys pushes to main.
+PR #2 merged as `6e16096077d53ed71c3f017a45150bdad726bc26`; Vercel reported
+production build success at https://vercel.com/anlos/lunglearn.com/BnN1Qt66AC4Tk9JwfP7v2wBH2eGv.
+The preview requires Vercel login. Both custom domains and the historical
+`lunglearncom.vercel.app` alias still returned Vercel 404 after deployment.
+Connector access to the confirmed project returns 404; team access was requested.
+Build success does not establish public availability.
 
 Stage a production deployment, verify public pages plus registration, sign-in,
 saved notes across separate instances, logout, and absence of runtime errors.

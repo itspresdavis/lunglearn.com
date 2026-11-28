@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated November 28, 2026, America/New_York. Launch work is on `codex/professional-live-launch-20261128`; public deployment is not yet verified. Counts below are the arrays in this commit, also rendered by `resourceCounts()`.
+Updated November 28, 2026, America/New_York. Launch work was merged to `main` through PR #2. Vercel reports a successful production build, but public domains still return 404. Counts below are the arrays in this commit, also rendered by `resourceCounts()`.
 
 ## Working in this repository
 
@@ -20,7 +20,7 @@ Updated November 28, 2026, America/New_York. Launch work is on `codex/profession
 - No diseased meshes. Disease pages do not tint the healthy model and call it pathology.
 - No 185-item examination, no specialty credential bank, and no claim of NBRC endorsement. Full-length exams on record: 0.
 - Clinical lessons, diseases, drugs, questions, simulations, and reference notes have no named reviewer. They are readable drafts and are excluded from the sitemap.
-- No hosted Lung Learn database, Vercel project, or Stripe account has been confirmed. The PostgreSQL adapter is implemented and locally integration-tested; hosted configuration and verification are still required. Production refuses temporary file storage.
+- Vercel project `lunglearn.com` is confirmed through its GitHub integration. No hosted Lung Learn database or Stripe configuration has been confirmed. The PostgreSQL adapter is implemented and locally integration-tested; hosted configuration and verification are still required. Production refuses temporary file storage.
 - State wage tables were not imported. BLS publishes them; this build links to BLS instead of reprinting an unchecked workbook.
 - CoARC’s directory was not copied. Four programs are listed from their own websites.
 - Frame rate on an Apple M1 was not measured. The asset size and triangle count are measured. Do not treat them as a frame-rate benchmark.
@@ -52,6 +52,7 @@ Updated November 28, 2026, America/New_York. Launch work is on `codex/profession
 - Browser checks: desktop/mobile homepage, mobile menu and Escape, theme switch,
   search, P/F calculator (80 / 0.8 = 100), and practice scoring. Local HTTP checks:
   registration, login/logout, saved note, and persistence after login.
-- Release blockers: Vercel connector denied project creation; CLI authentication
-  pending. Supabase organization choice pending. Stripe and named clinical reviews
-  remain separate unfinished product requirements. Search-engine indexing is not proven.
+- Release blockers: production build succeeded through GitHub, but custom domains
+  still return Vercel 404. The connector cannot access the confirmed project; team
+  access was requested. Supabase organization choice is pending. Stripe and named
+  clinical reviews remain unfinished. Search-engine indexing is not proven.
