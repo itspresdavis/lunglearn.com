@@ -9,23 +9,37 @@ import { currentSession } from "@/lib/session";
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return questions.filter((question) => question.access === "free").map((question) => ({ id: question.id }));
+  return questions
+    .filter((question) => question.access === "free")
+    .map((question) => ({ id: question.id }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
   const { id } = await params;
   const question = getQuestion(id);
   if (!question) return {};
   return { title: question.topic, robots: { index: false, follow: true } };
 }
 
-export default async function QuestionPage({ params }: { params: Promise<Params> }) {
+export default async function QuestionPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
   const { id } = await params;
   const question = getQuestion(id);
   if (!question) notFound();
   const session = await currentSession();
   if (!canAccess(session?.entitlement ?? "free", question.access)) {
-    return <section className="section wrap"><Locked title="Practice item" /></section>;
+    return (
+      <section className="section wrap">
+        <Locked title="Practice item" />
+      </section>
+    );
   }
   return (
     <article className="section wrap reading">

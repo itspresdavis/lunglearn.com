@@ -1,93 +1,110 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { resourceCounts } from "@/lib/catalog";
-import { money, statisticReleases } from "@/content/statistics";
+
+export const metadata: Metadata = {
+  title: "Lung Learn — Respiratory therapy education",
+  description:
+    "Explore respiratory anatomy, educational calculators, practice questions, and career guides for respiratory therapy students and therapists.",
+  alternates: { canonical: "/" },
+};
+
+const directory = [
+  {
+    title: "Study",
+    links: [
+      ["/atlas", "Atlas"],
+      ["/academy", "Academy"],
+      ["/diseases", "Diseases"],
+      ["/pharmacology", "Pharmacology"],
+    ],
+  },
+  {
+    title: "Practice",
+    links: [
+      ["/calculators", "Calculators"],
+      ["/board-prep", "Board prep"],
+      ["/simulations", "Simulations"],
+      ["/reference", "Reference"],
+    ],
+  },
+  {
+    title: "Career",
+    links: [
+      ["/explore", "Explore respiratory therapy"],
+      ["/schools", "Find a school"],
+      ["/study", "Study desk"],
+      ["/educators", "Educator resources"],
+    ],
+  },
+] as const;
 
 export default function HomePage() {
   const counts = resourceCounts();
-  const handbook = statisticReleases[0];
-  const wage = handbook.statistics.find((item) => item.id === "median-annual");
-  const hourly = handbook.statistics.find((item) => item.id === "median-hourly");
-  const jobs = handbook.statistics.find((item) => item.id === "employment");
-  const growth = handbook.statistics.find((item) => item.id === "growth");
-  const shelves: { title: string; items: [string, string, string][] }[] = [
-    {
-      title: "Study",
-      items: [
-        ["/atlas", "Atlas", String(counts.anatomyMeshes)],
-        ["/academy", "Academy", String(counts.lessons)],
-        ["/diseases", "Diseases", String(counts.diseases)],
-        ["/pharmacology", "Pharmacology", String(counts.medications)],
-      ],
-    },
-    {
-      title: "Practice",
-      items: [
-        ["/shift", "On shift", "8"],
-        ["/calculators", "Calculators", String(counts.calculators)],
-        ["/board-prep", "Board prep", String(counts.questions)],
-        ["/simulations", "Simulations", String(counts.simulations)],
-        ["/reference", "Reference", String(counts.referenceArticles)],
-      ],
-    },
-    {
-      title: "Career",
-      items: [
-        ["/explore", "Explore", String(counts.careerArticles)],
-        ["/schools", "Schools", String(counts.schools)],
-        ["/study", "Study desk", String(counts.flashcardSeeds)],
-        ["/educators", "Educators", String(counts.lessons)],
-        ["/pricing", "Pricing", ""],
-      ],
-    },
-  ];
+
   return (
-    <>
-      <section className="wrap home">
-        <header className="home-intro">
-          <h1>Where do you want to start?</h1>
-            <p>Study, practice, and career. Those three choices stay at the top of every page.</p>
-          <p className="actions">
-            <Link className="btn" href="/learn">Continue learning</Link>
-            <Link className="btn-quiet" href="/atlas">Open the atlas</Link>
+    <div className="home">
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="home-intro">
+          <h1 id="home-title">
+            Respiratory care,
+            <br />
+            understood.
+          </h1>
+          <p>
+            A focused library for respiratory therapy students and practicing
+            therapists. Explore anatomy, work through the fundamentals, and put
+            your knowledge into practice.
           </p>
-        </header>
-        <div className="home-map">
-          {shelves.map((shelf) => (
-            <section key={shelf.title}>
-              <h2>{shelf.title}</h2>
-              <ul>
-                {shelf.items.map(([href, title, count]) => (
-                  <li key={href}>
-                    <Link href={href}>
-                      <span>{title}</span>
-                      {count ? <span className="count">{count}</span> : null}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          <div className="actions">
+            <Link className="btn" href="/atlas">
+              Explore the atlas
+            </Link>
+            <Link className="btn-quiet" href="/academy">
+              Find your next lesson
+            </Link>
+          </div>
         </div>
-        <p className="source wage-line">
-          Median U.S. wage {wage ? money(wage.value) : "—"}
-          {hourly ? `, ${money(hourly.value)} an hour` : ""}.{" "}
-          {jobs ? `${Number(jobs.value).toLocaleString("en-US")} jobs, ` : ""}
-          {growth ? `with ${growth.value}% projected growth from 2025 to 2035. ` : ""}
-          <Link href="/explore/respiratory-therapist-salary">Bureau of Labor Statistics</Link>
-        </p>
+        <Link
+          className="atlas-feature"
+          href="/atlas"
+          aria-label="Explore the interactive thoracic atlas"
+        >
+          <Image
+            src="/anatomy/thoracic-preview.png"
+            alt="Anterior view of the thoracic structures in the BodyParts3D atlas"
+            width={576}
+            height={576}
+            priority
+            sizes="(max-width: 900px) 100vw, 45vw"
+          />
+          <div className="atlas-caption">
+            <strong>
+              The thoracic atlas <span aria-hidden="true">↗</span>
+            </strong>
+            <span>{counts.anatomyMeshes} structures · Interactive 3D</span>
+            <small>BodyParts3D · CC BY 4.0</small>
+          </div>
+        </Link>
       </section>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "EducationalOrganization",
-            name: "Lung Learn",
-            url: "https://lunglearn.com",
-            description: "A library for respiratory care.",
-          }),
-        }}
-      />
-    </>
+      <nav className="home-directory wrap-wide" aria-label="Learning resources">
+        {directory.map((section) => (
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            <ul>
+              {section.links.map(([href, title]) => (
+                <li key={href}>
+                  <Link href={href}>
+                    <span>{title}</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
+    </div>
   );
 }

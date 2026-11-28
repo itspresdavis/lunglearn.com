@@ -5,21 +5,39 @@ import { currentSession } from "@/lib/session";
 import { stripeClient, stripePriceId } from "@/lib/stripe-billing";
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request)) return NextResponse.json({ error: "Cross-site request rejected." }, { status: 403 });
+  if (!sameOrigin(request))
+    return NextResponse.json(
+      { error: "Cross-site request rejected." },
+      { status: 403 },
+    );
   const session = await currentSession();
-  if (!session) return NextResponse.json({ error: "Sign in before checkout." }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as { plan?: string } | null;
-  const plan = body?.plan === "standard" || body?.plan === "student" ? body.plan : null;
-  if (!plan) return NextResponse.json({ error: "Choose the student or standard plan." }, { status: 400 });
+  if (!session)
+    return NextResponse.json(
+      { error: "Sign in before checkout." },
+      { status: 401 },
+    );
+  const body = (await request.json().catch(() => null)) as {
+    plan?: string;
+  } | null;
+  const plan =
+    body?.plan === "standard" || body?.plan === "student" ? body.plan : null;
+  if (!plan)
+    return NextResponse.json(
+      { error: "Choose the student or standard plan." },
+      { status: 400 },
+    );
   const stripe = stripeClient();
   const price = stripePriceId(plan);
   if (!stripe || !price) {
-    return NextResponse.json({
-      error: "Card checkout is not configured. No charge was created.",
-      configured: false,
-      plan,
-      monthlyCents: PLANS[plan].monthlyCents,
-    }, { status: 503 });
+    return NextResponse.json(
+      {
+        error: "Card checkout is not configured. No charge was created.",
+        configured: false,
+        plan,
+        monthlyCents: PLANS[plan].monthlyCents,
+      },
+      { status: 503 },
+    );
   }
   const origin = new URL(request.url).origin;
   const checkout = await stripe.checkout.sessions.create({

@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { referenceArticles } from "@/content/tools";
 
-export const metadata: Metadata = { title: "Clinical reference", robots: { index: false, follow: true } };
+export const metadata: Metadata = {
+  title: "Clinical reference",
+  robots: { index: false, follow: true },
+};
 
 export default function ReferencePage() {
   return (
     <section className="section wrap">
       <p className="kicker">Practice</p>
       <h1>Clinical reference</h1>
-      <p className="lede">Short educational references for people who already practice. Lung Learn does not claim continuing-education credit.</p>
+      <p className="lede">
+        Short educational references for people who already practice. Lung Learn
+        does not claim continuing-education credit.
+      </p>
       <ul className="rows notes">
         {referenceArticles.map((article) => (
           <li key={article.slug}>
@@ -21,7 +27,9 @@ export default function ReferencePage() {
         ))}
       </ul>
       <p>
-        Equations live with the <Link href="/calculators">calculators</Link>. Medication records live in <Link href="/pharmacology">pharmacology</Link>.
+        Equations live with the <Link href="/calculators">calculators</Link>.
+        Medication records live in{" "}
+        <Link href="/pharmacology">pharmacology</Link>.
       </p>
     </section>
   );

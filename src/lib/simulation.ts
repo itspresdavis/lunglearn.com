@@ -53,11 +53,24 @@ export function applySimulationAction(
   const action = step.actions.find((candidate) => candidate.id === actionId);
   if (!action) return { error: "That action is not part of this decision." };
   const vitals = { ...snapshot.vitals, ...action.vitals };
-  const log = [...snapshot.log, { actionId, appropriate: action.appropriate, explanation: action.explanation }];
+  const log = [
+    ...snapshot.log,
+    {
+      actionId,
+      appropriate: action.appropriate,
+      explanation: action.explanation,
+    },
+  ];
   if (!action.appropriate) {
     return { ...snapshot, vitals, log };
   }
   const next = snapshot.step + 1;
   const completed = next >= scenario.steps.length;
-  return { scenarioId: scenario.id, step: completed ? snapshot.step : next, vitals, log, completed };
+  return {
+    scenarioId: scenario.id,
+    step: completed ? snapshot.step : next,
+    vitals,
+    log,
+    completed,
+  };
 }

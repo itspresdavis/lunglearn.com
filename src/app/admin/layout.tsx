@@ -4,9 +4,17 @@ import { currentSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const session = await currentSession();
-  if (!session || !["admin", "editor", "reviewer", "support"].includes(session.user.role)) redirect("/sign-in");
+  if (
+    !session ||
+    !["admin", "editor", "reviewer", "support"].includes(session.user.role)
+  )
+    redirect("/sign-in");
   return (
     <section className="section wrap">
       <p className="kicker">Administration · {session.user.role}</p>

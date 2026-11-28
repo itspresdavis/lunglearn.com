@@ -1,7 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/admin") && !request.cookies.get("ll_session")?.value) {
+  const pathname = request.nextUrl.pathname;
+  if (
+    pathname.startsWith("/api/") &&
+    pathname !== "/api/search" &&
+    (process.env.VERCEL || process.env.NODE_ENV === "production") &&
+    !process.env.DATABASE_URL
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Accounts and saved work are not available yet. The public library is open.",
+      },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  if (
+    request.nextUrl.pathname.startsWith("/admin") &&
+    !request.cookies.get("ll_session")?.value
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/sign-in";
     url.searchParams.set("next", request.nextUrl.pathname);
@@ -10,4 +28,4 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/api/:path*"] };

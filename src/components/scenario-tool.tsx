@@ -20,13 +20,57 @@ export function ScenarioTool() {
   return (
     <form className="card">
       <h2>Projection, not a result</h2>
-      <label className="field">Verified students<input type="number" value={students} onChange={(event) => setStudents(Number(event.target.value))} /></label>
-      <label className="field">Standard subscribers<input type="number" value={standard} onChange={(event) => setStandard(Number(event.target.value))} /></label>
-      <label className="field">Institutional cents<input type="number" value={institutional} onChange={(event) => setInstitutional(Number(event.target.value))} /></label>
-      <label className="field">Monthly churn fraction<input type="number" step="0.01" value={churn} onChange={(event) => setChurn(Number(event.target.value))} /></label>
-      <label className="field">Fixed expense, cents<input type="number" value={expense} onChange={(event) => setExpense(Number(event.target.value))} /></label>
-      <p>Projected revenue ${(result.revenueCents / 100).toFixed(2)}. Projected card fees ${(result.processingCents / 100).toFixed(2)}. Projected profit ${(result.profitCents / 100).toFixed(2)}. Label: {result.label}.</p>
-      <p>Monthly operating-profit target ${(MONTHLY_PROFIT_TARGET_CENTS / 100).toLocaleString("en-US")}. A projection does not count toward that target.</p>
+      <label className="field">
+        Verified students
+        <input
+          type="number"
+          value={students}
+          onChange={(event) => setStudents(Number(event.target.value))}
+        />
+      </label>
+      <label className="field">
+        Standard subscribers
+        <input
+          type="number"
+          value={standard}
+          onChange={(event) => setStandard(Number(event.target.value))}
+        />
+      </label>
+      <label className="field">
+        Institutional cents
+        <input
+          type="number"
+          value={institutional}
+          onChange={(event) => setInstitutional(Number(event.target.value))}
+        />
+      </label>
+      <label className="field">
+        Monthly churn fraction
+        <input
+          type="number"
+          step="0.01"
+          value={churn}
+          onChange={(event) => setChurn(Number(event.target.value))}
+        />
+      </label>
+      <label className="field">
+        Fixed expense, cents
+        <input
+          type="number"
+          value={expense}
+          onChange={(event) => setExpense(Number(event.target.value))}
+        />
+      </label>
+      <p>
+        Projected revenue ${(result.revenueCents / 100).toFixed(2)}. Projected
+        card fees ${(result.processingCents / 100).toFixed(2)}. Projected profit
+        ${(result.profitCents / 100).toFixed(2)}. Label: {result.label}.
+      </p>
+      <p>
+        Monthly operating-profit target $
+        {(MONTHLY_PROFIT_TARGET_CENTS / 100).toLocaleString("en-US")}. A
+        projection does not count toward that target.
+      </p>
     </form>
   );
 }

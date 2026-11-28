@@ -10,7 +10,11 @@ import type { CalcResult } from "@/lib/calculators";
 import type { Question } from "@/content/questions";
 import { topicStudyLinks } from "@/lib/study-links";
 import type { SimulationCase } from "@/content/simulation-cases";
-import { applySimulationAction, startSimulation, type SimSnapshot } from "@/lib/simulation";
+import {
+  applySimulationAction,
+  startSimulation,
+  type SimSnapshot,
+} from "@/lib/simulation";
 import type { CalculatorSpec } from "@/content/tools";
 
 function numberFrom(values: Record<string, string>, name: string) {
@@ -19,17 +23,32 @@ function numberFrom(values: Record<string, string>, name: string) {
 
 export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
   const [values, setValues] = useState<Record<string, string>>({});
-  const [output, setOutput] = useState<CalcResult | { ok: false; error: string } | null>(null);
+  const [output, setOutput] = useState<
+    CalcResult | { ok: false; error: string } | null
+  >(null);
 
   function run(event: React.FormEvent) {
     event.preventDefault();
     const sex = values.sex === "female" ? "female" : "male";
     const cylinder = values.cylinder === "H" ? "H" : "E";
-    const table: Record<string, () => CalcResult | { ok: false; error: string }> = {
-      "predicted-body-weight": () => formulas.predictedBodyWeight(sex, numberFrom(values, "heightCm")),
-      "ideal-body-weight": () => formulas.idealBodyWeightDevine(sex, numberFrom(values, "heightCm")),
-      "minute-ventilation": () => formulas.minuteVentilation(numberFrom(values, "tidalVolumeMl"), numberFrom(values, "rate")),
-      "pf-ratio": () => formulas.pfRatio(numberFrom(values, "paO2"), numberFrom(values, "fiO2")),
+    const table: Record<
+      string,
+      () => CalcResult | { ok: false; error: string }
+    > = {
+      "predicted-body-weight": () =>
+        formulas.predictedBodyWeight(sex, numberFrom(values, "heightCm")),
+      "ideal-body-weight": () =>
+        formulas.idealBodyWeightDevine(sex, numberFrom(values, "heightCm")),
+      "minute-ventilation": () =>
+        formulas.minuteVentilation(
+          numberFrom(values, "tidalVolumeMl"),
+          numberFrom(values, "rate"),
+        ),
+      "pf-ratio": () =>
+        formulas.pfRatio(
+          numberFrom(values, "paO2"),
+          numberFrom(values, "fiO2"),
+        ),
       "alveolar-gas": () =>
         formulas.alveolarPo2({
           fiO2Fraction: numberFrom(values, "fiO2"),
@@ -43,25 +62,109 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
           fiO2Fraction: numberFrom(values, "fiO2"),
           paCO2: numberFrom(values, "paCO2"),
         }),
-      "oxygen-content": () => formulas.oxygenContent(numberFrom(values, "hemoglobin"), numberFrom(values, "saturation"), numberFrom(values, "paO2")),
-      "oxygen-delivery": () => formulas.oxygenDelivery(numberFrom(values, "caO2"), numberFrom(values, "cardiacOutput")),
-      "oxygen-consumption": () => formulas.oxygenConsumption(numberFrom(values, "caO2"), numberFrom(values, "cvO2"), numberFrom(values, "cardiacOutput")),
-      "static-compliance": () => formulas.staticCompliance(numberFrom(values, "tidalVolumeMl"), numberFrom(values, "plateau"), numberFrom(values, "peep")),
-      "dynamic-compliance": () => formulas.dynamicCompliance(numberFrom(values, "tidalVolumeMl"), numberFrom(values, "pip"), numberFrom(values, "peep")),
-      "airway-resistance": () => formulas.airwayResistance(numberFrom(values, "pip"), numberFrom(values, "plateau"), numberFrom(values, "flowLpm")),
-      rsbi: () => formulas.rapidShallowBreathingIndex(numberFrom(values, "rate"), numberFrom(values, "tidalVolumeMl")),
-      "anion-gap": () => formulas.anionGap(numberFrom(values, "sodium"), numberFrom(values, "chloride"), numberFrom(values, "bicarbonate")),
-      "winters-formula": () => formulas.wintersFormula(numberFrom(values, "bicarbonate")),
-      "oxygenation-index": () => formulas.oxygenationIndex(numberFrom(values, "map"), numberFrom(values, "fiO2"), numberFrom(values, "paO2")),
-      "mean-airway-pressure": () => formulas.approximateMeanAirwayPressure(numberFrom(values, "peep"), numberFrom(values, "pip"), numberFrom(values, "fraction")),
-      "cylinder-duration": () => formulas.cylinderDuration(numberFrom(values, "psi"), numberFrom(values, "flow"), cylinder),
-      "time-constant": () => formulas.timeConstant(numberFrom(values, "resistance"), numberFrom(values, "complianceMl")),
-      "corrected-minute-ventilation": () => formulas.correctedMinuteVentilation(numberFrom(values, "minuteVentilation"), numberFrom(values, "paCO2")),
-      "dead-space": () => formulas.deadSpaceFraction(numberFrom(values, "paCO2"), numberFrom(values, "peCO2")),
-      "mean-arterial-pressure": () => formulas.meanArterialPressure(numberFrom(values, "systolic"), numberFrom(values, "diastolic")),
-      svr: () => formulas.systemicVascularResistance(numberFrom(values, "map"), numberFrom(values, "cvp"), numberFrom(values, "cardiacOutput")),
-      pvr: () => formulas.pulmonaryVascularResistance(numberFrom(values, "mpap"), numberFrom(values, "pawp"), numberFrom(values, "cardiacOutput")),
-      "stroke-volume": () => formulas.strokeVolume(numberFrom(values, "cardiacOutput"), numberFrom(values, "heartRate")),
+      "oxygen-content": () =>
+        formulas.oxygenContent(
+          numberFrom(values, "hemoglobin"),
+          numberFrom(values, "saturation"),
+          numberFrom(values, "paO2"),
+        ),
+      "oxygen-delivery": () =>
+        formulas.oxygenDelivery(
+          numberFrom(values, "caO2"),
+          numberFrom(values, "cardiacOutput"),
+        ),
+      "oxygen-consumption": () =>
+        formulas.oxygenConsumption(
+          numberFrom(values, "caO2"),
+          numberFrom(values, "cvO2"),
+          numberFrom(values, "cardiacOutput"),
+        ),
+      "static-compliance": () =>
+        formulas.staticCompliance(
+          numberFrom(values, "tidalVolumeMl"),
+          numberFrom(values, "plateau"),
+          numberFrom(values, "peep"),
+        ),
+      "dynamic-compliance": () =>
+        formulas.dynamicCompliance(
+          numberFrom(values, "tidalVolumeMl"),
+          numberFrom(values, "pip"),
+          numberFrom(values, "peep"),
+        ),
+      "airway-resistance": () =>
+        formulas.airwayResistance(
+          numberFrom(values, "pip"),
+          numberFrom(values, "plateau"),
+          numberFrom(values, "flowLpm"),
+        ),
+      rsbi: () =>
+        formulas.rapidShallowBreathingIndex(
+          numberFrom(values, "rate"),
+          numberFrom(values, "tidalVolumeMl"),
+        ),
+      "anion-gap": () =>
+        formulas.anionGap(
+          numberFrom(values, "sodium"),
+          numberFrom(values, "chloride"),
+          numberFrom(values, "bicarbonate"),
+        ),
+      "winters-formula": () =>
+        formulas.wintersFormula(numberFrom(values, "bicarbonate")),
+      "oxygenation-index": () =>
+        formulas.oxygenationIndex(
+          numberFrom(values, "map"),
+          numberFrom(values, "fiO2"),
+          numberFrom(values, "paO2"),
+        ),
+      "mean-airway-pressure": () =>
+        formulas.approximateMeanAirwayPressure(
+          numberFrom(values, "peep"),
+          numberFrom(values, "pip"),
+          numberFrom(values, "fraction"),
+        ),
+      "cylinder-duration": () =>
+        formulas.cylinderDuration(
+          numberFrom(values, "psi"),
+          numberFrom(values, "flow"),
+          cylinder,
+        ),
+      "time-constant": () =>
+        formulas.timeConstant(
+          numberFrom(values, "resistance"),
+          numberFrom(values, "complianceMl"),
+        ),
+      "corrected-minute-ventilation": () =>
+        formulas.correctedMinuteVentilation(
+          numberFrom(values, "minuteVentilation"),
+          numberFrom(values, "paCO2"),
+        ),
+      "dead-space": () =>
+        formulas.deadSpaceFraction(
+          numberFrom(values, "paCO2"),
+          numberFrom(values, "peCO2"),
+        ),
+      "mean-arterial-pressure": () =>
+        formulas.meanArterialPressure(
+          numberFrom(values, "systolic"),
+          numberFrom(values, "diastolic"),
+        ),
+      svr: () =>
+        formulas.systemicVascularResistance(
+          numberFrom(values, "map"),
+          numberFrom(values, "cvp"),
+          numberFrom(values, "cardiacOutput"),
+        ),
+      pvr: () =>
+        formulas.pulmonaryVascularResistance(
+          numberFrom(values, "mpap"),
+          numberFrom(values, "pawp"),
+          numberFrom(values, "cardiacOutput"),
+        ),
+      "stroke-volume": () =>
+        formulas.strokeVolume(
+          numberFrom(values, "cardiacOutput"),
+          numberFrom(values, "heartRate"),
+        ),
     };
     if (spec.slug === "acid-base") {
       const report = interpretAcidBase({
@@ -70,11 +173,20 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
         bicarbonate: numberFrom(values, "bicarbonate"),
       });
       if (!report.ok) setOutput(report);
-      else setOutput({ ok: true, value: numberFrom(values, "pH"), unit: "pH entered", steps: report.details, reading: [report.summary, ...report.limits].join(" ") });
+      else
+        setOutput({
+          ok: true,
+          value: numberFrom(values, "pH"),
+          unit: "pH entered",
+          steps: report.details,
+          reading: [report.summary, ...report.limits].join(" "),
+        });
       return;
     }
     const fn = table[spec.slug];
-    setOutput(fn ? fn() : { ok: false, error: "This calculator is not wired." });
+    setOutput(
+      fn ? fn() : { ok: false, error: "This calculator is not wired." },
+    );
   }
 
   return (
@@ -84,7 +196,14 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
           {input.label}
           {input.unit ? ` (${input.unit})` : ""}
           {input.name === "sex" || input.name === "cylinder" ? (
-            <select value={values[input.name] ?? (input.name === "sex" ? "male" : "E")} onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}>
+            <select
+              value={
+                values[input.name] ?? (input.name === "sex" ? "male" : "E")
+              }
+              onChange={(event) =>
+                setValues({ ...values, [input.name]: event.target.value })
+              }
+            >
               {input.name === "sex" ? (
                 <>
                   <option value="male">Male</option>
@@ -101,7 +220,9 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
             <input
               inputMode="decimal"
               value={values[input.name] ?? ""}
-              onChange={(event) => setValues({ ...values, [input.name]: event.target.value })}
+              onChange={(event) =>
+                setValues({ ...values, [input.name]: event.target.value })
+              }
               required
             />
           )}
@@ -110,7 +231,9 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
       <button className="btn" type="submit">
         Calculate
       </button>
-      <p className="muted">Educational use only. This result is not a treatment order.</p>
+      <p className="muted">
+        Educational use only. This result is not a treatment order.
+      </p>
       {output && !output.ok ? <p className="banner">{output.error}</p> : null}
       {output && output.ok ? (
         <div>
@@ -122,7 +245,9 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
               <li key={step}>{step}</li>
             ))}
           </ol>
-          {output.reading ? <p className="result-reading">{output.reading}</p> : null}
+          {output.reading ? (
+            <p className="result-reading">{output.reading}</p>
+          ) : null}
         </div>
       ) : null}
     </form>
@@ -158,7 +283,10 @@ export function ExamRunner({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         action: "practice",
-        items: items.map((item) => ({ questionId: item.id, missed: picked[item.id] !== item.answer })),
+        items: items.map((item) => ({
+          questionId: item.id,
+          missed: picked[item.id] !== item.answer,
+        })),
       }),
     });
   }, [done, items, picked]);
@@ -177,7 +305,10 @@ export function ExamRunner({
     return () => window.clearInterval(timer);
   }, [timed, done]);
 
-  const score = useMemo(() => items.filter((item) => picked[item.id] === item.answer).length, [items, picked]);
+  const score = useMemo(
+    () => items.filter((item) => picked[item.id] === item.answer).length,
+    [items, picked],
+  );
 
   if (!current) return <p>This form has no questions.</p>;
 
@@ -190,16 +321,30 @@ export function ExamRunner({
           Item {Math.min(index + 1, items.length)} of {items.length}
         </span>
         <label>
-          <input type="checkbox" checked={timed} onChange={(event) => setTimed(event.target.checked)} /> Timed
+          <input
+            type="checkbox"
+            checked={timed}
+            onChange={(event) => setTimed(event.target.checked)}
+          />{" "}
+          Timed
         </label>
-        {timed ? <span>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span> : <span>Untimed</span>}
+        {timed ? (
+          <span>
+            {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+          </span>
+        ) : (
+          <span>Untimed</span>
+        )}
       </p>
       {done ? (
         <div>
           <p className="stat">
             {score} / {items.length}
           </p>
-          <p>This is a count of matches to the answer key. It is not an examination score and it does not predict a credential.</p>
+          <p>
+            This is a count of matches to the answer key. It is not an
+            examination score and it does not predict a credential.
+          </p>
           {topicTally(items, picked).map((row) => {
             const link = topicStudyLinks[row.topic];
             return (
@@ -208,31 +353,48 @@ export function ExamRunner({
                 {row.missed && link ? (
                   <>
                     {" "}
-                    <Link href={`/academy/${link.course}/${link.slug}`}>Review {link.label}</Link>.
+                    <Link href={`/academy/${link.course}/${link.slug}`}>
+                      Review {link.label}
+                    </Link>
+                    .
                   </>
                 ) : null}
               </p>
             );
           })}
           {[...items]
-            .sort((left, right) => Number(picked[left.id] === left.answer) - Number(picked[right.id] === right.answer))
+            .sort(
+              (left, right) =>
+                Number(picked[left.id] === left.answer) -
+                Number(picked[right.id] === right.answer),
+            )
             .map((item) => {
-            const choice = picked[item.id];
-            const correct = choice === item.answer;
-            return (
-              <article key={item.id}>
-                <h3>{item.stem}</h3>
-                <p>{correct ? "Matched the key." : choice === undefined ? "Not answered." : "Did not match the key."}</p>
-                <p>{item.explanation}</p>
-                {!correct && choice !== undefined ? <p>{item.whyWrong[choice] ?? "Review the explanation."}</p> : null}
-                <p className="muted">
-                  {item.topic} · {item.difficulty}
-                  {confidence[item.id] ? ` · confidence ${confidence[item.id]}` : ""}
-                  {bookmarks.includes(item.id) ? " · bookmarked" : ""}
-                </p>
-              </article>
-            );
-          })}
+              const choice = picked[item.id];
+              const correct = choice === item.answer;
+              return (
+                <article key={item.id}>
+                  <h3>{item.stem}</h3>
+                  <p>
+                    {correct
+                      ? "Matched the key."
+                      : choice === undefined
+                        ? "Not answered."
+                        : "Did not match the key."}
+                  </p>
+                  <p>{item.explanation}</p>
+                  {!correct && choice !== undefined ? (
+                    <p>{item.whyWrong[choice] ?? "Review the explanation."}</p>
+                  ) : null}
+                  <p className="muted">
+                    {item.topic} · {item.difficulty}
+                    {confidence[item.id]
+                      ? ` · confidence ${confidence[item.id]}`
+                      : ""}
+                    {bookmarks.includes(item.id) ? " · bookmarked" : ""}
+                  </p>
+                </article>
+              );
+            })}
         </div>
       ) : (
         <div>
@@ -244,7 +406,9 @@ export function ExamRunner({
                   type="radio"
                   name={current.id}
                   checked={picked[current.id] === choiceIndex}
-                  onChange={() => setPicked({ ...picked, [current.id]: choiceIndex })}
+                  onChange={() =>
+                    setPicked({ ...picked, [current.id]: choiceIndex })
+                  }
                 />{" "}
                 {choice}
               </label>
@@ -252,7 +416,15 @@ export function ExamRunner({
           </div>
           <label className="field">
             Confidence
-            <select value={confidence[current.id] ?? ""} onChange={(event) => setConfidence({ ...confidence, [current.id]: event.target.value })}>
+            <select
+              value={confidence[current.id] ?? ""}
+              onChange={(event) =>
+                setConfidence({
+                  ...confidence,
+                  [current.id]: event.target.value,
+                })
+              }
+            >
               <option value="">Not marked</option>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -260,16 +432,32 @@ export function ExamRunner({
             </select>
           </label>
           <div className="toolbar">
-            <button type="button" className="btn-quiet" onClick={() => setIndex((value) => Math.max(0, value - 1))}>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={() => setIndex((value) => Math.max(0, value - 1))}
+            >
               Previous
             </button>
-            <button type="button" className="btn-quiet" onClick={() => setIndex((value) => Math.min(items.length - 1, value + 1))}>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={() =>
+                setIndex((value) => Math.min(items.length - 1, value + 1))
+              }
+            >
               Next
             </button>
             <button
               type="button"
               className="btn-quiet"
-              onClick={() => setBookmarks((currentMarks) => (currentMarks.includes(current.id) ? currentMarks : [...currentMarks, current.id]))}
+              onClick={() =>
+                setBookmarks((currentMarks) =>
+                  currentMarks.includes(current.id)
+                    ? currentMarks
+                    : [...currentMarks, current.id],
+                )
+              }
             >
               Bookmark
             </button>
@@ -277,7 +465,11 @@ export function ExamRunner({
               Finish
             </button>
           </div>
-          {bookmarks.length ? <p className="muted">{bookmarks.length} bookmarked for the end of this form.</p> : null}
+          {bookmarks.length ? (
+            <p className="muted">
+              {bookmarks.length} bookmarked for the end of this form.
+            </p>
+          ) : null}
         </div>
       )}
     </section>
@@ -285,11 +477,20 @@ export function ExamRunner({
 }
 
 export function QuestionPractice({ item }: { item: Question }) {
-  return <ExamRunner title="Single item" minutes={4} items={[item]} note="One original item. Not an NBRC question." />;
+  return (
+    <ExamRunner
+      title="Single item"
+      minutes={4}
+      items={[item]}
+      note="One original item. Not an NBRC question."
+    />
+  );
 }
 
 export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
-  const [snapshot, setSnapshot] = useState<SimSnapshot>(() => startSimulation(scenario));
+  const [snapshot, setSnapshot] = useState<SimSnapshot>(() =>
+    startSimulation(scenario),
+  );
   const step = scenario.steps[snapshot.step];
   return (
     <section className="card">
@@ -302,7 +503,14 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
           </div>
         ))}
       </dl>
-      {snapshot.completed ? <p>The authored sequence is complete. The numbers above are the case’s teaching values, not a prediction.</p> : <h2>{step?.prompt}</h2>}
+      {snapshot.completed ? (
+        <p>
+          The authored sequence is complete. The numbers above are the case’s
+          teaching values, not a prediction.
+        </p>
+      ) : (
+        <h2>{step?.prompt}</h2>
+      )}
       {!snapshot.completed && step
         ? step.actions.map((action) => (
             <button
@@ -310,7 +518,11 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
               type="button"
               className="btn-quiet"
               onClick={() => {
-                const next = applySimulationAction(scenario, snapshot, action.id);
+                const next = applySimulationAction(
+                  scenario,
+                  snapshot,
+                  action.id,
+                );
                 if (!("error" in next)) setSnapshot(next);
               }}
             >
@@ -321,7 +533,10 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
       <ol>
         {snapshot.log.map((entry, index) => (
           <li key={`${entry.actionId}-${index}`}>
-            {entry.appropriate ? "Fits the authored case." : "Does not fit the authored case."} {entry.explanation}
+            {entry.appropriate
+              ? "Fits the authored case."
+              : "Does not fit the authored case."}{" "}
+            {entry.explanation}
           </li>
         ))}
       </ol>
@@ -343,7 +558,14 @@ async function postJson(url: string, body: unknown) {
     added?: number;
     skipped?: number;
   };
-  return { ok: response.ok, error: data.error, mfaRequired: data.mfaRequired, challenge: data.challenge, added: data.added, skipped: data.skipped };
+  return {
+    ok: response.ok,
+    error: data.error,
+    mfaRequired: data.mfaRequired,
+    challenge: data.challenge,
+    added: data.added,
+    skipped: data.skipped,
+  };
 }
 
 function topicTally(items: Question[], picked: Record<string, number>) {
@@ -354,10 +576,20 @@ function topicTally(items: Question[], picked: Record<string, number>) {
     if (picked[item.id] === item.answer) row.matched += 1;
     rows.set(item.topic, row);
   }
-  return [...rows.entries()].map(([topic, row]) => ({ topic, ...row, missed: row.matched < row.total }));
+  return [...rows.entries()].map(([topic, row]) => ({
+    topic,
+    ...row,
+    missed: row.matched < row.total,
+  }));
 }
 
-export function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next?: string }) {
+export function AuthForm({
+  mode,
+  next,
+}: {
+  mode: "sign-in" | "sign-up";
+  next?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -382,7 +614,14 @@ export function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next?: s
       >
         <label className="field">
           Authenticator code
-          <input value={code} onChange={(event) => setCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
+          <input
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            required
+          />
         </label>
         {error ? <p className="banner">{error}</p> : null}
         <button className="btn" type="submit">
@@ -396,7 +635,10 @@ export function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next?: s
       className="card"
       onSubmit={async (event) => {
         event.preventDefault();
-        const result = await postJson(mode === "sign-in" ? "/api/auth/login" : "/api/auth/register", { email, password });
+        const result = await postJson(
+          mode === "sign-in" ? "/api/auth/login" : "/api/auth/register",
+          { email, password },
+        );
         if (result.mfaRequired && result.challenge) {
           setChallenge(result.challenge);
           setError("");
@@ -412,11 +654,25 @@ export function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next?: s
     >
       <label className="field">
         Email
-        <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <input
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
       </label>
       <label className="field">
         Password
-        <input type="password" autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} required />
+        <input
+          type="password"
+          autoComplete={
+            mode === "sign-in" ? "current-password" : "new-password"
+          }
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
       </label>
       {error ? <p className="banner">{error}</p> : null}
       <button className="btn" type="submit">
@@ -446,23 +702,47 @@ export function ReportForm({ href }: { href: string }) {
       </label>
       <label className="field">
         What looks wrong?
-        <textarea value={message} onChange={(event) => setMessage(event.target.value)} required minLength={12} rows={5} />
+        <textarea
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          required
+          minLength={12}
+          rows={5}
+        />
       </label>
       {error ? <p className="banner">{error}</p> : null}
-      {done ? <p>The report is in the correction queue.</p> : <button className="btn">Send report</button>}
+      {done ? (
+        <p>The report is in the correction queue.</p>
+      ) : (
+        <button className="btn">Send report</button>
+      )}
     </form>
   );
 }
 
-export function BookmarkButton({ href, title }: { href: string; title: string }) {
+export function BookmarkButton({
+  href,
+  title,
+}: {
+  href: string;
+  title: string;
+}) {
   const [note, setNote] = useState("");
   return (
     <button
       type="button"
       className="btn-quiet no-print"
       onClick={async () => {
-        const result = await postJson("/api/study", { action: "bookmark", href, title });
-        setNote(result.ok ? "Saved to your study desk." : result.error || "Sign in to save this.");
+        const result = await postJson("/api/study", {
+          action: "bookmark",
+          href,
+          title,
+        });
+        setNote(
+          result.ok
+            ? "Saved to your study desk."
+            : result.error || "Sign in to save this.",
+        );
       }}
     >
       {note || "Bookmark"}
@@ -470,14 +750,27 @@ export function BookmarkButton({ href, title }: { href: string; title: string })
   );
 }
 
-export function FlashcardButton({ front, back, sourceHref }: { front: string; back: string; sourceHref: string }) {
+export function FlashcardButton({
+  front,
+  back,
+  sourceHref,
+}: {
+  front: string;
+  back: string;
+  sourceHref: string;
+}) {
   const [note, setNote] = useState("");
   return (
     <button
       type="button"
       className="btn-quiet no-print"
       onClick={async () => {
-        const result = await postJson("/api/study", { action: "card", front, back, sourceHref });
+        const result = await postJson("/api/study", {
+          action: "card",
+          front,
+          back,
+          sourceHref,
+        });
         if (!result.ok) {
           setNote(result.error || "Sign in to make a card.");
           return;
@@ -490,7 +783,13 @@ export function FlashcardButton({ front, back, sourceHref }: { front: string; ba
   );
 }
 
-export function AddTermsButton({ terms, sourceHref }: { terms: { front: string; back: string }[]; sourceHref: string }) {
+export function AddTermsButton({
+  terms,
+  sourceHref,
+}: {
+  terms: { front: string; back: string }[];
+  sourceHref: string;
+}) {
   const [note, setNote] = useState("");
   return (
     <button
@@ -507,7 +806,11 @@ export function AddTermsButton({ terms, sourceHref }: { terms: { front: string; 
         }
         const added = result.added ?? 0;
         const skipped = result.skipped ?? 0;
-        setNote(added ? `Added ${added} to your study desk.${skipped ? ` ${skipped} were already there.` : ""}` : "These terms are already on your study desk.");
+        setNote(
+          added
+            ? `Added ${added} to your study desk.${skipped ? ` ${skipped} were already there.` : ""}`
+            : "These terms are already on your study desk.",
+        );
       }}
     >
       {note || "Add these terms to my cards"}
@@ -522,8 +825,13 @@ export function CompleteLessonButton({ slug }: { slug: string }) {
       type="button"
       className="btn-quiet no-print"
       onClick={async () => {
-        const result = await postJson("/api/study", { action: "complete", lessonSlug: slug });
-        setNote(result.ok ? "Marked complete." : result.error || "Sign in first.");
+        const result = await postJson("/api/study", {
+          action: "complete",
+          lessonSlug: slug,
+        });
+        setNote(
+          result.ok ? "Marked complete." : result.error || "Sign in first.",
+        );
       }}
     >
       {note || "Mark complete"}

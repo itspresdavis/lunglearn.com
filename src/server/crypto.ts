@@ -1,4 +1,12 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  scryptSync,
+  timingSafeEqual,
+} from "crypto";
 
 export function secretBytes(name: string): Buffer {
   const value = process.env[name];
@@ -14,7 +22,9 @@ export function secretBytes(name: string): Buffer {
 }
 
 export function hashToken(token: string): string {
-  return createHmac("sha256", secretBytes("SESSION_SECRET")).update(token).digest("hex");
+  return createHmac("sha256", secretBytes("SESSION_SECRET"))
+    .update(token)
+    .digest("hex");
 }
 
 export function newToken(): string {
@@ -48,7 +58,11 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 export function encryptBytes(plain: Buffer): Buffer {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", secretBytes("APP_ENCRYPTION_KEY"), iv);
+  const cipher = createCipheriv(
+    "aes-256-gcm",
+    secretBytes("APP_ENCRYPTION_KEY"),
+    iv,
+  );
   const data = Buffer.concat([cipher.update(plain), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), data]);
 }
@@ -57,16 +71,33 @@ export function decryptBytes(payload: Buffer): Buffer {
   const iv = payload.subarray(0, 12);
   const tag = payload.subarray(12, 28);
   const data = payload.subarray(28);
-  const decipher = createDecipheriv("aes-256-gcm", secretBytes("APP_ENCRYPTION_KEY"), iv);
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    secretBytes("APP_ENCRYPTION_KEY"),
+    iv,
+  );
   decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(data), decipher.final()]);
 }
 
 export function sniffUpload(bytes: Uint8Array): "jpeg" | "png" | "pdf" | null {
   if (bytes.byteLength < 8 || bytes.byteLength > 5_000_000) return null;
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpeg";
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "png";
-  if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) return "pdf";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return "jpeg";
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  )
+    return "png";
+  if (
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46
+  )
+    return "pdf";
   return null;
 }
 
@@ -103,7 +134,11 @@ export function hotp(secret: Buffer, counter: number): string {
   return binary.toString().padStart(6, "0");
 }
 
-export function verifyTotp(secret: Buffer, token: string, now = Date.now()): boolean {
+export function verifyTotp(
+  secret: Buffer,
+  token: string,
+  now = Date.now(),
+): boolean {
   if (!/^\d{6}$/.test(token)) return false;
   const counter = Math.floor(now / 30_000);
   for (let offset = -1; offset <= 1; offset += 1) {

@@ -36,13 +36,22 @@ const SECTIONS = [
   },
 ] as const;
 
-function Mark() {
+export function Mark() {
   return (
-    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="20" fill="#1a56a0" />
-      <path fill="#fff" d="M30 8h4v12h-4z" />
-      <path fill="#fff" d="M30 18c-8 1-16 8-16 18 0 8 5 14 11 14 4 0 6-3 6-8V18z" />
-      <path fill="#fff" d="M34 18c8 1 16 8 16 18 0 8-5 14-11 14-4 0-6-3-6-8V18z" />
+    <svg
+      width="34"
+      height="40"
+      viewBox="0 0 40 46"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M18 4v18l-6 5M22 1v21l6 5M16 13C11 9 4 22 3 32c-1 9 2 10 9 6l5-3V15M24 13c5-4 12 9 13 19 1 9-2 10-9 6l-5-3V15"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -73,11 +82,21 @@ export function SiteHeader() {
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, []);
+
   function current(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  const section = SECTIONS.find((group) => group.links.some(([href]) => current(href)));
+  const section = SECTIONS.find((group) =>
+    group.links.some(([href]) => current(href)),
+  );
 
   return (
     <header className="topbar">
@@ -88,7 +107,13 @@ export function SiteHeader() {
         </Link>
         <nav className="primary" aria-label="Primary">
           {SECTIONS.map((group) => (
-            <Link key={group.label} href={group.links[0][0]} aria-current={section?.label === group.label ? "location" : undefined}>
+            <Link
+              key={group.label}
+              href={group.links[0][0]}
+              aria-current={
+                section?.label === group.label ? "location" : undefined
+              }
+            >
               {group.label}
             </Link>
           ))}
@@ -96,6 +121,8 @@ export function SiteHeader() {
         <div className="mast-tools">
           <form
             className="search"
+            action="/search"
+            method="get"
             role="search"
             onSubmit={(event) => {
               event.preventDefault();
@@ -103,23 +130,41 @@ export function SiteHeader() {
               if (term) router.push(`/search?q=${encodeURIComponent(term)}`);
             }}
           >
-            <label className="skip" htmlFor="site-search">
+            <label className="sr-only" htmlFor="site-search">
               Search Lung Learn
             </label>
             <input
               id="site-search"
+              name="q"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
+              placeholder="Search the library"
+              type="search"
+              maxLength={160}
             />
           </form>
-          <button type="button" className="theme-toggle" onClick={toggleTheme}>
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          >
             {theme === "dark" ? "Light" : "Dark"}
           </button>
-          <Link href="/learn" className="btn" aria-current={current("/learn") ? "page" : undefined}>
+          <Link
+            href="/learn"
+            className="btn"
+            aria-current={current("/learn") ? "page" : undefined}
+          >
             My learning
           </Link>
-          <button type="button" className="theme-toggle menu-btn" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+          <button
+            type="button"
+            className="theme-toggle menu-btn"
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            onClick={() => setOpen((value) => !value)}
+          >
             {open ? "Close" : "Menu"}
           </button>
         </div>
@@ -128,19 +173,33 @@ export function SiteHeader() {
         <nav className="subnav" aria-label={section.label}>
           <div className="wrap-wide subnav-row">
             {section.links.map(([href, label]) => (
-              <Link key={href} href={href} aria-current={current(href) ? "page" : undefined}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={current(href) ? "page" : undefined}
+              >
                 {label}
               </Link>
             ))}
           </div>
         </nav>
       ) : null}
-      <nav className={open ? "mobile-menu open" : "mobile-menu"} aria-label="All sections" inert={open ? undefined : true}>
+      <nav
+        id="mobile-navigation"
+        className={open ? "mobile-menu open" : "mobile-menu"}
+        aria-label="All sections"
+        inert={open ? undefined : true}
+      >
         {SECTIONS.map((group) => (
           <div key={group.label}>
             <p className="nav-label">{group.label}</p>
             {group.links.map(([href, label]) => (
-              <Link key={href} href={href} aria-current={current(href) ? "page" : undefined} onClick={() => setOpen(false)}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={current(href) ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
                 {label}
               </Link>
             ))}
@@ -154,51 +213,23 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="site">
-      <div className="wrap-wide foot">
-        <div>
-          <Link href="/" className="brand">
-            <Mark />
-            <strong>Lung Learn</strong>
-          </Link>
-          <p>An independent library for respiratory therapy students and practicing therapists.</p>
-        </div>
-        <div>
-          <p className="foot-label">Study</p>
-          <ul>
-            <li><Link href="/atlas">Atlas</Link></li>
-            <li><Link href="/academy">Academy</Link></li>
-            <li><Link href="/diseases">Diseases</Link></li>
-            <li><Link href="/pharmacology">Pharmacology</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className="foot-label">Practice</p>
-          <ul>
-            <li><Link href="/calculators">Calculators</Link></li>
-            <li><Link href="/board-prep">Board prep</Link></li>
-            <li><Link href="/simulations">Simulations</Link></li>
-            <li><Link href="/reference">Reference</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className="foot-label">Career</p>
-          <ul>
-            <li><Link href="/explore">Explore</Link></li>
-            <li><Link href="/schools">Schools</Link></li>
-            <li><Link href="/study">Study desk</Link></li>
-            <li><Link href="/educators">Educators</Link></li>
-            <li><Link href="/pricing">Pricing</Link></li>
-          </ul>
-        </div>
-      </div>
-      <div className="wrap-wide foot-note">
-        <p>Not affiliated with the NBRC, CoARC, AARC, or any school. Nothing here is a patient order, a wage offer, or an examination guarantee.</p>
-        <p>
+      <div className="wrap-wide footer-main">
+        <Link href="/" className="brand">
+          <Mark />
+          <strong>Lung Learn</strong>
+        </Link>
+        <p>Independent respiratory education.</p>
+        <nav aria-label="Footer">
+          <Link href="/pricing">Access</Link>
           <Link href="/report">Report an error</Link>
           <Link href="/legal/terms">Terms</Link>
           <Link href="/legal/privacy">Privacy</Link>
-        </p>
+        </nav>
       </div>
+      <p className="wrap-wide footer-disclosure">
+        For education, not patient care. Clinical drafts are labeled pending
+        review. Not affiliated with the NBRC, CoARC, AARC, or any school.
+      </p>
     </footer>
   );
 }

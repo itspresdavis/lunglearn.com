@@ -21,7 +21,11 @@ export function ReviewDecision({ id }: { id: string }) {
           }),
         });
         const data = (await response.json()) as { error?: string };
-        setMessage(response.ok ? "Decision saved." : data.error || "The decision was not saved.");
+        setMessage(
+          response.ok
+            ? "Decision saved."
+            : data.error || "The decision was not saved.",
+        );
       }}
     >
       <label>
@@ -39,7 +43,12 @@ export function ReviewDecision({ id }: { id: string }) {
         <button className="btn" name="decision" value="approved" type="submit">
           Approve
         </button>
-        <button className="btn-quiet" name="decision" value="rejected" type="submit">
+        <button
+          className="btn-quiet"
+          name="decision"
+          value="rejected"
+          type="submit"
+        >
           Reject
         </button>
       </div>
@@ -60,7 +69,10 @@ export function FileLink({ id }: { id: string }) {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ verificationId: id }),
         });
-        const data = (await response.json()) as { url?: string; error?: string };
+        const data = (await response.json()) as {
+          url?: string;
+          error?: string;
+        };
         if (data.url) window.open(data.url, "_blank", "noopener");
         else setMessage(data.error || "The file link was not issued.");
       }}
@@ -107,7 +119,9 @@ export function ExpenseForm() {
             actual: form.get("actual") === "on",
           }),
         });
-        setMessage(response.ok ? "Expense saved." : "The expense was not saved.");
+        setMessage(
+          response.ok ? "Expense saved." : "The expense was not saved.",
+        );
       }}
     >
       <label className="field">
@@ -123,7 +137,8 @@ export function ExpenseForm() {
         <input name="note" />
       </label>
       <label>
-        <input type="checkbox" name="actual" /> This figure is an actual invoice, not a projection
+        <input type="checkbox" name="actual" /> This figure is an actual
+        invoice, not a projection
       </label>
       <button className="btn" type="submit">
         Save expense

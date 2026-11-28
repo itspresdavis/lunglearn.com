@@ -9,9 +9,7 @@
   "structures": 74,
   "bytes": 8041132,
   "centerOffsetMeters": [
-    -0.0020269630929786527,
-    1.2277057859395726,
-    -0.08354454568542373
+    -0.0020269630929786527, 1.2277057859395726, -0.08354454568542373
   ],
   "anteriorZSign": -1,
   "patientLeftXSign": 1,
@@ -29,9 +27,7 @@
       "name": "Body of sternum",
       "sourceName": "body of sternum",
       "mesh": "FMA7487",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -46,9 +42,7 @@
       "name": "Cavity of left atrium",
       "sourceName": "cavity of left atrium",
       "mesh": "FMA9465",
-      "layers": [
-        "cardiovascular"
-      ],
+      "layers": ["cardiovascular"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -63,9 +57,7 @@
       "name": "Cavity of left ventricle",
       "sourceName": "cavity of left ventricle",
       "mesh": "FMA9466",
-      "layers": [
-        "cardiovascular"
-      ],
+      "layers": ["cardiovascular"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -80,9 +72,7 @@
       "name": "Cavity of right atrium",
       "sourceName": "cavity of right atrium",
       "mesh": "FMA11359",
-      "layers": [
-        "cardiovascular"
-      ],
+      "layers": ["cardiovascular"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -97,9 +87,7 @@
       "name": "Cavity of right ventricle",
       "sourceName": "cavity of right ventricle",
       "mesh": "FMA9291",
-      "layers": [
-        "cardiovascular"
-      ],
+      "layers": ["cardiovascular"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -114,10 +102,7 @@
       "name": "Cricoid cartilage",
       "sourceName": "cricoid cartilage",
       "mesh": "FMA9615",
-      "layers": [
-        "respiratory",
-        "cartilage"
-      ],
+      "layers": ["respiratory", "cartilage"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -132,10 +117,7 @@
       "name": "Diaphragm",
       "sourceName": "diaphragm",
       "mesh": "FMA13295",
-      "layers": [
-        "respiratory",
-        "muscular"
-      ],
+      "layers": ["respiratory", "muscular"],
       "system": "respiratory",
       "sex": "male",
       "depth": 2,
@@ -150,10 +132,7 @@
       "name": "Epiglottis",
       "sourceName": "epiglottis",
       "mesh": "FMA55130",
-      "layers": [
-        "respiratory",
-        "cartilage"
-      ],
+      "layers": ["respiratory", "cartilage"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -168,9 +147,7 @@
       "name": "Esophagus",
       "sourceName": "esophagus",
       "mesh": "FMA7131",
-      "layers": [
-        "digestive"
-      ],
+      "layers": ["digestive"],
       "system": "digestive",
       "sex": "male",
       "depth": 3,
@@ -185,9 +162,7 @@
       "name": "External intercostal muscle",
       "sourceName": "external intercostal muscle",
       "mesh": "FMA9756",
-      "layers": [
-        "muscular"
-      ],
+      "layers": ["muscular"],
       "system": "muscular",
       "sex": "male",
       "depth": 1,
@@ -202,9 +177,7 @@
       "name": "Inferior lingular bronchial tree",
       "sourceName": "inferior lingular bronchial tree",
       "mesh": "FMA68227",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -219,9 +192,7 @@
       "name": "Internal intercostal muscle",
       "sourceName": "internal intercostal muscle",
       "mesh": "FMA9757",
-      "layers": [
-        "muscular"
-      ],
+      "layers": ["muscular"],
       "system": "muscular",
       "sex": "male",
       "depth": 1,
@@ -236,9 +207,7 @@
       "name": "Left anterior basal segmental bronchial tree",
       "sourceName": "left anterior basal segmental bronchial tree",
       "mesh": "FMA68231",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -253,9 +222,7 @@
       "name": "Left anterior segmental bronchial tree",
       "sourceName": "left anterior segmental bronchial tree",
       "mesh": "FMA68222",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -270,9 +237,7 @@
       "name": "Left apical segmental bronchial tree",
       "sourceName": "left apical segmental bronchial tree",
       "mesh": "FMA68223",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -287,9 +252,7 @@
       "name": "Left clavicle",
       "sourceName": "left clavicle",
       "mesh": "FMA13323",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -304,9 +267,7 @@
       "name": "Left eighth rib",
       "sourceName": "left eighth rib",
       "mesh": "FMA8310",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -321,9 +282,7 @@
       "name": "Left eleventh rib",
       "sourceName": "left eleventh rib",
       "mesh": "FMA8532",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -338,9 +297,7 @@
       "name": "Left fifth rib",
       "sourceName": "left fifth rib",
       "mesh": "FMA8093",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -355,9 +312,7 @@
       "name": "Left first rib",
       "sourceName": "left first rib",
       "mesh": "FMA7987",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -372,9 +327,7 @@
       "name": "Left fourth rib",
       "sourceName": "left fourth rib",
       "mesh": "FMA8148",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -389,9 +342,7 @@
       "name": "Left inferior nasal concha",
       "sourceName": "left inferior nasal concha",
       "mesh": "FMA54738",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 0,
@@ -406,10 +357,7 @@
       "name": "Left inferior pulmonary vein",
       "sourceName": "left inferior pulmonary vein",
       "mesh": "FMA49913",
-      "layers": [
-        "cardiovascular",
-        "pulmonary_circulation"
-      ],
+      "layers": ["cardiovascular", "pulmonary_circulation"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -424,9 +372,7 @@
       "name": "Left lateral basal segmental bronchial tree",
       "sourceName": "left lateral basal segmental bronchial tree",
       "mesh": "FMA68232",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -441,9 +387,7 @@
       "name": "Left main bronchus",
       "sourceName": "left main bronchus",
       "mesh": "FMA7396",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -458,9 +402,7 @@
       "name": "Left medial basal segmental bronchial tree",
       "sourceName": "left medial basal segmental bronchial tree",
       "mesh": "FMA68230",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -475,9 +417,7 @@
       "name": "Left ninth rib",
       "sourceName": "left ninth rib",
       "mesh": "FMA8391",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -492,9 +432,7 @@
       "name": "Left posterior basal segmental bronchial tree",
       "sourceName": "left posterior basal segmental bronchial tree",
       "mesh": "FMA68233",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -509,9 +447,7 @@
       "name": "Left posterior segmental bronchial tree",
       "sourceName": "left posterior segmental bronchial tree",
       "mesh": "FMA68225",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -526,10 +462,7 @@
       "name": "Left pulmonary artery",
       "sourceName": "left pulmonary artery",
       "mesh": "FMA50873",
-      "layers": [
-        "cardiovascular",
-        "pulmonary_circulation"
-      ],
+      "layers": ["cardiovascular", "pulmonary_circulation"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -544,9 +477,7 @@
       "name": "Left second rib",
       "sourceName": "left second rib",
       "mesh": "FMA8012",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -561,9 +492,7 @@
       "name": "Left seventh rib",
       "sourceName": "left seventh rib",
       "mesh": "FMA8256",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -578,9 +507,7 @@
       "name": "Left sixth rib",
       "sourceName": "left sixth rib",
       "mesh": "FMA8202",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -595,10 +522,7 @@
       "name": "Left superior pulmonary vein",
       "sourceName": "left superior pulmonary vein",
       "mesh": "FMA49916",
-      "layers": [
-        "cardiovascular",
-        "pulmonary_circulation"
-      ],
+      "layers": ["cardiovascular", "pulmonary_circulation"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -613,9 +537,7 @@
       "name": "Left superior segmental bronchial tree",
       "sourceName": "left superior segmental bronchial tree",
       "mesh": "FMA68228",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -630,9 +552,7 @@
       "name": "Left tenth rib",
       "sourceName": "left tenth rib",
       "mesh": "FMA8472",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -647,9 +567,7 @@
       "name": "Left third rib",
       "sourceName": "left third rib",
       "mesh": "FMA8039",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -664,9 +582,7 @@
       "name": "Left twelfth rib",
       "sourceName": "left twelfth rib",
       "mesh": "FMA8534",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -681,10 +597,7 @@
       "name": "Left vocal ligament",
       "sourceName": "left vocal ligament",
       "mesh": "FMA55246",
-      "layers": [
-        "respiratory",
-        "ligaments"
-      ],
+      "layers": ["respiratory", "ligaments"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -699,10 +612,7 @@
       "name": "Pulmonary trunk",
       "sourceName": "pulmonary trunk",
       "mesh": "FMA8612",
-      "layers": [
-        "cardiovascular",
-        "pulmonary_circulation"
-      ],
+      "layers": ["cardiovascular", "pulmonary_circulation"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -717,9 +627,7 @@
       "name": "Right anterior basal segmental bronchial tree",
       "sourceName": "right anterior basal segmental bronchial tree",
       "mesh": "FMA68321",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -734,9 +642,7 @@
       "name": "Right anterior segmental bronchial tree",
       "sourceName": "right anterior segmental bronchial tree",
       "mesh": "FMA68212",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -751,9 +657,7 @@
       "name": "Right apical segmental bronchial tree",
       "sourceName": "right apical segmental bronchial tree",
       "mesh": "FMA68211",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -768,9 +672,7 @@
       "name": "Right clavicle",
       "sourceName": "right clavicle",
       "mesh": "FMA13322",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -785,9 +687,7 @@
       "name": "Right eighth rib",
       "sourceName": "right eighth rib",
       "mesh": "FMA8283",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -802,9 +702,7 @@
       "name": "Right eleventh rib",
       "sourceName": "right eleventh rib",
       "mesh": "FMA8531",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -819,9 +717,7 @@
       "name": "Right fifth rib",
       "sourceName": "right fifth rib",
       "mesh": "FMA8066",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -836,9 +732,7 @@
       "name": "Right first rib",
       "sourceName": "right first rib",
       "mesh": "FMA7857",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -853,9 +747,7 @@
       "name": "Right fourth rib",
       "sourceName": "right fourth rib",
       "mesh": "FMA7957",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -870,9 +762,7 @@
       "name": "Right inferior nasal concha",
       "sourceName": "right inferior nasal concha",
       "mesh": "FMA54737",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 0,
@@ -887,10 +777,7 @@
       "name": "Right inferior pulmonary vein",
       "sourceName": "right inferior pulmonary vein",
       "mesh": "FMA49911",
-      "layers": [
-        "cardiovascular",
-        "pulmonary_circulation"
-      ],
+      "layers": ["cardiovascular", "pulmonary_circulation"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -905,9 +792,7 @@
       "name": "Right lateral basal segmental bronchial tree",
       "sourceName": "right lateral basal segmental bronchial tree",
       "mesh": "FMA68220",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -922,9 +807,7 @@
       "name": "Right main bronchus proper",
       "sourceName": "right main bronchus proper",
       "mesh": "FMA68418",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -939,9 +822,7 @@
       "name": "Right medial basal segmental bronchial tree",
       "sourceName": "right medial basal segmental bronchial tree",
       "mesh": "FMA68218",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -956,9 +837,7 @@
       "name": "Right ninth rib",
       "sourceName": "right ninth rib",
       "mesh": "FMA8364",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -973,9 +852,7 @@
       "name": "Right posterior basal segmental bronchial tree",
       "sourceName": "right posterior basal segmental bronchial tree",
       "mesh": "FMA68221",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -990,9 +867,7 @@
       "name": "Right posterior segmental bronchial tree",
       "sourceName": "right posterior segmental bronchial tree",
       "mesh": "FMA68213",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -1007,10 +882,7 @@
       "name": "Right pulmonary artery",
       "sourceName": "right pulmonary artery",
       "mesh": "FMA50872",
-      "layers": [
-        "cardiovascular",
-        "pulmonary_circulation"
-      ],
+      "layers": ["cardiovascular", "pulmonary_circulation"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -1025,9 +897,7 @@
       "name": "Right second rib",
       "sourceName": "right second rib",
       "mesh": "FMA7882",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -1042,9 +912,7 @@
       "name": "Right seventh rib",
       "sourceName": "right seventh rib",
       "mesh": "FMA8229",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -1059,9 +927,7 @@
       "name": "Right sixth rib",
       "sourceName": "right sixth rib",
       "mesh": "FMA8175",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -1076,10 +942,7 @@
       "name": "Right superior pulmonary vein",
       "sourceName": "right superior pulmonary vein",
       "mesh": "FMA49914",
-      "layers": [
-        "cardiovascular",
-        "pulmonary_circulation"
-      ],
+      "layers": ["cardiovascular", "pulmonary_circulation"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -1094,9 +957,7 @@
       "name": "Right superior segmental bronchial tree",
       "sourceName": "right superior segmental bronchial tree",
       "mesh": "FMA68216",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -1111,9 +972,7 @@
       "name": "Right tenth rib",
       "sourceName": "right tenth rib",
       "mesh": "FMA8445",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -1128,9 +987,7 @@
       "name": "Right third rib",
       "sourceName": "right third rib",
       "mesh": "FMA7909",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -1145,9 +1002,7 @@
       "name": "Right twelfth rib",
       "sourceName": "right twelfth rib",
       "mesh": "FMA8533",
-      "layers": [
-        "skeletal"
-      ],
+      "layers": ["skeletal"],
       "system": "skeletal",
       "sex": "male",
       "depth": 0,
@@ -1162,10 +1017,7 @@
       "name": "Right vocal ligament",
       "sourceName": "right vocal ligament",
       "mesh": "FMA55245",
-      "layers": [
-        "respiratory",
-        "ligaments"
-      ],
+      "layers": ["respiratory", "ligaments"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -1180,10 +1032,7 @@
       "name": "Septal nasal cartilage",
       "sourceName": "septal nasal cartilage",
       "mesh": "FMA59503",
-      "layers": [
-        "respiratory",
-        "cartilage"
-      ],
+      "layers": ["respiratory", "cartilage"],
       "system": "respiratory",
       "sex": "male",
       "depth": 0,
@@ -1198,9 +1047,7 @@
       "name": "Superior lingular bronchial tree",
       "sourceName": "superior lingular bronchial tree",
       "mesh": "FMA68226",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -1215,10 +1062,7 @@
       "name": "Thyroid cartilage",
       "sourceName": "thyroid cartilage",
       "mesh": "FMA55099",
-      "layers": [
-        "respiratory",
-        "cartilage"
-      ],
+      "layers": ["respiratory", "cartilage"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -1233,9 +1077,7 @@
       "name": "Trachea",
       "sourceName": "trachea",
       "mesh": "FMA7394",
-      "layers": [
-        "respiratory"
-      ],
+      "layers": ["respiratory"],
       "system": "respiratory",
       "sex": "male",
       "depth": 4,
@@ -1250,10 +1092,7 @@
       "name": "Trunk of anterior interventricular branch of left coronary artery",
       "sourceName": "trunk of anterior interventricular branch of left coronary artery",
       "mesh": "FMA74912",
-      "layers": [
-        "cardiovascular",
-        "coronary"
-      ],
+      "layers": ["cardiovascular", "coronary"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -1268,10 +1107,7 @@
       "name": "Trunk of left coronary artery",
       "sourceName": "trunk of left coronary artery",
       "mesh": "FMA3855",
-      "layers": [
-        "cardiovascular",
-        "coronary"
-      ],
+      "layers": ["cardiovascular", "coronary"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,
@@ -1286,10 +1122,7 @@
       "name": "Trunk of right coronary artery",
       "sourceName": "trunk of right coronary artery",
       "mesh": "FMA3802",
-      "layers": [
-        "cardiovascular",
-        "coronary"
-      ],
+      "layers": ["cardiovascular", "coronary"],
       "system": "cardiovascular",
       "sex": "male",
       "depth": 3,

@@ -10,14 +10,22 @@ export function generateStaticParams() {
   return specialties.map((article) => ({ slug: article.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const article = specialties.find((item) => item.slug === slug);
   if (!article) return {};
   return { title: article.title, description: article.description };
 }
 
-export default async function SpecialtyPage({ params }: { params: Promise<Params> }) {
+export default async function SpecialtyPage({
+  params,
+}: {
+  params: Promise<Params>;
+}) {
   const { slug } = await params;
   const article = specialties.find((item) => item.slug === slug);
   if (!article) notFound();
@@ -31,7 +39,10 @@ export default async function SpecialtyPage({ params }: { params: Promise<Params
         {article.related.map((item) => {
           const related = getArticle(item);
           if (!related) return null;
-          const href = related.kicker === "Specialty" ? `/explore/specialties/${related.slug}` : `/explore/${related.slug}`;
+          const href =
+            related.kicker === "Specialty"
+              ? `/explore/specialties/${related.slug}`
+              : `/explore/${related.slug}`;
           return (
             <li key={item}>
               <Link href={href}>{related.title}</Link>

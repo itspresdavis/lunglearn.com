@@ -40,8 +40,13 @@ export function PortalButton() {
         type="button"
         className="btn-quiet"
         onClick={async () => {
-          const response = await fetch("/api/billing/portal", { method: "POST" });
-          const data = (await response.json()) as { url?: string; error?: string };
+          const response = await fetch("/api/billing/portal", {
+            method: "POST",
+          });
+          const data = (await response.json()) as {
+            url?: string;
+            error?: string;
+          };
           if (data.url) window.location.href = data.url;
           else setMessage(data.error || "The billing portal is not available.");
         }}
@@ -65,11 +70,17 @@ export function ConsentButton() {
           body: JSON.stringify({ consent: true }),
         });
         const data = (await response.json()) as { error?: string };
-        setMessage(response.ok ? "Consent recorded. A future renewal may use the standard price after verification ends." : data.error || "Consent was not saved.");
+        setMessage(
+          response.ok
+            ? "Consent recorded. A future renewal may use the standard price after verification ends."
+            : data.error || "Consent was not saved.",
+        );
       }}
     >
       <label>
-        <input type="checkbox" required /> I agree that, after student verification lapses, a renewal may be charged at $9.99 per month instead of ending.
+        <input type="checkbox" required /> I agree that, after student
+        verification lapses, a renewal may be charged at $9.99 per month instead
+        of ending.
       </label>
       <div className="toolbar">
         <button className="btn" type="submit">
@@ -90,14 +101,29 @@ export function VerificationForms() {
         onSubmit={async (event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          const response = await fetch("/api/verification", { method: "POST", body: form });
+          const response = await fetch("/api/verification", {
+            method: "POST",
+            body: form,
+          });
           const data = (await response.json()) as { error?: string };
-          setMessage(response.ok ? "The document is in the review queue. Redact anything a reviewer does not need." : data.error || "Upload failed.");
+          setMessage(
+            response.ok
+              ? "The document is in the review queue. Redact anything a reviewer does not need."
+              : data.error || "Upload failed.",
+          );
         }}
       >
         <h2>Document</h2>
-        <p>JPEG, PNG, or PDF, up to 5 MB. An ID without enrollment dates cannot be approved.</p>
-        <input name="file" type="file" accept="image/jpeg,image/png,application/pdf" required />
+        <p>
+          JPEG, PNG, or PDF, up to 5 MB. An ID without enrollment dates cannot
+          be approved.
+        </p>
+        <input
+          name="file"
+          type="file"
+          accept="image/jpeg,image/png,application/pdf"
+          required
+        />
         <div className="toolbar">
           <button className="btn" type="submit">
             Upload
@@ -120,11 +146,18 @@ export function VerificationForms() {
             }),
           });
           const data = (await response.json()) as { error?: string };
-          setMessage(response.ok ? "The attestation is waiting for a reviewer. It is not an approval." : data.error || "The attestation was not saved.");
+          setMessage(
+            response.ok
+              ? "The attestation is waiting for a reviewer. It is not an approval."
+              : data.error || "The attestation was not saved.",
+          );
         }}
       >
         <h2>Enrollment attestation</h2>
-        <p>Use this if you cannot upload a document. A reviewer still has to accept it.</p>
+        <p>
+          Use this if you cannot upload a document. A reviewer still has to
+          accept it.
+        </p>
         <label className="field">
           School
           <input name="institution" required />
@@ -157,7 +190,11 @@ export function MfaPanel() {
   return (
     <section className="card">
       <h2>Authenticator</h2>
-      <p>Reviewers need an authenticator before they can open a verification file. This is a code from an app, not a face scan and not a government ID.</p>
+      <p>
+        Reviewers need an authenticator before they can open a verification
+        file. This is a code from an app, not a face scan and not a government
+        ID.
+      </p>
       <button
         type="button"
         className="btn-quiet"
@@ -167,7 +204,10 @@ export function MfaPanel() {
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ action: "begin" }),
           });
-          const data = (await response.json()) as { otpauth?: string; error?: string };
+          const data = (await response.json()) as {
+            otpauth?: string;
+            error?: string;
+          };
           if (data.otpauth) setOtpauth(data.otpauth);
           else setMessage(data.error || "Setup did not start.");
         }}
@@ -188,12 +228,22 @@ export function MfaPanel() {
             body: JSON.stringify({ action: "confirm", code }),
           });
           const data = (await response.json()) as { error?: string };
-          setMessage(response.ok ? "Authenticator confirmed for this session." : data.error || "That code was not accepted.");
+          setMessage(
+            response.ok
+              ? "Authenticator confirmed for this session."
+              : data.error || "That code was not accepted.",
+          );
         }}
       >
         <label className="field">
           Six-digit code
-          <input value={code} onChange={(event) => setCode(event.target.value)} inputMode="numeric" pattern="[0-9]{6}" required />
+          <input
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            inputMode="numeric"
+            pattern="[0-9]{6}"
+            required
+          />
         </label>
         <button className="btn" type="submit">
           Confirm
@@ -206,7 +256,15 @@ export function MfaPanel() {
 
 export function EducatorPanel() {
   const [message, setMessage] = useState("");
-  const [rooms, setRooms] = useState<{ id: string; name: string; code?: string; enrollments: number; assignments: { title: string; href: string }[] }[]>([]);
+  const [rooms, setRooms] = useState<
+    {
+      id: string;
+      name: string;
+      code?: string;
+      enrollments: number;
+      assignments: { title: string; href: string }[];
+    }[]
+  >([]);
   async function load() {
     const response = await fetch("/api/educators");
     if (!response.ok) {
@@ -231,8 +289,15 @@ export function EducatorPanel() {
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ action: "create", name: form.get("name") }),
           });
-          const data = (await response.json()) as { error?: string; room?: { code: string } };
-          setMessage(data.room ? `Classroom code ${data.room.code}` : data.error || "The classroom was not created.");
+          const data = (await response.json()) as {
+            error?: string;
+            room?: { code: string };
+          };
+          setMessage(
+            data.room
+              ? `Classroom code ${data.room.code}`
+              : data.error || "The classroom was not created.",
+          );
           await load();
         }}
       >
@@ -254,7 +319,9 @@ export function EducatorPanel() {
             body: JSON.stringify({ action: "join", code: form.get("code") }),
           });
           const data = (await response.json()) as { error?: string };
-          setMessage(response.ok ? "Joined." : data.error || "That code did not match.");
+          setMessage(
+            response.ok ? "Joined." : data.error || "That code did not match.",
+          );
           await load();
         }}
       >
@@ -282,7 +349,11 @@ export function EducatorPanel() {
             }),
           });
           const data = (await response.json()) as { error?: string };
-          setMessage(response.ok ? "Assignment saved." : data.error || "The assignment was not saved.");
+          setMessage(
+            response.ok
+              ? "Assignment saved."
+              : data.error || "The assignment was not saved.",
+          );
           await load();
         }}
       >
@@ -296,7 +367,11 @@ export function EducatorPanel() {
         </label>
         <label className="field">
           Lung Learn path
-          <input name="href" placeholder="/academy/foundations/what-respiratory-therapy-studies" required />
+          <input
+            name="href"
+            placeholder="/academy/foundations/what-respiratory-therapy-studies"
+            required
+          />
         </label>
         <label className="field">
           Due date
@@ -310,7 +385,8 @@ export function EducatorPanel() {
         {rooms.map((room) => (
           <li key={room.id}>
             {room.name}
-            {room.code ? ` · code ${room.code}` : ""} · {room.enrollments} people · id {room.id}
+            {room.code ? ` · code ${room.code}` : ""} · {room.enrollments}{" "}
+            people · id {room.id}
             <ul>
               {room.assignments.map((assignment) => (
                 <li key={assignment.href}>
@@ -345,11 +421,18 @@ export function InquiryForm() {
             note: form.get("note"),
           }),
         });
-        setMessage(response.ok ? "The inquiry is saved. It is not a quote and it does not start a subscription." : "The inquiry was not saved.");
+        setMessage(
+          response.ok
+            ? "The inquiry is saved. It is not a quote and it does not start a subscription."
+            : "The inquiry was not saved.",
+        );
       }}
     >
       <h2>Institutional licensing</h2>
-      <p>Pricing is arranged per organization. There is no self-serve institutional checkout.</p>
+      <p>
+        Pricing is arranged per organization. There is no self-serve
+        institutional checkout.
+      </p>
       <label className="field">
         Organization
         <input name="organization" required />
@@ -377,7 +460,9 @@ export function InquiryForm() {
 export function TutorBox() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
-  const [passages, setPassages] = useState<{ title: string; href: string }[]>([]);
+  const [passages, setPassages] = useState<{ title: string; href: string }[]>(
+    [],
+  );
   return (
     <form
       className="card"
@@ -388,14 +473,23 @@ export function TutorBox() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ question }),
         });
-        const data = (await response.json()) as { answer?: string; error?: string; passages?: { title: string; href: string }[] };
+        const data = (await response.json()) as {
+          answer?: string;
+          error?: string;
+          passages?: { title: string; href: string }[];
+        };
         setAnswer(data.answer || data.error || "No response.");
         setPassages(data.passages ?? []);
       }}
     >
       <label className="field">
         Question
-        <textarea value={question} onChange={(event) => setQuestion(event.target.value)} required minLength={8} />
+        <textarea
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          required
+          minLength={8}
+        />
       </label>
       <button className="btn" type="submit">
         Ask

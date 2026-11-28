@@ -12,7 +12,14 @@ export function sameOrigin(request: Request): boolean {
 }
 
 export function safeNext(value: string | null | undefined): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || value.includes("://")) return "/learn";
+  if (
+    !value ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\") ||
+    value.includes("://")
+  )
+    return "/learn";
   return value;
 }
 

@@ -1,16 +1,17 @@
 import { cookies } from "next/headers";
 import { resolveEntitlement, type Entitlement } from "@/lib/entitlements";
-import { getStore } from "@/server/store";
+import { accountsAvailable, getStore } from "@/server/runtime-store";
 
 export const SESSION_COOKIE = "ll_session";
 
 export async function currentSession() {
+  if (!accountsAvailable()) return null;
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  const found = getStore().userForToken(token);
+  const found = await getStore().userForToken(token);
   if (!found) return null;
-  const subscription = getStore().subscriptionFor(found.user.id);
+  const subscription = await getStore().subscriptionFor(found.user.id);
   const entitlement: Entitlement = subscription
     ? resolveEntitlement({
         plan: subscription.plan,

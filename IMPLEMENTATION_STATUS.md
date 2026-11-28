@@ -1,6 +1,6 @@
 # Implementation status
 
-Checked on November 23, 2026, America/New_York. Counts below are the arrays in this commit, also rendered by `resourceCounts()`.
+Updated November 28, 2026, America/New_York. Launch work is on `codex/professional-live-launch-20261128`; public deployment is not yet verified. Counts below are the arrays in this commit, also rendered by `resourceCounts()`.
 
 ## Working in this repository
 
@@ -20,7 +20,7 @@ Checked on November 23, 2026, America/New_York. Counts below are the arrays in t
 - No diseased meshes. Disease pages do not tint the healthy model and call it pathology.
 - No 185-item examination, no specialty credential bank, and no claim of NBRC endorsement. Full-length exams on record: 0.
 - Clinical lessons, diseases, drugs, questions, simulations, and reference notes have no named reviewer. They are readable drafts and are excluded from the sitemap.
-- No Supabase project, no Vercel project, and no Stripe account were created. The file store is the running database.
+- No hosted Lung Learn database, Vercel project, or Stripe account has been confirmed. The PostgreSQL adapter is implemented and locally integration-tested; hosted configuration and verification are still required. Production refuses temporary file storage.
 - State wage tables were not imported. BLS publishes them; this build links to BLS instead of reprinting an unchecked workbook.
 - CoARC’s directory was not copied. Four programs are listed from their own websites.
 - Frame rate on an Apple M1 was not measured. The asset size and triangle count are measured. Do not treat them as a frame-rate benchmark.
@@ -30,8 +30,28 @@ Checked on November 23, 2026, America/New_York. Counts below are the arrays in t
 ## Credentials still required
 
 - `SESSION_SECRET` and `APP_ENCRYPTION_KEY` before production.
-- `ADMIN_EMAILS` for the first administrator.
+- A verified owner and authenticated database role provisioning for the first administrator. `ADMIN_EMAILS` is development-only; production signup never grants administrator access.
 - Stripe secret, webhook secret, and price ids for the $4.99 and $9.99 prices, plus tax settings the owner chooses.
 - Written permission from CoARC before any commercial reuse of the accredited-program directory.
 - Named clinical reviewers before any clinical item moves to `approved` or `published`.
 - A licensed female model and missing organ meshes, without buying a license unless the owner approves the cost.
+
+## November 28 launch work
+
+- Rebuilt the homepage and shared navigation/footer with an editorial visual system,
+  responsive layout, actual atlas imagery, keyboard menu dismissal, and dark mode.
+- Added PostgreSQL transaction-backed persistence and encrypted file storage in a
+  private schema. Eight integration tests exercise it through PostgreSQL's wire
+  protocol against local PGlite; hosted TLS and multi-instance behavior remain unverified.
+- Public registration cannot claim administrator status from an email match.
+- Added production fail-closed account states, truthful unavailable memberships,
+  search without JavaScript, accurate access labels, and draft notices on practice forms
+  and simulations. Added a social preview and homepage canonical metadata.
+- Standardized source formatting with Prettier; added its check to CI. Patched
+  PostCSS via a pinned compatible override; npm audit reports no known vulnerabilities.
+- Browser checks: desktop/mobile homepage, mobile menu and Escape, theme switch,
+  search, P/F calculator (80 / 0.8 = 100), and practice scoring. Local HTTP checks:
+  registration, login/logout, saved note, and persistence after login.
+- Release blockers: Vercel connector denied project creation; CLI authentication
+  pending. Supabase organization choice pending. Stripe and named clinical reviews
+  remain separate unfinished product requirements. Search-engine indexing is not proven.

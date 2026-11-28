@@ -3,9 +3,16 @@ import Link from "next/link";
 import { queryCatalog } from "@/lib/catalog";
 import type { SearchHit } from "@/lib/search";
 
-export const metadata: Metadata = { title: "Search", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Search",
+  robots: { index: false, follow: false },
+};
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const { q = "" } = await searchParams;
   const hits = q.trim() ? queryCatalog(q) : [];
   const groups = new Map<string, SearchHit[]>();
@@ -18,8 +25,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <section className="section wrap">
       <h1>Search the library</h1>
       <form className="finder" action="/search">
-        <input name="q" defaultValue={q} aria-label="Search" placeholder="Structure, disease, drug, lesson, or formula" />
-        <button className="btn" type="submit">Search</button>
+        <input
+          name="q"
+          defaultValue={q}
+          aria-label="Search"
+          placeholder="Structure, disease, drug, lesson, or formula"
+        />
+        <button className="btn" type="submit">
+          Search
+        </button>
       </form>
       <p className="muted">
         {q
@@ -36,8 +50,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               <li key={hit.id}>
                 <Link href={hit.href}>
                   <span className="row-title">{hit.title}</span>
-                  <span className="row-meta">{hit.access === "free" ? "Free" : "Individual library"}</span>
-                  {hit.excerpt ? <span className="row-excerpt">{hit.excerpt}</span> : null}
+                  <span className="row-meta">
+                    {hit.access === "free" ? "Free" : "Individual library"}
+                  </span>
+                  {hit.excerpt ? (
+                    <span className="row-excerpt">{hit.excerpt}</span>
+                  ) : null}
                 </Link>
               </li>
             ))}

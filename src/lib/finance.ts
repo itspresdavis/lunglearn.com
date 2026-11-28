@@ -11,13 +11,17 @@ export type Ledger = {
   expenseCents: number;
 };
 
-export function monthlyRecurringRevenueCents(subscriptions: MoneySubscription[]): number {
+export function monthlyRecurringRevenueCents(
+  subscriptions: MoneySubscription[],
+): number {
   return subscriptions
     .filter((subscription) => subscription.status === "active")
     .reduce((sum, subscription) => sum + subscription.priceCents, 0);
 }
 
-export function annualRecurringRevenueCents(subscriptions: MoneySubscription[]): number {
+export function annualRecurringRevenueCents(
+  subscriptions: MoneySubscription[],
+): number {
   return monthlyRecurringRevenueCents(subscriptions) * 12;
 }
 
@@ -28,7 +32,12 @@ export function estimatedCardProcessingFeeCents(amountCents: number): number {
 }
 
 export function operatingProfitCents(ledger: Ledger): number {
-  return ledger.collectedCents - ledger.refundedCents - ledger.processingFeesCents - ledger.expenseCents;
+  return (
+    ledger.collectedCents -
+    ledger.refundedCents -
+    ledger.processingFeesCents -
+    ledger.expenseCents
+  );
 }
 
 export const MONTHLY_PROFIT_TARGET_CENTS = 500_000;

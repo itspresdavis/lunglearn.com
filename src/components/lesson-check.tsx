@@ -28,16 +28,25 @@ export function LessonChecks({ checks }: { checks: LessonCheckItem[] }) {
                   className="btn-quiet"
                   aria-pressed={choice === option}
                   disabled={answered}
-                  onClick={() => setPicked((current) => ({ ...current, [index]: option }))}
+                  onClick={() =>
+                    setPicked((current) => ({ ...current, [index]: option }))
+                  }
                 >
                   {label}
                 </button>
               ))}
             </div>
             {answered ? (
-              <p>{matched ? "That matches this lesson." : "That does not match this lesson."} {check.explanation}</p>
+              <p>
+                {matched
+                  ? "That matches this lesson."
+                  : "That does not match this lesson."}{" "}
+                {check.explanation}
+              </p>
             ) : (
-              <p className="muted">Choose one answer. The explanation stays hidden until you do.</p>
+              <p className="muted">
+                Choose one answer. The explanation stays hidden until you do.
+              </p>
             )}
           </fieldset>
         );

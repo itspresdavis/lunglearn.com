@@ -45,7 +45,11 @@ export type EditorialRecord = {
 
 const TRANSITIONS: Record<EditorialStatus, EditorialStatus[]> = {
   draft: ["source_verification_required", "archived"],
-  source_verification_required: ["clinical_review_required", "changes_requested", "archived"],
+  source_verification_required: [
+    "clinical_review_required",
+    "changes_requested",
+    "archived",
+  ],
   clinical_review_required: ["changes_requested", "approved", "archived"],
   changes_requested: ["draft", "clinical_review_required", "archived"],
   approved: ["published", "changes_requested", "archived"],
@@ -54,7 +58,10 @@ const TRANSITIONS: Record<EditorialStatus, EditorialStatus[]> = {
   archived: ["draft"],
 };
 
-export function canTransition(from: EditorialStatus, to: EditorialStatus): boolean {
+export function canTransition(
+  from: EditorialStatus,
+  to: EditorialStatus,
+): boolean {
   return TRANSITIONS[from].includes(to);
 }
 
@@ -82,11 +89,18 @@ export function publishBlockers(item: Publishable): string[] {
   }
   if (item.editorial.contentClass === "clinical_education") {
     if (!item.editorial.reviewer) {
-      reasons.push("Clinical content cannot be published until a named reviewer approves it.");
+      reasons.push(
+        "Clinical content cannot be published until a named reviewer approves it.",
+      );
     }
   }
-  if (item.editorial.contentClass === "educational_formula" && !item.editorial.formulaVerified) {
-    reasons.push("A formula is published only after its automated checks pass.");
+  if (
+    item.editorial.contentClass === "educational_formula" &&
+    !item.editorial.formulaVerified
+  ) {
+    reasons.push(
+      "A formula is published only after its automated checks pass.",
+    );
   }
   return reasons;
 }
@@ -97,7 +111,10 @@ export function transition(
   on: string,
 ): { ok: true; editorial: EditorialRecord } | { ok: false; reasons: string[] } {
   if (!canTransition(item.editorial.status, to)) {
-    return { ok: false, reasons: [`Cannot move from ${item.editorial.status} to ${to}.`] };
+    return {
+      ok: false,
+      reasons: [`Cannot move from ${item.editorial.status} to ${to}.`],
+    };
   }
   if (to === "published") {
     const reasons = publishBlockers(item);
@@ -107,13 +124,18 @@ export function transition(
     ...item.editorial,
     status: to,
     publishedOn: to === "published" ? on : item.editorial.publishedOn,
-    reviewedOn: to === "approved" || to === "published" ? item.editorial.reviewedOn ?? on : item.editorial.reviewedOn,
+    reviewedOn:
+      to === "approved" || to === "published"
+        ? (item.editorial.reviewedOn ?? on)
+        : item.editorial.reviewedOn,
   };
   return { ok: true, editorial };
 }
 
 export function isIndexable(item: Publishable): boolean {
-  return item.editorial.status === "published" && publishBlockers(item).length === 0;
+  return (
+    item.editorial.status === "published" && publishBlockers(item).length === 0
+  );
 }
 
 export function isPubliclyReadable(status: EditorialStatus): boolean {

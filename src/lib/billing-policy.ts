@@ -24,19 +24,22 @@ export function renewalDecision(input: {
     return {
       action: "renew_student",
       priceCents: 499,
-      reason: "Current enrollment verification is on file, so the student price can renew.",
+      reason:
+        "Current enrollment verification is on file, so the student price can renew.",
     };
   }
   if (input.standardPriceConsentAt) {
     return {
       action: "renew_standard",
       priceCents: 999,
-      reason: "Verification has lapsed and the subscriber consented to the standard price.",
+      reason:
+        "Verification has lapsed and the subscriber consented to the standard price.",
     };
   }
   return {
     action: "cancel_at_period_end",
     priceCents: 499,
-    reason: "Verification has lapsed. The student price is not increased, and the standard price is not charged without consent. The subscription is set to end at the close of the paid period.",
+    reason:
+      "Verification has lapsed. The student price is not increased, and the standard price is not charged without consent. The subscription is set to end at the close of the paid period.",
   };
 }
