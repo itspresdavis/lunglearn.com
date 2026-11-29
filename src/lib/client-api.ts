@@ -14,9 +14,12 @@ export async function postJson(url: string, body: unknown) {
       challenge?: string;
       added?: number;
       skipped?: number;
+      card?: { dueOn: string };
     };
     return {
       ok: response.ok,
+      status: response.status,
+      card: data.card,
       url: data.url,
       error: data.error,
       mfaRequired: data.mfaRequired,

@@ -612,9 +612,12 @@ describe("sign-in protections", () => {
     ).toBe(true);
     const signedIn = store.completeMfaLogin({
       challenge: challenged.challenge,
-      code,
+      code: hotp(
+        decryptBytes(Buffer.from(pending, "base64")),
+        Math.floor(now / 30_000) + 1,
+      ),
       ip: "198.51.100.9",
-      now,
+      now: now + 30_000,
     });
     expect(signedIn).toHaveProperty("token");
     if (!("token" in signedIn) || !signedIn.token)

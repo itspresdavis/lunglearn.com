@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "anatomy": "python3 scripts/build_anatomy_glb.py",
     "format": "prettier --write src tests next.config.ts vitest.config.mts",

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { decryptBytes, hotp } from "@/server/crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -100,6 +101,70 @@ describe("durable production store", () => {
     expect(await getStore().users()).toHaveLength(1);
   });
 
+  it("records a retried practice attempt once and rejects changed answers", async () => {
+    const attemptId = "94e519ad-187c-4c63-9a04-80c7ed1202b7";
+    const items = [
+      {
+        questionId: "q1",
+        topic: "Mechanics",
+        missed: true,
+        questionVersion: 1,
+        selectedIndex: 0,
+      },
+    ];
+    const results = await Promise.all([
+      getStore().recordPractice(
+        userId,
+        items,
+        "2026-11-29T12:00:00.000Z",
+        attemptId,
+      ),
+      getStore().recordPractice(
+        userId,
+        items,
+        "2026-11-29T12:00:01.000Z",
+        attemptId,
+      ),
+    ]);
+    expect(results).toEqual(
+      expect.arrayContaining([
+        { ok: true, duplicate: false },
+        { ok: true, duplicate: true },
+      ]),
+    );
+    const records = await db.query<{
+      data: { userId: string; questionVersion: number; selectedIndex: number };
+    }>(
+      "SELECT data FROM lung_learn.records WHERE collection = 'practice' AND data->>'attemptId' = $1",
+      [attemptId],
+    );
+    expect(records.rows).toHaveLength(1);
+    expect(records.rows[0].data).toMatchObject({
+      userId,
+      questionVersion: 1,
+      selectedIndex: 0,
+    });
+    expect(
+      await getStore().recordPractice(
+        userId,
+        [{ ...items[0], selectedIndex: 1, missed: false }],
+        undefined,
+        attemptId,
+      ),
+    ).toMatchObject({ status: 409 });
+    expect(
+      await getStore().recordPractice(
+        "another-user",
+        items,
+        undefined,
+        attemptId,
+      ),
+    ).toEqual({ ok: true, duplicate: false });
+    expect(await getStore().latestMiss(userId)).toMatchObject({
+      at: "2026-11-29T12:00:00.000Z",
+    });
+  });
+
   it("persists shared rate limits", async () => {
     expect(await getStore().consumeRate("integration-rate", 1, 60_000)).toBe(
       true,
@@ -152,21 +217,79 @@ describe("durable production store", () => {
     );
     const card = (await getStore().flashcardsFor(userId))[0];
     expect(
-      await getStore().updateFlashcard("other-user", card.id, {
-        ease: 2,
-        repetitions: 1,
-        intervalDays: 1,
-        dueOn: "2026-11-29",
-      }),
-    ).toHaveProperty("error");
-    await getStore().updateFlashcard(userId, card.id, {
-      ease: 2,
-      repetitions: 1,
-      intervalDays: 1,
-      dueOn: "2026-11-29",
-    });
+      await getStore().reviewFlashcard(
+        "other-user",
+        card.id,
+        3,
+        "2026-11-28",
+        0,
+      ),
+    ).toMatchObject({ status: 404 });
+    const concurrent = await Promise.all([
+      getStore().reviewFlashcard(userId, card.id, 3, "2026-11-28", 0),
+      getStore().reviewFlashcard(userId, card.id, 5, "2026-11-28", 0),
+    ]);
+    expect(concurrent.filter((result) => "ok" in result)).toHaveLength(1);
+    expect(
+      concurrent.filter(
+        (result) => "status" in result && result.status === 409,
+      ),
+    ).toHaveLength(1);
     expect((await getStore().flashcardsFor(userId))[0].repetitions).toBe(1);
     expect(await getStore().notesFor(userId)).toHaveLength(6);
+  });
+
+  it("serializes MFA replay checks and revokes old sessions in SQL", async () => {
+    const credentials = {
+      email: "mfa-sql@example.test",
+      password,
+      ip: "mfa-fixture",
+    };
+    const registration = await getStore().register(credentials);
+    if (!registration.user) throw new Error("MFA fixture registration failed");
+    const uid = registration.user.id;
+    const first = await getStore().login(credentials);
+    const old = await getStore().login(credentials);
+    if (!first.token || !old.token) throw new Error("MFA fixture login failed");
+    await getStore().beginMfa(uid);
+    const row = await db.query<{ data: { mfaPendingSecret: string } }>(
+      "SELECT data FROM lung_learn.records WHERE collection = 'users' AND entity_id = $1",
+      [uid],
+    );
+    const secret = decryptBytes(
+      Buffer.from(row.rows[0].data.mfaPendingSecret, "base64"),
+    );
+    const now = Math.floor(Date.now() / 30_000) * 30_000;
+    expect(
+      await getStore().confirmMfa(
+        uid,
+        hotp(secret, now / 30_000),
+        first.token,
+        now,
+      ),
+    ).toMatchObject({ ok: true });
+    expect(await getStore().userForToken(old.token, now)).toBeNull();
+    const next = now + 30_000;
+    const a = await getStore().login({ ...credentials, now: next });
+    const b = await getStore().login({ ...credentials, now: next });
+    if (!a.challenge || !b.challenge) throw new Error("MFA challenges missing");
+    const code = hotp(secret, next / 30_000);
+    const results = await Promise.all([
+      getStore().completeMfaLogin({
+        challenge: a.challenge,
+        code,
+        ip: "network-a",
+        now: next,
+      }),
+      getStore().completeMfaLogin({
+        challenge: b.challenge,
+        code,
+        ip: "network-b",
+        now: next,
+      }),
+    ]);
+    expect(results.filter((result) => "token" in result)).toHaveLength(1);
+    expect(results.filter((result) => "error" in result)).toHaveLength(1);
   });
 
   it("makes progress and classroom membership idempotent", async () => {

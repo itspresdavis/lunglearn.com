@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
-import {
-  coursePlace,
-  getCourse,
-  getLesson,
-  lessons,
-} from "@/content/curriculum";
+import { courses, getLesson, lessons } from "@/content/curriculum";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable, getStore } from "@/server/runtime-store";
@@ -60,16 +55,17 @@ export default async function LearnPage() {
     );
   }
   const store = getStore();
-  const progress = await store.progressFor(session.user.id);
+  const [progress, cards, miss] = await Promise.all([
+    store.progressFor(session.user.id),
+    store.flashcardsFor(session.user.id),
+    store.latestMiss(session.user.id),
+  ]);
   const done = new Set(progress.map((item) => item.lessonSlug));
   const next = lessons.find(
     (lesson) => !done.has(`${lesson.course}/${lesson.slug}`),
   );
   const today = new Date().toISOString().slice(0, 10);
-  const due = (await store.flashcardsFor(session.user.id)).filter(
-    (card) => card.dueOn <= today,
-  );
-  const miss = await store.latestMiss(session.user.id);
+  const due = cards.filter((card) => card.dueOn <= today);
   const missLink = miss ? topicStudyLinks[miss.topic] : undefined;
   const missLesson = missLink
     ? getLesson(missLink.course, missLink.slug)
@@ -82,7 +78,11 @@ export default async function LearnPage() {
         : "Free";
   return (
     <section className="section wrap">
+      <p className="kicker">Your learning workspace</p>
       <h1>My learning</h1>
+      <p className="lede">
+        Pick up a lesson, revisit a concept, or review your flashcards.
+      </p>
       <p className="muted">
         {session.user.email} · {plan}
       </p>
@@ -90,7 +90,7 @@ export default async function LearnPage() {
         <li>
           {next ? (
             <Link href={`/academy/${next.course}/${next.slug}`}>
-              <span className="row-title">Continue</span>
+              <span className="row-title">Next unfinished lesson</span>
               <span className="row-meta">{next.title}</span>
             </Link>
           ) : (
@@ -117,34 +117,101 @@ export default async function LearnPage() {
         <li>
           {missLesson ? (
             <Link href={`/academy/${missLesson.course}/${missLesson.slug}`}>
-              <span className="row-title">Last miss: {miss?.topic}</span>
-              <span className="row-meta">{missLesson.title}</span>
+              <span className="row-title">Revisit {miss?.topic}</span>
+              <span className="row-meta">
+                From saved practice · {missLesson.title}
+              </span>
             </Link>
           ) : (
             <Link href="/board-prep">
-              <span className="row-title">No missed practice item yet</span>
-              <span className="row-meta">Board prep</span>
+              <span className="row-title">Explore a practice set</span>
+              <span className="row-meta">
+                No missed topic in your saved history
+              </span>
             </Link>
           )}
         </li>
       </ul>
-      <ul className="rows">
-        {lessons.map((lesson) => {
-          const key = `${lesson.course}/${lesson.slug}`;
-          const place = coursePlace(lesson);
+      <section
+        className="learning-courses"
+        aria-labelledby="learning-courses-heading"
+      >
+        <h2 id="learning-courses-heading">Your course library</h2>
+        <p className="muted">
+          Progress reflects lessons you have marked complete. It does not
+          measure clinical competence.
+        </p>
+        {courses.map((course) => {
+          const courseLessons = lessons.filter(
+            (lesson) => lesson.course === course.slug,
+          );
+          const completed = courseLessons.filter((lesson) =>
+            done.has(`${lesson.course}/${lesson.slug}`),
+          ).length;
+          const nextInCourse = courseLessons.find(
+            (lesson) => !done.has(`${lesson.course}/${lesson.slug}`),
+          );
           return (
-            <li key={key}>
-              <Link href={`/academy/${lesson.course}/${lesson.slug}`}>
-                <span className="row-title">{lesson.title}</span>
-                <span className="row-meta">
-                  {getCourse(lesson.course)?.title} · {place.index + 1} of{" "}
-                  {place.total} · {done.has(key) ? "Done" : "Not started"}
-                </span>
-              </Link>
-            </li>
+            <article className="learning-course" key={course.slug}>
+              <div className="learning-course-heading">
+                <div>
+                  <h3>
+                    <Link href={`/academy/${course.slug}`}>{course.title}</Link>
+                  </h3>
+                  <p className="muted">{course.summary}</p>
+                </div>
+                <div className="learning-course-progress">
+                  <p>
+                    {completed} of {courseLessons.length} complete
+                  </p>
+                  <progress
+                    aria-label={`${course.title}: lessons marked complete`}
+                    value={completed}
+                    max={courseLessons.length}
+                  />
+                </div>
+              </div>
+              {nextInCourse ? (
+                <p>
+                  <Link
+                    href={`/academy/${nextInCourse.course}/${nextInCourse.slug}`}
+                  >
+                    Next: {nextInCourse.title} →
+                  </Link>
+                </p>
+              ) : (
+                <p>
+                  All lessons marked complete. Open any lesson below to revisit
+                  it.
+                </p>
+              )}
+              <details>
+                <summary>View {courseLessons.length} lessons</summary>
+                <ul className="rows">
+                  {courseLessons.map((lesson, index) => {
+                    const key = `${lesson.course}/${lesson.slug}`;
+                    return (
+                      <li key={key}>
+                        <Link href={`/academy/${key}`}>
+                          <span className="row-title">
+                            {index + 1}. {lesson.title}
+                          </span>
+                          <span className="row-meta">
+                            {lesson.minutes} min ·{" "}
+                            {done.has(key)
+                              ? "Marked complete"
+                              : "Not marked complete"}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            </article>
           );
         })}
-      </ul>
+      </section>
       <p className="muted">
         <Link href="/study">Study desk</Link> ·{" "}
         <Link href="/account/billing">Billing</Link> ·{" "}

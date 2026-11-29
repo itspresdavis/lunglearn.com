@@ -45,7 +45,7 @@ export const schemas = {
       action: z.literal("card"),
       front: text(500),
       back: text(2000),
-      sourceHref: localHref.optional(),
+      sourceHref: localHref.nullable().optional(),
     }),
     z.object({
       action: z.literal("cards"),
@@ -54,14 +54,27 @@ export const schemas = {
     z.object({
       action: z.literal("review"),
       cardId: text(128),
+      expectedRevision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
       grade: z.number().int().min(0).max(5),
     }),
     z.object({
       action: z.literal("practice"),
+      attemptId: z.uuid(),
       items: z
-        .array(z.object({ questionId: text(40), missed: z.boolean() }))
+        .array(
+          z.object({
+            questionId: text(40),
+            questionVersion: z.number().int().positive(),
+            selectedIndex: z.number().int().min(0).max(20).nullable(),
+          }),
+        )
         .min(1)
-        .max(40),
+        .max(40)
+        .refine(
+          (items) =>
+            new Set(items.map((item) => item.questionId)).size === items.length,
+          "Each question may appear only once.",
+        ),
     }),
     z.object({ action: z.literal("complete"), lessonSlug: text(120) }),
   ]),

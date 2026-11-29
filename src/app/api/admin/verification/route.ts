@@ -44,6 +44,5 @@ export const POST = apiHandler(async function POST(request: Request) {
   });
   if ("error" in result)
     return NextResponse.json({ error: result.error }, { status: 400 });
-  await getStore().purgeVerificationFiles();
   return NextResponse.json({ ok: true });
 });

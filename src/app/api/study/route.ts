@@ -3,9 +3,9 @@ import { readBody } from "@/server/request-body";
 import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { lessonByKey } from "@/content/curriculum";
-import { questions } from "@/content/questions";
+import { scorePractice } from "@/server/practice-submission";
 import { sameOrigin } from "@/lib/http";
-import { reviewCard, type ReviewGrade } from "@/lib/srs";
+import type { ReviewGrade } from "@/lib/srs";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
@@ -103,36 +103,41 @@ export const POST = apiHandler(async function POST(request: Request) {
     body.grade >= 0 &&
     body.grade <= 5
   ) {
-    const card = (await store.flashcardsFor(session.user.id)).find(
-      (item) => item.id === body.cardId,
+    const result = await store.reviewFlashcard(
+      session.user.id,
+      body.cardId,
+      body.grade as ReviewGrade,
+      today,
+      body.expectedRevision,
     );
-    if (!card)
-      return NextResponse.json({ error: "Card not found." }, { status: 404 });
-    const next = reviewCard(card, body.grade as ReviewGrade, today);
-    await store.updateFlashcard(session.user.id, card.id, next);
-    return NextResponse.json({ ok: true, card: next });
+    if ("error" in result)
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status },
+      );
+    return NextResponse.json({ ok: true, card: result.card });
   }
   if (body?.action === "practice" && Array.isArray(body.items)) {
-    const items = body.items.flatMap((item) => {
-      if (!item || typeof item.questionId !== "string") return [];
-      const question = questions.find((entry) => entry.id === item.questionId);
-      if (!question) return [];
-      return [
-        {
-          questionId: question.id,
-          topic: question.topic,
-          missed: item.missed === true,
-        },
-      ];
-    });
-    if (!items.length)
+    const scored = scorePractice(body.items);
+    if ("error" in scored)
       return NextResponse.json(
-        { error: "No practice items matched the library." },
-        { status: 400 },
+        { error: scored.error },
+        { status: scored.status },
       );
-    await store.recordPractice(session.user.id, items);
-    return NextResponse.json({ ok: true });
+    const result = await store.recordPractice(
+      session.user.id,
+      scored.items,
+      undefined,
+      body.attemptId,
+    );
+    if ("error" in result)
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status },
+      );
+    return NextResponse.json(result);
   }
+
   if (body?.action === "complete" && body.lessonSlug) {
     const lessonSlug = body.lessonSlug.slice(0, 120);
     if (!lessonByKey(lessonSlug))

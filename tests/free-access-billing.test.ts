@@ -32,9 +32,21 @@ const subscription = {
   livemode: false,
   customer: "cus_test",
   status: "active",
-  metadata: { userId: "user_test", plan: "student_plus" },
+  metadata: { userId: "user_test", plan: "student_plus" } as Stripe.Metadata,
   cancel_at_period_end: false,
-  items: { data: [{ price, quantity: 1, current_period_end: 1893456000 }] },
+  // Partial provider fixtures: include the list envelope used by Stripe responses.
+  items: {
+    object: "list",
+    has_more: false,
+    url: "/v1/subscription_items?subscription=sub_test",
+    data: [
+      {
+        price,
+        quantity: 1,
+        current_period_end: 1893456000,
+      } as Stripe.SubscriptionItem,
+    ],
+  },
 } as Stripe.Subscription;
 afterEach(() => vi.unstubAllEnvs());
 

@@ -1,3 +1,4 @@
+import { reviewCard, type ReviewGrade } from "@/lib/srs";
 import { FilePersistence } from "@/server/file-persistence";
 import type {
   Database,
@@ -33,7 +34,7 @@ import {
   redactSensitive,
   sniffUpload,
   verifyPassword,
-  verifyTotp,
+  matchingTotpCounter,
   base32Encode,
 } from "@/server/crypto";
 
@@ -204,6 +205,7 @@ export class Store {
         expiresAt: new Date(now + 5 * 60 * 1000).toISOString(),
         mfaUntil: null,
         mfaPending: true,
+        authVersion: user.authVersion ?? 0,
       });
       this.audit(db, user.id, "login_mfa_challenge", `user ${user.id}`);
       this.write(db);
@@ -216,6 +218,7 @@ export class Store {
       tokenHash: hashToken(token),
       expiresAt: new Date(now + 14 * 24 * 60 * 60 * 1000).toISOString(),
       mfaUntil: null,
+      authVersion: user.authVersion ?? 0,
     });
     this.audit(db, user.id, "login", `session for ${user.id}`);
     this.write(db);
@@ -249,7 +252,8 @@ export class Store {
     );
     if (!session || session.mfaPending) return null;
     const user = db.users.find((candidate) => candidate.id === session.userId);
-    if (!user) return null;
+    if (!user || (session.authVersion ?? 0) !== (user.authVersion ?? 0))
+      return null;
     return {
       user: publicUser(user),
       mfa: session.mfaUntil !== null && Date.parse(session.mfaUntil) > now,
@@ -280,7 +284,8 @@ export class Store {
     if (
       !session?.mfaPending ||
       Date.parse(session.expiresAt) < now ||
-      !user?.mfaSecret
+      !user?.mfaSecret ||
+      (session.authVersion ?? 0) !== (user.authVersion ?? 0)
     ) {
       this.markRate(db, `login:${input.ip}`, now);
       this.write(db);
@@ -288,14 +293,23 @@ export class Store {
         error: "That sign-in challenge expired. Sign in again." as const,
       };
     }
+    if (!this.limit(db, `mfa-login:${user.id}`, 6, 5 * 60 * 1000, now)) {
+      this.write(db);
+      return {
+        error: "Too many authenticator attempts. Wait five minutes." as const,
+        status: 429 as const,
+      };
+    }
     const secret = decryptBytes(Buffer.from(user.mfaSecret, "base64"));
-    if (!verifyTotp(secret, input.code, now)) {
+    const counter = matchingTotpCounter(secret, input.code, now);
+    if (counter === null || counter <= (user.mfaLastCounter ?? -1)) {
       this.markRate(db, `login:${input.ip}`, now);
       this.audit(db, user.id, "login_failed", "rejected authenticator code");
       this.write(db);
       return { error: "That code is not valid." as const };
     }
     const token = newToken();
+    user.mfaLastCounter = counter;
     session.tokenHash = hashToken(token);
     session.mfaPending = false;
     session.mfaUntil = new Date(now + 12 * 60 * 60 * 1000).toISOString();
@@ -336,16 +350,32 @@ export class Store {
     if (!user?.mfaPendingSecret)
       return { error: "Set up an authenticator before confirming." as const };
     const secret = decryptBytes(Buffer.from(user.mfaPendingSecret, "base64"));
-    if (!verifyTotp(secret, token, now))
-      return { error: "That code is not valid." as const };
+    const counter = matchingTotpCounter(secret, token, now);
+    if (counter === null) return { error: "That code is not valid." as const };
+    const session = db.sessions.find(
+      (candidate) =>
+        candidate.tokenHash === hashToken(sessionToken) &&
+        candidate.userId === userId &&
+        !candidate.mfaPending &&
+        Date.parse(candidate.expiresAt) > now &&
+        (candidate.authVersion ?? 0) === (user.authVersion ?? 0),
+    );
+    if (
+      !session ||
+      (user.mfaEnabled &&
+        (!session.mfaUntil || Date.parse(session.mfaUntil) <= now))
+    )
+      return {
+        error: "Sign in again before changing your authenticator." as const,
+      };
     user.mfaSecret = user.mfaPendingSecret;
     user.mfaPendingSecret = null;
     user.mfaEnabled = true;
-    const session = db.sessions.find(
-      (candidate) => candidate.tokenHash === hashToken(sessionToken),
-    );
-    if (session)
-      session.mfaUntil = new Date(now + 12 * 60 * 60 * 1000).toISOString();
+    // Invalidate every older session and outstanding challenge without scanning them.
+    user.authVersion = (user.authVersion ?? 0) + 1;
+    user.mfaLastCounter = counter;
+    session.authVersion = user.authVersion;
+    session.mfaUntil = new Date(now + 12 * 60 * 60 * 1000).toISOString();
     this.audit(db, userId, "mfa_enabled", `user ${userId}`);
     this.write(db);
     return { ok: true as const };
@@ -790,19 +820,30 @@ export class Store {
     return this.read().flashcards.filter((card) => card.userId === userId);
   }
 
-  updateFlashcard(
+  reviewFlashcard(
     userId: string,
     cardId: string,
-    next: Pick<Flashcard, "ease" | "intervalDays" | "repetitions" | "dueOn">,
+    grade: ReviewGrade,
+    today: string,
+    expectedRevision: number,
   ) {
     const db = this.read();
     const card = db.flashcards.find(
       (candidate) => candidate.id === cardId && candidate.userId === userId,
     );
-    if (!card) return { error: "Card not found." as const };
-    Object.assign(card, next);
+    if (!card)
+      return { error: "Card not found." as const, status: 404 as const };
+    if ((card.revision ?? 0) !== expectedRevision)
+      return {
+        error:
+          "This card was already reviewed. Close this review and reload your study desk." as const,
+        status: 409 as const,
+      };
+    Object.assign(card, reviewCard(card, grade, today), {
+      revision: expectedRevision + 1,
+    });
     this.write(db);
-    return { ok: true as const };
+    return { ok: true as const, card };
   }
 
   completeLesson(userId: string, lessonSlug: string) {
@@ -827,10 +868,45 @@ export class Store {
 
   recordPractice(
     userId: string,
-    items: { questionId: string; topic: string; missed: boolean }[],
+    items: {
+      questionId: string;
+      topic: string;
+      missed: boolean;
+      questionVersion?: number;
+      selectedIndex?: number | null;
+    }[],
     at = new Date().toISOString(),
+    attemptId?: string,
   ) {
     const db = this.read();
+    // The owner lock in loadOperation serializes retries across app instances.
+    // Receipts share the existing bounded retention of the last 80 item marks.
+    if (attemptId) {
+      const previous = db.practice.filter(
+        (mark) => mark.userId === userId && mark.attemptId === attemptId,
+      );
+      if (previous.length) {
+        const same =
+          previous.length === items.length &&
+          previous.every((mark) =>
+            items.some(
+              (item) =>
+                item.questionId === mark.questionId &&
+                item.questionVersion === mark.questionVersion &&
+                item.selectedIndex === mark.selectedIndex &&
+                item.missed === mark.missed &&
+                item.topic === mark.topic,
+            ),
+          );
+        return same
+          ? { ok: true, duplicate: true }
+          : {
+              error:
+                "This attempt was already saved with different answers. Start a new practice set.",
+              status: 409,
+            };
+      }
+    }
     for (const item of items.slice(0, 40)) {
       const questionId = item.questionId.trim().slice(0, 40);
       const topic = item.topic.trim().slice(0, 80);
@@ -838,6 +914,13 @@ export class Store {
       db.practice.push({
         userId,
         at,
+        ...(attemptId ? { attemptId } : {}),
+        ...(item.questionVersion !== undefined
+          ? { questionVersion: item.questionVersion }
+          : {}),
+        ...(item.selectedIndex !== undefined
+          ? { selectedIndex: item.selectedIndex }
+          : {}),
         questionId,
         topic,
         missed: item.missed === true,
@@ -852,6 +935,7 @@ export class Store {
       );
     }
     this.write(db);
+    return { ok: true, duplicate: false };
   }
 
   latestMiss(userId: string) {
