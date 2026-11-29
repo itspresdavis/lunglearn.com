@@ -1273,3 +1273,39 @@
 .table-scroll {
   overflow-x: auto;
 }
+
+/* Study forms keep long learner-authored text within the reading column. */
+.study-workspace > *,
+.study-workspace .card {
+  min-width: 0;
+}
+.study-workspace input,
+.study-workspace textarea {
+  max-width: 100%;
+}
+.study-notes {
+  overflow-wrap: anywhere;
+}
+.study-notes li {
+  margin-bottom: 1.5rem;
+}
+.study-notes li > div {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.study-save-status:empty {
+  display: none;
+}
+.study-loading {
+  padding: 1.5rem 0;
+}
+
+.study-page > p {
+  max-width: 68ch;
+}
+.study-workspace {
+  align-items: start;
+}
+.study-workspace h3 {
+  margin-top: 1.5rem;
+}

@@ -17,7 +17,14 @@ await socket.start();
 const origin = "http://127.0.0.1:3102";
 const server = spawn(
   process.execPath,
-  ["node_modules/next/dist/bin/next", "start", "--port", "3102"],
+  [
+    "node_modules/next/dist/bin/next",
+    "start",
+    "--hostname",
+    "127.0.0.1",
+    "--port",
+    "3102",
+  ],
   {
     env: {
       ...process.env,
@@ -58,9 +65,14 @@ async function check(
   const nextCookie = response.headers.get("set-cookie");
   if (nextCookie) cookie = nextCookie.split(";")[0];
   results.push({ name, status: response.status, passed: true });
+  return payload;
 }
 try {
   for (let attempt = 0; attempt < 60; attempt++) {
+    if (server.exitCode !== null || server.signalCode !== null)
+      throw new Error(
+        "Local server exited before startup; build the application first.",
+      );
     try {
       if ((await fetch(origin)).ok) break;
     } catch {
@@ -85,7 +97,7 @@ try {
       action: "card",
       front: "Test prompt",
       back: "Test answer",
-      sourceHref: "/academy",
+      sourceHref: null,
     },
   });
   await check("save lesson progress", "/api/study", {
@@ -94,11 +106,58 @@ try {
       lessonSlug: "foundations/cardiopulmonary-terminology",
     },
   });
-  await check("read persisted study work", "/api/study", {
+  const saved = await check("read persisted study work", "/api/study", {
     verify: (data) =>
       data?.notes.length === 1 &&
       data.cards.length === 1 &&
       data.progress.length === 1,
+  });
+  await check("duplicate card preserves existing answer", "/api/study", {
+    body: {
+      action: "card",
+      front: "Test prompt",
+      back: "Different draft answer",
+      sourceHref: null,
+    },
+    verify: (data) => data?.added === 0 && data.skipped === 1,
+  });
+  await check("duplicate does not replace saved answer", "/api/study", {
+    verify: (data) =>
+      data?.cards.length === 1 && data.cards[0].back === "Test answer",
+  });
+  const card = saved.cards[0];
+  await check("review own flashcard", "/api/study", {
+    body: { action: "review", cardId: card.id, grade: 3, expectedRevision: 0 },
+    verify: (data) => data?.card.revision === 1,
+  });
+  await check("reject duplicate review revision", "/api/study", {
+    status: 409,
+    body: { action: "review", cardId: card.id, grade: 5, expectedRevision: 0 },
+  });
+  const ownerCookie = cookie;
+  await check("register second learner", "/api/auth/register", {
+    useCookie: false,
+    body: {
+      email: "other-http-fixture@example.test",
+      password: credentials.password,
+    },
+  });
+  await check("second learner has isolated study work", "/api/study", {
+    verify: (data) =>
+      data?.notes.length === 0 &&
+      data.cards.length === 0 &&
+      data.progress.length === 0,
+  });
+  await check("reject cross-user card mutation", "/api/study", {
+    status: 404,
+    body: { action: "review", cardId: card.id, grade: 5, expectedRevision: 1 },
+  });
+  cookie = ownerCookie;
+  await check("owner work unchanged by rejected mutation", "/api/study", {
+    verify: (data) =>
+      data?.cards[0].revision === 1 &&
+      data.cards[0].repetitions === 1 &&
+      data.notes.length === 1,
   });
   await check("reject malformed note", "/api/study", {
     status: 400,
@@ -154,12 +213,27 @@ try {
     ) + "\n",
   );
   console.log(`${results.length} account HTTP checks passed`);
+  if (process.env.LUNGLEARN_BROWSER_FIXTURE === "true") {
+    console.log(
+      "Local synthetic browser fixture ready at " +
+        origin +
+        "/sign-in. Press Ctrl-C to stop.",
+    );
+    await new Promise((resolve) => {
+      process.once("SIGINT", resolve);
+      process.once("SIGTERM", resolve);
+    });
+  }
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  server.kill("SIGTERM");
-  await new Promise((resolve) => server.once("exit", resolve));
+  await new Promise((resolve) => {
+    if (server.exitCode !== null || server.signalCode !== null)
+      return resolve();
+    server.once("exit", resolve);
+    server.kill("SIGTERM");
+  });
   await socket.stop();
   await db.close();
 }

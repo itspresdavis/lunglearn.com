@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { postJson } from "@/lib/client-api";
 import { reviewCard, type ReviewGrade } from "@/lib/srs";
 
 type Card = {
+  revision?: number;
   id: string;
   front: string;
   back: string;
@@ -39,6 +41,10 @@ function duePhrase(dueOn: string, today: string) {
 export function StudyDesk() {
   const [desk, setDesk] = useState<Desk | null>(null);
   const [error, setError] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
+  const [message, setMessage] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [front, setFront] = useState("");
@@ -48,20 +54,80 @@ export function StudyDesk() {
   const [queue, setQueue] = useState<Card[] | null>(null);
 
   async function reload() {
-    const response = await fetch("/api/study");
-    if (!response.ok) {
-      setError("Sign in to open the study desk.");
-      return;
+    try {
+      const response = await fetch("/api/study", {
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!response.ok) {
+        setNeedsSignIn(response.status === 401);
+        setError(
+          response.status === 401
+            ? "Your session ended. Sign in again to open your study desk."
+            : "Your saved work could not be loaded. Please try again.",
+        );
+        return false;
+      }
+      setDesk((await response.json()) as Desk);
+      setNeedsSignIn(false);
+      setError("");
+      return true;
+    } catch {
+      setError(
+        "Unable to connect. Your saved work has not been changed. Please try again.",
+      );
+      return false;
     }
-    setError("");
-    setDesk((await response.json()) as Desk);
+  }
+
+  async function save(
+    payload: Record<string, unknown>,
+    onSaved: () => void,
+    confirmation: string,
+  ) {
+    if (busy.current) return;
+    busy.current = true;
+    setPending(true);
+    setMessage("");
+    const result = await postJson("/api/study", payload);
+    if (result.ok && payload.action === "card" && result.added === 0) {
+      setError(
+        "A card with this front already exists. Change the front to save a separate card; your draft is still here.",
+      );
+    } else if (result.ok) {
+      onSaved();
+      setMessage(confirmation);
+      await reload();
+    } else {
+      setNeedsSignIn(result.status === 401);
+      setError(
+        result.error ||
+          "Your work was not saved. Your draft is still here; please try again.",
+      );
+    }
+    busy.current = false;
+    setPending(false);
+  }
+
+  function savePreference(key: string, value: string) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      setMessage(
+        "This preference will last for this visit only; browser storage is unavailable.",
+      );
+    }
   }
 
   useEffect(() => {
-    const storedGoal = window.localStorage.getItem("ll-goal");
-    const storedExam = window.localStorage.getItem("ll-exam");
-    if (storedGoal) setGoal(Number(storedGoal) || 10);
-    if (storedExam) setExamDate(storedExam);
+    try {
+      const storedGoal = Number(window.localStorage.getItem("ll-goal"));
+      const storedExam = window.localStorage.getItem("ll-exam");
+      if (Number.isFinite(storedGoal) && storedGoal >= 5 && storedGoal <= 240)
+        setGoal(storedGoal);
+      if (storedExam) setExamDate(storedExam);
+    } catch {
+      /* Browser preferences are optional; server work still loads. */
+    }
     void reload();
   }, []);
 
@@ -73,14 +139,49 @@ export function StudyDesk() {
     ? Math.ceil((Date.parse(examDate) - Date.now()) / 86_400_000)
     : null;
 
+  if (!desk)
+    return (
+      <section className="study-loading" aria-label="Study desk status">
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button className="btn" type="button" onClick={() => void reload()}>
+              Try again
+            </button>{" "}
+            <Link href="/sign-in?next=/study">Sign in</Link>
+          </>
+        ) : (
+          <p role="status">Loading your saved study work…</p>
+        )}
+      </section>
+    );
+
   return (
-    <div className="grid grid-2">
-      {error ? <p className="banner span-2">{error}</p> : null}
+    <div className="grid grid-2 study-workspace">
+      {error ? (
+        <p className="banner span-2" role="alert">
+          {error}
+          {needsSignIn ? (
+            <>
+              {" "}
+              <Link href="/sign-in?next=/study" target="_blank" rel="noopener">
+                Sign in in a new tab
+              </Link>
+              , then retry here. Keep this page open to preserve your draft.
+            </>
+          ) : null}
+        </p>
+      ) : null}
+      <p className="study-save-status span-2" role="status" aria-live="polite">
+        {pending ? "Saving…" : message}
+      </p>
       <section className="card">
         <h2>Today</h2>
         <p>
           {due.length} {due.length === 1 ? "card is" : "cards are"} due.{" "}
-          {desk?.progress.length ?? 0} lessons are marked complete. The {goal}
+          {desk.progress.length}{" "}
+          {desk.progress.length === 1 ? "lesson is" : "lessons are"} marked
+          complete. The {goal}
           -minute goal is a reminder stored on this browser.
         </p>
         {waiting.length ? (
@@ -99,7 +200,7 @@ export function StudyDesk() {
             value={goal}
             onChange={(event) => {
               setGoal(Number(event.target.value));
-              window.localStorage.setItem("ll-goal", event.target.value);
+              savePreference("ll-goal", event.target.value);
             }}
           />
         </label>
@@ -110,7 +211,7 @@ export function StudyDesk() {
             value={examDate}
             onChange={(event) => {
               setExamDate(event.target.value);
-              window.localStorage.setItem("ll-exam", event.target.value);
+              savePreference("ll-exam", event.target.value);
             }}
           />
         </label>
@@ -122,7 +223,7 @@ export function StudyDesk() {
             A countdown is not a study plan and it is not an NBRC schedule.
           </p>
         ) : null}
-        {due.length && !queue ? (
+        {due.length > 0 && !queue ? (
           <p className="actions">
             <button type="button" className="btn" onClick={() => setQueue(due)}>
               Review {due.length} due {due.length === 1 ? "card" : "cards"}
@@ -158,28 +259,21 @@ export function StudyDesk() {
         <form
           onSubmit={async (event) => {
             event.preventDefault();
-            const response = await fetch("/api/study", {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({
-                action: "card",
-                front,
-                back,
-                sourceHref: null,
-              }),
-            });
-            if (!response.ok) {
-              setError("The card was not saved.");
-              return;
-            }
-            setFront("");
-            setBack("");
-            await reload();
+            await save(
+              { action: "card", front, back, sourceHref: null },
+              () => {
+                setFront("");
+                setBack("");
+              },
+              "Flashcard saved.",
+            );
           }}
         >
           <label className="field">
             Front
             <input
+              disabled={pending}
+              maxLength={500}
               value={front}
               onChange={(event) => setFront(event.target.value)}
               required
@@ -188,12 +282,19 @@ export function StudyDesk() {
           <label className="field">
             Back
             <textarea
+              disabled={pending}
+              maxLength={2000}
               value={back}
               onChange={(event) => setBack(event.target.value)}
               required
             />
           </label>
-          <button className="btn" type="submit">
+          <button
+            className="btn"
+            type="submit"
+            disabled={pending}
+            aria-busy={pending}
+          >
             Add card
           </button>
         </form>
@@ -203,19 +304,21 @@ export function StudyDesk() {
         <form
           onSubmit={async (event) => {
             event.preventDefault();
-            await fetch("/api/study", {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({ action: "note", title, body }),
-            });
-            setTitle("");
-            setBody("");
-            await reload();
+            await save(
+              { action: "note", title, body },
+              () => {
+                setTitle("");
+                setBody("");
+              },
+              "Note saved.",
+            );
           }}
         >
           <label className="field">
             Note title
             <input
+              disabled={pending}
+              maxLength={160}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               required
@@ -224,25 +327,42 @@ export function StudyDesk() {
           <label className="field">
             Note
             <textarea
+              disabled={pending}
+              maxLength={8000}
               value={body}
               onChange={(event) => setBody(event.target.value)}
               required
             />
           </label>
-          <button className="btn" type="submit">
+          <button
+            className="btn"
+            type="submit"
+            disabled={pending}
+            aria-busy={pending}
+          >
             Save note
           </button>
         </form>
-        <ul>
-          {desk?.notes.map((note) => (
+        <h3>Saved notes</h3>
+        {!desk.notes.length ? (
+          <p className="muted">
+            No notes yet. Save a question or a takeaway from your next lesson.
+          </p>
+        ) : null}
+        <ul className="study-notes">
+          {desk.notes.map((note) => (
             <li key={note.id}>
               <strong>{note.title}</strong>
               <div>{note.body}</div>
             </li>
           ))}
         </ul>
+        <h3>Bookmarks</h3>
+        {!desk.bookmarks.length ? (
+          <p className="muted">Bookmark a resource to find it here.</p>
+        ) : null}
         <ul>
-          {desk?.bookmarks.map((mark) => (
+          {desk.bookmarks.map((mark) => (
             <li key={mark.id}>
               <Link href={mark.href}>{mark.title}</Link>
             </li>
@@ -266,6 +386,8 @@ function ReviewSession({
   const [revealed, setRevealed] = useState(false);
   const [log, setLog] = useState<{ grade: ReviewGrade; dueOn: string }[]>([]);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
   const card = cards[index];
 
   if (!card) {
@@ -305,31 +427,41 @@ function ReviewSession({
     );
 
   async function grade(value: ReviewGrade) {
-    const response = await fetch("/api/study", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "review", cardId: card.id, grade: value }),
+    if (busy.current) return;
+    busy.current = true;
+    setPending(true);
+    const result = await postJson("/api/study", {
+      action: "review",
+      cardId: card.id,
+      grade: value,
+      expectedRevision: card.revision ?? 0,
     });
-    const data = (await response.json().catch(() => ({}))) as {
-      error?: string;
-      card?: { dueOn: string };
-    };
-    if (!response.ok || !data.card) {
-      setError(data.error || "The review was not saved.");
-      return;
+    if (!result.ok || !result.card) {
+      setError(result.error || "The review was not saved. Please try again.");
+    } else {
+      setError("");
+      setLog((current) => [
+        ...current,
+        { grade: value, dueOn: result.card!.dueOn },
+      ]);
+      setRevealed(false);
+      setIndex((current) => current + 1);
     }
-    setError("");
-    setLog((current) => [
-      ...current,
-      { grade: value, dueOn: data.card?.dueOn || preview(value).dueOn },
-    ]);
-    setRevealed(false);
-    setIndex((current) => current + 1);
+    busy.current = false;
+    setPending(false);
   }
 
   return (
     <article className="review-card">
-      <p className="meta">
+      <button
+        className="btn-quiet"
+        type="button"
+        disabled={pending}
+        onClick={() => void onClose()}
+      >
+        Close review
+      </button>
+      <p className="meta" aria-live="polite" aria-atomic="true">
         <span>
           Card {index + 1} of {cards.length}
         </span>
@@ -341,12 +473,19 @@ function ReviewSession({
           <Link href={card.sourceHref}>Open the lesson</Link>
         </p>
       ) : null}
-      {error ? <p className="banner">{error}</p> : null}
+      {error ? (
+        <p className="banner" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <p role="status">{pending ? "Saving review…" : ""}</p>
       {revealed ? (
         <div className="toolbar">
           {([0, 3, 5] as const).map((value) => (
             <button
               key={value}
+              disabled={pending}
+              aria-busy={pending}
               type="button"
               className="btn-quiet"
               onClick={() => void grade(value)}

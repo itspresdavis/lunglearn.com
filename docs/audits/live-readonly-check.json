@@ -1,0 +1,27 @@
+{
+  "testedAt": "2026-11-29T21:37:25.918Z",
+  "method": "GET only; no production mutations",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "noindex": false
+    },
+    {
+      "path": "/sign-in",
+      "status": 200,
+      "noindex": true
+    },
+    {
+      "path": "/study",
+      "status": 200,
+      "noindex": true
+    },
+    {
+      "path": "/patients/asthma",
+      "status": 200,
+      "noindex": true
+    }
+  ],
+  "signInVisibleText": "Sign in   Accounts and saved study work are not available yet. You can still explore the public learning library.  Browse the academy  ·   Open the atlas    Create an account"
+}

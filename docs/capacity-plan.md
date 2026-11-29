@@ -1,7 +1,9 @@
 # Capacity plan: 100,000 monthly active users
 
 Status: architecture improved and locally exercised; production capacity is NOT
-certified. A dedicated free project exists, but application schema and connection are not configured. No 100k-user service,
+certified. The dedicated free project has the approved application schema and restricted
+NOLOGIN role (verified in the prior release); the Vercel application connection is not
+configured. Current connector access is unavailable. No 100k-user service,
 concurrency, availability, or latency claim should appear on the public site.
 
 ## What changed

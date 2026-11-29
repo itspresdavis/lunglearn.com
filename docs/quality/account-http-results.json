@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-11-29T05:54:17.431Z",
+  "testedAt": "2026-11-29T21:45:13.243Z",
   "environment": "Local Next production build, ephemeral PGlite via loopback transport. Hosted TLS remains unverified.",
   "results": [
     {
@@ -29,6 +29,46 @@
     },
     {
       "name": "read persisted study work",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "duplicate card preserves existing answer",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "duplicate does not replace saved answer",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "review own flashcard",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "reject duplicate review revision",
+      "status": 409,
+      "passed": true
+    },
+    {
+      "name": "register second learner",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "second learner has isolated study work",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "reject cross-user card mutation",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "name": "owner work unchanged by rejected mutation",
       "status": 200,
       "passed": true
     },

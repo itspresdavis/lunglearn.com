@@ -1,0 +1,75 @@
+# LungLearn engineering audit — 2026-11-29
+
+## Scope and evidence
+
+Source: `itspresdavis/lunglearn.com`, canonical checkout `/Users/prestondavis/Projects/00-Active/Lung Learn/02 Work/lunglearn.com`.
+Branch: `codex/account-study-quality`, based on main `f836c5dbc0dfff5f968eedaffefbe65b8b4c00bd`.
+This is a completed account-security and study-persistence slice, **not a claim that the full master assignment is complete**. No production writes, migrations, billing changes, merge, or deployment were performed in this slice. RWN was not accessed.
+
+[SOURCE_INVENTORY.tsv](SOURCE_INVENTORY.tsv) inventories relevant tracked source/configuration/test files with hashes, line counts and explicit review depth. Account, session, SQL repository, request boundaries, study, admin/retention, search and editorial implementations were inspected. Other content and specialist educational tools remain inventoried rather than fully clinically or line-by-line reviewed. Automated route coverage is not semantic content review.
+
+Resolved stack: Next 15.5.29, React 19.3.1, TypeScript 6.0.3, postgres 4.1.1, Stripe 23.2.0, Three 0.187.0, Zod 4.6.7, Vitest 5.1.1. No framework or dependency upgrade was made. The app uses custom password/session authentication and server-side PostgreSQL, not Supabase Auth.
+
+## Confirmed findings and corrections
+
+Line references in this table refer to the base commit unless marked “current.” Reproduce old source with `git show f836c5d:<path>`.
+
+| Priority | Evidence / root cause | Implemented correction | Verification |
+| --- | --- | --- | --- |
+| P1 security | `src/server/store.ts:336` MFA confirmation kept older password-only sessions valid; session lookup did not verify ownership/current validity | Add an account authentication version; confirmation requires a current owned session, advances the version, preserves only the confirming session, invalidates older sessions/challenges | Fail-first regression; in-memory and SQL-adapter tests |
+| P1 security | `src/server/store.ts:291` checked TOTP validity without recording consumption; separate challenges could reuse a code | Persist last accepted counter; serialize user/session checks; enforce account-wide attempts in addition to IP throttling | Replay across distinct challenges/networks rejected; concurrent SQL-adapter calls yield one success |
+| P1 reliability | `src/server/request-schemas.ts:48` rejected `sourceHref: null`, which the manual-card form sends | Accept nullable local source URL | Fail-first schema test, actual HTTP creation and browser card creation |
+| P1 reliability | `src/components/study-desk.tsx:206` note submit cleared fields after any response; fetch/load failures lacked recoverable state | Clear only after success, preserve failed drafts, announce status/errors, retry and new-tab sign-in recovery, tolerate disabled browser storage | HTTP/client failure tests; browser sign-out → rejected save → sign-in in new tab → successful retry with original draft |
+| P1 reliability | `src/components/study-desk.tsx:171` treated a deduplicated card response as a successful new save | Check added count, explain the duplicate and retain its unsaved answer | HTTP deduplication/answer-preservation checks and browser duplicate → corrected front → save |
+| P1 integrity | `src/app/api/study/route.ts:106` reviewed a card using a read followed by a separate update; repeated UI clicks could advance more than once | Owner-scoped transactional review, revision precondition and HTTP 409 conflict; pending UI guard | Competing SQL-adapter reviews: one accepted, one conflict, one repetition; cross-user HTTP 404; browser double-click yields one review |
+| P1 retention | `src/app/api/admin/verification/route.ts:48` invoked file purge after every review, bypassing disabled cron policy | Remove implicit purge; dedicated authenticated, explicitly enabled cron is the only API execution path | Route tests: reviewer decision never purges; missing credential/disabled policy reject; enabled valid cron invokes purge |
+| P2 UX | `src/app/study/page.tsx:24` always mounted write forms, including signed-out/unconfigured deployments | Dynamic server session/availability gate; honest loading/empty states; readable notes, constrained line width, form limits and mobile layout | Signed-out browser gate; no-database public smoke; 390px/1440px checks; note and review flow |
+| P2 quality gate | `tests/free-access-billing.test.ts:30` partial Stripe fixture assertion failed standalone TypeScript; CI lacked explicit `tsc` | Correct typed metadata/list fixture; add `npm run typecheck` after build in CI | Standalone failure reproduced, corrected check passes; production Stripe behavior unchanged |
+| P2 documentation | `docs/capacity-plan.md:4` still said schema was absent after the prior approved migration | Distinguish historical schema installation from still-missing application connection/current access | Reconciled with prior release evidence and current connector failures |
+
+TOTP replay prevention follows [RFC 6238 section 5.2](https://www.rfc-editor.org/rfc/rfc6238.html#section-5.2). This is a defensive source review, not an independent penetration-test certification.
+
+## Baseline and final verification
+
+- `npm ci`: clean installation, 0 reported vulnerabilities; optional fsevents install-script warning did not fail installation.
+- Baseline `npm test`: 89 tests / 5 files passed.
+- First reproductions: 3 regressions failed before corrections (stale session, reused code, nullable manual-card source).
+- One local browser-fixture startup was attempted before a rebuild completed; it failed to start. The smoke harness now detects early server exit and cleans up without waiting for an already-exited child. The final completed-build run passed.
+- Final `npm test`: **101 tests / 8 files passed**. Includes formula, editorial, billing policy, SQL isolation, concurrency and security tests.
+- `npm run format:check`, `npm run lint`, `npm run build`, `npm run typecheck`, `git diff --check`: passed locally.
+- `npm run test:accounts`: **23 checks passed** against a local production build and ephemeral PGlite via loopback. [Results](../quality/account-http-results.json).
+- `npm run test:public`: **230 checks passed**, including the now-dynamic study page. [Results](../quality/local-public-results.json).
+- `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities reported. This is not proof of absence of vulnerabilities.
+- Browser: actual UI card creation/review, repeated click, multiline notes, failed-save preservation and successful reauthentication/retry; mobile navigation keyboard wrap and Escape focus restoration. DOM checks: one H1, no unlabelled study inputs, no horizontal overflow at 390px/1440px. No captured console errors/warnings during the study checks. No full screen-reader or WCAG conformance audit, automated axe scan, or field Core Web Vitals measurement was performed.
+- Local screenshots: project `03 Deliverables/2026-11-29-study-quality-desktop.png`, `2026-11-29-study-quality-mobile.png`; failure evidence `2026-11-29-study-draft-preserved.png`. These are synthetic local accounts, not production screenshots.
+- Fresh production GETs: homepage, sign-in, study and asthma guide returned 200; private pages/clinical draft retained noindex. Sign-in explicitly says accounts/saved work are not available yet. [Read-only evidence](live-readonly-check.json).
+
+## Previously reported issues rechecked
+
+1. **Production accounts unavailable: unresolved.** Live notice confirmed. Correct Vercel/Supabase connector access still denied; no current hosted persistence certification.
+2. **Clinical drafts unreviewed/noindex: preserved.** Local publication eligibility tests pass; live asthma noindex confirmed. No reviewer invented or content approved.
+3. **Legacy plans: current public model already free + annual $45 Student Plus.** Existing customer/history types remain intentionally retained. No live billing changes.
+4. **Conflicting DB designs: archived relational SQL remains explicitly unused.** Corrected stale capacity status; use `db/production-store.sql` plus restricted role, not `db/archive/001_initial.sql`.
+5. **Backups/capacity: unverified.** Local 100,000-owner fixture tests indexed access, not MAU/concurrency/restore capacity.
+6. **Retention: policy/job remains disabled.** Closed the newly identified admin-route bypass; scheduling and lifecycle policy remain outstanding.
+7. **Main protection: current GitHub read verified.** Required strict `verify` check, PRs, admin enforcement, conversation resolution, no force-push/delete. Required approving review count is still 0; independent review is not enforced.
+
+## Remaining prioritized work
+
+- P0 launch blocker: securely activate and validate accounts in the isolated LungLearn infrastructure, with recovery of any earlier customer data investigated separately. Current connector access does not permit certification. Do not relax the fail-closed configuration.
+- P1: account verification/recovery, MFA recovery, export/deletion, session/rate/audit lifecycle policy, hosted restore drill and real PostgreSQL multi-session races.
+- P1: actual Stripe test checkout/portal/webhook delivery, renewal/failure/refund reconciliation and reviewed premium value before sales.
+- P1 clinical: qualified review with dated evidence; source updates; validate automatic expiry/invalidation before the first approved clinical publication. `src/components/prose.tsx:73` displays stored status, so future overdue published records need presentation aligned with eligibility.
+- P1 reliability: `src/components/practice/exam-runner.tsx:32` still fires study persistence without acknowledging failure; `src/components/account/mfa-panel.tsx:21`/`:44` still need guarded pending/network states. These are not claimed fixed by the study-desk work.
+- P2: owner-scoped pagination/quotas; `src/app/api/educators/route.ts:19` fetches assignments/enrollments separately per classroom. Batch before large classroom deployments.
+- P2: search synonyms, audience/review-status display; complete manual accessibility, dark-mode, anatomy/device and educational-tool validation; field performance and isolated staging load tests.
+
+## Local journey assessment
+
+Provisional engineering judgment, not survey results or certification. Scale: 1 blocked; 2 partial; 3 useful with known gaps; 4 verified representative behavior; 5 broad representative evidence.
+
+| Completed local journey | Correctness | Learning utility | Usability | Accessibility | Performance | Security | Maintainability | Evidence |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sign in → create note/card → review → recover session → return | 4 | 3 | 4 | 3 | 2 | 3 | 4 | 4 |
+
+The study flow has browser/HTTP/SQL evidence; education is learner-authored, mobile/keyboard coverage is limited, no real-user latency data exists, and hosted security/recovery remains unverified. Patient/professional/educator journeys were preserved and smoke-checked, not newly completed or assigned unsupported scores.

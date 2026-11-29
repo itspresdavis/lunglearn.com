@@ -9,6 +9,7 @@ const paths = [
     ...Object.keys(manifest.routes).filter((path) => !path.startsWith("/api/")),
     "/search?q=oxygen",
     "/learn",
+    "/study",
     "/sign-in",
     "/robots.txt",
     "/sitemap.xml",

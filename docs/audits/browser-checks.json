@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-29",
+  "environment": "Local Next production build; ephemeral PGlite; synthetic learner only",
+  "method": "CUA browser interactions and read-only DOM checks; no axe or full screen-reader audit",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "h1Count": 1,
+      "unlabelledInputs": 0
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "documentWidth": 1440,
+      "h1Count": 1,
+      "unlabelledInputs": 0
+    }
+  ],
+  "passed": [
+    "Signed-out study page offers sign-in instead of write forms",
+    "Manual flashcard saves and appears as due",
+    "Answer reveal and grade save",
+    "Repeated click yields one reviewed card",
+    "Multiline note saves with preserved line breaks",
+    "Cross-tab logout causes rejected save with draft preserved",
+    "New-tab sign-in then retry saves original draft",
+    "Duplicate card explains conflict without clearing draft; changing front allows save",
+    "Mobile menu focus wraps and Escape returns focus to trigger"
+  ],
+  "consoleErrorsAndWarningsCaptured": [],
+  "limitations": [
+    "No hosted account test",
+    "No full screen-reader or contrast audit",
+    "No performance/100k MAU certification",
+    "Dark-mode visual audit not completed in this slice"
+  ],
+  "screenshots": [
+    "2026-11-29-study-quality-desktop.png",
+    "2026-11-29-study-quality-mobile.png",
+    "2026-11-29-study-draft-preserved.png"
+  ]
+}

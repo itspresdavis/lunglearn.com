@@ -5,7 +5,7 @@ A successful local build is not evidence of a public deployment.
 
 ## Release checks
 
-Run `npm run format:check`, `npm run lint`, `npm test`, and `npm run build`.
+Run `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, and `npm run typecheck`.
 The integration suite uses an ephemeral PGlite database over the PostgreSQL wire
 protocol. Also verify a staged Vercel deployment with its actual database, TLS,
 and connection pool before calling persistent accounts production-ready.
