@@ -261,7 +261,7 @@ export const questions: Question[] = [
     ],
     topic: "Ventilation",
     difficulty: "intermediate",
-    access: "premium",
+    access: "free",
     references: [openstax],
     editorial,
   },
@@ -284,7 +284,7 @@ export const questions: Question[] = [
     ],
     topic: "Ventilation",
     difficulty: "intermediate",
-    access: "premium",
+    access: "free",
     references: [
       {
         title:
@@ -315,7 +315,7 @@ export const questions: Question[] = [
     ],
     topic: "Obstructive disease",
     difficulty: "intermediate",
-    access: "premium",
+    access: "free",
     references: [
       {
         title: "Global Strategy for Asthma Management and Prevention",
@@ -345,7 +345,7 @@ export const questions: Question[] = [
     ],
     topic: "Imaging concepts",
     difficulty: "advanced",
-    access: "premium",
+    access: "free",
     references: [openstax],
     editorial,
   },
@@ -363,7 +363,7 @@ export const practiceForms = [
   {
     id: "short-form-premium",
     title: "12-item practice form",
-    access: "premium" as const,
+    access: "free" as const,
     minutes: 18,
     questionIds: questions.map((question) => question.id),
     note: "Still a short original form. A full-length 185-item examination is not published, because a reviewed bank of that size does not exist here yet.",

@@ -76,7 +76,7 @@ export default async function LearnPage() {
     : undefined;
   const plan =
     session.entitlement === "individual_premium"
-      ? "Individual library"
+      ? "Student Plus"
       : session.entitlement === "institutional"
         ? "Institutional"
         : "Free";

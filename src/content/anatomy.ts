@@ -25,13 +25,13 @@ const openstax: Reference = {
 };
 
 const identityEditorial: EditorialRecord = {
-  status: "published",
+  status: "clinical_review_required",
   version: 1,
   contentClass: "anatomy_identity",
   author: "Lung Learn editorial desk",
   reviewer: null,
-  reviewedOn: "2026-11-23",
-  publishedOn: "2026-11-23",
+  reviewedOn: null,
+  publishedOn: null,
   corrections: [],
 };
 

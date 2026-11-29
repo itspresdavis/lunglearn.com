@@ -1,103 +1,92 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { courses, lessonsIn } from "@/content/curriculum";
-import { CourseCard } from "@/components/learning/course-card";
 import { Icon } from "@/components/ui/icon";
-
 export const metadata: Metadata = {
-  title: "Lung Learn — Respiratory therapy education",
+  title: "Lung Learn — Free respiratory education",
   description:
-    "A focused learning library for respiratory therapy: courses, anatomy, practice questions, and educational calculators.",
+    "Free respiratory education for patients, families, students and healthcare professionals. Find the resources that fit your needs.",
   alternates: { canonical: "/" },
 };
+const audiences = [
+  {
+    href: "/patients",
+    number: "01",
+    title: "Patients & families",
+    description:
+      "Understand lung conditions, medicines, breathing equipment, and the questions to bring to your care team.",
+    label: "Explore patient education",
+  },
+  {
+    href: "/students",
+    number: "02",
+    title: "Students",
+    description:
+      "Build your foundations with structured lessons, interactive anatomy, practice questions, and study tools.",
+    label: "Start learning",
+  },
+  {
+    href: "/professionals",
+    number: "03",
+    title: "Healthcare professionals",
+    description:
+      "Find clinical references, respiratory calculators, medication resources, and educational cases. Free access throughout.",
+    label: "Open the professional library",
+  },
+];
 export default function HomePage() {
-  const foundations = lessonsIn("foundations");
   return (
-    <div className="dashboard section wrap-wide">
-      <header className="page-heading">
-        <h1>Make your next study session count.</h1>
-        <p>
-          Build your understanding of respiratory care, one concept at a time.
+    <div className="section wrap-wide audience-home">
+      <header className="audience-hero">
+        <p className="kicker">Respiratory education, open to everyone</p>
+        <h1>
+          Understand the lungs.
+          <br />
+          Find your next step.
+        </h1>
+        <p className="lede">
+          A shared learning library for the people living with lung conditions,
+          learning respiratory care, and supporting others.
+        </p>
+        <p className="access-note">
+          Essential education is free. No subscription needed.
         </p>
       </header>
-      <section className="learning-feature" aria-labelledby="foundation-title">
-        <div>
-          <h2 id="foundation-title">Start with the foundations</h2>
-          <p>
-            A clear path through respiratory anatomy, physiology, and clinical
-            reasoning.
-          </p>
-          <Link className="btn" href="/academy">
-            Explore courses
-            <Icon name="arrow" size={17} />
-          </Link>
-        </div>
-        <ol>
-          {foundations.map((lesson, index) => (
-            <li key={lesson.slug}>
-              <Link href={`/academy/${lesson.course}/${lesson.slug}`}>
-                <span className="lesson-number">{index + 1}</span>
-                <span>{lesson.title}</span>
-                <Icon name="chevron" size={16} />
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section aria-labelledby="focus-title">
-        <div className="section-heading">
-          <h2 id="focus-title">Choose your focus</h2>
-          <Link href="/academy">
-            View course library
-            <Icon name="arrow" size={17} />
-          </Link>
-        </div>
-        <div className="course-grid">
-          {courses.map((course) => (
-            <CourseCard key={course.slug} course={course} />
-          ))}
-        </div>
-        <p className="review-caption">
-          <Icon name="info" size={14} />
-          Draft learning material · Pending clinical review
-        </p>
-      </section>
-      <section aria-labelledby="practice-title">
-        <div className="section-heading">
-          <h2 id="practice-title">Put knowledge into practice</h2>
-        </div>
-        <div className="practice-overview">
-          <div className="practice-links">
-            <Link href="/board-prep">
-              <Icon name="practice" size={27} />
-              <div>
-                <h3>Practice questions</h3>
-                <p>Test your understanding, then learn from the explanation.</p>
-              </div>
-              <Icon name="arrow" />
-            </Link>
-            <Link href="/calculators">
-              <Icon name="calculator" size={27} />
-              <div>
-                <h3>Respiratory calculators</h3>
-                <p>Work through the formulas, units, and limitations.</p>
-              </div>
-              <Icon name="arrow" />
-            </Link>
-          </div>
-          <Link className="atlas-callout" href="/atlas">
-            <Icon name="lungs" size={70} />
+      <nav className="audience-paths" aria-label="Choose your learning path">
+        {audiences.map((item) => (
+          <Link key={item.href} href={item.href}>
+            <span className="path-number">{item.number}</span>
             <div>
-              <h3>Explore the thorax</h3>
-              <p>74 named structures</p>
-              <span>
-                Open anatomy atlas
-                <Icon name="arrow" size={17} />
+              <h2>{item.title}</h2>
+              <p>{item.description}</p>
+              <span className="path-action">
+                {item.label} <Icon name="arrow" size={18} />
               </span>
             </div>
           </Link>
+        ))}
+      </nav>
+      <section className="library-shelf" aria-labelledby="browse-title">
+        <h2 id="browse-title">One library. Many ways to learn.</h2>
+        <div>
+          <Link href="/pharmacology">Medication library</Link>
+          <Link href="/atlas">Interactive anatomy</Link>
+          <Link href="/calculators">Respiratory calculators</Link>
+          <Link href="/academy">Fundamental courses</Link>
+          <Link href="/schools">Find a school</Link>
         </div>
       </section>
+      <aside className="editorial-note">
+        <Icon name="info" />
+        <div>
+          <strong>Know what you’re reading</strong>
+          <p>
+            Clinical drafts are labeled and await qualified human review.
+            Sources and review status appear with each resource. Lung Learn is
+            education, not personal medical advice.
+          </p>
+          <Link href="/editorial">Our editorial standards</Link>
+        </div>
+      </aside>
     </div>
   );
 }

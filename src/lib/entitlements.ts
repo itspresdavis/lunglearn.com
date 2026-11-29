@@ -1,31 +1,25 @@
+/** Public education is free; only optional enhanced student tools are paid. */
 export const PLANS = {
   free: {
     id: "free",
     name: "Free",
-    monthlyCents: 0,
+    annualCents: 0,
     summary:
-      "Career exploration, the school directory, public articles, the thoracic atlas, basic calculators, selected lessons, and a short set of practice questions.",
+      "Patient education, professional references, anatomy, calculators, foundational courses and basic study tools.",
   },
-  student: {
-    id: "student",
-    name: "Verified student",
-    monthlyCents: 499,
+  student_plus: {
+    id: "student_plus",
+    name: "Student Plus",
+    annualCents: 4500,
     summary:
-      "The full individual library for a student with a current enrollment review.",
-  },
-  standard: {
-    id: "standard",
-    name: "Standard",
-    monthlyCents: 999,
-    summary:
-      "The same individual library for practicing therapists, educators, and other subscribers.",
+      "Optional enhanced study tools, billed once per year. Essential education remains free.",
   },
 } as const;
 
-export type PlanId = keyof typeof PLANS | "institutional";
-
+/** Legacy identifiers are retained for stored customer records, never offered at checkout. */
+export type PlanId =
+  keyof typeof PLANS | "student" | "standard" | "institutional";
 export type AccessLevel = "free" | "premium";
-
 export type Entitlement = "free" | "individual_premium" | "institutional";
 
 export function canAccess(
@@ -33,10 +27,11 @@ export function canAccess(
   access: AccessLevel,
   educator = false,
 ): boolean {
-  if (access === "free" && !educator) return true;
-  if (educator) return entitlement === "institutional";
+  if (educator) return true;
   return (
-    entitlement === "individual_premium" || entitlement === "institutional"
+    access === "free" ||
+    entitlement === "individual_premium" ||
+    entitlement === "institutional"
   );
 }
 
@@ -49,42 +44,19 @@ export function resolveEntitlement(input: {
   now: string;
 }): Entitlement {
   const periodOpen = Boolean(
-    input.periodEndsAt && input.periodEndsAt > input.now,
+    input.periodEndsAt &&
+    Date.parse(input.periodEndsAt) > Date.parse(input.now),
   );
-  const paying =
-    input.subscriptionStatus === "active" ||
-    input.subscriptionStatus === "past_due" ||
-    periodOpen;
-  if (!paying) return "free";
+  // A future billing period does not prove payment for an incomplete or delinquent subscription.
+  if (!periodOpen || !["active", "canceled"].includes(input.subscriptionStatus))
+    return "free";
   if (input.plan === "institutional") return "institutional";
-  if (input.plan === "standard") return "individual_premium";
-  if (input.plan === "student") {
-    if (input.verificationStatus === "approved") return "individual_premium";
-    if (input.verificationStatus === "expired" && periodOpen)
-      return "individual_premium";
-  }
+  if (input.plan === "student_plus" || input.plan === "standard")
+    return "individual_premium";
+  if (
+    input.plan === "student" &&
+    ["approved", "expired"].includes(input.verificationStatus)
+  )
+    return "individual_premium";
   return "free";
-}
-
-export const FREE_CALCULATORS = new Set([
-  "predicted-body-weight",
-  "ideal-body-weight",
-  "minute-ventilation",
-  "pf-ratio",
-  "alveolar-gas",
-  "aa-gradient",
-]);
-
-export const FREE_ANATOMY_MONOGRAPHS = new Set([
-  "fma-7394",
-  "fma-7396",
-  "fma-68418",
-  "fma-13295",
-  "text-lung",
-  "text-alveolus",
-  "text-pleura",
-]);
-
-export function calculatorIsFree(slug: string): boolean {
-  return FREE_CALCULATORS.has(slug);
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { practiceForms, questions } from "@/content/questions";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title: "Respiratory therapy examination practice",
   description:
     "Original practice questions aligned with public NBRC examination descriptions. Not an NBRC product and not a score prediction.",

@@ -40,7 +40,7 @@ import { searchDocuments } from "@/lib/search";
 import { applySimulationAction, startSimulation } from "@/lib/simulation";
 import { reviewCard, startingCard } from "@/lib/srs";
 import { calculatorLessons, topicStudyLinks } from "@/lib/study-links";
-import { patchFromStripeEvent } from "@/lib/stripe-billing";
+import { subscriptionIdFromEvent } from "@/lib/stripe-billing";
 import { simulations } from "@/content/simulation-cases";
 import { shiftSituations, shiftTools } from "@/content/shift";
 import { calculators } from "@/content/tools";
@@ -438,8 +438,6 @@ describe("finance", () => {
     expect(
       scenarioMonth({
         studentSubscribers: 1,
-        standardSubscribers: 0,
-        institutionalRevenueCents: 0,
         monthlyChurn: 0,
         processingRate: 0,
         fixedExpenseCents: 0,
@@ -627,27 +625,23 @@ describe("sign-in protections", () => {
   });
 });
 
-describe("stripe mapping", () => {
-  it("reads the user from checkout metadata", async () => {
-    const patch = patchFromStripeEvent({
-      id: "evt_test",
-      object: "event",
-      type: "checkout.session.completed",
-      data: {
-        object: {
-          metadata: { userId: "user_1", plan: "student" },
-          payment_status: "paid",
-          status: "complete",
-          customer: "cus_1",
-          subscription: "sub_1",
+describe("stripe event routing", () => {
+  it("extracts a test subscription ID without granting access from checkout metadata", () => {
+    expect(
+      subscriptionIdFromEvent({
+        type: "checkout.session.completed",
+        livemode: false,
+        data: {
+          object: { subscription: "sub_test", metadata: { userId: "user_1" } },
         },
-      },
-    } as never);
-    expect(patch).toMatchObject({
-      userId: "user_1",
-      plan: "student",
-      priceCents: 499,
-      status: "active",
-    });
+      } as never),
+    ).toBe("sub_test");
+    expect(
+      subscriptionIdFromEvent({
+        type: "checkout.session.completed",
+        livemode: true,
+        data: { object: { subscription: "sub_live" } },
+      } as never),
+    ).toBeNull();
   });
 });

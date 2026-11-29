@@ -8,6 +8,7 @@ export async function postJson(url: string, body: unknown) {
     });
     const data = (await response.json().catch(() => ({}))) as {
       error?: string;
+      url?: string;
       ok?: boolean;
       mfaRequired?: boolean;
       challenge?: string;
@@ -16,6 +17,7 @@ export async function postJson(url: string, body: unknown) {
     };
     return {
       ok: response.ok,
+      url: data.url,
       error: data.error,
       mfaRequired: data.mfaRequired,
       challenge: data.challenge,

@@ -22,3 +22,14 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run test:accounts
+      - name: Public route smoke checks
+        run: |
+          npm run start -- --port 3101 > /tmp/lunglearn-public-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:3101/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:public
+      - run: npm audit --omit=dev --audit-level=high

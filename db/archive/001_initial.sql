@@ -1,3 +1,5 @@
+-- HISTORICAL REFERENCE ONLY. DO NOT APPLY.
+-- Superseded by ../production-store.sql, the sole runtime schema.
 -- Lung Learn relational schema. Not applied to any hosted database.
 -- Row-level security comments describe the policy to enable when this moves to Supabase.
 -- The running application uses the file store in src/server/store.ts until DATABASE_URL is wired.

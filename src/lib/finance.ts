@@ -1,5 +1,7 @@
 export type MoneySubscription = {
-  plan: "student" | "standard" | "institutional";
+  plan: "student_plus" | "student" | "standard" | "institutional";
+  billingInterval?: "year" | "month";
+  billingMode?: "test" | "live";
   status: "active" | "past_due" | "canceled" | "incomplete";
   priceCents: number;
 };
@@ -15,8 +17,20 @@ export function monthlyRecurringRevenueCents(
   subscriptions: MoneySubscription[],
 ): number {
   return subscriptions
-    .filter((subscription) => subscription.status === "active")
-    .reduce((sum, subscription) => sum + subscription.priceCents, 0);
+    .filter(
+      (subscription) =>
+        subscription.status === "active" && subscription.billingMode !== "test",
+    )
+    .reduce(
+      (sum, subscription) =>
+        sum +
+        subscription.priceCents /
+          (subscription.billingInterval === "year" ||
+          subscription.plan === "student_plus"
+            ? 12
+            : 1),
+      0,
+    );
 }
 
 export function annualRecurringRevenueCents(
@@ -44,8 +58,6 @@ export const MONTHLY_PROFIT_TARGET_CENTS = 500_000;
 
 export type ScenarioInput = {
   studentSubscribers: number;
-  standardSubscribers: number;
-  institutionalRevenueCents: number;
   monthlyChurn: number;
   processingRate: number;
   fixedExpenseCents: number;
@@ -57,10 +69,10 @@ export function scenarioMonth(input: ScenarioInput): {
   profitCents: number;
   label: "projection";
 } {
-  const student = input.studentSubscribers * 499;
-  const standard = input.standardSubscribers * 999;
-  const revenueCents = student + standard + input.institutionalRevenueCents;
-  const processingCents = Math.round(revenueCents * input.processingRate);
+  const revenueCents = (input.studentSubscribers * 4500) / 12;
+  const processingCents = Math.round(
+    (input.studentSubscribers * (4500 * input.processingRate + 30)) / 12,
+  );
   const retained = Math.round(revenueCents * (1 - input.monthlyChurn));
   return {
     revenueCents,

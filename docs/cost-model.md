@@ -1,0 +1,66 @@
+# Monthly operating-cost model
+
+Planning estimates checked 2026-11-29, not observed invoices or capacity certification.
+No paid resource, upgrade, or new billing agreement was activated. The new Supabase
+organization is free. Production reliability and backups still need verification.
+
+## Traffic assumptions
+
+20 sessions per MAU/month × 10 CDN requests/session = 200 requests/MAU/month.
+10% reach functions: 20 function requests/MAU/month. Assume 4 MB normal delivery
+plus two uncached 8 MB atlas downloads per MAU = 20 MB/MAU/month. Browser caching
+and the new opt-in model loader may reduce this. Bots, downloads, geography,
+search traffic, bursts, and heavy study activity may increase it.
+
+| MAU | CDN requests | Function requests | Delivery | Vercel plan + CDN assumption | Database allowance | Compute/logs/backup allowance | Planning total/month |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 200,000 | 20,000 | 20 GB | $20 | $25 | $0–30 | $45–75 |
+| 10,000 | 2 million | 200,000 | 200 GB | $40 | $25–75 | $10–60 | $75–175 |
+| 50,000 | 10 million | 1 million | 1 TB | $40 | $75–200 | $50–200 | $165–440 |
+| 100,000 | 20 million | 2 million | 2 TB | $120 | $150–400 | $100–400 | $370–920 |
+
+The Vercel column assumes one Pro deploying seat, eligibility for Flat Rate CDN,
+and the appropriate capacity tier. Database and compute columns above the base
+plan are **engineering budget allowances**, not provider quotes. They depend on
+measured SQL activity, instance sizing, CPU duration, memory duration, backup
+storage and logging. The lower tiers are not a promise of a production SLA.
+
+[Vercel Pro](https://vercel.com/docs/plans/pro-plan) is $20/month including one
+seat and $20 usage credit. Its [Flat Rate CDN](https://vercel.com/docs/pricing/flat-rate-cdn)
+includes 1M requests/1 TB; additional tiers listed are $20/month for 10M requests
+and $100/month for 50M requests, each with 50 TB capacity. Availability and the
+actual project's subscription remain unverified. CDN-heavy file distribution
+has eligibility restrictions; confirm atlas delivery fits the provider's terms.
+[Regional usage charges](https://vercel.com/docs/pricing) still apply to resources
+outside CDN tiers. No extra usage credit is subtracted from the allowance column.
+
+[Supabase pricing](https://supabase.com/pricing) lists Free at 500 MB database,
+5 GB uncached egress, and inactivity pausing. Pro starts at $25/month, including
+8 GB disk, 250 GB uncached egress and seven days of daily backups. This code uses
+custom authentication, so Supabase Auth MAU allowances are not a capacity metric
+for this app. The production planning table assumes a paid backup-capable setup;
+that upgrade is **not approved or purchased**. Free staging remains $0 for Supabase.
+
+If Flat Rate CDN is unavailable or atlas delivery is ruled ineligible, budget
+on-demand CDN at the documented example rates of $0.15/GB plus $2/million requests.
+At the modeled 100k MAU this is about $340/month before compute and the platform
+fee; the corresponding total planning range becomes roughly $610–1,160/month.
+Region-specific rates, actual compression/cache hits and plan credits can change it.
+
+## Payments and exclusions
+
+Student Plus is $45/year, or $3.75 monthly equivalent revenue, never $45 MRR.
+Using [Stripe's US published pricing](https://stripe.com/us/pricing), domestic
+card processing at 2.9% + $0.30 is approximately $1.61 per annual payment; Billing
+pay-as-you-go at 0.7% adds approximately $0.32. Roughly $1.93/year/member before
+tax products, international cards, disputes, refunds, or negotiated terms.
+Test transactions generate no actual revenue; finance excludes test records.
+
+These totals exclude clinical reviewers, engineering/support labor, domain renewal,
+legal review, email delivery, advertising services, taxes, and paid monitoring tools.
+Generative AI cost is $0 in this release because the tutor only retrieves local
+resources. No ad trackers or sponsorship systems were installed.
+
+Before 100k MAU claims, run the isolated staging workload in capacity-plan.md,
+measure database bytes/user and write rate, test backup restore, and set cost
+alerts with approved thresholds. A 100k-row local fixture is not a 100k-user load test.

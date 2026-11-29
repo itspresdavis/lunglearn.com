@@ -1,3 +1,4 @@
+import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,7 +29,8 @@ export async function generateMetadata({
   return {
     title: disease.title,
     description: disease.definition,
-    robots: { index: false, follow: true },
+    alternates: { canonical: `/diseases/${disease.slug}` },
+    robots: { index: isIndexable(disease), follow: true },
   };
 }
 
@@ -167,3 +169,6 @@ export default async function DiseasePage({
     </article>
   );
 }
+
+// Re-evaluate review deadlines at most hourly when a published page is requested.
+export const revalidate = 3600;

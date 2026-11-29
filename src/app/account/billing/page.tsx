@@ -1,79 +1,87 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ConsentButton, PortalButton } from "@/components/account/billing";
-import { renewalDecision } from "@/lib/billing-policy";
+import { PortalButton } from "@/components/account/billing";
 import { currentSession } from "@/lib/session";
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Billing",
   robots: { index: false, follow: false },
 };
-
 export default async function BillingPage() {
   const session = await currentSession();
   if (!session)
     return (
       <section className="section wrap">
+        <h1>Billing</h1>
         <p>
-          <Link href="/sign-in">Sign in</Link>
+          <Link href="/sign-in">Sign in to view your billing record</Link>
         </p>
       </section>
     );
-  const subscription = session.subscription;
-  const decision =
-    subscription &&
-    (subscription.plan === "student" || subscription.plan === "standard")
-      ? renewalDecision({
-          plan: subscription.plan,
-          verificationActive: subscription.verificationStatus === "approved",
-          standardPriceConsentAt: subscription.standardPriceConsentAt,
-        })
-      : null;
+  const sub = session.subscription;
+  const legacy = sub && sub.plan !== "student_plus";
   return (
-    <section className="section wrap">
+    <section className="section wrap reading">
       <h1>Billing</h1>
-      {subscription ? (
+      <p>
+        Checkout completion does not itself activate access. Your subscription
+        status is confirmed by a verified Stripe webhook.
+      </p>
+      {sub ? (
         <dl className="facts">
           <div>
             <dt>Plan</dt>
-            <dd>{subscription.plan}</dd>
+            <dd>
+              {legacy ? `Legacy ${sub.plan} (retained record)` : "Student Plus"}
+            </dd>
           </div>
           <div>
             <dt>Status</dt>
-            <dd>{subscription.status}</dd>
+            <dd>{sub.status}</dd>
           </div>
           <div>
-            <dt>Price on the record</dt>
-            <dd>${(subscription.priceCents / 100).toFixed(2)}</dd>
+            <dt>Recorded price</dt>
+            <dd>
+              ${(sub.priceCents / 100).toFixed(2)}
+              {sub.billingInterval
+                ? ` / ${sub.billingInterval}`
+                : " (legacy interval not verified)"}
+            </dd>
           </div>
           <div>
-            <dt>Verification</dt>
-            <dd>{subscription.verificationStatus}</dd>
+            <dt>Current period ends</dt>
+            <dd>{sub.periodEndsAt ?? "No open period"}</dd>
           </div>
           <div>
-            <dt>Period ends</dt>
-            <dd>{subscription.periodEndsAt ?? "No open period"}</dd>
-          </div>
-          <div>
-            <dt>Standard-price consent</dt>
-            <dd>{subscription.standardPriceConsentAt ?? "Not given"}</dd>
+            <dt>Renewal</dt>
+            <dd>
+              {sub.cancelAtPeriodEnd
+                ? "Scheduled to end after this period"
+                : sub.status === "active"
+                  ? legacy
+                    ? "Legacy renewal terms require billing review"
+                    : "Automatic annual renewal for Student Plus"
+                  : "No active renewal confirmed"}
+            </dd>
           </div>
         </dl>
       ) : (
         <p>No subscription record.</p>
       )}
-      {decision ? (
+      {legacy ? (
         <p>
-          If renewal were evaluated today: {decision.action}, at $
-          {(decision.priceCents / 100).toFixed(2)}. {decision.reason}
+          Existing customer data is preserved. This release does not migrate,
+          reprice, or cancel legacy subscriptions. Contact the account owner
+          before changing a legacy billing agreement.
         </p>
       ) : null}
-      <PortalButton />
-      <h2>Consent to the standard price</h2>
-      <ConsentButton />
+      {sub?.billingMode === "test" && sub.stripeCustomerId ? (
+        <PortalButton />
+      ) : (
+        <p>No test subscription is connected.</p>
+      )}
       <p>
-        <Link href="/pricing">Back to pricing</Link>
+        <Link href="/pricing">Free access and Student Plus</Link>
       </p>
     </section>
   );

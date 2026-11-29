@@ -607,6 +607,22 @@ export function AtlasViewer({
       <p className="atlas-hint">
         Drag to orbit · Scroll to zoom · Select a structure to open its record
       </p>
+      <label className="field atlas-structure-picker">
+        Select a structure by name
+        <select
+          value={selected[0] ?? ""}
+          onChange={(event) =>
+            setSelected(event.target.value ? [event.target.value] : [])
+          }
+        >
+          <option value="">Choose a structure</option>
+          {MESHES.map((mesh) => (
+            <option key={mesh.mesh} value={mesh.mesh}>
+              {mesh.name}
+            </option>
+          ))}
+        </select>
+      </label>
       {quiz && quizId ? (
         <p className="atlas-quiz">
           Identification check: select{" "}

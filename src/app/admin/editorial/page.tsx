@@ -1,103 +1,55 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { anatomyRecords } from "@/content/anatomy";
-import { allCareerArticles } from "@/content/career";
-import { lessons } from "@/content/curriculum";
-import { diseases } from "@/content/diseases";
-import { medications } from "@/content/medications";
-import { questions } from "@/content/questions";
-import { simulations } from "@/content/simulation-cases";
-import { calculators, referenceArticles } from "@/content/tools";
 import { currentSession } from "@/lib/session";
-
+import { publicationRecords } from "@/lib/publication-records";
+import { publishBlockers } from "@/lib/editorial";
 export default async function EditorialPage() {
   const session = await currentSession();
   if (!session || !["admin", "editor", "reviewer"].includes(session.user.role))
     notFound();
-  const items = [
-    ...allCareerArticles().map((item) => ({
-      title: item.title,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...anatomyRecords.map((item) => ({
-      title: item.name,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...lessons.map((item) => ({
-      title: item.title,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...diseases.map((item) => ({
-      title: item.title,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...medications.map((item) => ({
-      title: item.generic,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...questions.map((item) => ({
-      title: item.id,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...simulations.map((item) => ({
-      title: item.title,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...calculators.map((item) => ({
-      title: item.title,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-    ...referenceArticles.map((item) => ({
-      title: item.title,
-      status: item.editorial.status,
-      reviewer: item.editorial.reviewer?.name ?? "none",
-    })),
-  ];
-  const counts = items.reduce<Record<string, number>>((map, item) => {
-    map[item.status] = (map[item.status] ?? 0) + 1;
-    return map;
-  }, {});
+  const items = publicationRecords();
   return (
     <div>
-      <h1>Editorial states</h1>
+      <h1>Editorial review queue</h1>
       <p>
-        These states live in the source of this build. There is no button that
-        marks a clinical draft approved. A named reviewer has to be a real
-        person added to the record.
+        {items.length} resources. Approval requires a reviewed source change,
+        verified human credentials, dated evidence, and a future review date.
+        This queue does not confer clinical approval.
       </p>
-      <ul>
-        {Object.entries(counts).map(([status, count]) => (
-          <li key={status}>
-            {status}: {count}
-          </li>
-        ))}
-      </ul>
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>State</th>
-            <th>Reviewer</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.slice(0, 80).map((item) => (
-            <tr key={`${item.status}-${item.title}`}>
-              <td>{item.title}</td>
-              <td>{item.status}</td>
-              <td>{item.reviewer}</td>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Resource</th>
+              <th>State</th>
+              <th>Reviewer / next review</th>
+              <th>Publication requirements</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      {items.length > 80 ? <p>Showing 80 of {items.length}.</p> : null}
+          </thead>
+          <tbody>
+            {items.map(({ title, href, item }) => (
+              <tr key={href}>
+                <td>
+                  <Link href={href}>{title}</Link>
+                </td>
+                <td>{item.editorial.status.replaceAll("_", " ")}</td>
+                <td>
+                  {item.editorial.reviewer?.name ?? "Unassigned"}
+                  <br />
+                  {item.editorial.reviewDueOn ?? "Not scheduled"}
+                </td>
+                <td>
+                  <ul>
+                    {publishBlockers(item).map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

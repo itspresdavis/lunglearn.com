@@ -341,7 +341,7 @@ export const lessons: Lesson[] = [
     title: "Mechanics of a quiet breath",
     level: "intermediate",
     minutes: 30,
-    access: "premium",
+    access: "free",
     objectives: [
       "Explain inspiration as a pressure change caused by the diaphragm.",
       "Separate compliance from resistance.",
@@ -430,7 +430,7 @@ export const lessons: Lesson[] = [
     title: "Oxygen content and delivery",
     level: "intermediate",
     minutes: 30,
-    access: "premium",
+    access: "free",
     objectives: [
       "Calculate arterial oxygen content with the constants this site declares.",
       "Explain why saturation alone misses anemia and cardiac output.",
@@ -503,7 +503,7 @@ export const lessons: Lesson[] = [
     title: "A framework for arterial blood gases",
     level: "intermediate",
     minutes: 35,
-    access: "premium",
+    access: "free",
     objectives: [
       "Use pH, PaCO2, and bicarbonate in that order.",
       "Refuse a single label when the pattern is mixed or fully compensated.",
@@ -581,7 +581,7 @@ export const lessons: Lesson[] = [
     title: "A first look at invasive ventilation",
     level: "advanced",
     minutes: 35,
-    access: "premium",
+    access: "free",
     objectives: [
       "Describe what a ventilator is doing in volume- and pressure-targeted breaths.",
       "Use predicted body weight as the height-based number it is, not as a prescription you invented.",

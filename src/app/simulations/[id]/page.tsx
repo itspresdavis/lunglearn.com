@@ -1,3 +1,4 @@
+import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimulationRunner } from "@/components/practice/simulation-runner";
@@ -22,7 +23,11 @@ export async function generateMetadata({
   const { id } = await params;
   const simulation = getSimulation(id);
   if (!simulation) return {};
-  return { title: simulation.title, robots: { index: false, follow: true } };
+  return {
+    title: simulation.title,
+    alternates: { canonical: `/simulations/${simulation.id}` },
+    robots: { index: isIndexable(simulation), follow: true },
+  };
 }
 
 export default async function SimulationPage({
@@ -63,3 +68,6 @@ export default async function SimulationPage({
     </article>
   );
 }
+
+// Re-evaluate review deadlines at most hourly when a published page is requested.
+export const revalidate = 3600;

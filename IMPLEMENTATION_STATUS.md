@@ -1,78 +1,66 @@
 # Implementation status
 
-Updated November 28, 2026, America/New_York. Launch work was merged to `main` through PR #2. The public site is live at https://lunglearn.com after correcting the Vercel framework preset to Next.js. Counts below are the arrays in this commit, also rendered by `resourceCounts()`.
+Updated 2026-11-29. Source branch: `codex/free-access-student-plus`.
+The previously deployed website is live at https://lunglearn.com. This branch's
+changes are not production evidence; see the review and verification report in
+`docs/quality/free-access-release.md`.
 
-## Working in this repository
+## Implemented
 
-- Public site with the fifteen primary destinations, light and dark themes, and a shared search index.
-- Career guides, versioned BLS statistics, and four school records checked on institution sites. Tuition and outcomes are null.
-- Adult male thoracic atlas: 74 named meshes, 325,415 triangles, 8,041,132 bytes. Mesh picking is a raycast. Layers with no mesh are disabled. The female control does not show a recolored male.
-- Eight lessons, fifteen disease entries, eight medication monographs with no doses, four clinical reference notes, twenty-six calculators, twelve original questions, two short practice forms, three simulations.
-- Accounts, sessions, study notes, bookmarks, spaced-repetition cards, classrooms, assignments, and institutional inquiries.
-- Student verification upload and attestation, encrypted files, one-minute reviewer links, and a refusal to approve evidence that has no enrollment dates.
-- Stripe checkout, portal, consent, and webhook code paths. Checkout does not charge anyone until keys are present.
-- Admin screens for accounts, verification, editorial state, reports, finance, and security events.
-- Unit tests for formulas, entitlements, renewal price, editorial blocks, search, the GLB raycast, simulation flow, spaced repetition, finance labels, and verification privacy. `npm test` and `npm run build` passed in this workspace.
+- Three entrypoints: patients/families, students, and healthcare professionals.
+  Shared navigation, typography, themes, responsive reading and resource layouts.
+- Essential education is free: all current lessons, anatomy, calculators,
+  medication/disease references, basic questions/forms, cases, and educator tools.
+- Only new individual plan: optional Student Plus, exactly USD $45/year. Test-only
+  checkout, signed webhooks, current-subscription retrieval, durable deduplication,
+  delayed-event protection, and cancellation-only portal validation. Legacy data
+  is preserved; live keys are refused. Paid enhancements are not advertised as ready.
+- Thirteen patient guides with printable layouts, care-team questions and official
+  sources; twelve medication drafts total. No dosing or individualized care plans.
+- Human review evidence, verified reviewer credentials, dates and future review
+  deadlines are required for clinical/formula/anatomy publication. Formula tests
+  alone no longer confer approval. The full editorial queue drives sitemap rules.
+- Optional loading of Three.js and the 8 MB licensed thoracic model; text records
+  remain free and available without WebGL. Structure selection supports a dropdown.
+- Stronger billing boundaries, protected main branch, minimal CSP, authenticated
+  retention endpoint (disabled), document minimization and study-write limits.
+- Tutor uses local search only; learner text is not sent to a generative model.
+- PostgreSQL record storage uses indexed owner-scoped queries, scoped transactions,
+  uniqueness constraints, and a bounded connection pool. The authoritative schema
+  and optional least-privilege backend role are separated from archived SQL.
 
-## Not done
+## External infrastructure
 
-- No female anatomical model, no lung parenchyma, pleura, alveoli, carina, phrenic nerve, vagus, or lymph mesh. Text records say so.
-- No diseased meshes. Disease pages do not tint the healthy model and call it pathology.
-- No 185-item examination, no specialty credential bank, and no claim of NBRC endorsement. Full-length exams on record: 0.
-- Clinical lessons, diseases, drugs, questions, simulations, and reference notes have no named reviewer. They are readable drafts and are excluded from the sitemap.
-- Vercel project `lunglearn.com` is confirmed through its GitHub integration. No hosted Lung Learn database or Stripe configuration has been confirmed. The PostgreSQL adapter is implemented and locally integration-tested; hosted configuration and verification are still required. Production refuses temporary file storage.
-- State wage tables were not imported. BLS publishes them; this build links to BLS instead of reprinting an unchecked workbook.
-- CoARC’s directory was not copied. Four programs are listed from their own websites.
-- Frame rate on an Apple M1 was not measured. The asset size and triangle count are measured. Do not treat them as a frame-rate benchmark.
-- Continuing-education credit is not claimed.
-- A generative tutor runs only if `AI_TUTOR_URL` and `AI_TUTOR_KEY` are set. Otherwise the tutor returns search hits.
+Free Supabase organization LungLearn: `xlmawzpqlwmorrmznvap`.
+New project LungLearn: `ajbwbvbvuskouiftvhzc`, Nano, us-east-2, Healthy in Chrome.
+The owner completed password/project creation and approved both SQL files.
+The application schema and restricted NOLOGIN backend role are now applied.
+Read-only hosted checks confirmed four RLS tables, schema version 2, zero records,
+runtime CRUD, and denial of schema DDL/migration-table access. No backup or
+restore is certified. The empty-project advisor check preceded these migrations.
+Supabase connector cannot access this organization/project; no RWN data was accessed.
 
-## Credentials still required
+Vercel target: anlos / lunglearn.com, `prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH`.
+Its connector cannot access the known project. Production database wiring, secrets,
+TLS/pooling behavior, account persistence, backup restoration and hosted load are
+not independently verified. Production accounts fail closed when not configured.
 
-- `SESSION_SECRET` and `APP_ENCRYPTION_KEY` before production.
-- A verified owner and authenticated database role provisioning for the first administrator. `ADMIN_EMAILS` is development-only; production signup never grants administrator access.
-- Stripe secret, webhook secret, and price ids for the $4.99 and $9.99 prices, plus tax settings the owner chooses.
-- Written permission from CoARC before any commercial reuse of the accredited-program directory.
-- Named clinical reviewers before any clinical item moves to `approved` or `published`.
-- A licensed female model and missing organ meshes, without buying a license unless the owner approves the cost.
+## Still required
 
-## November 28 launch work
+- Secure dedicated database login and protected database/session/encryption
+  secrets; actual hosted account and recovery testing.
+- Actual Stripe test account/product/portal/webhook setup and end-to-end renewals,
+  failed payments and reconciliation. No live billing was changed or enabled.
+- Real clinical reviewers and source-by-source review before clinical publication.
+  Existing and new clinical resources remain drafts with noindex. No accreditation,
+  examination endorsement, full-length reviewed exam, or clinical certification.
+- Student Plus advanced exams, personalized plans and detailed performance analytics.
+  Basic study notes, cards, practice feedback and classrooms remain available free.
+- Self-service account deletion/export, lifecycle cleanup beyond verification files,
+  large learner-collection pagination/quotas, and production monitoring/restore drills.
+- Missing/female/diseased anatomical assets remain unavailable, with truthful labels.
+  No fabricated diseased geometry, frame-rate benchmark, or 100k-MAU readiness claim.
+- Advertising, sponsorship and jobs are policy/planning work, not installed systems.
 
-- Rebuilt the homepage and shared navigation/footer with an editorial visual system,
-  responsive layout, actual atlas imagery, keyboard menu dismissal, and dark mode.
-- Added PostgreSQL transaction-backed persistence and encrypted file storage in a
-  private schema. Eight integration tests exercise it through PostgreSQL's wire
-  protocol against local PGlite; hosted TLS and multi-instance behavior remain unverified.
-- Public registration cannot claim administrator status from an email match.
-- Added production fail-closed account states, truthful unavailable memberships,
-  search without JavaScript, accurate access labels, and draft notices on practice forms
-  and simulations. Added a social preview and homepage canonical metadata.
-- Standardized source formatting with Prettier; added its check to CI. Patched
-  PostCSS via a pinned compatible override; npm audit reports no known vulnerabilities.
-- Browser checks: desktop/mobile homepage, mobile menu and Escape, theme switch,
-  search, P/F calculator (80 / 0.8 = 100), and practice scoring. Local HTTP checks:
-  registration, login/logout, saved note, and persistence after login.
-- Public launch verified: lunglearn.com, www.lunglearn.com, and the Vercel alias
-  return HTTP 200 without authentication. Fourteen hosted URLs/assets passed;
-  browser search returned 19 oxygen results. The previous Other framework preset
-  published only anatomy assets. Corrected the dashboard and added vercel.json.
-- Remaining product requirements: dedicated production database and secrets,
-  Stripe configuration, and named clinical reviews. Search-engine indexing is
-  asynchronous and has not been verified.
-
-## Platform quality overhaul
-
-- Replaced the rejected landing-page treatment with a consistent learning workspace,
-  responsive navigation, course filtering, structured lesson reader, deliberate
-  answer checking/retry, searchable calculators, and useful guest learning entry.
-- Split mixed-purpose client files into feature components and separated database
-  types, domain rules, development persistence, and the production record repository.
-- Replaced global snapshot locking with owner/lookup indexes and scoped transactions;
-  tested lookup isolation with 100,000 synthetic learner records.
-- Added bounded request parsing, Zod action contracts, safe internal paths, strict
-  consent, date validation, sanitized error IDs, private cache controls, asynchronous
-  password hashing, and MFA token rotation/rate limits.
-- Free lessons/calculators/practice/anatomy records avoid session lookups and are
-  statically generated. Public search reuses its index and has cache headers.
-- See docs/quality for reproducible HTTP results and docs/capacity-plan.md for explicit
-  production requirements. No claim of 100k MAU readiness has been established.
+See `DEPLOYMENT.md`, `docs/operations.md`, `docs/capacity-plan.md` and
+`docs/cost-model.md` for operational gates, estimated costs and rollback.

@@ -39,6 +39,11 @@ export const POST = apiHandler(async function POST(request: Request) {
   if (parsed.response) return parsed.response;
   const body = parsed.data;
   const store = getStore();
+  if (!(await store.consumeRate(`study:${session.user.id}`, 120, 60_000)))
+    return NextResponse.json(
+      { error: "Study save limit reached. Please wait a minute." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
   const today = new Date().toISOString().slice(0, 10);
   if (body?.action === "note" && body.title && body.body) {
     await store.addNote(

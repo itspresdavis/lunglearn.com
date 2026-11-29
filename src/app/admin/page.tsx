@@ -22,7 +22,7 @@ export default async function AdminHome() {
           Stripe webhook secret:{" "}
           {process.env.STRIPE_WEBHOOK_SECRET ? "set" : "not set"}
         </li>
-        <li>Tutor endpoint: {process.env.AI_TUTOR_URL ? "set" : "not set"}</li>
+        <li>Tutor: local resource retrieval only</li>
         <li>
           Encryption key: {process.env.APP_ENCRYPTION_KEY ? "set" : "not set"}
         </li>

@@ -1,4 +1,5 @@
 import path from "node:path";
+import { productionAccountsConfigured } from "@/lib/account-configuration";
 import postgres from "postgres";
 import { Store } from "@/server/store";
 import { loadOperation } from "@/server/record-store";
@@ -80,7 +81,7 @@ export function getStore(): AsyncStore {
 
 export function accountsAvailable() {
   return (
-    Boolean(process.env.DATABASE_URL) ||
+    productionAccountsConfigured() ||
     (!process.env.VERCEL && process.env.NODE_ENV !== "production")
   );
 }
@@ -105,30 +106,41 @@ export async function getFinanceSummary(): Promise<
       store.subscriptions(),
       store.expenses(),
     ]);
-    const active = subscriptions.filter((item) => item.status === "active");
+    const active = subscriptions.filter(
+      (item) => item.status === "active" && item.billingMode !== "test",
+    );
+    const months = (item: (typeof active)[number]) =>
+      item.billingInterval === "year" || item.plan === "student_plus" ? 12 : 1;
     return {
-      recurringCents: active.reduce((sum, item) => sum + item.priceCents, 0),
+      recurringCents: active.reduce(
+        (sum, item) => sum + item.priceCents / months(item),
+        0,
+      ),
       actualExpenseCents: expenses
         .filter((item) => item.actual)
         .reduce((sum, item) => sum + item.cents, 0),
       estimatedFeeCents: active.reduce(
         (sum, item) =>
           sum +
-          (item.priceCents > 0 ? Math.round(item.priceCents * 0.029) + 30 : 0),
+          (item.priceCents > 0
+            ? (Math.round(item.priceCents * 0.029) + 30) / months(item)
+            : 0),
         0,
       ),
-      activeStudents: active.filter((item) => item.plan === "student").length,
+      activeStudents: active.filter((item) =>
+        ["student", "student_plus"].includes(item.plan),
+      ).length,
       activeStandard: active.filter((item) => item.plan === "standard").length,
     };
   }
   const sql = databaseConnection();
   const [row] = await sql`
     SELECT
-      COALESCE(sum((data->>'priceCents')::bigint) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active'),0) AS recurring,
+      COALESCE(sum((data->>'priceCents')::numeric / CASE WHEN data->>'billingInterval' = 'year' OR data->>'plan' = 'student_plus' THEN 12 ELSE 1 END) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test'),0) AS recurring,
       COALESCE(sum((data->>'cents')::bigint) FILTER (WHERE collection = 'expenses' AND data->>'actual' = 'true'),0) AS expenses,
-      COALESCE(sum(CASE WHEN (data->>'priceCents')::bigint > 0 THEN round((data->>'priceCents')::numeric * 0.029) + 30 ELSE 0 END) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active'),0) AS fees,
-      count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND data->>'plan' = 'student') AS students,
-      count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND data->>'plan' = 'standard') AS standard
+      COALESCE(sum(CASE WHEN (data->>'priceCents')::bigint > 0 THEN (round((data->>'priceCents')::numeric * 0.029) + 30) / CASE WHEN data->>'billingInterval' = 'year' OR data->>'plan' = 'student_plus' THEN 12 ELSE 1 END ELSE 0 END) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test'),0) AS fees,
+      count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test' AND data->>'plan' IN ('student','student_plus')) AS students,
+      count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test' AND data->>'plan' = 'standard') AS standard
     FROM lung_learn.records WHERE collection IN ('subscriptions','expenses')
   `;
   return {

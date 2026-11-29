@@ -238,7 +238,7 @@ export async function loadOperation(
           RecordRow[]
         >`SELECT id, collection, data FROM lung_learn.records
         WHERE collection = 'verifications' AND data->>'ciphertextRemoved' = 'false'
-        AND data->>'deleteAfter' <= ${new Date(Number(args[0] ?? Date.now())).toISOString()}
+        AND COALESCE((data->>'deleteAfter')::timestamptz, (data->>'createdAt')::timestamptz + interval '30 days') <= ${new Date(Number(args[0] ?? Date.now())).toISOString()}::timestamptz
         ORDER BY data->>'deleteAfter' LIMIT 100 FOR UPDATE SKIP LOCKED`,
       );
       break;

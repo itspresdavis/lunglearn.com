@@ -17,15 +17,12 @@ export default function TermsPage() {
         for a designated reviewer to see.
       </p>
       <p>
-        Paid plans renew monthly until cancelled in the billing portal. The
-        verified-student price stays at $4.99 while verification is current. It
-        does not become $9.99 unless you record consent. Without that consent, a
-        lapsed verification ends the subscription at the close of the paid
-        period.
-      </p>
-      <p>
-        Institutional use is by written agreement. A classroom inside a personal
-        account is not that agreement.
+        Essential patient, student, and professional education is free. The only
+        optional individual membership offered is Student Plus at $45 per year.
+        Student Plus is currently available for testing only and is not on sale.
+        Annual renewal and cancellation will be disclosed before paid checkout
+        is enabled. Existing customer agreements and billing records are not
+        automatically converted to a new plan.
       </p>
       <p>
         Anatomical meshes from BodyParts3D remain under CC BY 4.0. Screenshot

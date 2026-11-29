@@ -32,17 +32,19 @@ export default async function FinancePage() {
     <div>
       <h1>Finance</h1>
       <p>
-        Monthly recurring revenue from active subscriptions: $
-        {(mrr / 100).toFixed(2)}. Annualized, that is $
+        Monthly equivalent recurring revenue from active non-test subscriptions:
+        ${(mrr / 100).toFixed(2)}. Annualized, that is $
         {((mrr * 12) / 100).toFixed(2)}. Recurring revenue is not cash collected
         and it is not profit.
       </p>
       <p>
-        Active verified-student subscriptions: {activeStudents}. Active standard
-        subscriptions: {activeStandard}. Institutional revenue recorded: $0.
+        Active Student Plus and legacy student subscriptions: {activeStudents}.
+        Legacy standard subscriptions: {activeStandard}. Institutional revenue
+        recorded: $0.
       </p>
       <p>
-        Card-processing estimate at 2.9% plus $0.30, labeled as a projection: $
+        Monthly equivalent card-processing estimate at 2.9% plus $0.30 per
+        charge (excludes Stripe Billing and other fees): $
         {(feeProjection / 100).toFixed(2)}.
       </p>
       <p>

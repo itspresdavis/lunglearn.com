@@ -12,10 +12,10 @@ and connection pool before calling persistent accounts production-ready.
 
 ## Production database
 
-Use a dedicated Lung Learn PostgreSQL database, never the RWN database. Apply
+Use a dedicated Lung Learn PostgreSQL database, never the RWN database. After explicit approval for the named target database, apply
 `db/production-store.sql` to initialize the private `lung_learn` schema. Set the
 server-only `DATABASE_URL` to a pooled connection with access to that schema.
-The earlier `db/migrations/001_initial.sql` is an unused relational design;
+The earlier `db/archive/001_initial.sql` is an unused relational design;
 it is not the schema used by this adapter.
 
 All application operations are awaited. The private record repository uses indexed,
@@ -44,7 +44,7 @@ only outside Vercel for isolated local fixtures; remote SQL always requires TLS.
   through an authenticated database administration workflow.
 - Stripe keys and price IDs: leave unset until billing is explicitly configured.
   Access pages state that memberships are unavailable and offer the free library.
-- Tutor configuration: the optional tutor uses the keys documented in `.env.example`.
+- Tutor: local resource retrieval only; no external AI endpoint is called.
 
 Without a production database, account forms explain that saving is unavailable,
 and write APIs return 503. This is a fail-closed deployment state, not a complete
@@ -75,3 +75,26 @@ required before publication; deployment must not silently mark drafts reviewed.
 The anatomy model license and provenance are recorded under `public/anatomy` and
 `docs/design`. Platform design concepts and comparison notes are in
 `docs/design/platform-v2`.
+
+## Student Plus test billing
+
+Do not change live products, subscriptions, customer records, or billing keys.
+Set STRIPE_BILLING_MODE=test, a sk_test_ key, a test webhook secret, and
+STRIPE_PRICE_STUDENT_PLUS_ANNUAL for exactly USD 4500 / year / interval_count=1.
+Live keys, monthly prices, other currencies, multi-item subscriptions, and missing
+user bindings fail closed. The return origin comes from NEXT_PUBLIC_SITE_URL.
+The test portal configuration must be active, test mode, disable subscription updates,
+and allow cancellation at period end. Set STRIPE_TEST_PORTAL_CONFIGURATION.
+Subscribe the signed webhook to subscription created/updated/deleted, checkout
+completed/async_payment_succeeded, and invoice paid/payment_failed/action_required.
+Before sale, verify actual Stripe test delivery, duplicates, delayed events, renewal,
+failed payment, end-of-term cancellation, immediate cancellation, and customer isolation.
+Browser success redirects never grant access. Legacy subscriptions are preserved.
+No live billing launch is authorized by this implementation.
+
+## Retention and recovery
+
+Follow docs/operations.md. RETENTION_ENABLED defaults false. No production scheduler
+or data purge was enabled by this change. Backups and a restore drill on the actual
+LungLearn project must be verified before enabling accounts. An empty new project
+is not evidence that existing user data was migrated or recovered.

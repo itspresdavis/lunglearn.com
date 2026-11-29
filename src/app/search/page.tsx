@@ -53,7 +53,7 @@ export default async function SearchPage({
                 <Link href={hit.href}>
                   <span className="row-title">{hit.title}</span>
                   <span className="row-meta">
-                    {hit.access === "free" ? "Free" : "Individual library"}
+                    {hit.access === "free" ? "Free" : "Student Plus"}
                   </span>
                   {hit.excerpt ? (
                     <span className="row-excerpt">{hit.excerpt}</span>

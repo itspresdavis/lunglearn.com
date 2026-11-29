@@ -4,7 +4,6 @@ import { EditorialNote } from "@/components/prose";
 import { shiftSituations, shiftTools } from "@/content/shift";
 import { simulations } from "@/content/simulation-cases";
 import { calculators } from "@/content/tools";
-import { calculatorIsFree } from "@/lib/entitlements";
 import type { EditorialRecord } from "@/lib/editorial";
 
 const editorial: EditorialRecord = {
@@ -49,9 +48,7 @@ export default function ShiftPage() {
                   {calculator?.title ?? tool.slug}
                 </span>
                 <span className="row-excerpt">{tool.why}</span>
-                <span className="row-meta">
-                  {calculatorIsFree(tool.slug) ? "Free" : "Individual library"}
-                </span>
+                <span className="row-meta">Free</span>
               </Link>
             </li>
           );

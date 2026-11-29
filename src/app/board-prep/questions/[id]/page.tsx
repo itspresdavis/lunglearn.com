@@ -1,3 +1,4 @@
+import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { QuestionPractice } from "@/components/practice/exam-runner";
@@ -22,7 +23,11 @@ export async function generateMetadata({
   const { id } = await params;
   const question = getQuestion(id);
   if (!question) return {};
-  return { title: question.topic, robots: { index: false, follow: true } };
+  return {
+    title: question.topic,
+    alternates: { canonical: `/board-prep/questions/${question.id}` },
+    robots: { index: isIndexable(question), follow: true },
+  };
 }
 
 export default async function QuestionPage({
@@ -51,3 +56,6 @@ export default async function QuestionPage({
     </article>
   );
 }
+
+// Re-evaluate review deadlines at most hourly when a published page is requested.
+export const revalidate = 3600;

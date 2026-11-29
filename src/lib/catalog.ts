@@ -1,3 +1,5 @@
+import { patientGuides } from "@/content/patient-guides";
+import { publicationRecords } from "@/lib/publication-records";
 import { anatomyRecords } from "@/content/anatomy";
 import { allCareerArticles, specialties } from "@/content/career";
 import { courses, lessons } from "@/content/curriculum";
@@ -8,7 +10,6 @@ import { schools } from "@/content/schools";
 import { simulations } from "@/content/simulation-cases";
 import { statisticReleases } from "@/content/statistics";
 import { calculators, referenceArticles } from "@/content/tools";
-import { calculatorIsFree, FREE_ANATOMY_MONOGRAPHS } from "@/lib/entitlements";
 import { isIndexable } from "@/lib/editorial";
 import { searchDocuments, type SearchDocument } from "@/lib/search";
 
@@ -50,7 +51,7 @@ export function documents(): SearchDocument[] {
       ]
         .filter(Boolean)
         .join(" "),
-      access: FREE_ANATOMY_MONOGRAPHS.has(record.id) ? "free" : "premium",
+      access: "free",
     });
   }
   for (const lesson of lessons) {
@@ -65,6 +66,15 @@ export function documents(): SearchDocument[] {
       access: lesson.access,
     });
   }
+  for (const guide of patientGuides)
+    docs.push({
+      id: `patient-${guide.slug}`,
+      type: "Patient guide",
+      title: guide.title,
+      href: `/patients/${guide.slug}`,
+      text: `${guide.summary} ${guide.sections.map((section) => section.text).join(" ")}`,
+      access: "free",
+    });
   for (const disease of diseases) {
     docs.push({
       id: `disease-${disease.slug}`,
@@ -104,7 +114,7 @@ export function documents(): SearchDocument[] {
       title: calculator.title,
       href: `/calculators/${calculator.slug}`,
       text: calculator.formula,
-      access: calculatorIsFree(calculator.slug) ? "free" : "premium",
+      access: "free",
     });
   }
   for (const article of referenceArticles) {
@@ -180,33 +190,21 @@ export function resourceCounts() {
 }
 
 export function indexablePaths(): string[] {
-  const paths = [
-    "/",
-    "/explore",
-    "/schools",
-    "/atlas",
-    "/calculators",
-    "/pricing",
-    "/board-prep",
+  return [
+    ...new Set([
+      "/",
+      "/patients",
+      "/students",
+      "/professionals",
+      "/editorial",
+      "/explore",
+      "/schools",
+      "/calculators",
+      "/pricing",
+      ...schools.map((school) => `/schools/${school.slug}`),
+      ...publicationRecords()
+        .filter((record) => isIndexable(record.item))
+        .map((record) => record.href),
+    ]),
   ];
-  for (const article of allCareerArticles()) {
-    paths.push(
-      specialties.some((item) => item.slug === article.slug)
-        ? `/explore/specialties/${article.slug}`
-        : `/explore/${article.slug}`,
-    );
-  }
-  for (const school of schools) paths.push(`/schools/${school.slug}`);
-  for (const calculator of calculators) {
-    if (
-      calculatorIsFree(calculator.slug) &&
-      isIndexable({
-        references: calculator.references,
-        editorial: calculator.editorial,
-      })
-    ) {
-      paths.push(`/calculators/${calculator.slug}`);
-    }
-  }
-  return paths;
 }

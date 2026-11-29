@@ -19,6 +19,17 @@ export default async function VerificationPage() {
         </p>
       </section>
     );
+  if (session.subscription?.plan !== "student")
+    return (
+      <section className="section wrap">
+        <h1>No student verification needed</h1>
+        <p>
+          Free education and Student Plus do not require proof of enrollment.
+          Please do not upload identity or school documents.
+        </p>
+        <Link href="/students">Continue learning</Link>
+      </section>
+    );
   return (
     <section className="section wrap">
       <h1>Student verification</h1>
@@ -30,7 +41,8 @@ export default async function VerificationPage() {
         with term dates. Redact account numbers, full birth dates, and
         government ID numbers. A card with no dates cannot be approved. Files
         are encrypted, opened only by a reviewer with an authenticator, and
-        deleted 14 days after a decision.
+        scheduled for deletion 14 days after a decision, or after 30 days while
+        pending. Actual deletion depends on the retention service being enabled.
       </p>
       <VerificationForms />
     </section>
