@@ -81,6 +81,10 @@ try {
     if (attempt === 59) throw new Error("Local server did not start");
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
+  await check("runtime account configuration", "/api/features", {
+    useCookie: false,
+    verify: (data) => data?.accounts === true && Object.keys(data).length === 1,
+  });
   const credentials = {
     email: "http-fixture@example.test",
     password: "synthetic-test-password-only",

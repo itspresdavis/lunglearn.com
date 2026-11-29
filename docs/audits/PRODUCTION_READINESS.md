@@ -1,6 +1,10 @@
 # Production readiness — 2026-11-29
 
-**This branch is reviewable, not deployed. The overall platform is not production-complete.** Existing public pages remain live. Fresh GET-only evidence is in [live-readonly-check.json](live-readonly-check.json).
+**Current atlas/usability branch is reviewable, not deployed.** Main `9d7f8b13675d80b1784021eb2f3c42af63b9de95` (PR #5) was published with explicit authorization. The overall platform is not production-complete. Earlier GET-only evidence remains historical.
+
+The current follow-up adds a runtime public configuration endpoint, availability-aware save controls, a resource guide and respiratory atlas improvements. It changes no database schema, account entitlement, clinical approval or billing mode. Build/lint/typecheck/format and 115 tests pass locally; the account/public smoke harnesses now check runtime feature availability in configured and unconfigured environments. Rendered QA covers 1440px/390px layouts, 3D loading/presets, selection recovery, search, noindex and mobile menu focus.
+
+For this UI-only release: review the exact-head PR checks, authorize publication separately, and rebuild/deploy through the existing LungLearn main Git integration. Confirm `/api/features` contains only the public boolean with no-store and matches account configuration. It is not a health probe. Rollback target is the published PR #5 commit above, preserving its security changes. The older auth rollout precautions below still apply if reverting further.
 
 | Area | Verified | Limitation / release gate |
 | --- | --- | --- |

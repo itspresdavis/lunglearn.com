@@ -6,6 +6,7 @@ export function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/api/") &&
     pathname !== "/api/search" &&
+    pathname !== "/api/features" &&
     (process.env.VERCEL || process.env.NODE_ENV === "production") &&
     !productionAccountsConfigured()
   ) {

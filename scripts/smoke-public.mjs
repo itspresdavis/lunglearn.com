@@ -10,6 +10,8 @@ const paths = [
     "/search?q=oxygen",
     "/learn",
     "/study",
+    "/resources",
+    "/api/features",
     "/sign-in",
     "/robots.txt",
     "/sitemap.xml",
@@ -28,7 +30,10 @@ for (let offset = 0; offset < paths.length; offset += 6) {
         response.status === (path === "/_not-found" ? 404 : 200) &&
         (response.headers.get("content-type")?.includes("text/html")
           ? body.includes("<h1") || path === "/opengraph-image"
-          : body.length > 0);
+          : body.length > 0) &&
+        (path !== "/api/features" ||
+          (JSON.parse(body).accounts === false &&
+            response.headers.get("cache-control")?.includes("no-store")));
       results.push({
         path,
         status: response.status,

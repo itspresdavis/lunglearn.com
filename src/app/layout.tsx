@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { FeatureAvailability } from "@/components/feature-availability";
+import { accountsAvailable } from "@/server/runtime-store";
 import "./globals.css";
 
 const sans = Inter({
@@ -35,9 +37,11 @@ export default function RootLayout({
         <a className="skip" href="#content">
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="content">{children}</main>
-        <SiteFooter />
+        <FeatureAvailability accounts={accountsAvailable()}>
+          <SiteHeader />
+          <main id="content">{children}</main>
+          <SiteFooter />
+        </FeatureAvailability>
       </body>
     </html>
   );

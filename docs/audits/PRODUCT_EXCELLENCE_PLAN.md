@@ -2,7 +2,13 @@
 
 2026-11-29. This plan separates shipped prior work, this unmerged slice, and future work.
 
-## Current product
+## Current usability delivery
+
+The account/practice work was published in PR #5. This follow-up, `codex/respiratory-atlas-usability`, makes public tools understandable through a task guide and honest saving status, and makes the existing atlas respiratory-first. It preserves the 74-structure asset while bringing existing location/function/respiratory context alongside it. Desktop and mobile controls, search, model availability and human-review status are explicit.
+
+Next three priorities: (1) activate and verify isolated production account persistence/recovery; (2) commission qualified review of the existing airway/diaphragm/pleural material and acquire appropriately licensed lung-surface geometry with anatomical verification; (3) run real-device touch/screen-reader testing and measured staging performance. Do not represent this review branch as published or the simplified asset as a complete anatomical model.
+
+## Historical product baseline
 
 The existing live release has three audience entrypoints and free core learning/reference resources. Student Plus is optional $45/year and test-only. Clinical drafts remain marked and noindex. This branch improves account security, the study workspace and practice/review flow; it does not activate hosted accounts or publish new clinical resources.
 

@@ -1,6 +1,24 @@
 # LungLearn engineering audit — 2026-11-29
 
-## Scope and evidence
+## Current usability slice — November 29, 2026
+
+Branch `codex/respiratory-atlas-usability`, based on published main `9d7f8b13675d80b1784021eb2f3c42af63b9de95` (PR #5). Earlier audit sections below describe that now-published release. This new slice is review-only and makes no production, database or billing changes.
+
+Confirmed and corrected:
+
+- P1 discovery: `src/components/site-chrome.tsx` sent “Study desk” to an unavailable account journey with no general explanation of tool availability. `/resources`, home/student onboarding and persistent “Start here” navigation now describe tasks, public access, device-only saves, unavailable accounts and test-only membership.
+- P1 feedback: `src/components/learning/study-actions.tsx` offered save buttons even without account configuration. A shared availability context renders an explanation first; `/api/features` refreshes static-page configuration at runtime without exposing credentials or querying customer records. Other account APIs remain blocked when unconfigured. Configuration is not a database health certification.
+- P1 atlas usability: `src/components/atlas-viewer.tsx` initialized almost every layer and presented an unavailable female-model control. Respiratory presets, adjacent existing teaching notes, named landmarks and explicit geometry coverage replace that confusion. No anatomy was fabricated or newly clinically approved.
+- P1 selection: the former pointer-down picker selected meshes during orbit gestures, while name selection could remain hidden. Pointer-up distance checks distinguish selection from dragging; reveal resets hiding/clipping/depth/opacity for the selected structure. Tests cover gesture thresholds and real-asset selection invariants.
+- P2 visualization: front lighting was behind the anterior camera; fixed lighting and bounds-aware camera framing, keyboard zoom/focus, translucent breathing context and consistent labels improve inspection. Hidden structures no longer retain labels. Fullscreen failure is handled, and saved selections explicitly describe device-only/selection-and-layers scope.
+- P2 performance: the previous perpetual animation loop and redundant center-copy worker were replaced by invalidation-driven rendering. Explicit schematic motion remains opt-in; no measured FPS or capacity claim. Geometry, attribution, noindex and existing licensing are preserved.
+- P1 anatomy discovery: `src/components/atlas-records.tsx` adds synonym search, respiratory/all/text-only filters and clear mesh availability. `src/styles/atlas.css` uses existing light/dark tokens and narrow-screen layouts.
+
+Verification: 115 tests across 10 files, 31 isolated account HTTP checks, 232 unconfigured public checks, production build, formatting, lint and typecheck. A configured local browser fixture confirmed that statically built save controls become available after the runtime configuration refresh; the unconfigured fixture showed explanations instead. Targeted local HTTP/browser evidence is recorded in the canonical project’s `03 Deliverables/2026-11-29-atlas-*` artifacts. Browser validation uses CUA's in-app browser (desktop 1440px and mobile 390px), not a separate Browser plugin. No full WCAG, clinical accuracy or hosted account certification is implied.
+
+Remaining: no lung-surface, pleural or microscopic alveolar geometry in the licensed subset; no female model. Existing anatomy notes remain human-review drafts. Real-device touch, screen-reader and hosted performance testing remain necessary. Production account configuration and restore verification remain unresolved.
+
+## Historical account/practice scope and evidence
 
 Source: `itspresdavis/lunglearn.com`, canonical checkout `/Users/prestondavis/Projects/00-Active/Lung Learn/02 Work/lunglearn.com`.
 Branch: `codex/account-study-quality`, based on main `f836c5dbc0dfff5f968eedaffefbe65b8b4c00bd`.

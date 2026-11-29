@@ -36,17 +36,22 @@ export function AtlasLoader(props: { highlight?: string; quiz?: boolean }) {
       <Viewer {...props} />
     </AtlasBoundary>
   ) : (
-    <section className="card">
-      <h2>Interactive thoracic anatomy</h2>
+    <section className="atlas-launch">
+      <p className="kicker">Explore in three dimensions</p>
+      <h2>
+        {props.highlight
+          ? "Explore this structure in 3D"
+          : "Start with the airway tree"}
+      </h2>
       <p>
-        Explore the licensed adult male model. Loading the 3D view downloads
-        approximately 8 MB and requires WebGL. Text anatomy records remain
-        available without it.
+        Rotate, isolate and inspect named structures, with anatomy notes beside
+        the model. Loading the 3D view downloads approximately 8 MB and requires
+        WebGL. Text anatomy records remain available without it.
       </p>
       <button className="btn" type="button" onClick={() => setLoaded(true)}>
-        Load 3D anatomy
+        Open interactive atlas
       </button>{" "}
-      <Link href="/atlas#records">Browse anatomy records</Link>
+      <Link href="/atlas#records">Read anatomy without 3D</Link>
       <p className="muted">
         BodyParts3D attribution and licensing remain attached to the viewer and
         model.
