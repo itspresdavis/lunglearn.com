@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AtlasViewer } from "@/components/atlas-viewer";
 import { AlveolusSchematic } from "@/components/diagrams";
-import { BookmarkButton, FlashcardButton } from "@/components/interactive";
+import {
+  BookmarkButton,
+  FlashcardButton,
+} from "@/components/learning/study-actions";
 import { EditorialNote, Locked, References } from "@/components/prose";
 import { anatomyRecords, getAnatomy } from "@/content/anatomy";
 import { canAccess, FREE_ANATOMY_MONOGRAPHS } from "@/lib/entitlements";
@@ -44,8 +47,8 @@ export default async function AnatomyPage({
   const { id } = await params;
   const record = getAnatomy(id);
   if (!record) notFound();
-  const session = await currentSession();
   const free = FREE_ANATOMY_MONOGRAPHS.has(record.id);
+  const session = free ? null : await currentSession();
   if (!free && !canAccess(session?.entitlement ?? "free", "premium"))
     return (
       <section className="section wrap">

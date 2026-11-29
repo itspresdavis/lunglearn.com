@@ -1,10 +1,13 @@
+import { readBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
+import { apiHandler } from "@/server/api-handler";
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { sniffUpload } from "@/server/crypto";
 import { getStore } from "@/server/runtime-store";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -13,9 +16,9 @@ export async function POST(request: Request) {
   const session = await currentSession();
   if (!session)
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as {
-    verificationId?: string;
-  } | null;
+  const parsed = await readBody(request, schemas.verificationFile);
+  if (parsed.response) return parsed.response;
+  const body = parsed.data;
   if (!body?.verificationId)
     return NextResponse.json(
       { error: "A verification record is required." },
@@ -32,9 +35,9 @@ export async function POST(request: Request) {
     url: `/api/verification/file?token=${issued.token}`,
     expiresAt: issued.expiresAt,
   });
-}
+});
 
-export async function GET(request: Request) {
+export const GET = apiHandler(async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token") ?? "";
   const file = await getStore().readVerificationFile(token);
   if ("error" in file)
@@ -59,4 +62,4 @@ export async function GET(request: Request) {
       "x-content-type-options": "nosniff",
     },
   });
-}
+});

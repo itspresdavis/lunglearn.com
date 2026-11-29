@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TutorBox } from "@/components/account-panels";
+import { TutorBox } from "@/components/learning/tutor-box";
 
 export const metadata: Metadata = {
   title: "Tutor",

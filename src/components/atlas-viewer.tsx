@@ -29,6 +29,41 @@ function colorForLayers(layers: string[]): THREE.Color {
   return new THREE.Color("#d7c3b0");
 }
 
+type SavedView = { selected: string[]; enabled: string[] };
+function readSavedViews(): Record<string, SavedView> {
+  const raw: unknown = JSON.parse(
+    window.localStorage.getItem("ll-atlas-views") || "{}",
+  );
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const views: Record<string, SavedView> = Object.create(null);
+  for (const [name, value] of Object.entries(raw).slice(0, 50)) {
+    if (!value || typeof value !== "object") continue;
+    const record = value as Partial<SavedView>;
+    if (!Array.isArray(record.selected) || !Array.isArray(record.enabled))
+      continue;
+    views[name] = {
+      selected: record.selected.filter(
+        (id): id is string => typeof id === "string" && BY_ID.has(id),
+      ),
+      enabled: record.enabled.filter(
+        (id): id is string => typeof id === "string" && PRESENT.has(id),
+      ),
+    };
+  }
+  return views;
+}
+function disposeModel(root: THREE.Object3D) {
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry.dispose();
+    const materials = Array.isArray(mesh.material)
+      ? mesh.material
+      : [mesh.material];
+    materials.forEach((material) => material.dispose());
+  });
+}
+
 export function AtlasViewer({
   highlight,
   quiz = false,
@@ -82,13 +117,13 @@ export function AtlasViewer({
     );
     setEnabled(initial);
     stateRef.current.enabled = initial;
-    const stored = window.localStorage.getItem("ll-atlas-views");
-    if (stored) {
-      try {
+    try {
+      const stored = window.localStorage.getItem("ll-atlas-views");
+      if (stored) {
         setSaved(Object.keys(JSON.parse(stored) as Record<string, unknown>));
-      } catch {
-        setSaved([]);
       }
+    } catch {
+      setSaved([]);
     }
     if (quiz) {
       const pool = MESHES.filter((mesh) => mesh.layers.includes("respiratory"));
@@ -158,6 +193,7 @@ export function AtlasViewer({
 
     let frame = 0;
     let stopped = false;
+    let worker: Worker | undefined;
     let box = new THREE.Box3(
       new THREE.Vector3(-0.3, -0.3, -0.3),
       new THREE.Vector3(0.3, 0.3, 0.3),
@@ -186,6 +222,10 @@ export function AtlasViewer({
     loader.load(
       manifest.file,
       (gltf) => {
+        if (stopped) {
+          disposeModel(gltf.scene);
+          return;
+        }
         root.add(gltf.scene);
         box = new THREE.Box3().setFromObject(gltf.scene);
         gltf.scene.traverse((object) => {
@@ -200,6 +240,10 @@ export function AtlasViewer({
             side: THREE.DoubleSide,
             clippingPlanes: planes,
           });
+          const prior = Array.isArray(mesh.material)
+            ? mesh.material
+            : [mesh.material];
+          prior.forEach((item) => item.dispose());
           mesh.material = material;
           materials.set(mesh.name, material);
           originals.set(mesh.name, mesh.position.clone());
@@ -215,14 +259,14 @@ export function AtlasViewer({
           `${manifest.structures} structures, ${manifest.triangles.toLocaleString("en-US")} triangles, ${(manifest.bytes / 1_000_000).toFixed(1)} MB.`,
         );
         try {
-          const worker = new Worker("/anatomy/mesh-centers.worker.js");
+          worker = new Worker("/anatomy/mesh-centers.worker.js");
           gltf.scene.traverse((object) => {
             const mesh = object as THREE.Mesh;
             if (!mesh.isMesh) return;
             const position = mesh.geometry.getAttribute("position");
             if (!position) return;
             const copy = new Float32Array(position.array as ArrayLike<number>);
-            worker.postMessage({ id: mesh.name, positions: copy }, [
+            worker?.postMessage({ id: mesh.name, positions: copy }, [
               copy.buffer,
             ]);
           });
@@ -241,6 +285,7 @@ export function AtlasViewer({
       },
       undefined,
       () => {
+        if (stopped) return;
         setWebgl(false);
         setStatus(
           "The model file did not load. The structure list below still works.",
@@ -383,6 +428,8 @@ export function AtlasViewer({
       resize.disconnect();
       renderer.domElement.removeEventListener("pointerdown", pick);
       controls.dispose();
+      worker?.terminate();
+      disposeModel(root);
       renderer.dispose();
       renderer.domElement.remove();
       apiRef.current = null;
@@ -398,31 +445,36 @@ export function AtlasViewer({
   }
 
   function saveView() {
-    const name = window.prompt("Name this view");
+    const name = window.prompt("Name this view")?.trim().slice(0, 80);
     if (!name) return;
-    const raw = window.localStorage.getItem("ll-atlas-views");
-    const views = raw
-      ? (JSON.parse(raw) as Record<
-          string,
-          { selected: string[]; enabled: string[] }
-        >)
-      : {};
-    views[name] = { selected, enabled };
-    window.localStorage.setItem("ll-atlas-views", JSON.stringify(views));
-    setSaved(Object.keys(views));
+    try {
+      const views = readSavedViews();
+      if (Object.keys(views).length >= 50 && !views[name]) {
+        setStatus(
+          "You have reached the limit of 50 saved views on this device.",
+        );
+        return;
+      }
+      views[name] = { selected, enabled };
+      window.localStorage.setItem("ll-atlas-views", JSON.stringify(views));
+      setSaved(Object.keys(views));
+      setStatus(`Saved “${name}” on this device.`);
+    } catch {
+      setStatus(
+        "This browser could not save the view. The atlas remains available.",
+      );
+    }
   }
 
   function restoreView(name: string) {
-    const raw = window.localStorage.getItem("ll-atlas-views");
-    if (!raw) return;
-    const views = JSON.parse(raw) as Record<
-      string,
-      { selected: string[]; enabled: string[] }
-    >;
-    const view = views[name];
-    if (!view) return;
-    setSelected(view.selected);
-    setEnabled(view.enabled);
+    try {
+      const view = readSavedViews()[name];
+      if (!view) return;
+      setSelected(view.selected);
+      setEnabled(view.enabled);
+    } catch {
+      setStatus("This saved view could not be restored.");
+    }
   }
 
   const selectedRecords = selected
@@ -430,7 +482,7 @@ export function AtlasViewer({
     .filter((item): item is MeshInfo => Boolean(item));
 
   return (
-    <div>
+    <div className="atlas-workspace">
       <div className="toolbar" role="toolbar" aria-label="Atlas">
         <div className="tool-group">
           <button
@@ -549,9 +601,14 @@ export function AtlasViewer({
           <span ref={labelRef} className="label-chip" hidden />
         </div>
       )}
-      <p className="muted">{status}</p>
+      <p className="atlas-status" role="status">
+        {status}
+      </p>
+      <p className="atlas-hint">
+        Drag to orbit · Scroll to zoom · Select a structure to open its record
+      </p>
       {quiz && quizId ? (
-        <p>
+        <p className="atlas-quiz">
           Identification check: select{" "}
           <strong>{BY_ID.get(quizId)?.name}</strong> in the model.{" "}
           <button
@@ -571,47 +628,64 @@ export function AtlasViewer({
           {quizNote}
         </p>
       ) : null}
-      <div className="grid grid-2">
-        <section>
-          <h2>Layers in this file</h2>
+      <div className="atlas-controls">
+        <details open>
+          <summary>Display layers</summary>
           <div className="layer-grid">
-            {ATLAS_LAYERS.map((layer) => {
-              const available = PRESENT.has(layer.id);
-              return (
-                <label key={layer.id}>
-                  <input
-                    type="checkbox"
-                    checked={available && enabled.includes(layer.id)}
-                    disabled={!available}
-                    onChange={() => toggleLayer(layer.id)}
-                  />{" "}
-                  {layer.label}
-                  {available ? "" : " — not in this asset"}
-                </label>
-              );
-            })}
+            {ATLAS_LAYERS.filter((layer) => PRESENT.has(layer.id)).map(
+              (layer) => {
+                const available = PRESENT.has(layer.id);
+                return (
+                  <label key={layer.id}>
+                    <input
+                      type="checkbox"
+                      checked={available && enabled.includes(layer.id)}
+                      disabled={!available}
+                      onChange={() => toggleLayer(layer.id)}
+                    />{" "}
+                    {layer.label}
+                    {available ? "" : " — not in this asset"}
+                  </label>
+                );
+              },
+            )}
           </div>
-          {enabled.map((layer) => (
-            <label key={layer} className="field">
-              {layer} opacity
-              <input
-                type="range"
-                min="0.15"
-                max="1"
-                step="0.05"
-                value={opacity[layer] ?? 1}
-                onChange={(event) =>
-                  setOpacity((current) => ({
-                    ...current,
-                    [layer]: Number(event.target.value),
-                  }))
-                }
-              />
-            </label>
-          ))}
-        </section>
-        <section>
-          <h2>Cuts and depth</h2>
+          <details className="atlas-opacity">
+            <summary>Adjust layer opacity</summary>
+            {enabled.map((layer) => (
+              <label key={layer} className="field">
+                {ATLAS_LAYERS.find((item) => item.id === layer)?.label ?? layer}{" "}
+                opacity
+                <input
+                  type="range"
+                  min="0.15"
+                  max="1"
+                  step="0.05"
+                  value={opacity[layer] ?? 1}
+                  onChange={(event) =>
+                    setOpacity((current) => ({
+                      ...current,
+                      [layer]: Number(event.target.value),
+                    }))
+                  }
+                />
+              </label>
+            ))}
+          </details>
+          <details>
+            <summary>Model coverage</summary>
+            <p className="muted">
+              This file contains an adult male thoracic subset. Layers absent
+              from the model:{" "}
+              {ATLAS_LAYERS.filter((layer) => !PRESENT.has(layer.id))
+                .map((layer) => layer.label.toLowerCase())
+                .join(", ")}
+              . No female model is included.
+            </p>
+          </details>
+        </details>
+        <details>
+          <summary>Section planes and depth</summary>
           <label className="field">
             Sagittal clip. A higher value removes the patient’s right side.
             <input
@@ -695,9 +769,9 @@ export function AtlasViewer({
               ))}
             </p>
           ) : null}
-        </section>
+        </details>
       </div>
-      <section>
+      <section className="atlas-selection">
         <h2>Selection</h2>
         {selectedRecords.length === 0 ? (
           <p>Select a mesh to open its record.</p>

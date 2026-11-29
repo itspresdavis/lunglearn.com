@@ -1,7 +1,8 @@
+import { apiHandler } from "@/server/api-handler";
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/session";
 
-export async function GET() {
+export const GET = apiHandler(async function GET() {
   const session = await currentSession();
   if (!session) return NextResponse.json({ user: null });
   return NextResponse.json({
@@ -19,4 +20,4 @@ export async function GET() {
         }
       : null,
   });
-}
+});

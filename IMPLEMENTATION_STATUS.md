@@ -59,3 +59,20 @@ Updated November 28, 2026, America/New_York. Launch work was merged to `main` th
 - Remaining product requirements: dedicated production database and secrets,
   Stripe configuration, and named clinical reviews. Search-engine indexing is
   asynchronous and has not been verified.
+
+## Platform quality overhaul
+
+- Replaced the rejected landing-page treatment with a consistent learning workspace,
+  responsive navigation, course filtering, structured lesson reader, deliberate
+  answer checking/retry, searchable calculators, and useful guest learning entry.
+- Split mixed-purpose client files into feature components and separated database
+  types, domain rules, development persistence, and the production record repository.
+- Replaced global snapshot locking with owner/lookup indexes and scoped transactions;
+  tested lookup isolation with 100,000 synthetic learner records.
+- Added bounded request parsing, Zod action contracts, safe internal paths, strict
+  consent, date validation, sanitized error IDs, private cache controls, asynchronous
+  password hashing, and MFA token rotation/rate limits.
+- Free lessons/calculators/practice/anatomy records avoid session lookups and are
+  statically generated. Public search reuses its index and has cache headers.
+- See docs/quality for reproducible HTTP results and docs/capacity-plan.md for explicit
+  production requirements. No claim of 100k MAU readiness has been established.

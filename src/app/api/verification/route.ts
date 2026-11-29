@@ -1,9 +1,12 @@
+import { apiHandler } from "@/server/api-handler";
+import { readBody, limitedBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { clientIp, sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -15,12 +18,9 @@ export async function POST(request: Request) {
   const type = request.headers.get("content-type") ?? "";
   const store = getStore();
   if (type.includes("application/json")) {
-    const body = (await request.json().catch(() => null)) as {
-      institution?: string;
-      email?: string;
-      start?: string;
-      end?: string;
-    } | null;
+    const parsed = await readBody(request, schemas.attestation);
+    if (parsed.response) return parsed.response;
+    const body = parsed.data;
     if (!body)
       return NextResponse.json(
         { error: "The attestation was empty." },
@@ -37,7 +37,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     return NextResponse.json({ ok: true, id: result.id });
   }
-  const form = await request.formData();
+  let form: FormData;
+  try {
+    const bytes = await limitedBody(request, 5_100_000);
+    form = await new Response(bytes, {
+      headers: { "content-type": type },
+    }).formData();
+  } catch {
+    return NextResponse.json(
+      { error: "Upload a valid file smaller than 5 MB." },
+      { status: 400 },
+    );
+  }
   const file = form.get("file");
   if (!(file instanceof File))
     return NextResponse.json(
@@ -58,4 +69,4 @@ export async function POST(request: Request) {
   if ("error" in result)
     return NextResponse.json({ error: result.error }, { status: 400 });
   return NextResponse.json({ ok: true, id: result.id });
-}
+});

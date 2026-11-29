@@ -2,10 +2,17 @@ export function sameOrigin(request: Request): boolean {
   if (request.headers.get("sec-fetch-site") === "cross-site") return false;
   const origin = request.headers.get("origin");
   if (!origin) return true;
-  const host = request.headers.get("host");
-  if (!host) return false;
   try {
-    return new URL(origin).host === host;
+    const source = new URL(origin);
+    const target = new URL(request.url);
+    // Next.js may normalize its internal URL to localhost behind a proxy.
+    // Browsers control neither Host nor the deployment's HTTPS scheme.
+    const host = request.headers.get("host") ?? target.host;
+    const protocol =
+      process.env.VERCEL && process.env.NODE_ENV === "production"
+        ? "https:"
+        : target.protocol;
+    return source.host === host && source.protocol === protocol;
   } catch {
     return false;
   }

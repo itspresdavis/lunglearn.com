@@ -1,0 +1,81 @@
+{
+  "testedAt": "2026-11-29T04:40:23.101Z",
+  "environment": "Local Next production build, ephemeral PGlite via loopback transport. Hosted TLS remains unverified.",
+  "results": [
+    {
+      "name": "registration",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "session and safe public user",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "create note",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "create flashcard",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "save lesson progress",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "read persisted study work",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "reject malformed note",
+      "status": 400,
+      "passed": true
+    },
+    {
+      "name": "reject external bookmark",
+      "status": 400,
+      "passed": true
+    },
+    {
+      "name": "reject cross-site write",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "reject oversized body",
+      "status": 413,
+      "passed": true
+    },
+    {
+      "name": "learner cannot approve verification",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "logout",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "revoked session denied",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "login",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "saved work survives new session",
+      "status": 200,
+      "passed": true
+    }
+  ]
+}

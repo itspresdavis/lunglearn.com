@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import type { Block } from "@/content/career";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
@@ -90,15 +91,20 @@ export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
     );
   }
   return (
-    <div className="banner">
-      <strong>{STATUS_LABEL[editorial.status]}.</strong> This page is an
-      educational draft. It is not a medically verified protocol, and it is kept
-      out of the search index until review is complete.
-      <span className="meta">
-        <span>Author: {editorial.author}</span>
-        <span>Version {editorial.version}</span>
-      </span>
-    </div>
+    <aside className="editorial-note" aria-label="Editorial status">
+      <Icon name="info" size={20} />
+      <div>
+        <strong>{STATUS_LABEL[editorial.status]}</strong>
+        <p>
+          Educational draft. Clinical review is pending; this is not a clinical
+          protocol.
+        </p>
+        <details>
+          <summary>About this draft</summary>Author: {editorial.author} ·
+          Version {editorial.version}
+        </details>
+      </div>
+    </aside>
   );
 }
 
@@ -106,7 +112,7 @@ export function References({ references }: { references: Reference[] }) {
   if (!references.length) return null;
   return (
     <section>
-      <h2>References</h2>
+      <h2 id="references">References</h2>
       <ol>
         {references.map((reference) => (
           <li key={reference.url}>
@@ -127,7 +133,7 @@ export function References({ references }: { references: Reference[] }) {
 export function Locked({ title }: { title: string }) {
   return (
     <section className="card">
-      <h2>{title}</h2>
+      <h1>{title}</h1>
       <p>
         This item is part of the individual library. A verified student plan or
         a standard plan opens it. The free library stays available either way.

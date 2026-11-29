@@ -1,0 +1,653 @@
+{
+  "testedAt": "2026-11-29T04:46:10.993Z",
+  "origin": "http://localhost:3101",
+  "results": [
+    {
+      "path": "/icon.svg",
+      "status": 200,
+      "milliseconds": 41,
+      "passed": true
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "milliseconds": 81,
+      "passed": true
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "milliseconds": 42,
+      "passed": true
+    },
+    {
+      "path": "/opengraph-image",
+      "status": 200,
+      "milliseconds": 42,
+      "passed": true
+    },
+    {
+      "path": "/academy",
+      "status": 200,
+      "milliseconds": 43,
+      "passed": true
+    },
+    {
+      "path": "/_not-found",
+      "status": 404,
+      "milliseconds": 45,
+      "passed": true
+    },
+    {
+      "path": "/atlas",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q1",
+      "status": 200,
+      "milliseconds": 23,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q4",
+      "status": 200,
+      "milliseconds": 26,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q3",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q2",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q5",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q7",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q6",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/atlas/physiology",
+      "status": 200,
+      "milliseconds": 21,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q8",
+      "status": 200,
+      "milliseconds": 21,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68418",
+      "status": 200,
+      "milliseconds": 21,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-13295",
+      "status": 200,
+      "milliseconds": 21,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7396",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/atlas/text-lung",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7394",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/atlas/text-pleura",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/atlas/text-alveolus",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/diseases",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/calculators/pf-ratio",
+      "status": 200,
+      "milliseconds": 21,
+      "passed": true
+    },
+    {
+      "path": "/calculators/ideal-body-weight",
+      "status": 200,
+      "milliseconds": 21,
+      "passed": true
+    },
+    {
+      "path": "/educators/resources",
+      "status": 200,
+      "milliseconds": 22,
+      "passed": true
+    },
+    {
+      "path": "/calculators/aa-gradient",
+      "status": 200,
+      "milliseconds": 22,
+      "passed": true
+    },
+    {
+      "path": "/calculators/minute-ventilation",
+      "status": 200,
+      "milliseconds": 22,
+      "passed": true
+    },
+    {
+      "path": "/calculators/alveolar-gas",
+      "status": 200,
+      "milliseconds": 22,
+      "passed": true
+    },
+    {
+      "path": "/explore",
+      "status": 200,
+      "milliseconds": 10,
+      "passed": true
+    },
+    {
+      "path": "/calculators/predicted-body-weight",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/a-day-in-the-life",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/how-to-become-a-respiratory-therapist",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/degree-pathways",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/crt-and-rrt",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/respiratory-therapist-salary",
+      "status": 200,
+      "milliseconds": 17,
+      "passed": true
+    },
+    {
+      "path": "/explore/travel-respiratory-therapy",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/explore/state-licensing",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/respiratory-therapy-vs-nursing",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/what-respiratory-therapists-do",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/respiratory-therapy-vs-allied-health",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/board-prep",
+      "status": 200,
+      "milliseconds": 14,
+      "passed": true
+    },
+    {
+      "path": "/diseases/chronic-bronchitis",
+      "status": 200,
+      "milliseconds": 34,
+      "passed": true
+    },
+    {
+      "path": "/diseases/atelectasis",
+      "status": 200,
+      "milliseconds": 34,
+      "passed": true
+    },
+    {
+      "path": "/diseases/bronchiectasis",
+      "status": 200,
+      "milliseconds": 34,
+      "passed": true
+    },
+    {
+      "path": "/diseases/asthma",
+      "status": 200,
+      "milliseconds": 35,
+      "passed": true
+    },
+    {
+      "path": "/diseases/ards",
+      "status": 200,
+      "milliseconds": 35,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pleural-effusion",
+      "status": 200,
+      "milliseconds": 24,
+      "passed": true
+    },
+    {
+      "path": "/diseases/cystic-fibrosis",
+      "status": 200,
+      "milliseconds": 24,
+      "passed": true
+    },
+    {
+      "path": "/diseases/emphysema",
+      "status": 200,
+      "milliseconds": 24,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pneumothorax",
+      "status": 200,
+      "milliseconds": 24,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pneumonia",
+      "status": 200,
+      "milliseconds": 24,
+      "passed": true
+    },
+    {
+      "path": "/diseases/copd",
+      "status": 200,
+      "milliseconds": 26,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pulmonary-hypertension",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pulmonary-edema",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pulmonary-embolism",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pulmonary-fibrosis",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/legal/privacy",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/legal/terms",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/research-and-industry",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/adult-critical-care",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/pulmonary-function-testing",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/home-respiratory-care",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/neonatal-and-pediatric",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/education-and-management",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/reference",
+      "status": 200,
+      "milliseconds": 12,
+      "passed": true
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "milliseconds": 12,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/transport-medicine",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/sleep-medicine",
+      "status": 200,
+      "milliseconds": 17,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology",
+      "status": 200,
+      "milliseconds": 17,
+      "passed": true
+    },
+    {
+      "path": "/reference/oxygen-devices",
+      "status": 200,
+      "milliseconds": 17,
+      "passed": true
+    },
+    {
+      "path": "/reference/waveforms",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/reference/reference-intervals",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/schools/boise-state-university",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/reference/ventilator-modes",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/schools/georgia-state-university",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/schools/miami-dade-college",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/calculators",
+      "status": 200,
+      "milliseconds": 12,
+      "passed": true
+    },
+    {
+      "path": "/schools/valencia-college",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/sign-up",
+      "status": 200,
+      "milliseconds": 16,
+      "passed": true
+    },
+    {
+      "path": "/pricing",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/schools",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/educators",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/study/tutor",
+      "status": 200,
+      "milliseconds": 17,
+      "passed": true
+    },
+    {
+      "path": "/academy/foundations/cardiopulmonary-terminology",
+      "status": 200,
+      "milliseconds": 18,
+      "passed": true
+    },
+    {
+      "path": "/academy/foundations/professional-ethics",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/academy/foundations/what-respiratory-therapy-studies",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/academy/cardiopulmonary/airway-nose-to-alveolus",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/forms/short-form-free",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/simulations",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/budesonide",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/norepinephrine",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/prednisone",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/albuterol",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/ipratropium",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/rocuronium",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/propofol",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/tiotropium",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/study",
+      "status": 200,
+      "milliseconds": 19,
+      "passed": true
+    },
+    {
+      "path": "/shift",
+      "status": 200,
+      "milliseconds": 20,
+      "passed": true
+    },
+    {
+      "path": "/simulations/abg-ward-round",
+      "status": 200,
+      "milliseconds": 21,
+      "passed": true
+    },
+    {
+      "path": "/api/search?q=oxygen",
+      "status": 200,
+      "milliseconds": 98,
+      "passed": true
+    },
+    {
+      "path": "/academy/gases-and-ventilation/oxygen-content-and-delivery",
+      "status": 200,
+      "milliseconds": 153,
+      "passed": true
+    },
+    {
+      "path": "/sign-in",
+      "status": 200,
+      "milliseconds": 154,
+      "passed": true
+    },
+    {
+      "path": "/learn",
+      "status": 200,
+      "milliseconds": 154,
+      "passed": true
+    },
+    {
+      "path": "/search?q=oxygen",
+      "status": 200,
+      "milliseconds": 155,
+      "passed": true
+    },
+    {
+      "path": "POST /api/study (no production database)",
+      "status": 503,
+      "passed": true
+    }
+  ]
+}

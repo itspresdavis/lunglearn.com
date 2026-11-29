@@ -53,7 +53,7 @@ import {
 import { Store } from "@/server/store";
 
 describe("formulas", () => {
-  it("matches the worked teaching examples", () => {
+  it("matches the worked teaching examples", async () => {
     expect(predictedBodyWeight("male", 180)).toMatchObject({
       ok: true,
       value: 75.12,
@@ -82,7 +82,7 @@ describe("formulas", () => {
     expect(idealBodyWeightDevine("male", 140).ok).toBe(true);
   });
 
-  it("reads a result against a published landmark without making it an order", () => {
+  it("reads a result against a published landmark without making it an order", async () => {
     const severe = pfRatio(80, 0.8);
     const mild = pfRatio(250, 1);
     const above = pfRatio(100, 0.21);
@@ -97,7 +97,7 @@ describe("formulas", () => {
     expect(weight.ok && weight.reading).toContain("not an order");
   });
 
-  it("rejects unsafe or empty inputs", () => {
+  it("rejects unsafe or empty inputs", async () => {
     expect(predictedBodyWeight("male", 100).ok).toBe(false);
     expect(pfRatio(80, 2).ok).toBe(false);
     expect(staticCompliance(500, 5, 5).ok).toBe(false);
@@ -105,7 +105,7 @@ describe("formulas", () => {
 });
 
 describe("acid-base", () => {
-  it("names a respiratory acidosis without prescribing anything", () => {
+  it("names a respiratory acidosis without prescribing anything", async () => {
     const report = interpretAcidBase({ pH: 7.25, paCO2: 60, bicarbonate: 26 });
     expect(report.ok).toBe(true);
     if (report.ok) {
@@ -118,7 +118,7 @@ describe("acid-base", () => {
 });
 
 describe("access and billing", () => {
-  it("does not treat a canceled student record as premium", () => {
+  it("does not treat a canceled student record as premium", async () => {
     expect(
       resolveEntitlement({
         plan: "student",
@@ -130,7 +130,7 @@ describe("access and billing", () => {
     ).toBe("free");
   });
 
-  it("keeps access during an open paid period", () => {
+  it("keeps access during an open paid period", async () => {
     expect(
       resolveEntitlement({
         plan: "student",
@@ -142,7 +142,7 @@ describe("access and billing", () => {
     ).toBe("individual_premium");
   });
 
-  it("never raises a student price without consent", () => {
+  it("never raises a student price without consent", async () => {
     const decision = renewalDecision({
       plan: "student",
       verificationActive: false,
@@ -152,21 +152,21 @@ describe("access and billing", () => {
     expect(decision.priceCents).toBe(499);
   });
 
-  it("gives students and standard subscribers the same library", () => {
+  it("gives students and standard subscribers the same library", async () => {
     expect(canAccess("individual_premium", "premium")).toBe(true);
     expect(canAccess("free", "premium")).toBe(false);
   });
 });
 
 describe("editorial", () => {
-  it("blocks publication of clinical content with no reviewer", () => {
+  it("blocks publication of clinical content with no reviewer", async () => {
     const lesson = lessons[0];
     expect(lesson.editorial.status).not.toBe("published");
     expect(publishBlockers(lesson).join(" ")).toContain("named reviewer");
     expect(canTransition("clinical_review_required", "published")).toBe(false);
   });
 
-  it("keeps every clinical item out of the published state", () => {
+  it("keeps every clinical item out of the published state", async () => {
     const clinical = [
       ...lessons,
       ...diseases,
@@ -184,7 +184,7 @@ describe("editorial", () => {
 });
 
 describe("search and catalog", () => {
-  it("requires every term to match", () => {
+  it("requires every term to match", async () => {
     const hits = searchDocuments(
       [
         {
@@ -209,7 +209,7 @@ describe("search and catalog", () => {
     expect(hits.map((hit) => hit.id)).toEqual(["a"]);
   });
 
-  it("keeps the shift list inside real calculators and cases", () => {
+  it("keeps the shift list inside real calculators and cases", async () => {
     expect(shiftTools).toHaveLength(8);
     for (const tool of shiftTools)
       expect(
@@ -228,10 +228,10 @@ describe("search and catalog", () => {
     }
   });
 
-  it("remembers the topic missed most often in the latest practice session", () => {
+  it("remembers the topic missed most often in the latest practice session", async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ll-practice-"));
     const store = new Store(directory);
-    const created = store.register({
+    const created = await store.register({
       email: "practice@example.edu",
       password: "long-password",
     });
@@ -255,7 +255,7 @@ describe("search and catalog", () => {
     });
   });
 
-  it("keeps disease links and calculator lessons inside real records", () => {
+  it("keeps disease links and calculator lessons inside real records", async () => {
     for (const disease of diseases) {
       for (const id of disease.anatomy) expect(getAnatomy(id)?.id).toBe(id);
       for (const slug of disease.medications)
@@ -267,7 +267,7 @@ describe("search and catalog", () => {
       expect(getLesson(link.course, link.slug)?.slug).toBe(link.slug);
   });
 
-  it("points every lesson at a real neighbor, structure, and answer", () => {
+  it("points every lesson at a real neighbor, structure, and answer", async () => {
     const slugs = lessons.map((lesson) => lesson.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const lesson of lessons) {
@@ -287,14 +287,14 @@ describe("search and catalog", () => {
     }
   });
 
-  it("finds a brand name and keeps a sentence from the record", () => {
+  it("finds a brand name and keeps a sentence from the record", async () => {
     const hits = queryCatalog("Ventolin");
     expect(hits.some((hit) => hit.title === "Albuterol")).toBe(true);
     const albuterol = hits.find((hit) => hit.title === "Albuterol");
     expect(albuterol?.excerpt.length).toBeGreaterThan(20);
   });
 
-  it("counts only records that exist", () => {
+  it("counts only records that exist", async () => {
     const counts = resourceCounts();
     expect(counts.lessons).toBe(lessons.length);
     expect(counts.diseases).toBe(diseases.length);
@@ -308,7 +308,7 @@ describe("search and catalog", () => {
 });
 
 describe("atlas", () => {
-  it("loads named meshes and hits a real triangle", () => {
+  it("loads named meshes and hits a real triangle", async () => {
     const meshes = readGlbMeshes(ATLAS_GLB_PATH);
     expect(meshes).toHaveLength(74);
     expect(meshes.map((mesh) => mesh.name)).toContain("FMA7394");
@@ -335,7 +335,7 @@ describe("atlas", () => {
     expect(toward + away).toBeGreaterThan(0);
   });
 
-  it("shows a layer only when that layer is enabled", () => {
+  it("shows a layer only when that layer is enabled", async () => {
     const meshes = [
       { mesh: "FMA7394", layers: ["respiratory"] },
       { mesh: "FMA7487", layers: ["skeletal"] },
@@ -349,7 +349,7 @@ describe("atlas", () => {
 });
 
 describe("simulation and study", () => {
-  it("does not advance on an inappropriate action", () => {
+  it("does not advance on an inappropriate action", async () => {
     const scenario = simulations[0];
     const start = startSimulation(scenario);
     const wrong = scenario.steps[0].actions.find(
@@ -362,7 +362,7 @@ describe("simulation and study", () => {
     expect("log" in next && next.log).toHaveLength(1);
   });
 
-  it("resets a missed card and keeps ease at or above 1.3", () => {
+  it("resets a missed card and keeps ease at or above 1.3", async () => {
     const again = reviewCard(startingCard("2026-11-23"), 0, "2026-11-23");
     expect(again.repetitions).toBe(0);
     expect(again.ease).toBeGreaterThanOrEqual(1.3);
@@ -373,13 +373,13 @@ describe("simulation and study", () => {
     expect(easy.dueOn).toBe("2026-12-01");
   });
 
-  it("sends a missed topic to a real lesson and does not store the same card twice", () => {
+  it("sends a missed topic to a real lesson and does not store the same card twice", async () => {
     for (const link of Object.values(topicStudyLinks)) {
       expect(getLesson(link.course, link.slug)?.title).toBe(link.label);
     }
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ll-cards-"));
     const store = new Store(directory);
-    const created = store.register({
+    const created = await store.register({
       email: "cards@example.edu",
       password: "long-password",
     });
@@ -418,7 +418,7 @@ describe("simulation and study", () => {
 });
 
 describe("finance", () => {
-  it("separates recurring revenue from profit and labels a scenario as a projection", () => {
+  it("separates recurring revenue from profit and labels a scenario as a projection", async () => {
     const mrr = monthlyRecurringRevenueCents([
       { plan: "student", status: "active", priceCents: 499 },
       { plan: "standard", status: "canceled", priceCents: 999 },
@@ -449,10 +449,10 @@ describe("finance", () => {
 });
 
 describe("verification privacy", () => {
-  it("encrypts uploads, refuses approval without dates, and expires file links", () => {
+  it("encrypts uploads, refuses approval without dates, and expires file links", async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ll-"));
     const store = new Store(directory);
-    const created = store.register({
+    const created = await store.register({
       email: "student@example.edu",
       password: "long-password",
     });
@@ -478,7 +478,7 @@ describe("verification privacy", () => {
       evidenceHasDates: false,
     });
     expect("error" in denied).toBe(true);
-    const reviewer = store.register({
+    const reviewer = await store.register({
       email: "reviewer@lunglearn.test",
       password: "long-password",
     });
@@ -522,7 +522,7 @@ describe("verification privacy", () => {
 });
 
 describe("sign-in protections", () => {
-  it("does not let a short rate window erase a longer one", () => {
+  it("does not let a short rate window erase a longer one", async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ll-rate-"));
     const store = new Store(directory);
     const now = Date.parse("2026-11-23T12:00:00.000Z");
@@ -534,7 +534,7 @@ describe("sign-in protections", () => {
         now - 20 * 60 * 1000,
       ),
     ).toBe(true);
-    store.login({
+    await store.login({
       email: "nobody@example.com",
       password: "wrong-password",
       ip: "198.51.100.8",
@@ -545,16 +545,16 @@ describe("sign-in protections", () => {
     );
   });
 
-  it("withholds a session until the authenticator code matches", () => {
+  it("withholds a session until the authenticator code matches", async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "ll-mfa-"));
     const store = new Store(directory);
-    const created = store.register({
+    const created = await store.register({
       email: "mfa@example.edu",
       password: "long-password",
     });
     expect("user" in created).toBe(true);
     if (!("user" in created) || !created.user) return;
-    const first = store.login({
+    const first = await store.login({
       email: "mfa@example.edu",
       password: "long-password",
       ip: "198.51.100.9",
@@ -593,7 +593,7 @@ describe("sign-in protections", () => {
     ) as { users: { mfaSecret: string | null; mfaEnabled: boolean }[] };
     expect(after.users[0]?.mfaEnabled).toBe(true);
     expect(after.users[0]?.mfaSecret).toBe(secret);
-    const challenged = store.login({
+    const challenged = await store.login({
       email: "mfa@example.edu",
       password: "long-password",
       ip: "198.51.100.9",
@@ -618,13 +618,17 @@ describe("sign-in protections", () => {
       ip: "198.51.100.9",
       now,
     });
-    expect(signedIn).toMatchObject({ token: challenged.challenge });
-    expect(store.userForToken(challenged.challenge, now)?.mfa).toBe(true);
+    expect(signedIn).toHaveProperty("token");
+    if (!("token" in signedIn) || !signedIn.token)
+      throw new Error("MFA did not complete");
+    expect(signedIn.token).not.toBe(challenged.challenge);
+    expect(store.userForToken(challenged.challenge, now)).toBeNull();
+    expect(store.userForToken(signedIn.token, now)?.mfa).toBe(true);
   });
 });
 
 describe("stripe mapping", () => {
-  it("reads the user from checkout metadata", () => {
+  it("reads the user from checkout metadata", async () => {
     const patch = patchFromStripeEvent({
       id: "evt_test",
       object: "event",

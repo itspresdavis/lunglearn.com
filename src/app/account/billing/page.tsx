@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ConsentButton, PortalButton } from "@/components/account-panels";
+import { ConsentButton, PortalButton } from "@/components/account/billing";
 import { renewalDecision } from "@/lib/billing-policy";
 import { currentSession } from "@/lib/session";
 

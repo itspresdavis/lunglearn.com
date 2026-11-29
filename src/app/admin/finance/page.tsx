@@ -2,44 +2,32 @@ import { notFound } from "next/navigation";
 import { ExpenseForm } from "@/components/admin-forms";
 import { ScenarioTool } from "@/components/scenario-tool";
 import {
-  estimatedCardProcessingFeeCents,
   MONTHLY_PROFIT_TARGET_CENTS,
-  monthlyRecurringRevenueCents,
   operatingProfitCents,
 } from "@/lib/finance";
 import { currentSession } from "@/lib/session";
-import { getStore } from "@/server/runtime-store";
+import { getFinanceSummary, getStore } from "@/server/runtime-store";
 
 export default async function FinancePage() {
   const session = await currentSession();
   if (!session || session.user.role !== "admin") notFound();
-  const subscriptions = await getStore().subscriptions();
-  const mrr = monthlyRecurringRevenueCents(subscriptions);
-  const expenses = await getStore().expenses();
-  const actualExpense = expenses
-    .filter((expense) => expense.actual)
-    .reduce((sum, expense) => sum + expense.cents, 0);
-  const feeProjection = subscriptions
-    .filter((subscription) => subscription.status === "active")
-    .reduce(
-      (sum, subscription) =>
-        sum + estimatedCardProcessingFeeCents(subscription.priceCents),
-      0,
-    );
+  const [summary, expenses] = await Promise.all([
+    getFinanceSummary(),
+    getStore().expenses(),
+  ]);
+  const {
+    recurringCents: mrr,
+    actualExpenseCents: actualExpense,
+    estimatedFeeCents: feeProjection,
+    activeStudents,
+    activeStandard,
+  } = summary;
   const profit = operatingProfitCents({
     collectedCents: 0,
     refundedCents: 0,
     processingFeesCents: 0,
     expenseCents: actualExpense,
   });
-  const activeStudents = subscriptions.filter(
-    (subscription) =>
-      subscription.status === "active" && subscription.plan === "student",
-  ).length;
-  const activeStandard = subscriptions.filter(
-    (subscription) =>
-      subscription.status === "active" && subscription.plan === "standard",
-  ).length;
   return (
     <div>
       <h1>Finance</h1>
@@ -63,7 +51,11 @@ export default async function FinancePage() {
         target is ${(MONTHLY_PROFIT_TARGET_CENTS / 100).toLocaleString("en-US")}{" "}
         of operating profit per month. This build has not reached it.
       </p>
-      <h2>Recorded expenses</h2>
+      <h2>Recent expenses</h2>
+      <p className="muted">
+        Showing up to 1,000 recent entries. Totals above include every recorded
+        entry.
+      </p>
       <ul>
         {expenses.map((expense) => (
           <li key={expense.id}>

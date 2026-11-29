@@ -2,7 +2,7 @@ import { accountsAvailable } from "@/server/runtime-store";
 import { AccountsUnavailable } from "@/components/accounts-unavailable";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthForm } from "@/components/interactive";
+import { AuthForm } from "@/components/account/auth-form";
 
 export const metadata: Metadata = {
   title: "Create an account",

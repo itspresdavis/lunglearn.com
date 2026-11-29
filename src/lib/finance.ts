@@ -69,3 +69,11 @@ export function scenarioMonth(input: ScenarioInput): {
     label: "projection",
   };
 }
+
+export type FinanceSummary = {
+  recurringCents: number;
+  actualExpenseCents: number;
+  estimatedFeeCents: number;
+  activeStudents: number;
+  activeStandard: number;
+};

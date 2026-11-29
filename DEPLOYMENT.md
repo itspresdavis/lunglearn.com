@@ -18,19 +18,20 @@ server-only `DATABASE_URL` to a pooled connection with access to that schema.
 The earlier `db/migrations/001_initial.sql` is an unused relational design;
 it is not the schema used by this adapter.
 
-All application operations are awaited. Each operation locks the state row,
-executes the existing business rules, and commits the new JSONB state and any
-verification-file changes in one transaction. Verification ciphertext is kept
-in a separate table and loaded only for authorized, unexpired file tokens.
-The schema is not exposed through a public Data API; RLS is enabled and PUBLIC
-has no privileges. Use the schema owner or a suitably restricted server role.
-Never place database credentials in NEXT_PUBLIC variables.
+All application operations are awaited. The private record repository uses indexed,
+owner-scoped queries and writes only changed records in a transaction. Unique
+constraints and scoped locks replace the earlier global snapshot lock. Verification
+ciphertext stays in a separate table. The schema is not exposed through the public
+Data API; RLS is enabled and PUBLIC has no privileges. Use the schema owner or a
+suitably restricted server role. Never put credentials in NEXT_PUBLIC variables.
 
-This adapter is suitable for an initial small deployment. The single state row
-serializes operations and reads the application snapshot; benchmark before
-higher traffic and migrate hot collections to relational tables before scaling.
-It does not claim a production load-test result. Local development can use the
-file adapter. Production never falls back to /tmp or a local JSON database.
+The migration imports the old snapshot once and preserves it. Stop old writers
+before migration. A code-only rollback to the snapshot adapter is unsafe after new
+record writes; restore a consistent database backup and matching code together.
+Use a provider pooler, test hosted TLS and backup restore, and run the staged workload
+in `docs/capacity-plan.md`. Local integration evidence is not a 100k-MAU certification.
+Production never falls back to temporary disk. Loopback SQL transport is available
+only outside Vercel for isolated local fixtures; remote SQL always requires TLS.
 
 ## Environment
 
@@ -71,5 +72,6 @@ Search-engine indexing is asynchronous and cannot be guaranteed by deploying.
 
 Clinical drafts retain review notices and noindex metadata. A named reviewer is
 required before publication; deployment must not silently mark drafts reviewed.
-The homepage preview is captured from the existing BodyParts3D model; its license
-and provenance are recorded under `public/anatomy` and `docs/design`.
+The anatomy model license and provenance are recorded under `public/anatomy` and
+`docs/design`. Platform design concepts and comparison notes are in
+`docs/design/platform-v2`.

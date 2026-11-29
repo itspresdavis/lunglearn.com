@@ -150,8 +150,10 @@ export function documents(): SearchDocument[] {
   return docs;
 }
 
+const catalogDocuments = documents();
+
 export function queryCatalog(query: string) {
-  return searchDocuments(documents(), query);
+  return searchDocuments(catalogDocuments, query.slice(0, 160));
 }
 
 export function resourceCounts() {

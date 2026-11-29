@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  const { q = "" } = await searchParams;
+  const params = await searchParams;
+  const q = (typeof params.q === "string" ? params.q : "").slice(0, 160);
   const hits = q.trim() ? queryCatalog(q) : [];
   const groups = new Map<string, SearchHit[]>();
   for (const hit of hits) {
@@ -27,6 +28,7 @@ export default async function SearchPage({
       <form className="finder" action="/search">
         <input
           name="q"
+          maxLength={160}
           defaultValue={q}
           aria-label="Search"
           placeholder="Structure, disease, drug, lesson, or formula"

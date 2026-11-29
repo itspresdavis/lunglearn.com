@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EducatorPanel, InquiryForm } from "@/components/account-panels";
+import { EducatorPanel } from "@/components/account/educator-panel";
+import { InquiryForm } from "@/components/account/inquiry-form";
 import { lessons } from "@/content/curriculum";
 
 export const metadata: Metadata = {

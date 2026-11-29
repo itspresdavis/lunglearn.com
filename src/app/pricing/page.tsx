@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckoutButtons, InquiryForm } from "@/components/account-panels";
+import { CheckoutButtons } from "@/components/account/billing";
+import { InquiryForm } from "@/components/account/inquiry-form";
 import { PLANS } from "@/lib/entitlements";
 
 export const metadata: Metadata = {

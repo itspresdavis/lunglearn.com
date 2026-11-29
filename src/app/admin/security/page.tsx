@@ -6,7 +6,9 @@ import { getStore } from "@/server/runtime-store";
 export default async function SecurityPage() {
   const session = await currentSession();
   if (!session || session.user.role !== "admin") notFound();
-  const audits = (await getStore().audits()).slice(-50).reverse();
+  const audits = (await getStore().audits())
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 50);
   return (
     <div>
       <h1>Security events</h1>

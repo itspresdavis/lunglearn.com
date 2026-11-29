@@ -1,10 +1,13 @@
+import { apiHandler } from "@/server/api-handler";
+import { readBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { PLANS } from "@/lib/entitlements";
 import { sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { stripeClient, stripePriceId } from "@/lib/stripe-billing";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -16,9 +19,9 @@ export async function POST(request: Request) {
       { error: "Sign in before checkout." },
       { status: 401 },
     );
-  const body = (await request.json().catch(() => null)) as {
-    plan?: string;
-  } | null;
+  const parsed = await readBody(request, schemas.checkout);
+  if (parsed.response) return parsed.response;
+  const body = parsed.data;
   const plan =
     body?.plan === "standard" || body?.plan === "student" ? body.plan : null;
   if (!plan)
@@ -53,4 +56,4 @@ export async function POST(request: Request) {
     allow_promotion_codes: true,
   });
   return NextResponse.json({ url: checkout.url });
-}
+});

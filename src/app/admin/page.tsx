@@ -36,7 +36,8 @@ export default async function AdminHome() {
       </ul>
       {users.length ? (
         <>
-          <h2>Accounts</h2>
+          <h2>Recent accounts</h2>
+          <p className="muted">Up to 1,000 recent registrations.</p>
           <table>
             <thead>
               <tr>

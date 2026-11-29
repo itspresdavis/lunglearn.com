@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookmarkButton, FlashcardButton } from "@/components/interactive";
+import {
+  BookmarkButton,
+  FlashcardButton,
+} from "@/components/learning/study-actions";
 import { EditorialNote, References } from "@/components/prose";
 import { findLesson } from "@/content/curriculum";
 import { diseases, getDisease } from "@/content/diseases";

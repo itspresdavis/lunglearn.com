@@ -4,9 +4,12 @@ import {
   createHash,
   createHmac,
   randomBytes,
-  scryptSync,
+  scrypt,
   timingSafeEqual,
-} from "crypto";
+} from "node:crypto";
+import { promisify } from "node:util";
+
+const deriveKey = promisify(scrypt);
 
 export function secretBytes(name: string): Buffer {
   const value = process.env[name];
@@ -41,16 +44,21 @@ export function dummyPasswordHash(): string {
   return DUMMY_PASSWORD_HASH;
 }
 
-export function hashPassword(password: string): string {
+export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 32).toString("hex");
+  const hash = ((await deriveKey(password, salt, 32)) as Buffer).toString(
+    "hex",
+  );
   return `${salt}:${hash}`;
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
+export async function verifyPassword(
+  password: string,
+  stored: string,
+): Promise<boolean> {
   const [salt, hash] = stored.split(":");
   if (!salt || !hash) return false;
-  const actual = scryptSync(password, salt, 32);
+  const actual = (await deriveKey(password, salt, 32)) as Buffer;
   const expected = Buffer.from(hash, "hex");
   if (actual.length !== expected.length) return false;
   return timingSafeEqual(actual, expected);
