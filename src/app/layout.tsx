@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
-import { PageMotion } from "@/components/page-motion";
+import { Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 
-const sans = IBM_Plex_Sans({
+const sans = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-sans",
-});
-const serif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-serif",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -36,15 +30,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={sans.variable} data-scroll-behavior="smooth">
       <body>
         <a className="skip" href="#content">
           Skip to content
         </a>
         <SiteHeader />
-        <main id="content">
-          <PageMotion>{children}</PageMotion>
-        </main>
+        <main id="content">{children}</main>
         <SiteFooter />
       </body>
     </html>

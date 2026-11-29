@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalculatorForm } from "@/components/interactive";
+import { CalculatorForm } from "@/components/calculators/calculator-form";
 import { EditorialNote, Locked, References } from "@/components/prose";
 import { getLesson } from "@/content/curriculum";
 import { calculators, getCalculator } from "@/content/tools";
@@ -44,8 +44,8 @@ export default async function CalculatorPage({
   const { slug } = await params;
   const calculator = getCalculator(slug);
   if (!calculator) notFound();
-  const session = await currentSession();
   const access = calculatorIsFree(calculator.slug) ? "free" : "premium";
+  const session = access === "free" ? null : await currentSession();
   if (!canAccess(session?.entitlement ?? "free", access)) {
     return (
       <section className="section wrap">

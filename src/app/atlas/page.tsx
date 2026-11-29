@@ -15,12 +15,19 @@ export default function AtlasPage() {
       <p className="kicker">Anatomy</p>
       <h1>Anatomy atlas</h1>
       <p className="lede">
-        {anatomyManifest.structures} named meshes from the adult male
-        BodyParts3D subset.{" "}
-        {anatomyRecords.filter((record) => !record.mesh).length} additional
-        records have no mesh and say so.
+        Explore thoracic anatomy in three dimensions. Select structures, adjust
+        layers, and test your recall.
       </p>
-      <p className="muted">{anatomyManifest.attribution}</p>
+      <details className="atlas-attribution">
+        <summary>About this model and its source</summary>
+        <p>
+          {anatomyManifest.structures} named structures from an adult male
+          thoracic model, plus{" "}
+          {anatomyRecords.filter((record) => !record.mesh).length} text-only
+          records.
+        </p>
+        <p>{anatomyManifest.attribution}</p>
+      </details>
       <AtlasViewer quiz />
       <p className="actions">
         <Link className="btn-quiet" href="/atlas/physiology">

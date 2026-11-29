@@ -7,11 +7,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "anatomy": "python3 scripts/build_anatomy_glb.py",
     "format": "prettier --write src tests next.config.ts vitest.config.mts",
-    "format:check": "prettier --check src tests next.config.ts vitest.config.mts"
+    "format:check": "prettier --check src tests next.config.ts vitest.config.mts",
+    "test:accounts": "node scripts/smoke-account-flow.mjs",
+    "test:public": "node scripts/smoke-public.mjs"
   },
   "repository": {
     "type": "git",

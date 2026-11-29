@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export type LessonCheckItem = {
   question: string;
@@ -9,48 +9,77 @@ export type LessonCheckItem = {
   explanation: string;
 };
 
+function KnowledgeCheck({
+  check,
+  number,
+}: {
+  check: LessonCheckItem;
+  number: number;
+}) {
+  const id = useId();
+  const [choice, setChoice] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  return (
+    <fieldset className="lesson-check">
+      <legend>
+        {number}. {check.question}
+      </legend>
+      <div className="answer-options">
+        {check.choices.map((label, index) => (
+          <label className="answer-option" key={label}>
+            <input
+              type="radio"
+              name={id}
+              value={index}
+              checked={choice === index}
+              disabled={submitted}
+              onChange={() => setChoice(index)}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+      {submitted ? (
+        <button
+          className="btn-quiet"
+          type="button"
+          onClick={() => {
+            setSubmitted(false);
+            setChoice(null);
+          }}
+        >
+          Try again
+        </button>
+      ) : (
+        <button
+          className="btn"
+          type="button"
+          disabled={choice === null}
+          onClick={() => setSubmitted(true)}
+        >
+          Check answer
+        </button>
+      )}
+      <div aria-live="polite">
+        {submitted && (
+          <p className="answer-feedback">
+            <strong>
+              {choice === check.answer ? "Correct." : "Review this concept."}
+            </strong>
+            {check.explanation}
+          </p>
+        )}
+      </div>
+    </fieldset>
+  );
+}
+
 export function LessonChecks({ checks }: { checks: LessonCheckItem[] }) {
-  const [picked, setPicked] = useState<Record<number, number>>({});
   return (
     <div className="lesson-checks">
-      {checks.map((check, index) => {
-        const choice = picked[index];
-        const answered = choice !== undefined;
-        const matched = choice === check.answer;
-        return (
-          <fieldset key={check.question} className="lesson-check">
-            <legend>{check.question}</legend>
-            <div className="lesson-check-options">
-              {check.choices.map((label, option) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="btn-quiet"
-                  aria-pressed={choice === option}
-                  disabled={answered}
-                  onClick={() =>
-                    setPicked((current) => ({ ...current, [index]: option }))
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {answered ? (
-              <p>
-                {matched
-                  ? "That matches this lesson."
-                  : "That does not match this lesson."}{" "}
-                {check.explanation}
-              </p>
-            ) : (
-              <p className="muted">
-                Choose one answer. The explanation stays hidden until you do.
-              </p>
-            )}
-          </fieldset>
-        );
-      })}
+      {checks.map((check, index) => (
+        <KnowledgeCheck key={check.question} check={check} number={index + 1} />
+      ))}
     </div>
   );
 }

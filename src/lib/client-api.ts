@@ -1,0 +1,31 @@
+export async function postJson(url: string, body: unknown) {
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      signal: AbortSignal.timeout(20_000),
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = (await response.json().catch(() => ({}))) as {
+      error?: string;
+      ok?: boolean;
+      mfaRequired?: boolean;
+      challenge?: string;
+      added?: number;
+      skipped?: number;
+    };
+    return {
+      ok: response.ok,
+      error: data.error,
+      mfaRequired: data.mfaRequired,
+      challenge: data.challenge,
+      added: data.added,
+      skipped: data.skipped,
+    };
+  } catch {
+    return {
+      ok: false,
+      error: "Unable to connect. Check your connection and try again.",
+    };
+  }
+}

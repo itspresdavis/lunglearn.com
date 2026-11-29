@@ -1,9 +1,10 @@
+import { apiHandler } from "@/server/api-handler";
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/http";
 import { SESSION_COOKIE } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -20,4 +21,4 @@ export async function POST(request: Request) {
     maxAge: 0,
   });
   return response;
-}
+});

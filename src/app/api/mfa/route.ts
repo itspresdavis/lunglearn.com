@@ -1,9 +1,12 @@
+import { apiHandler } from "@/server/api-handler";
+import { readBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -12,10 +15,14 @@ export async function POST(request: Request) {
   const session = await currentSession();
   if (!session)
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as {
-    action?: string;
-    code?: string;
-  } | null;
+  if (session.user.mfaEnabled && !session.mfa)
+    return NextResponse.json(
+      { error: "Sign in with your current authenticator before changing it." },
+      { status: 403 },
+    );
+  const parsed = await readBody(request, schemas.mfa);
+  if (parsed.response) return parsed.response;
+  const body = parsed.data;
   const store = getStore();
   if (body?.action === "begin") {
     const started = await store.beginMfa(session.user.id);
@@ -37,4 +44,4 @@ export async function POST(request: Request) {
     { error: "Unknown authenticator action." },
     { status: 400 },
   );
-}
+});

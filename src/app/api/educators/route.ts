@@ -1,9 +1,12 @@
+import { apiHandler } from "@/server/api-handler";
+import { readBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
-export async function GET() {
+export const GET = apiHandler(async function GET() {
   const session = await currentSession();
   if (!session)
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
@@ -20,9 +23,9 @@ export async function GET() {
       })),
     ),
   });
-}
+});
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -31,19 +34,9 @@ export async function POST(request: Request) {
   const session = await currentSession();
   if (!session)
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as {
-    action?: string;
-    name?: string;
-    code?: string;
-    classroomId?: string;
-    title?: string;
-    href?: string;
-    dueOn?: string;
-    organization?: string;
-    email?: string;
-    seats?: number;
-    note?: string;
-  } | null;
+  const parsed = await readBody(request, schemas.educators);
+  if (parsed.response) return parsed.response;
+  const body = parsed.data;
   const store = getStore();
   if (body?.action === "create" && body.name) {
     const room = await store.createClassroom(
@@ -88,4 +81,4 @@ export async function POST(request: Request) {
     { error: "Unknown educator action." },
     { status: 400 },
   );
-}
+});

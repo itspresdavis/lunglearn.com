@@ -1,0 +1,65 @@
+import { readFile, writeFile } from "node:fs/promises";
+const origin = process.env.SMOKE_ORIGIN || "http://localhost:3101";
+const local = new URL(origin).hostname === "localhost";
+const manifest = JSON.parse(
+  await readFile(".next/prerender-manifest.json", "utf8"),
+);
+const paths = [
+  ...new Set([
+    ...Object.keys(manifest.routes).filter((path) => !path.startsWith("/api/")),
+    "/search?q=oxygen",
+    "/learn",
+    "/sign-in",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/api/search?q=oxygen",
+    "/academy/gases-and-ventilation/oxygen-content-and-delivery",
+  ]),
+];
+const results = [];
+for (let offset = 0; offset < paths.length; offset += 6) {
+  await Promise.all(
+    paths.slice(offset, offset + 6).map(async (path) => {
+      const started = performance.now();
+      const response = await fetch(origin + path);
+      const body = await response.text();
+      const valid =
+        response.status === (path === "/_not-found" ? 404 : 200) &&
+        (response.headers.get("content-type")?.includes("text/html")
+          ? body.includes("<h1") || path === "/opengraph-image"
+          : body.length > 0);
+      results.push({
+        path,
+        status: response.status,
+        milliseconds: Math.round(performance.now() - started),
+        passed: valid,
+      });
+    }),
+  );
+}
+const rejected = await fetch(origin + "/api/study", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    action: "note",
+    title: "Unavailable probe",
+    body: "No account write should occur",
+  }),
+});
+results.push({
+  path: "POST /api/study (no production database)",
+  status: rejected.status,
+  passed: rejected.status === 503,
+});
+await writeFile(
+  process.env.SMOKE_REPORT ||
+    `docs/quality/${local ? "local" : "live"}-public-results.json`,
+  JSON.stringify(
+    { testedAt: new Date().toISOString(), origin, results },
+    null,
+    2,
+  ) + "\n",
+);
+const failures = results.filter((result) => !result.passed);
+console.log(JSON.stringify({ checks: results.length, failures }, null, 2));
+if (failures.length) process.exitCode = 1;

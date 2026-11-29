@@ -6,6 +6,7 @@ import {
   accountsAvailable,
   closeStore,
   getStore,
+  getFinanceSummary,
 } from "@/server/runtime-store";
 
 // These exercise the real SQL adapter over the PostgreSQL wire protocol.
@@ -100,7 +101,7 @@ describe("durable production store", () => {
     );
     expect(Buffer.from(files.rows[0].ciphertext).equals(bytes)).toBe(false);
     const state = await db.query<{ data: unknown }>(
-      "SELECT data FROM lung_learn.application_state WHERE id = 1",
+      "SELECT data FROM lung_learn.records WHERE collection = 'verifications'",
     );
     expect(JSON.stringify(state.rows[0].data)).not.toContain("%PDF");
   });
@@ -119,6 +120,129 @@ describe("durable production store", () => {
   it("revokes a session across new instances", async () => {
     await getStore().logout(token);
     expect(await getStore().userForToken(token)).toBeNull();
+  });
+
+  it("scopes flashcards and preserves another learner's records", async () => {
+    await getStore().addFlashcards(
+      userId,
+      [{ front: "Airway", back: "Learning fixture", sourceHref: "/academy" }],
+      "2026-11-28",
+    );
+    const card = (await getStore().flashcardsFor(userId))[0];
+    expect(
+      await getStore().updateFlashcard("other-user", card.id, {
+        ease: 2,
+        repetitions: 1,
+        intervalDays: 1,
+        dueOn: "2026-11-29",
+      }),
+    ).toHaveProperty("error");
+    await getStore().updateFlashcard(userId, card.id, {
+      ease: 2,
+      repetitions: 1,
+      intervalDays: 1,
+      dueOn: "2026-11-29",
+    });
+    expect((await getStore().flashcardsFor(userId))[0].repetitions).toBe(1);
+    expect(await getStore().notesFor(userId)).toHaveLength(6);
+  });
+
+  it("makes progress and classroom membership idempotent", async () => {
+    await Promise.all(
+      Array.from({ length: 5 }, () =>
+        getStore().completeLesson(userId, "foundations/test"),
+      ),
+    );
+    expect(await getStore().progressFor(userId)).toHaveLength(1);
+    const room = await getStore().createClassroom(userId, "Test classroom");
+    await Promise.all(
+      Array.from({ length: 4 }, () =>
+        getStore().joinClassroom("class-member", room.code),
+      ),
+    );
+    expect(await getStore().enrollmentsFor(room.id)).toHaveLength(1);
+    expect((await getStore().classroomsFor("class-member"))[0].id).toBe(
+      room.id,
+    );
+    expect(
+      await getStore().createAssignment(
+        "class-member",
+        room.id,
+        "Unauthorized",
+        "/academy",
+        null,
+      ),
+    ).toHaveProperty("error");
+    await getStore().createAssignment(
+      userId,
+      room.id,
+      "Read",
+      "/academy",
+      null,
+    );
+    expect(await getStore().assignmentsForClassroom(room.id)).toHaveLength(1);
+  });
+
+  it("deduplicates webhook events without dropping unrelated subscriptions", async () => {
+    await Promise.all(
+      Array.from({ length: 4 }, () =>
+        getStore().applyStripeEvent({
+          id: "evt-test",
+          type: "updated",
+          userId,
+          plan: "standard",
+          status: "active",
+          priceCents: 1000,
+        }),
+      ),
+    );
+    expect((await getStore().subscriptionFor(userId))?.status).toBe("active");
+    const result = await db.query(
+      "SELECT id FROM lung_learn.records WHERE collection = 'stripeEvents' AND lookup_key = 'evt-test'",
+    );
+    expect(result.rows).toHaveLength(1);
+  });
+
+  it("isolates learner queries in a 100,000-owner fixture using the owner index", async () => {
+    await db.exec(`INSERT INTO lung_learn.records (id, collection, data)
+      SELECT 'scale-' || i, 'notes', jsonb_build_object('id','note-' || i,'userId','fixture-' || i,'title','Fixture','body','Synthetic test record','updatedAt','2026-11-28T00:00:00Z') FROM generate_series(1,100000) i;
+      ANALYZE lung_learn.records;`);
+    const plan = await db.query<{ "QUERY PLAN": string }>(
+      "EXPLAIN SELECT data FROM lung_learn.records WHERE collection = 'notes' AND owner_id = 'fixture-50000'",
+    );
+    expect(JSON.stringify(plan.rows)).toContain("records_owner");
+    expect(await getStore().notesFor("fixture-50000")).toHaveLength(1);
+    await getStore().addNote(
+      "fixture-50000",
+      "New note",
+      "Appended independently",
+    );
+    expect(await getStore().notesFor("fixture-50000")).toHaveLength(2);
+    expect(await getStore().notesFor("fixture-50001")).toHaveLength(1);
+    const count = await db.query<{ count: number }>(
+      "SELECT count(*)::integer AS count FROM lung_learn.records WHERE collection = 'notes' AND id LIKE 'scale-%'",
+    );
+    expect(count.rows[0].count).toBe(100000);
+  }, 30_000);
+
+  it("can reapply the schema without importing legacy records again", async () => {
+    await db.exec(await readFile("db/production-store.sql", "utf8"));
+    expect(await getStore().notesFor(userId)).toHaveLength(6);
+  });
+
+  it("aggregates finances independently of the 1,000-row review limit", async () => {
+    await db.exec(`INSERT INTO lung_learn.records (id,collection,data)
+      SELECT 'subscription-fixture-' || i, 'subscriptions', jsonb_build_object('id','sub-' || i,'userId','subscriber-' || i,'plan','standard','status','active','priceCents',999) FROM generate_series(1,1200) i;`);
+    await getStore().setExpense(
+      "Infrastructure",
+      5000,
+      "Synthetic fixture",
+      true,
+    );
+    const totals = await getFinanceSummary();
+    expect(totals.activeStandard).toBe(1201);
+    expect(totals.recurringCents).toBe(1200 * 999 + 1000);
+    expect(totals.actualExpenseCents).toBe(5000);
   });
 
   it("fails closed on Vercel without a durable database", () => {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SignOutButton } from "@/components/account-panels";
+import { SignOutButton } from "@/components/account/sign-out-button";
 import {
   coursePlace,
   getCourse,
@@ -9,7 +9,7 @@ import {
 } from "@/content/curriculum";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
-import { getStore } from "@/server/runtime-store";
+import { accountsAvailable, getStore } from "@/server/runtime-store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -23,15 +23,39 @@ export default async function LearnPage() {
     return (
       <section className="section wrap narrow">
         <h1>My learning</h1>
-        <p>Sign in to keep your place, notes, and cards.</p>
-        <p className="actions">
-          <Link className="btn" href="/sign-in">
-            Sign in
-          </Link>
-          <Link className="btn-quiet" href="/sign-up">
-            Create an account
-          </Link>
+        <p className="lede">
+          Make a little progress every day. Read a lesson, test your
+          understanding, or explore the anatomy atlas.
         </p>
+        <div className="resource-grid">
+          <Link className="resource-link" href="/academy">
+            Explore courses →
+          </Link>
+          <Link className="resource-link" href="/board-prep">
+            Practice questions →
+          </Link>
+          <Link className="resource-link" href="/atlas">
+            Explore anatomy →
+          </Link>
+          <Link className="resource-link" href="/calculators">
+            Open calculators →
+          </Link>
+        </div>
+        <p className="muted">
+          {accountsAvailable()
+            ? "Sign in to save notes, flashcards, and lesson progress."
+            : "Account syncing is not available yet. You can explore the free learning library without an account."}
+        </p>
+        {accountsAvailable() && (
+          <p className="actions">
+            <Link className="btn" href="/sign-in">
+              Sign in
+            </Link>
+            <Link className="btn-quiet" href="/sign-up">
+              Create an account
+            </Link>
+          </p>
+        )}
       </section>
     );
   }

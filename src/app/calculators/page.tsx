@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ResourceLibrary } from "@/components/learning/resource-library";
 import { calculators } from "@/content/tools";
 import { calculatorIsFree } from "@/lib/entitlements";
 
 export const metadata: Metadata = {
-  title: "Respiratory therapy formulas",
+  title: "Respiratory therapy calculators",
   description:
     "Educational respiratory and hemodynamic calculators with formulas, units, limits, and references.",
 };
@@ -12,27 +12,25 @@ export const metadata: Metadata = {
 export default function CalculatorsPage() {
   return (
     <section className="section wrap">
-      <p className="kicker">Tools</p>
-      <h1>Calculators</h1>
-      <p className="lede">
-        {calculators.length} educational calculators. Each one shows its formula
-        and refuses to write an order. The eight used on a shift are on{" "}
-        <Link href="/shift">On shift</Link>.
+      <header className="page-heading">
+        <p className="kicker">Understand the calculation</p>
+        <h1>Respiratory calculators</h1>
+        <p>
+          Work through the formula, check the units, and understand the result.
+        </p>
+      </header>
+      <ResourceLibrary
+        items={calculators.map((item) => ({
+          href: `/calculators/${item.slug}`,
+          title: item.title,
+          description: `Result in ${item.unit}`,
+          free: calculatorIsFree(item.slug),
+        }))}
+      />
+      <p className="muted">
+        Educational tools with worked examples and documented limitations. These
+        calculations do not replace clinical judgment.
       </p>
-      <ul className="rows">
-        {calculators.map((calculator) => (
-          <li key={calculator.slug}>
-            <Link href={`/calculators/${calculator.slug}`}>
-              <span className="row-title">{calculator.title}</span>
-              <span className="row-meta">
-                {calculatorIsFree(calculator.slug)
-                  ? "Free"
-                  : "Individual library"}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

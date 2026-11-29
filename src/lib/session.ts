@@ -1,10 +1,11 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { resolveEntitlement, type Entitlement } from "@/lib/entitlements";
 import { accountsAvailable, getStore } from "@/server/runtime-store";
 
 export const SESSION_COOKIE = "ll_session";
 
-export async function currentSession() {
+export const currentSession = cache(async function currentSession() {
   if (!accountsAvailable()) return null;
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
@@ -22,7 +23,7 @@ export async function currentSession() {
       })
     : "free";
   return { token, user: found.user, mfa: found.mfa, subscription, entitlement };
-}
+});
 
 export function sessionCookieOptions() {
   return {

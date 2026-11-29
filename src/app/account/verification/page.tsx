@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { VerificationForms } from "@/components/account-panels";
+import { VerificationForms } from "@/components/account/verification-forms";
 import { currentSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";

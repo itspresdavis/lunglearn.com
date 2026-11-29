@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SimulationRunner } from "@/components/interactive";
+import { SimulationRunner } from "@/components/practice/simulation-runner";
 import { EditorialNote, Locked, References } from "@/components/prose";
 import { getSimulation, simulations } from "@/content/simulation-cases";
 import { canAccess } from "@/lib/entitlements";
@@ -33,7 +33,7 @@ export default async function SimulationPage({
   const { id } = await params;
   const simulation = getSimulation(id);
   if (!simulation) notFound();
-  const session = await currentSession();
+  const session = simulation.access === "free" ? null : await currentSession();
   if (!canAccess(session?.entitlement ?? "free", simulation.access)) {
     return (
       <section className="section wrap">

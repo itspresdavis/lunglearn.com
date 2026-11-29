@@ -25,7 +25,10 @@ export function middleware(request: NextRequest) {
     url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (pathname.startsWith("/api/") && pathname !== "/api/search")
+    response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 
 export const config = { matcher: ["/admin/:path*", "/api/:path*"] };

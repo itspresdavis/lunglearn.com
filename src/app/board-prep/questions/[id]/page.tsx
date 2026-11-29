@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { QuestionPractice } from "@/components/interactive";
+import { QuestionPractice } from "@/components/practice/exam-runner";
 import { EditorialNote, Locked, References } from "@/components/prose";
 import { getQuestion, questions } from "@/content/questions";
 import { canAccess } from "@/lib/entitlements";
@@ -33,7 +33,7 @@ export default async function QuestionPage({
   const { id } = await params;
   const question = getQuestion(id);
   if (!question) notFound();
-  const session = await currentSession();
+  const session = question.access === "free" ? null : await currentSession();
   if (!canAccess(session?.entitlement ?? "free", question.access)) {
     return (
       <section className="section wrap">

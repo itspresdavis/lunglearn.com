@@ -1,3 +1,6 @@
+import { apiHandler } from "@/server/api-handler";
+import { readBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { lessonByKey } from "@/content/curriculum";
 import { questions } from "@/content/questions";
@@ -6,20 +9,21 @@ import { reviewCard, type ReviewGrade } from "@/lib/srs";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
-export async function GET() {
+export const GET = apiHandler(async function GET() {
   const session = await currentSession();
   if (!session)
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const store = getStore();
-  return NextResponse.json({
-    notes: await store.notesFor(session.user.id),
-    bookmarks: await store.bookmarksFor(session.user.id),
-    cards: await store.flashcardsFor(session.user.id),
-    progress: await store.progressFor(session.user.id),
-  });
-}
+  const [notes, bookmarks, cards, progress] = await Promise.all([
+    store.notesFor(session.user.id),
+    store.bookmarksFor(session.user.id),
+    store.flashcardsFor(session.user.id),
+    store.progressFor(session.user.id),
+  ]);
+  return NextResponse.json({ notes, bookmarks, cards, progress });
+});
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -31,20 +35,9 @@ export async function POST(request: Request) {
       { error: "Sign in to use the study desk." },
       { status: 401 },
     );
-  const body = (await request.json().catch(() => null)) as {
-    action?: string;
-    title?: string;
-    body?: string;
-    href?: string;
-    front?: string;
-    back?: string;
-    sourceHref?: string;
-    cardId?: string;
-    grade?: number;
-    lessonSlug?: string;
-    cards?: { front?: string; back?: string; sourceHref?: string | null }[];
-    items?: { questionId?: string; missed?: boolean }[];
-  } | null;
+  const parsed = await readBody(request, schemas.study);
+  if (parsed.response) return parsed.response;
+  const body = parsed.data;
   const store = getStore();
   const today = new Date().toISOString().slice(0, 10);
   if (body?.action === "note" && body.title && body.body) {
@@ -146,4 +139,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
   return NextResponse.json({ error: "Unknown study action." }, { status: 400 });
-}
+});

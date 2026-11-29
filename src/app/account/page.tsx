@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MfaPanel, SignOutButton } from "@/components/account-panels";
+import { MfaPanel } from "@/components/account/mfa-panel";
+import { SignOutButton } from "@/components/account/sign-out-button";
 import { currentSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";

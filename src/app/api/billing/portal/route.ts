@@ -1,9 +1,10 @@
+import { apiHandler } from "@/server/api-handler";
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { stripeClient } from "@/lib/stripe-billing";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -28,4 +29,4 @@ export async function POST(request: Request) {
     return_url: `${origin}/account/billing`,
   });
   return NextResponse.json({ url: portal.url });
-}
+});

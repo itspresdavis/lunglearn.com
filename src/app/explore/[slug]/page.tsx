@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/content/career";
 import { Blocks, EditorialNote, References } from "@/components/prose";
-import { BookmarkButton } from "@/components/interactive";
+import { BookmarkButton } from "@/components/learning/study-actions";
 
 type Params = { slug: string };
 

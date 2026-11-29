@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ExamRunner } from "@/components/interactive";
+import { ExamRunner } from "@/components/practice/exam-runner";
 import { Locked } from "@/components/prose";
 import { getQuestion, practiceForms } from "@/content/questions";
 import { canAccess } from "@/lib/entitlements";
@@ -33,7 +33,7 @@ export default async function FormPage({
   const { id } = await params;
   const form = practiceForms.find((item) => item.id === id);
   if (!form) notFound();
-  const session = await currentSession();
+  const session = form.access === "free" ? null : await currentSession();
   if (!canAccess(session?.entitlement ?? "free", form.access)) {
     return (
       <section className="section wrap">

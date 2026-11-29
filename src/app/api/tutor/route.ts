@@ -1,10 +1,13 @@
+import { apiHandler } from "@/server/api-handler";
+import { readBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { queryCatalog } from "@/lib/catalog";
 import { sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
@@ -16,9 +19,9 @@ export async function POST(request: Request) {
       { error: "Sign in to use the tutor." },
       { status: 401 },
     );
-  const body = (await request.json().catch(() => null)) as {
-    question?: string;
-  } | null;
+  const parsed = await readBody(request, schemas.tutor);
+  if (parsed.response) return parsed.response;
+  const body = parsed.data;
   const question = body?.question?.trim() ?? "";
   if (question.length < 8)
     return NextResponse.json(
@@ -52,6 +55,7 @@ export async function POST(request: Request) {
   }
   const response = await fetch(endpoint, {
     method: "POST",
+    signal: AbortSignal.timeout(15_000),
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${key}`,
@@ -79,4 +83,4 @@ export async function POST(request: Request) {
     answer: data?.answer || "The tutor returned no answer. Use the passages.",
     passages,
   });
-}
+});

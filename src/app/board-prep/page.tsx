@@ -13,22 +13,21 @@ export default function BoardPage() {
   return (
     <section className="section wrap">
       <p className="kicker">Practice</p>
-      <h1>Board preparation</h1>
+      <h1>Practice questions</h1>
       <p className="lede">
-        The NBRC Respiratory Therapy Examination, effective January 4, 2027, is
-        a 185-item, four-hour examination. One hundred sixty items are scored
-        and twenty-five are pretest items. Separate thresholds qualify
-        candidates for the CRT and the RRT. The Therapist Multiple-Choice
-        Examination remains available through December 31, 2026. Lung Learn is
-        not endorsed by the NBRC and does not guarantee a result.
+        Practice core concepts, understand each answer, and find the lesson
+        behind the question.
       </p>
-      <p>
-        This library holds {questions.length} original questions and{" "}
-        {practiceForms.length} short forms. Full-length mock examinations
-        published: 0. Specialty banks for ACCS, NPS, PFT, and SDS are not
-        written yet. The same question record can hold them later.
+      <p className="muted">
+        {questions.length} original questions · {practiceForms.length} short
+        practice sets
       </p>
-      <h2>Forms</h2>
+      <aside className="editorial-note">
+        These educational drafts await clinical review. Practice sets are not
+        full-length examinations or a prediction of your board score. Lung Learn
+        is not affiliated with the NBRC.
+      </aside>
+      <h2>Choose a practice set</h2>
       <ul className="rows">
         {practiceForms.map((form) => (
           <li key={form.id}>

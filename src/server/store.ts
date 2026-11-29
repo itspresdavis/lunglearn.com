@@ -1,5 +1,27 @@
-import fs from "fs";
-import path from "path";
+import { FilePersistence } from "@/server/file-persistence";
+import type {
+  Database,
+  StorePersistence,
+  User,
+  Subscription,
+  Verification,
+  Report,
+  Note,
+  Flashcard,
+  Classroom,
+  Assignment,
+  Inquiry,
+} from "@/server/store-model";
+export { emptyDatabase } from "@/server/store-model";
+export type {
+  Database,
+  StorePersistence,
+  User,
+  Role,
+  Session,
+  Subscription,
+  Verification,
+} from "@/server/store-model";
 import {
   decryptBytes,
   dummyPasswordHash,
@@ -14,228 +36,6 @@ import {
   verifyTotp,
   base32Encode,
 } from "@/server/crypto";
-
-export type Role = "learner" | "admin" | "editor" | "reviewer" | "support";
-
-export type User = {
-  id: string;
-  email: string;
-  passwordHash: string;
-  role: Role;
-  mfaSecret: string | null;
-  mfaPendingSecret: string | null;
-  mfaEnabled: boolean;
-  createdAt: string;
-};
-
-export type Session = {
-  id: string;
-  userId: string;
-  tokenHash: string;
-  expiresAt: string;
-  mfaUntil: string | null;
-  mfaPending?: boolean;
-};
-
-export type Subscription = {
-  id: string;
-  userId: string;
-  plan: "student" | "standard" | "institutional";
-  status: "active" | "past_due" | "canceled" | "incomplete";
-  priceCents: number;
-  stripeCustomerId: string | null;
-  stripeSubscriptionId: string | null;
-  periodEndsAt: string | null;
-  standardPriceConsentAt: string | null;
-  verificationStatus: "none" | "pending" | "approved" | "expired" | "rejected";
-};
-
-export type Verification = {
-  id: string;
-  userId: string;
-  method: "document" | "attestation";
-  status: "pending" | "approved" | "rejected";
-  enrollmentStart: string | null;
-  enrollmentEnd: string | null;
-  evidenceHasDates: boolean;
-  reviewerId: string | null;
-  decidedAt: string | null;
-  deleteAfter: string | null;
-  ciphertextRemoved: boolean;
-  fileKind: "jpeg" | "png" | "pdf" | null;
-  note: string;
-  createdAt: string;
-};
-
-type Audit = {
-  id: string;
-  at: string;
-  actorId: string | null;
-  action: string;
-  detail: string;
-};
-type Report = {
-  id: string;
-  at: string;
-  href: string;
-  message: string;
-  userId: string | null;
-  status: "open" | "resolved";
-};
-type Note = {
-  id: string;
-  userId: string;
-  title: string;
-  body: string;
-  updatedAt: string;
-};
-type Bookmark = { id: string; userId: string; href: string; title: string };
-type Flashcard = {
-  id: string;
-  userId: string;
-  front: string;
-  back: string;
-  sourceHref: string | null;
-  ease: number;
-  intervalDays: number;
-  repetitions: number;
-  dueOn: string;
-};
-type Progress = { userId: string; lessonSlug: string; completedAt: string };
-type PracticeMark = {
-  userId: string;
-  at: string;
-  questionId: string;
-  topic: string;
-  missed: boolean;
-};
-type Classroom = { id: string; ownerId: string; name: string; code: string };
-type Enrollment = { classroomId: string; userId: string };
-type Assignment = {
-  id: string;
-  classroomId: string;
-  title: string;
-  href: string;
-  dueOn: string | null;
-};
-type Inquiry = {
-  id: string;
-  organization: string;
-  email: string;
-  seats: number;
-  note: string;
-  at: string;
-};
-type Expense = {
-  id: string;
-  category: string;
-  cents: number;
-  note: string;
-  actual: boolean;
-};
-type Rate = { key: string; at: string };
-
-export type Database = {
-  users: User[];
-  sessions: Session[];
-  subscriptions: Subscription[];
-  verifications: Verification[];
-  audits: Audit[];
-  reports: Report[];
-  notes: Note[];
-  bookmarks: Bookmark[];
-  flashcards: Flashcard[];
-  progress: Progress[];
-  practice: PracticeMark[];
-  classrooms: Classroom[];
-  enrollments: Enrollment[];
-  assignments: Assignment[];
-  inquiries: Inquiry[];
-  expenses: Expense[];
-  stripeEvents: string[];
-  rates: Rate[];
-  fileTokens: {
-    tokenHash: string;
-    verificationId: string;
-    expiresAt: string;
-  }[];
-};
-
-export function emptyDatabase(): Database {
-  return {
-    users: [],
-    sessions: [],
-    subscriptions: [],
-    verifications: [],
-    audits: [],
-    reports: [],
-    notes: [],
-    bookmarks: [],
-    flashcards: [],
-    progress: [],
-    practice: [],
-    classrooms: [],
-    enrollments: [],
-    assignments: [],
-    inquiries: [],
-    expenses: [],
-    stripeEvents: [],
-    rates: [],
-    fileTokens: [],
-  };
-}
-
-export interface StorePersistence {
-  read(): Database;
-  write(database: Database): void;
-  readFile(id: string): Buffer | null;
-  writeFile(id: string, bytes: Buffer): void;
-  removeFile(id: string): void;
-}
-
-class FilePersistence implements StorePersistence {
-  private readonly file: string;
-
-  constructor(private readonly directory: string) {
-    fs.mkdirSync(path.join(directory, "verification"), { recursive: true });
-    this.file = path.join(directory, "db.json");
-    if (!fs.existsSync(this.file)) this.write(emptyDatabase());
-  }
-
-  read(): Database {
-    return {
-      ...emptyDatabase(),
-      ...JSON.parse(fs.readFileSync(this.file, "utf8")),
-    };
-  }
-
-  write(database: Database) {
-    const temporary = `${this.file}.tmp`;
-    fs.writeFileSync(temporary, JSON.stringify(database, null, 2), {
-      mode: 0o600,
-    });
-    fs.renameSync(temporary, this.file);
-  }
-
-  private filePath(id: string) {
-    if (!/^[a-f0-9]{24}$/.test(id))
-      throw new Error("Invalid verification identifier.");
-    return path.join(this.directory, "verification", `${id}.bin`);
-  }
-
-  readFile(id: string) {
-    const file = this.filePath(id);
-    return fs.existsSync(file) ? fs.readFileSync(file) : null;
-  }
-
-  writeFile(id: string, bytes: Buffer) {
-    fs.writeFileSync(this.filePath(id), bytes, { mode: 0o600 });
-  }
-
-  removeFile(id: string) {
-    fs.rmSync(this.filePath(id), { force: true });
-  }
-}
 
 export class Store {
   private readonly persistence: StorePersistence;
@@ -303,7 +103,7 @@ export class Store {
     return true;
   }
 
-  register(input: {
+  async register(input: {
     email: string;
     password: string;
     now?: string;
@@ -338,7 +138,7 @@ export class Store {
     const user: User = {
       id: this.id(),
       email,
-      passwordHash: hashPassword(input.password),
+      passwordHash: await hashPassword(input.password),
       role:
         process.env.NODE_ENV !== "production" && admins.includes(email)
           ? "admin"
@@ -366,7 +166,12 @@ export class Store {
     return { user: publicUser(user) };
   }
 
-  login(input: { email: string; password: string; ip: string; now?: number }) {
+  async login(input: {
+    email: string;
+    password: string;
+    ip: string;
+    now?: number;
+  }) {
     const now = input.now ?? Date.now();
     const db = this.read();
     if (this.rateCount(db, `login:${input.ip}`, 15 * 60 * 1000, now) >= 10) {
@@ -379,7 +184,7 @@ export class Store {
     const user = db.users.find(
       (candidate) => candidate.email === input.email.trim().toLowerCase(),
     );
-    const passwordOk = verifyPassword(
+    const passwordOk = await verifyPassword(
       input.password,
       user?.passwordHash ?? dummyPasswordHash(),
     );
@@ -489,12 +294,14 @@ export class Store {
       this.write(db);
       return { error: "That code is not valid." as const };
     }
+    const token = newToken();
+    session.tokenHash = hashToken(token);
     session.mfaPending = false;
     session.mfaUntil = new Date(now + 12 * 60 * 60 * 1000).toISOString();
     session.expiresAt = new Date(now + 14 * 24 * 60 * 60 * 1000).toISOString();
     this.audit(db, user.id, "login", `session for ${user.id}`);
     this.write(db);
-    return { token: input.challenge, user: publicUser(user) };
+    return { token, user: publicUser(user) };
   }
 
   beginMfa(userId: string) {
@@ -517,6 +324,13 @@ export class Store {
     now = Date.now(),
   ) {
     const db = this.read();
+    if (!this.limit(db, `mfa:${userId}`, 6, 5 * 60 * 1000, now)) {
+      this.write(db);
+      return {
+        error: "Too many authenticator attempts. Wait five minutes." as const,
+      };
+    }
+    this.write(db);
     const user = db.users.find((candidate) => candidate.id === userId);
     if (!user?.mfaPendingSecret)
       return { error: "Set up an authenticator before confirming." as const };

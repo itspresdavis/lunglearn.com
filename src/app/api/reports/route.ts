@@ -1,18 +1,20 @@
+import { apiHandler } from "@/server/api-handler";
+import { readBody } from "@/server/request-body";
+import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { clientIp, sameOrigin } from "@/lib/http";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
-export async function POST(request: Request) {
+export const POST = apiHandler(async function POST(request: Request) {
   if (!sameOrigin(request))
     return NextResponse.json(
       { error: "Cross-site request rejected." },
       { status: 403 },
     );
-  const body = (await request.json().catch(() => null)) as {
-    href?: string;
-    message?: string;
-  } | null;
+  const parsed = await readBody(request, schemas.reports);
+  if (parsed.response) return parsed.response;
+  const body = parsed.data;
   if (
     !body?.href?.startsWith("/") ||
     !body.message ||
@@ -39,4 +41,4 @@ export async function POST(request: Request) {
     userId: session?.user.id ?? null,
   });
   return NextResponse.json({ ok: true });
-}
+});
