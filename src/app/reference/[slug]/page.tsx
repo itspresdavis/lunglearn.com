@@ -1,3 +1,4 @@
+import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Blocks, EditorialNote, References } from "@/components/prose";
@@ -17,7 +18,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = getReferenceArticle(slug);
   if (!article) return {};
-  return { title: article.title, robots: { index: false, follow: true } };
+  return {
+    title: article.title,
+    alternates: { canonical: `/reference/${article.slug}` },
+    robots: { index: isIndexable(article), follow: true },
+  };
 }
 
 export default async function ReferenceArticlePage({
@@ -37,3 +42,6 @@ export default async function ReferenceArticlePage({
     </article>
   );
 }
+
+// Re-evaluate review deadlines at most hourly when a published page is requested.
+export const revalidate = 3600;

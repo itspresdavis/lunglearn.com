@@ -2,20 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalculatorForm } from "@/components/calculators/calculator-form";
-import { EditorialNote, Locked, References } from "@/components/prose";
+import { EditorialNote, References } from "@/components/prose";
 import { getLesson } from "@/content/curriculum";
 import { calculators, getCalculator } from "@/content/tools";
 import { calculatorLessons } from "@/lib/study-links";
-import { calculatorIsFree, canAccess } from "@/lib/entitlements";
 import { isIndexable } from "@/lib/editorial";
-import { currentSession } from "@/lib/session";
 
 type Params = { slug: string };
 
 export function generateStaticParams() {
-  return calculators
-    .filter((calculator) => calculatorIsFree(calculator.slug))
-    .map((calculator) => ({ slug: calculator.slug }));
+  return calculators.map((calculator) => ({ slug: calculator.slug }));
 }
 
 export async function generateMetadata({
@@ -29,10 +25,9 @@ export async function generateMetadata({
   return {
     title: calculator.title,
     description: calculator.formula,
-    robots:
-      calculatorIsFree(calculator.slug) && isIndexable(calculator)
-        ? undefined
-        : { index: false, follow: true },
+    robots: isIndexable(calculator)
+      ? undefined
+      : { index: false, follow: true },
   };
 }
 
@@ -44,15 +39,6 @@ export default async function CalculatorPage({
   const { slug } = await params;
   const calculator = getCalculator(slug);
   if (!calculator) notFound();
-  const access = calculatorIsFree(calculator.slug) ? "free" : "premium";
-  const session = access === "free" ? null : await currentSession();
-  if (!canAccess(session?.entitlement ?? "free", access)) {
-    return (
-      <section className="section wrap">
-        <Locked title={calculator.title} />
-      </section>
-    );
-  }
   const lessonLink = calculatorLessons[calculator.slug];
   const lesson = lessonLink
     ? getLesson(lessonLink.course, lessonLink.slug)
@@ -85,3 +71,5 @@ export default async function CalculatorPage({
     </article>
   );
 }
+
+export const revalidate = 3600;

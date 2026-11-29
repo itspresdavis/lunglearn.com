@@ -12,13 +12,10 @@ type Resource = {
 };
 export function ResourceLibrary({ items }: { items: Resource[] }) {
   const [query, setQuery] = useState("");
-  const [access, setAccess] = useState("all");
-  const matches = items.filter(
-    (item) =>
-      `${item.title} ${item.description}`
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()) &&
-      (access !== "free" || item.free),
+  const matches = items.filter((item) =>
+    `${item.title} ${item.description}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
   );
   return (
     <>
@@ -34,17 +31,7 @@ export function ResourceLibrary({ items }: { items: Resource[] }) {
           maxLength={160}
           placeholder="Find a formula or calculator…"
         />
-        <label className="sr-only" htmlFor="resource-access">
-          Calculator access
-        </label>
-        <select
-          id="resource-access"
-          value={access}
-          onChange={(event) => setAccess(event.target.value)}
-        >
-          <option value="all">All calculators</option>
-          <option value="free">Free calculators</option>
-        </select>
+        <span className="muted">Every calculator is free</span>
       </div>
       <p className="review-caption" role="status">
         {matches.length} {matches.length === 1 ? "calculator" : "calculators"}
@@ -56,7 +43,7 @@ export function ResourceLibrary({ items }: { items: Resource[] }) {
               <h2>{item.title}</h2>
               <p>{item.description}</p>
               <span className="access-label">
-                {item.free ? "Free access" : "Individual library"}
+                {item.free ? "Free access" : "Student Plus"}
               </span>
             </div>
             <Icon name={item.free ? "arrow" : "lock"} size={18} />
@@ -71,10 +58,9 @@ export function ResourceLibrary({ items }: { items: Resource[] }) {
             className="btn-quiet"
             onClick={() => {
               setQuery("");
-              setAccess("all");
             }}
           >
-            Clear filters
+            Clear search
           </button>
         </div>
       )}

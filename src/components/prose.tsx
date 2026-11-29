@@ -135,8 +135,9 @@ export function Locked({ title }: { title: string }) {
     <section className="card">
       <h1>{title}</h1>
       <p>
-        This item is part of the individual library. A verified student plan or
-        a standard plan opens it. The free library stays available either way.
+        This optional study tool is part of Student Plus ($45 per year). Patient
+        education, professional references, and foundational learning remain
+        free.
       </p>
       <p>
         <Link className="btn" href="/pricing">

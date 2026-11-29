@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AtlasViewer } from "@/components/atlas-viewer";
+import { AtlasLoader } from "@/components/atlas-loader";
 import { anatomyManifest, anatomyRecords } from "@/content/anatomy";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title: "Anatomy atlas",
   description:
     "An interactive adult male thoracic atlas built from BodyParts3D meshes, with text records where a mesh is not available.",
@@ -28,7 +29,24 @@ export default function AtlasPage() {
         </p>
         <p>{anatomyManifest.attribution}</p>
       </details>
-      <AtlasViewer quiz />
+      <p className="review-caption">
+        Educational anatomy draft · Qualified human review pending.
+      </p>
+      <AtlasLoader quiz />
+      <section id="records">
+        <h2>Anatomy records</h2>
+        <p>
+          Free text references. Anatomical identities and clinical descriptions
+          require human review.
+        </p>
+        <ul className="patient-index">
+          {anatomyRecords.map((record) => (
+            <li key={record.id}>
+              <Link href={`/atlas/${record.id}`}>{record.name}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <p className="actions">
         <Link className="btn-quiet" href="/atlas/physiology">
           Physiological diagrams

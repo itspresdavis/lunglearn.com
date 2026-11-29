@@ -1,3 +1,4 @@
+import { productionAccountsConfigured } from "@/lib/account-configuration";
 import { NextResponse, type NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
@@ -6,7 +7,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/api/") &&
     pathname !== "/api/search" &&
     (process.env.VERCEL || process.env.NODE_ENV === "production") &&
-    !process.env.DATABASE_URL
+    !productionAccountsConfigured()
   ) {
     return NextResponse.json(
       {

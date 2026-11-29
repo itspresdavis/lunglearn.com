@@ -29,6 +29,8 @@ export type Reference = {
 export type Reviewer = {
   name: string;
   credentials: string;
+  /** A real editor verifies credentials and records the review evidence. */
+  verifiedOn?: string;
 };
 
 export type EditorialRecord = {
@@ -40,6 +42,8 @@ export type EditorialRecord = {
   reviewedOn: string | null;
   publishedOn: string | null;
   formulaVerified?: boolean;
+  reviewDueOn?: string;
+  reviewEvidenceUrl?: string;
   corrections: { on: string; note: string }[];
 };
 
@@ -70,7 +74,7 @@ export type Publishable = {
   editorial: EditorialRecord;
 };
 
-export function publishBlockers(item: Publishable): string[] {
+export function publishBlockers(item: Publishable, now = new Date()): string[] {
   const reasons: string[] = [];
   if (item.references.length === 0) {
     reasons.push("A published item needs at least one real source.");
@@ -87,10 +91,45 @@ export function publishBlockers(item: Publishable): string[] {
       reasons.push("A reviewer record needs a name and credentials.");
     }
   }
-  if (item.editorial.contentClass === "clinical_education") {
+  if (item.editorial.contentClass !== "career_fact") {
     if (!item.editorial.reviewer) {
       reasons.push(
         "Clinical content cannot be published until a named reviewer approves it.",
+      );
+    }
+    const { reviewedOn, reviewDueOn, reviewEvidenceUrl, reviewer } =
+      item.editorial;
+    const day = now.toISOString().slice(0, 10);
+    const validDate = (value: string | null | undefined): value is string =>
+      Boolean(
+        value &&
+        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+        Number.isFinite(Date.parse(value)) &&
+        new Date(value).toISOString().slice(0, 10) === value,
+      );
+    if (!validDate(reviewedOn) || reviewedOn > day)
+      reasons.push(
+        "A completed human review needs a valid review date, not a future date.",
+      );
+    if (
+      !validDate(reviewDueOn) ||
+      reviewDueOn <= day ||
+      (reviewedOn && reviewDueOn <= reviewedOn)
+    )
+      reasons.push(
+        "The next clinical review must be scheduled and not overdue.",
+      );
+    const verifiedOn = reviewer?.verifiedOn;
+    if (!validDate(verifiedOn) || verifiedOn > day)
+      reasons.push(
+        "Reviewer credentials must be verified and dated by an editor.",
+      );
+    try {
+      const evidence = new URL(reviewEvidenceUrl ?? "");
+      if (evidence.protocol !== "https:") throw new Error();
+    } catch {
+      reasons.push(
+        "Link the human review approval evidence using an HTTPS URL.",
       );
     }
   }
@@ -116,7 +155,7 @@ export function transition(
       reasons: [`Cannot move from ${item.editorial.status} to ${to}.`],
     };
   }
-  if (to === "published") {
+  if (to === "published" || to === "approved") {
     const reasons = publishBlockers(item);
     if (reasons.length) return { ok: false, reasons };
   }
@@ -124,10 +163,7 @@ export function transition(
     ...item.editorial,
     status: to,
     publishedOn: to === "published" ? on : item.editorial.publishedOn,
-    reviewedOn:
-      to === "approved" || to === "published"
-        ? (item.editorial.reviewedOn ?? on)
-        : item.editorial.reviewedOn,
+    reviewedOn: item.editorial.reviewedOn,
   };
   return { ok: true, editorial };
 }

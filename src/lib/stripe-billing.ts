@@ -1,121 +1,140 @@
 import Stripe from "stripe";
 import { PLANS } from "@/lib/entitlements";
+import type { Subscription } from "@/server/store-model";
 
+/** This release is test-only. A live key can never create or modify a charge. */
 export function stripeClient(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) return null;
-  return new Stripe(key);
+  if (
+    process.env.STRIPE_BILLING_MODE !== "test" ||
+    !key?.startsWith("sk_test_")
+  )
+    return null;
+  return new Stripe(key, { maxNetworkRetries: 2, timeout: 15_000 });
 }
 
-export function stripePriceId(plan: "student" | "standard"): string | null {
-  const value =
-    plan === "student"
-      ? process.env.STRIPE_PRICE_STUDENT
-      : process.env.STRIPE_PRICE_STANDARD;
-  return value || null;
+export function stripePriceId(): string | null {
+  return process.env.STRIPE_PRICE_STUDENT_PLUS_ANNUAL || null;
+}
+
+export function validStudentPlusPrice(
+  price: Stripe.Price,
+  requireActive = true,
+): boolean {
+  return (
+    (!requireActive || price.active) &&
+    !price.livemode &&
+    price.currency === "usd" &&
+    price.unit_amount === PLANS.student_plus.annualCents &&
+    price.type === "recurring" &&
+    price.recurring?.interval === "year" &&
+    price.recurring.interval_count === 1 &&
+    price.recurring.usage_type === "licensed"
+  );
 }
 
 export type BillingPatch = {
   userId: string;
-  plan?: "student" | "standard";
-  status?: "active" | "past_due" | "canceled" | "incomplete";
-  priceCents?: number;
-  customerId?: string;
-  subscriptionId?: string;
-  periodEndsAt?: string | null;
+  plan: "student_plus";
+  status: Subscription["status"];
+  priceCents: number;
+  customerId: string;
+  subscriptionId: string;
+  periodEndsAt: string | null;
+  billingInterval: "year";
+  cancelAtPeriodEnd: boolean;
+  billingMode: "test";
 };
 
-function centsFromPrice(
-  unitAmount: number | null | undefined,
-  fallback: number,
-): number {
-  if (typeof unitAmount === "number" && unitAmount >= 0) return unitAmount;
-  return fallback;
+/** Derive access from a retrieved subscription, never from a browser redirect. */
+export function patchFromSubscription(
+  subscription: Stripe.Subscription,
+  expectedPriceId: string,
+): BillingPatch | null {
+  const item = subscription.items.data[0];
+  const userId = subscription.metadata.userId;
+  const price = item?.price;
+  if (
+    subscription.livemode ||
+    !userId ||
+    subscription.metadata.plan !== "student_plus" ||
+    subscription.items.data.length !== 1 ||
+    item.quantity !== 1 ||
+    !price ||
+    price.id !== expectedPriceId ||
+    !validStudentPlusPrice(price, false)
+  )
+    return null;
+  const end = item.current_period_end;
+  return {
+    userId,
+    plan: "student_plus",
+    priceCents: 4500,
+    status:
+      subscription.status === "active"
+        ? "active"
+        : subscription.status === "past_due"
+          ? "past_due"
+          : subscription.status === "canceled"
+            ? "canceled"
+            : "incomplete",
+    customerId:
+      typeof subscription.customer === "string"
+        ? subscription.customer
+        : subscription.customer.id,
+    subscriptionId: subscription.id,
+    // An immediately canceled subscription has no remaining access. A scheduled
+    // cancellation stays active until its paid period ends in Stripe.
+    periodEndsAt:
+      subscription.status === "canceled" || !end
+        ? null
+        : new Date(end * 1000).toISOString(),
+    billingInterval: "year",
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    billingMode: "test",
+  };
 }
 
-/**
- * Maps a verified Stripe event onto a local subscription patch.
- * Returns null when the event has no user to update.
- */
-export function patchFromStripeEvent(event: Stripe.Event): BillingPatch | null {
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const userId =
-      session.metadata?.userId || session.client_reference_id || "";
-    const plan =
-      session.metadata?.plan === "standard"
-        ? "standard"
-        : session.metadata?.plan === "student"
-          ? "student"
-          : undefined;
-    if (!userId) return null;
-    return {
-      userId,
-      plan,
-      status:
-        session.payment_status === "paid" || session.status === "complete"
-          ? "active"
-          : "incomplete",
-      priceCents: plan ? PLANS[plan].monthlyCents : undefined,
-      customerId:
-        typeof session.customer === "string"
-          ? session.customer
-          : session.customer?.id,
-      subscriptionId:
-        typeof session.subscription === "string"
-          ? session.subscription
-          : session.subscription?.id,
-    };
+/** Unsupported events and live-mode events cannot mutate this test integration. */
+export function subscriptionIdFromEvent(event: Stripe.Event): string | null {
+  if (event.livemode !== false) return null;
+  if (
+    [
+      "customer.subscription.created",
+      "customer.subscription.updated",
+      "customer.subscription.deleted",
+    ].includes(event.type)
+  )
+    return (event.data.object as Stripe.Subscription).id;
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
+    const value = (event.data.object as Stripe.Checkout.Session).subscription;
+    return typeof value === "string" ? value : (value?.id ?? null);
   }
   if (
-    event.type === "customer.subscription.updated" ||
-    event.type === "customer.subscription.deleted"
+    [
+      "invoice.paid",
+      "invoice.payment_failed",
+      "invoice.payment_action_required",
+    ].includes(event.type)
   ) {
-    const subscription = event.data.object as Stripe.Subscription;
-    const userId = subscription.metadata?.userId || "";
-    if (!userId) return null;
-    const plan =
-      subscription.metadata?.plan === "standard"
-        ? "standard"
-        : subscription.metadata?.plan === "student"
-          ? "student"
-          : undefined;
-    const price = subscription.items.data[0]?.price?.unit_amount ?? undefined;
-    const status =
-      event.type === "customer.subscription.deleted"
-        ? "canceled"
-        : subscription.status === "active"
-          ? "active"
-          : subscription.status === "past_due"
-            ? "past_due"
-            : subscription.status === "canceled"
-              ? "canceled"
-              : "incomplete";
-    const endSeconds = (
-      subscription as Stripe.Subscription & { current_period_end?: number }
-    ).current_period_end;
-    return {
-      userId,
-      plan,
-      status,
-      priceCents: plan
-        ? centsFromPrice(price, PLANS[plan].monthlyCents)
-        : (price ?? undefined),
-      customerId:
-        typeof subscription.customer === "string"
-          ? subscription.customer
-          : subscription.customer?.id,
-      subscriptionId: subscription.id,
-      periodEndsAt: endSeconds
-        ? new Date(endSeconds * 1000).toISOString()
-        : null,
-    };
-  }
-  if (event.type === "invoice.payment_failed") {
-    const invoice = event.data.object as Stripe.Invoice;
-    const userId = invoice.metadata?.userId || "";
-    if (!userId) return null;
-    return { userId, status: "past_due" };
+    const value = (event.data.object as Stripe.Invoice).parent
+      ?.subscription_details?.subscription;
+    return typeof value === "string" ? value : (value?.id ?? null);
   }
   return null;
+}
+
+export function billingReturnOrigin(): string {
+  const url = new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com",
+  );
+  if (
+    url.protocol !== "https:" &&
+    !["localhost", "127.0.0.1"].includes(url.hostname)
+  )
+    throw new Error("Billing return URL requires HTTPS.");
+  return url.origin;
 }

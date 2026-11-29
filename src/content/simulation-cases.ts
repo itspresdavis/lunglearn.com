@@ -112,7 +112,7 @@ export const simulations: SimulationCase[] = [
   {
     id: "high-pressure-alarm",
     title: "A high-pressure alarm",
-    access: "premium",
+    access: "free",
     minutes: 10,
     description:
       "A fictional intubated patient. The cause is written into the case so the feedback can be honest.",
@@ -190,7 +190,7 @@ export const simulations: SimulationCase[] = [
   {
     id: "oxygen-device",
     title: "Choose an oxygen device for a fictional person",
-    access: "premium",
+    access: "free",
     minutes: 8,
     description:
       "Match a device to a short case. The case is not a protocol for the next person you meet.",

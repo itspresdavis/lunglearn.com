@@ -1,14 +1,14 @@
 # Capacity plan: 100,000 monthly active users
 
 Status: architecture improved and locally exercised; production capacity is NOT
-certified. No dedicated production database is configured. No 100k-user service,
+certified. A dedicated free project exists, but application schema and connection are not configured. No 100k-user service,
 concurrency, availability, or latency claim should appear on the public site.
 
 ## What changed
 
 Public content is statically rendered and CDN eligible. Homepage first-load JS is
 106 kB in the production build; normal learning routes are approximately 107–112 kB.
-Three.js remains isolated to atlas routes (277–278 kB first-load JS). The 8 MB model
+Three.js is now loaded only when a learner requests the 3D view; verify the current build output for bundle sizes. The 8 MB model
 is an explicit anatomy cost, not a homepage dependency. Search documents are built
 once per process and API results have shared-cache headers.
 
@@ -57,6 +57,5 @@ personal notebooks/card decks need pagination and quotas before unconstrained us
 Administrative lists return at most 1,000 recent records. They are review views,
 not bulk exports. Verification purge processes 100 due files at a time; schedule
 retention and expired token/rate cleanup when the production database is configured.
-Billing still needs real test-mode configuration, webhook delivery/replay tests,
-out-of-order event policy, and reconciliation. Clinical materials require named
+Billing policy and webhook signature/order tests are implemented locally; actual Stripe test-mode configuration, hosted delivery/replay and reconciliation remain required. Clinical materials require named
 reviewers. These are release requirements for a complete paid learning service.

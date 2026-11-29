@@ -152,7 +152,8 @@ export class Store {
     db.subscriptions.push({
       id: this.id(),
       userId: user.id,
-      plan: "student",
+      plan: "student_plus",
+      billingInterval: "year",
       status: "canceled",
       priceCents: 0,
       stripeCustomerId: null,
@@ -379,7 +380,11 @@ export class Store {
     id: string;
     type: string;
     userId?: string;
-    plan?: "student" | "standard";
+    plan?: "student_plus" | "student" | "standard";
+    created?: number;
+    billingInterval?: "year" | "month";
+    cancelAtPeriodEnd?: boolean;
+    billingMode?: "test" | "live";
     status?: Subscription["status"];
     priceCents?: number;
     customerId?: string;
@@ -394,6 +399,33 @@ export class Store {
         (candidate) => candidate.userId === event.userId,
       );
       if (subscription) {
+        if (
+          (event.created !== undefined &&
+            event.created < (subscription.stripeEventCreated ?? 0)) ||
+          (event.subscriptionId &&
+            subscription.stripeSubscriptionId &&
+            event.subscriptionId !== subscription.stripeSubscriptionId &&
+            (!event.periodEndsAt ||
+              !Number.isFinite(Date.parse(event.periodEndsAt)) ||
+              Date.parse(event.periodEndsAt) <=
+                Date.parse(subscription.periodEndsAt ?? "1970-01-01"))) ||
+          (event.customerId &&
+            subscription.stripeCustomerId &&
+            event.customerId !== subscription.stripeCustomerId) ||
+          (event.billingMode === "test" &&
+            subscription.stripeSubscriptionId &&
+            subscription.billingMode !== "test")
+        ) {
+          this.write(db);
+          return { ignored: true as const };
+        }
+        if (event.created !== undefined)
+          subscription.stripeEventCreated = event.created;
+        if (event.billingInterval)
+          subscription.billingInterval = event.billingInterval;
+        if (event.cancelAtPeriodEnd !== undefined)
+          subscription.cancelAtPeriodEnd = event.cancelAtPeriodEnd;
+        if (event.billingMode) subscription.billingMode = event.billingMode;
         if (event.plan) subscription.plan = event.plan;
         if (event.status) subscription.status = event.status;
         if (event.priceCents !== undefined)
@@ -437,7 +469,7 @@ export class Store {
       evidenceHasDates: false,
       reviewerId: null,
       decidedAt: null,
-      deleteAfter: null,
+      deleteAfter: new Date(now + 30 * 86400000).toISOString(),
       ciphertextRemoved: false,
       fileKind: kind,
       note: "",
@@ -632,8 +664,11 @@ export class Store {
     const db = this.read();
     let removed = 0;
     for (const record of db.verifications) {
-      if (!record.deleteAfter || record.ciphertextRemoved) continue;
-      if (Date.parse(record.deleteAfter) > now) continue;
+      if (record.ciphertextRemoved) continue;
+      const deadline = record.deleteAfter
+        ? Date.parse(record.deleteAfter)
+        : Date.parse(record.createdAt) + 30 * 86400000;
+      if (!Number.isFinite(deadline) || deadline > now) continue;
       this.persistence.removeFile(record.id);
       record.ciphertextRemoved = true;
       record.fileKind = null;

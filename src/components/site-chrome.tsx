@@ -6,7 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Overview", icon: "home" },
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/patients", label: "Patients & families", icon: "lungs" },
+  { href: "/students", label: "Students", icon: "book" },
+  { href: "/professionals", label: "Professionals", icon: "briefcase" },
   { href: "/academy", label: "Course library", icon: "layers" },
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
   { href: "/board-prep", label: "Practice questions", icon: "practice" },
@@ -40,6 +43,13 @@ export function SiteHeader() {
   const label =
     navigation.find((item) => current(item.href))?.label ??
     secondary.find(([href]) => current(href))?.[1] ??
+    {
+      "/search": "Search",
+      "/pricing": "Free access & Student Plus",
+      "/editorial": "Editorial standards",
+      "/account": "Account",
+      "/study": "Study desk",
+    }[pathname] ??
     "My learning";
 
   useEffect(() => {

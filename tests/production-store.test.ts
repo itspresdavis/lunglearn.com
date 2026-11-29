@@ -21,6 +21,7 @@ describe("durable production store", () => {
   beforeAll(async () => {
     db = await PGlite.create();
     await db.exec(await readFile("db/production-store.sql", "utf8"));
+    await db.exec(await readFile("db/runtime-role.sql", "utf8"));
     server = new PGLiteSocketServer({
       db,
       host: "127.0.0.1",
@@ -41,6 +42,27 @@ describe("durable production store", () => {
     await server?.stop();
     await db?.close();
     vi.unstubAllEnvs();
+  });
+
+  it("limits the runtime role to application tables, with RLS enabled", async () => {
+    const rls = await db.query<{ relrowsecurity: boolean }>(
+      "SELECT relrowsecurity FROM pg_class WHERE oid = 'lung_learn.records'::regclass",
+    );
+    expect(rls.rows[0].relrowsecurity).toBe(true);
+    await db.exec("SET ROLE lunglearn_runtime");
+    try {
+      await expect(
+        db.query("SELECT id FROM lung_learn.records LIMIT 1"),
+      ).resolves.toBeDefined();
+      await expect(
+        db.query("SELECT * FROM lung_learn.schema_migrations"),
+      ).rejects.toThrow(/permission denied/);
+      await expect(
+        db.exec("CREATE TABLE lung_learn.unauthorized (id int)"),
+      ).rejects.toThrow(/permission denied/);
+    } finally {
+      await db.exec("RESET ROLE");
+    }
   });
 
   it("persists accounts and sessions across independent store instances", async () => {
@@ -193,6 +215,7 @@ describe("durable production store", () => {
           plan: "standard",
           status: "active",
           priceCents: 1000,
+          billingInterval: "month",
         }),
       ),
     );
@@ -201,6 +224,97 @@ describe("durable production store", () => {
       "SELECT id FROM lung_learn.records WHERE collection = 'stripeEvents' AND lookup_key = 'evt-test'",
     );
     expect(result.rows).toHaveLength(1);
+  });
+
+  it("rejects older, mismatched-customer, and replaced-subscription events", async () => {
+    const created = await getStore().register({
+      email: "billing-order@example.test",
+      password,
+    });
+    if (!("user" in created) || !created.user)
+      throw new Error("Fixture registration failed");
+    const uid = created.user.id;
+    const event = {
+      type: "customer.subscription.updated",
+      userId: uid,
+      plan: "student_plus" as const,
+      status: "active" as const,
+      billingMode: "test" as const,
+      billingInterval: "year" as const,
+      customerId: "cus_fixture",
+      subscriptionId: "sub_current",
+      periodEndsAt: "2030-01-01T00:00:00Z",
+      created: 100,
+    };
+    await getStore().applyStripeEvent({ ...event, id: "evt-current" });
+    expect(
+      await getStore().applyStripeEvent({ ...event, id: "evt-current" }),
+    ).toMatchObject({ duplicate: true });
+    expect(
+      await getStore().applyStripeEvent({
+        ...event,
+        id: "evt-old",
+        created: 99,
+        status: "past_due",
+      }),
+    ).toMatchObject({ ignored: true });
+    expect(
+      await getStore().applyStripeEvent({
+        ...event,
+        id: "evt-wrong-customer",
+        created: 101,
+        customerId: "cus_other",
+      }),
+    ).toMatchObject({ ignored: true });
+    expect(
+      await getStore().applyStripeEvent({
+        ...event,
+        id: "evt-old-sub",
+        created: 102,
+        subscriptionId: "sub_previous",
+        status: "canceled",
+        periodEndsAt: null,
+      }),
+    ).toMatchObject({ ignored: true });
+    expect(await getStore().subscriptionFor(uid)).toMatchObject({
+      status: "active",
+      stripeSubscriptionId: "sub_current",
+      stripeEventCreated: 100,
+    });
+  });
+
+  it("removes only due verification ciphertext in the retention batch", async () => {
+    const now = Date.parse("2026-11-29T00:00:00Z");
+    const pending = await getStore().submitDocument({
+      userId,
+      bytes: new TextEncoder().encode("%PDF-1.7 synthetic fixture"),
+      ip: "retention-fixture",
+      now,
+    });
+    if (!("id" in pending)) throw new Error("Upload fixture failed");
+    expect(
+      await getStore().purgeVerificationFiles(now + 29 * 86400000),
+    ).toMatchObject({ removed: 0 });
+    const fresh = await getStore().submitDocument({
+      userId,
+      bytes: new TextEncoder().encode("%PDF-1.7 fresh fixture"),
+      ip: "fresh-retention",
+      now: now + 30 * 86400000,
+    });
+    if (!("id" in fresh)) throw new Error("Fresh upload failed");
+    expect(
+      (await getStore().purgeVerificationFiles(now + 31 * 86400000)).removed,
+    ).toBeGreaterThanOrEqual(1);
+    const retained = await db.query(
+      "SELECT id FROM lung_learn.verification_files WHERE id = $1",
+      [fresh.id],
+    );
+    expect(retained.rows).toHaveLength(1);
+    const files = await db.query(
+      "SELECT id FROM lung_learn.verification_files WHERE id = $1",
+      [pending.id],
+    );
+    expect(files.rows).toHaveLength(0);
   });
 
   it("isolates learner queries in a 100,000-owner fixture using the owner index", async () => {

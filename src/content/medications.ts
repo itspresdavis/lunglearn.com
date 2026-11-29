@@ -286,6 +286,163 @@ export const medications: Medication[] = [
   },
 ];
 
+function patientMedicineSource(id: string, title: string): Reference {
+  return {
+    title,
+    source: "MedlinePlus, National Library of Medicine",
+    url: `https://medlineplus.gov/druginfo/meds/${id}.html`,
+    accessed: "2026-11-29",
+  };
+}
+
+medications.push(
+  {
+    slug: "montelukast",
+    generic: "Montelukast",
+    brands: ["Singulair"],
+    className: "Leukotriene receptor antagonist",
+    mechanism: "Blocks leukotriene signaling involved in airway inflammation.",
+    indications:
+      "Used for asthma prevention and selected allergy symptoms; it does not relieve an acute asthma attack.",
+    routes: ["Oral"],
+    adverse: [
+      "Headache and gastrointestinal symptoms",
+      "Serious mood, behavior, or sleep changes, including suicidal thoughts, can occur during or after treatment.",
+    ],
+    contraindications: [
+      "Discuss previous reactions, liver disease, and mental health history with the prescriber. Risk can occur without a prior mental health condition.",
+    ],
+    interactions: [
+      "A pharmacist should review all medicines and supplements for interactions.",
+    ],
+    monitoring: [
+      "New mood, behavior, or sleep symptoms need immediate medical advice; follow the Medication Guide's stop-and-contact instructions.",
+      "Asthma control and the prescribed reliever plan",
+    ],
+    respiratory:
+      "A controller option with significant safety warnings. It is not a substitute for emergency assessment or a prescribed reliever.",
+    references: [
+      patientMedicineSource("a600014", "Montelukast patient information"),
+      {
+        title: "Montelukast prescribing information",
+        source: "DailyMed",
+        url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=49669ac0-0bb5-4576-bed5-9e85e0d76a44",
+        accessed: "2026-11-29",
+      },
+    ],
+    editorial,
+  },
+  {
+    slug: "roflumilast",
+    generic: "Roflumilast",
+    brands: ["Daliresp"],
+    className: "Phosphodiesterase-4 inhibitor",
+    mechanism: "Reduces inflammatory activity in the lungs.",
+    indications:
+      "Used to reduce exacerbations in selected people with severe COPD. It does not treat sudden breathing difficulty.",
+    routes: ["Oral"],
+    adverse: [
+      "Diarrhea, nausea, headache, and reduced appetite",
+      "Weight loss",
+      "Sleep or mood changes, including suicidal thoughts",
+    ],
+    contraindications: [
+      "Liver disease and mental health history require review before use; consult the current product label.",
+    ],
+    interactions: [
+      "Review prescription medicines, nonprescription products, and supplements with a pharmacist.",
+    ],
+    monitoring: [
+      "Weight and appetite",
+      "New or worsening mood or sleep symptoms need prompt medical advice.",
+    ],
+    respiratory:
+      "An additional prevention treatment in selected COPD care plans, not a rescue medicine.",
+    references: [
+      patientMedicineSource("a611034", "Roflumilast patient information"),
+      dailyMed("roflumilast"),
+    ],
+    editorial,
+  },
+  {
+    slug: "nintedanib",
+    generic: "Nintedanib",
+    brands: ["Ofev"],
+    className: "Kinase inhibitor; antifibrotic therapy",
+    mechanism: "Inhibits signaling pathways involved in fibrosis.",
+    indications:
+      "Used in idiopathic pulmonary fibrosis and selected progressive fibrosing interstitial lung diseases, including systemic sclerosis-associated ILD.",
+    routes: ["Oral"],
+    adverse: [
+      "Diarrhea, nausea, reduced appetite, and weight loss",
+      "Liver injury and bleeding risk",
+    ],
+    contraindications: [
+      "Can harm an unborn baby. Pregnancy prevention, liver disease, bleeding history, and recent abdominal surgery require prescriber review.",
+    ],
+    interactions: [
+      "St. John's wort and other medicines can affect treatment; obtain a pharmacist interaction review.",
+    ],
+    monitoring: [
+      "Prescribed liver-function monitoring",
+      "Persistent diarrhea, unusual bleeding, or jaundice need prompt medical assessment.",
+    ],
+    respiratory:
+      "A specialist treatment intended to slow disease progression; it does not reverse existing lung scars or treat sudden breathlessness.",
+    references: [
+      patientMedicineSource("a615009", "Nintedanib patient information"),
+      {
+        title: "Ofev prescribing information (2024 label)",
+        source: "FDA",
+        url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/205832s028lbl.pdf",
+        note: "Check for subsequent label changes before clinical use.",
+        accessed: "2026-11-29",
+      },
+    ],
+    editorial,
+  },
+  {
+    slug: "fluticasone-salmeterol",
+    generic: "Fluticasone / salmeterol",
+    brands: ["Advair", "AirDuo"],
+    className: "Inhaled corticosteroid / long-acting beta agonist",
+    mechanism:
+      "Combines airway anti-inflammatory activity with longer-acting airway smooth-muscle relaxation.",
+    indications:
+      "Maintenance treatment for asthma; selected products are also indicated for COPD. Indications and age limits vary by device.",
+    routes: ["Inhaled; device-specific powder or aerosol"],
+    adverse: [
+      "Mouth or throat irritation and fungal infection",
+      "Palpitations or tremor; review other warnings in the product label",
+    ],
+    contraindications: [
+      "Review allergies, including milk-protein allergy for relevant powder products. This combination is not a rescue inhaler.",
+    ],
+    interactions: [
+      "Avoid duplicating long-acting beta agonists; ask a pharmacist to review the full medicine list, including antidepressants.",
+    ],
+    monitoring: [
+      "Inhaler technique and symptom control",
+      "Report worsening breathing or increased reliever need promptly.",
+    ],
+    respiratory:
+      "The devices are not interchangeable instructions. Ask a clinician to demonstrate the specific prescribed inhaler and follow its manufacturer guide.",
+    references: [
+      patientMedicineSource(
+        "a699063",
+        "Fluticasone and salmeterol patient information",
+      ),
+      {
+        title: "Fluticasone / salmeterol prescribing information",
+        source: "DailyMed",
+        url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c1680db-16e9-4658-977b-110631f95a65",
+        accessed: "2026-11-29",
+      },
+    ],
+    editorial,
+  },
+);
+
 export function getMedication(slug: string) {
   return medications.find((medication) => medication.slug === slug);
 }

@@ -12,8 +12,9 @@ export default function PhysiologyPage() {
       <p className="kicker">Schematic</p>
       <h1>Physiological diagrams</h1>
       <div className="banner">
-        These drawings simplify physiology. They are not measurements, and they
-        are not a substitute for a reviewed animation of a real dataset.
+        This educational draft awaits clinical review. These drawings simplify
+        physiology. They are not measurements, and they are not a substitute for
+        a reviewed animation of a real dataset.
       </div>
       <h2>Quiet breathing</h2>
       <BreathSchematic />

@@ -15,6 +15,14 @@ export const POST = apiHandler(async function POST(request: Request) {
   const session = await currentSession();
   if (!session)
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (session.subscription?.plan !== "student")
+    return NextResponse.json(
+      {
+        error:
+          "Enrollment documents are not required for free access or Student Plus.",
+      },
+      { status: 410 },
+    );
   const type = request.headers.get("content-type") ?? "";
   const store = getStore();
   if (type.includes("application/json")) {

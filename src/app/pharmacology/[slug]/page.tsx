@@ -1,3 +1,4 @@
+import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EditorialNote, References } from "@/components/prose";
@@ -17,7 +18,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const medication = getMedication(slug);
   if (!medication) return {};
-  return { title: medication.generic, robots: { index: false, follow: true } };
+  return {
+    title: medication.generic,
+    alternates: { canonical: `/pharmacology/${medication.slug}` },
+    robots: { index: isIndexable(medication), follow: true },
+  };
 }
 
 export default async function MedicationPage({
@@ -77,3 +82,6 @@ export default async function MedicationPage({
     </article>
   );
 }
+
+// Re-evaluate review deadlines at most hourly when a published page is requested.
+export const revalidate = 3600;

@@ -14,15 +14,16 @@ export default function PrivacyPage() {
       <p>
         Student-verification files are encrypted at rest, excluded from
         analytics, and available to a reviewer only through a link that expires
-        in 60 seconds and works once. The file is deleted 14 days after a
-        decision. What remains is the decision, the enrollment dates, and the
-        method of review.
+        in 60 seconds and works once. Legacy files become eligible for deletion
+        14 days after a decision or after 30 days while pending. The production
+        retention schedule must be activated before deletion timing can be
+        guaranteed. Free access and Student Plus require no enrollment
+        documents.
       </p>
       <p>
-        The tutor, when a model is configured, receives your question and the
-        titles of matching Lung Learn pages. It does not receive verification
-        files. When no model is configured, the question is answered by search
-        alone.
+        The tutor searches LungLearn resources locally. Questions are not sent
+        to a generative AI provider. Do not enter personal medical information
+        into questions, notes, or correction reports.
       </p>
       <p>
         Payments, if enabled, are processed by Stripe. Lung Learn does not store

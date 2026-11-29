@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtlasViewer } from "@/components/atlas-viewer";
+import { AtlasLoader } from "@/components/atlas-loader";
 import { AlveolusSchematic } from "@/components/diagrams";
 import {
   BookmarkButton,
   FlashcardButton,
 } from "@/components/learning/study-actions";
-import { EditorialNote, Locked, References } from "@/components/prose";
+import { EditorialNote, References } from "@/components/prose";
 import { anatomyRecords, getAnatomy } from "@/content/anatomy";
-import { canAccess, FREE_ANATOMY_MONOGRAPHS } from "@/lib/entitlements";
 import { isIndexable } from "@/lib/editorial";
-import { currentSession } from "@/lib/session";
 
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return anatomyRecords
-    .filter((record) => FREE_ANATOMY_MONOGRAPHS.has(record.id))
-    .map((record) => ({ id: record.id }));
+  return anatomyRecords.map((record) => ({ id: record.id }));
 }
 
 export async function generateMetadata({
@@ -32,10 +28,7 @@ export async function generateMetadata({
   return {
     title: record.name,
     description: record.location,
-    robots:
-      FREE_ANATOMY_MONOGRAPHS.has(record.id) && isIndexable(record)
-        ? undefined
-        : { index: false, follow: true },
+    robots: isIndexable(record) ? undefined : { index: false, follow: true },
   };
 }
 
@@ -47,14 +40,6 @@ export default async function AnatomyPage({
   const { id } = await params;
   const record = getAnatomy(id);
   if (!record) notFound();
-  const free = FREE_ANATOMY_MONOGRAPHS.has(record.id);
-  const session = free ? null : await currentSession();
-  if (!free && !canAccess(session?.entitlement ?? "free", "premium"))
-    return (
-      <section className="section wrap">
-        <Locked title={record.name} />
-      </section>
-    );
   const fields: [string, string | null][] = [
     ["Location", record.location],
     ["Composition", record.composition],
@@ -86,7 +71,7 @@ export default async function AnatomyPage({
         sourceHref={`/atlas/${record.id}`}
       />
       {record.mesh ? (
-        <AtlasViewer highlight={record.mesh} />
+        <AtlasLoader highlight={record.mesh} />
       ) : (
         <p className="banner">{record.geometryNote}</p>
       )}
@@ -148,3 +133,5 @@ export default async function AnatomyPage({
     </article>
   );
 }
+
+export const revalidate = 3600;

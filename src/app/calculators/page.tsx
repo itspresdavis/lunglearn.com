@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ResourceLibrary } from "@/components/learning/resource-library";
 import { calculators } from "@/content/tools";
-import { calculatorIsFree } from "@/lib/entitlements";
 
 export const metadata: Metadata = {
   title: "Respiratory therapy calculators",
@@ -24,7 +23,7 @@ export default function CalculatorsPage() {
           href: `/calculators/${item.slug}`,
           title: item.title,
           description: `Result in ${item.unit}`,
-          free: calculatorIsFree(item.slug),
+          free: true,
         }))}
       />
       <p className="muted">

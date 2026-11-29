@@ -1,3 +1,4 @@
+import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,7 +37,11 @@ export async function generateMetadata({
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
   if (!lesson) return {};
-  return { title: lesson.title, robots: { index: false, follow: true } };
+  return {
+    title: lesson.title,
+    alternates: { canonical: `/academy/${lesson.course}/${lesson.slug}` },
+    robots: { index: isIndexable(lesson), follow: true },
+  };
 }
 
 export default async function LessonPage({
@@ -72,9 +77,7 @@ export default async function LessonPage({
           <span>{courseRecord?.title ?? "Academy"}</span>
           <span>{lesson.level}</span>
           <span>{lesson.minutes} min</span>
-          <span>
-            {lesson.access === "free" ? "Free" : "Individual library"}
-          </span>
+          <span>{lesson.access === "free" ? "Free" : "Student Plus"}</span>
         </p>
         <EditorialNote editorial={lesson.editorial} />
         <p className="actions">
@@ -220,3 +223,6 @@ export default async function LessonPage({
     </div>
   );
 }
+
+// Re-evaluate review deadlines at most hourly when a published page is requested.
+export const revalidate = 3600;

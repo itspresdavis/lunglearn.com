@@ -1,93 +1,53 @@
 "use client";
-
 import { useState } from "react";
+import { postJson } from "@/lib/client-api";
 
-export function CheckoutButtons() {
+function BillingButton({ portal = false }: { portal?: boolean }) {
   const [message, setMessage] = useState("");
-  async function start(plan: "student" | "standard") {
-    const response = await fetch("/api/billing/checkout", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ plan }),
-    });
-    const data = (await response.json()) as { url?: string; error?: string };
+  const [pending, setPending] = useState(false);
+  async function start() {
+    if (pending) return;
+    setPending(true);
+    setMessage("");
+    const data = await postJson(
+      portal ? "/api/billing/portal" : "/api/billing/checkout",
+      portal ? {} : { plan: "student_plus" },
+    );
     if (data.url) {
-      window.location.href = data.url;
-      return;
+      try {
+        const url = new URL(data.url);
+        if (
+          url.protocol === "https:" &&
+          ["checkout.stripe.com", "billing.stripe.com"].includes(url.hostname)
+        ) {
+          window.location.assign(url.href);
+          return;
+        }
+      } catch {
+        /* A malformed redirect is treated as a failed checkout. */
+      }
     }
-    setMessage(data.error || "Checkout did not start.");
+    setMessage(data.error || "Billing did not open. No change was made.");
+    setPending(false);
   }
   return (
     <div>
-      <div className="toolbar">
-        <button type="button" className="btn" onClick={() => start("student")}>
-          Student checkout
-        </button>
-        <button type="button" className="btn" onClick={() => start("standard")}>
-          Standard checkout
-        </button>
-      </div>
-      {message ? <p className="banner">{message}</p> : null}
-    </div>
-  );
-}
-
-export function PortalButton() {
-  const [message, setMessage] = useState("");
-  return (
-    <div>
-      <button
-        type="button"
-        className="btn-quiet"
-        onClick={async () => {
-          const response = await fetch("/api/billing/portal", {
-            method: "POST",
-          });
-          const data = (await response.json()) as {
-            url?: string;
-            error?: string;
-          };
-          if (data.url) window.location.href = data.url;
-          else setMessage(data.error || "The billing portal is not available.");
-        }}
-      >
-        Open billing portal
+      <button type="button" className="btn" disabled={pending} onClick={start}>
+        {pending
+          ? "Opening…"
+          : portal
+            ? "Manage test subscription"
+            : "Try Student Plus test checkout"}
       </button>
-      {message ? <p className="banner">{message}</p> : null}
+      <p role="status" aria-live="polite">
+        {message}
+      </p>
     </div>
   );
 }
-
-export function ConsentButton() {
-  const [message, setMessage] = useState("");
-  return (
-    <form
-      onSubmit={async (event) => {
-        event.preventDefault();
-        const response = await fetch("/api/billing/consent", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ consent: true }),
-        });
-        const data = (await response.json()) as { error?: string };
-        setMessage(
-          response.ok
-            ? "Consent recorded. A future renewal may use the standard price after verification ends."
-            : data.error || "Consent was not saved.",
-        );
-      }}
-    >
-      <label>
-        <input type="checkbox" required /> I agree that, after student
-        verification lapses, a renewal may be charged at $9.99 per month instead
-        of ending.
-      </label>
-      <div className="toolbar">
-        <button className="btn" type="submit">
-          Record consent
-        </button>
-      </div>
-      {message ? <p>{message}</p> : null}
-    </form>
-  );
+export function CheckoutButtons() {
+  return <BillingButton />;
+}
+export function PortalButton() {
+  return <BillingButton portal />;
 }

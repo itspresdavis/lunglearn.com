@@ -1,80 +1,76 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckoutButtons } from "@/components/account/billing";
-import { InquiryForm } from "@/components/account/inquiry-form";
-import { PLANS } from "@/lib/entitlements";
+import { stripeClient, stripePriceId } from "@/lib/stripe-billing";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "Free education & Student Plus",
   description:
-    "Explore free respiratory education resources and check current membership availability.",
+    "Patient education and professional resources are free. Student Plus is an optional $45 annual study membership.",
+  alternates: { canonical: "/pricing" },
 };
-
 export default function PricingPage() {
-  const billingAvailable = Boolean(
-    process.env.STRIPE_SECRET_KEY &&
-    process.env.STRIPE_PRICE_STUDENT &&
-    process.env.STRIPE_PRICE_STANDARD,
-  );
-  if (!billingAvailable) {
-    return (
-      <section className="section wrap reading">
-        <h1>Start with the public library.</h1>
-        <p className="lede">
-          Explore the thoracic atlas, career guides, school directory, and free
-          learning resources. No payment details required.
-        </p>
-        <p className="actions">
-          <Link className="btn" href="/atlas">
-            Explore the atlas
-          </Link>
-          <Link className="btn-quiet" href="/academy">
-            Browse lessons
-          </Link>
-        </p>
-        <h2>Memberships are not available yet</h2>
-        <p>
-          Some resources are reserved for future membership plans. Checkout and
-          student verification will open when memberships launch. No
-          subscription can be purchased today.
-        </p>
-      </section>
-    );
-  }
+  const testReady = Boolean(stripeClient() && stripePriceId());
   return (
-    <section className="section wrap">
-      <p className="kicker">Access</p>
-      <h1>Pricing</h1>
-      <div className="plans">
-        {(["free", "student", "standard"] as const).map((id) => (
-          <article key={id} className="plan">
-            <h2>{PLANS[id].name}</h2>
-            <p className="stat">
-              {PLANS[id].monthlyCents === 0
-                ? "$0"
-                : `$${(PLANS[id].monthlyCents / 100).toFixed(2)}`}
-              <span> / month</span>
-            </p>
-            <p>{PLANS[id].summary}</p>
-          </article>
-        ))}
-      </div>
+    <article className="section wrap reading">
+      <p className="kicker">Access for everyone</p>
+      <h1>Essential education. Always free.</h1>
+      <p className="lede">
+        Patients, families, students, and healthcare professionals can use the
+        public library without a subscription.
+      </p>
+      <h2>Included free</h2>
+      <ul>
+        <li>Diseases, medications, inhaler and equipment education</li>
+        <li>Respiratory anatomy, clinical references, and every calculator</li>
+        <li>
+          Fundamental courses, basic questions, case simulations, and study
+          tools
+        </li>
+        <li>Career pathways, school resources, and educator tools</li>
+      </ul>
       <p>
-        A verified student and a standard subscriber receive the same individual
-        library. The price differs. When a student verification ends, the price
-        does not rise unless the subscriber has agreed to the standard price.
-        Otherwise the subscription is set to stop at the end of the paid period.
+        <Link className="btn" href="/patients">
+          Patient resources
+        </Link>{" "}
+        <Link href="/professionals">Professional library</Link>
+      </p>
+      <hr />
+      <h2>Student Plus — $45 per year</h2>
+      <p>
+        One optional annual membership for enhanced learning. There are no
+        monthly, patient, or professional subscription plans offered.
       </p>
       <p>
-        Cancellation is done in the billing portal once Stripe is connected.
-        Until then, checkout explains that no charge was created.
+        Planned enhancements include personal study insights, study plans,
+        reviewed practice examinations, and advanced scenarios. These
+        enhancements are still in development and clinical review; they are not
+        being sold as finished features.
       </p>
-      <CheckoutButtons />
       <p>
-        <Link href="/account/verification">Student verification</Link> ·{" "}
-        <Link href="/account/billing">Billing</Link>
+        Annual renewal is handled by Stripe. Cancel future renewal through the
+        test billing portal; access continues until the paid period ends. There
+        is no automatic conversion to another plan.
       </p>
-      <InquiryForm />
-    </section>
+      <aside className="editorial-note">
+        <div>
+          <strong>Student Plus is not on sale yet</strong>
+          <p>
+            This release supports Stripe test mode only. Test transactions use
+            no real money. Production accounts and checkout must be configured
+            and verified before launch.
+          </p>
+        </div>
+      </aside>
+      {testReady ? (
+        <CheckoutButtons />
+      ) : (
+        <p>Test checkout is not configured in this environment.</p>
+      )}
+      <p>
+        <Link href="/students">Continue learning free</Link> ·{" "}
+        <Link href="/account/billing">Existing billing record</Link>
+      </p>
+    </article>
   );
 }

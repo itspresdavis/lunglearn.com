@@ -11,18 +11,15 @@ type CourseSummary = Course & {
 
 export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
   const [query, setQuery] = useState("");
-  const [access, setAccess] = useState("all");
   const matching = courses
     .map((course) => ({
       ...course,
       lessons: course.lessons
         .map((lesson, index) => ({ ...lesson, number: index + 1 }))
-        .filter(
-          (lesson) =>
-            `${course.title} ${lesson.title}`
-              .toLowerCase()
-              .includes(query.trim().toLowerCase()) &&
-            (access === "all" || lesson.access === access),
+        .filter((lesson) =>
+          `${course.title} ${lesson.title}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
         ),
     }))
     .filter((course) => course.lessons.length);
@@ -44,18 +41,7 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
           onChange={(event) => setQuery(event.target.value)}
           maxLength={160}
         />
-        <label className="sr-only" htmlFor="course-access">
-          Library access
-        </label>
-        <select
-          id="course-access"
-          value={access}
-          onChange={(event) => setAccess(event.target.value)}
-        >
-          <option value="all">All lessons</option>
-          <option value="free">Free lessons</option>
-          <option value="premium">Individual library</option>
-        </select>
+        <span className="muted">All foundational lessons are free</span>
       </div>
       <p className="review-caption" role="status">
         {count} {count === 1 ? "lesson" : "lessons"} · Educational drafts
@@ -89,7 +75,7 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
                         size={14}
                       />
                       {lesson.minutes} min ·{" "}
-                      {lesson.access === "free" ? "Free" : "Individual library"}
+                      {lesson.access === "free" ? "Free" : "Student Plus"}
                       <Icon name="chevron" size={16} />
                     </span>
                   </Link>
@@ -106,10 +92,9 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
             className="btn-quiet"
             onClick={() => {
               setQuery("");
-              setAccess("all");
             }}
           >
-            Clear filters
+            Clear search
           </button>
         </div>
       )}

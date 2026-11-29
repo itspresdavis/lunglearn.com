@@ -2,13 +2,13 @@ import type { EditorialRecord, Reference } from "@/lib/editorial";
 import type { Block } from "@/content/career";
 
 const formulaEditorial: EditorialRecord = {
-  status: "published",
+  status: "clinical_review_required",
   version: 1,
   contentClass: "educational_formula",
   author: "Lung Learn editorial desk",
   reviewer: null,
-  reviewedOn: "2026-11-23",
-  publishedOn: "2026-11-23",
+  reviewedOn: null,
+  publishedOn: null,
   formulaVerified: true,
   corrections: [],
 };
