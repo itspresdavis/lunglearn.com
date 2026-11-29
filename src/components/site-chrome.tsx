@@ -7,19 +7,20 @@ import { Icon, type IconName } from "@/components/ui/icon";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Home", icon: "home" },
+  { href: "/resources", label: "Start here", icon: "help" },
   { href: "/patients", label: "Patients & families", icon: "lungs" },
   { href: "/students", label: "Students", icon: "book" },
   { href: "/professionals", label: "Professionals", icon: "briefcase" },
-  { href: "/academy", label: "Course library", icon: "layers" },
+  { href: "/academy", label: "Courses & lessons", icon: "layers" },
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
   { href: "/board-prep", label: "Practice questions", icon: "practice" },
   { href: "/calculators", label: "Calculators", icon: "calculator" },
-  { href: "/reference", label: "Reference library", icon: "book" },
+  { href: "/reference", label: "Clinical references", icon: "book" },
   { href: "/explore", label: "Career pathways", icon: "briefcase" },
 ];
 const secondary = [
   ["/diseases", "Disease library"],
-  ["/pharmacology", "Pharmacology"],
+  ["/pharmacology", "Medication library"],
   ["/simulations", "Case simulations"],
   ["/schools", "Find a school"],
   ["/educators", "For educators"],
@@ -248,8 +249,8 @@ export function SiteHeader() {
             required
           />
         </form>
-        <Link className="toolbar-desk" href="/learn">
-          Study desk
+        <Link className="toolbar-desk" href="/resources">
+          What can I use?
           <Icon name="arrow" size={16} />
         </Link>
       </header>
@@ -263,6 +264,7 @@ export function SiteFooter() {
       <div>
         <span>Education only</span>
         <nav aria-label="Footer">
+          <Link href="/resources">Start here & availability</Link>
           <Link href="/pricing">Library access</Link>
           <Link href="/legal/terms">Terms</Link>
           <Link href="/legal/privacy">Privacy</Link>

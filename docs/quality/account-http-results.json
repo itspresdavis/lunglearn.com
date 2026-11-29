@@ -1,7 +1,12 @@
 {
-  "testedAt": "2026-11-29T22:16:49.130Z",
+  "testedAt": "2026-11-29T22:55:44.177Z",
   "environment": "Local Next production build, ephemeral PGlite via loopback transport. Hosted TLS remains unverified.",
   "results": [
+    {
+      "name": "runtime account configuration",
+      "status": 200,
+      "passed": true
+    },
     {
       "name": "registration",
       "status": 200,

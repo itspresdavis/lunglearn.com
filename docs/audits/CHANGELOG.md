@@ -1,5 +1,15 @@
 # Engineering changelog
 
+## 2026-11-29 — respiratory atlas and clear feature availability (review branch)
+
+- Add a task-oriented Start here guide, plain-language navigation and configuration-aware save explanations. Refresh public configuration once per mounted app layout so static lessons do not retain obsolete account availability; keep account API enforcement unchanged.
+- Preserve the licensed 3D asset and add respiratory presets, inline existing teaching notes, landmark navigation, focused camera/zoom controls, synonym search and clear text-only coverage. Remove the unavailable model selector.
+- Fix drag-selection, hidden selections, misleading hidden labels, front-view lighting, fullscreen rejection and image-attribution sizing. Render on demand instead of continuously at idle; remove redundant vertex copies to the center worker.
+- Extend component/domain, middleware and HTTP regressions. Production build, format, lint, types and 115 tests passed; browser exercised desktop/mobile and preserved clinical noindex.
+- No schema, billing, medical approval or production deployment in this slice. Roll back this UI slice to its parent PR #5 release if needed; do not roll back the earlier auth-security changes.
+
+PR #5 (the two historical entries below) was subsequently merged and published as `9d7f8b13675d80b1784021eb2f3c42af63b9de95` with explicit user authorization.
+
 ## 2026-11-29 — reliable practice and clearer learning (unmerged follow-up)
 
 - Replace silent quiz saves with acknowledged results, preserved answer review and sign-in/retry recovery. Repeated submissions use the same attempt ID; conflicting answers are rejected.

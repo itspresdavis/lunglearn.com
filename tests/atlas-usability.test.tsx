@@ -1,0 +1,135 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import manifest from "@/content/generated/anatomy-meshes.json";
+import { anatomyRecords } from "@/content/anatomy";
+import {
+  atlasViews,
+  airwayStops,
+  revealStructure,
+  isSelectionGesture,
+} from "@/lib/atlas-exploration";
+import { visibleMeshIds } from "@/lib/atlas-model";
+import { FeatureAvailability } from "@/components/feature-availability";
+import { BookmarkButton } from "@/components/learning/study-actions";
+
+describe("respiratory exploration", () => {
+  it("starts each preset with an existing, visible teaching focus", () => {
+    for (const view of atlasViews) {
+      const visible = visibleMeshIds(
+        manifest.meshes,
+        [...view.layers],
+        [...view.exclude],
+      );
+      expect(visible).toContain(view.focus);
+      expect(visible.length).toBeGreaterThan(0);
+      expect(
+        anatomyRecords.find((record) => record.mesh === view.focus)
+          ?.respiratoryRelevance,
+      ).toBeTruthy();
+    }
+    expect(
+      visibleMeshIds(
+        manifest.meshes,
+        [...atlasViews[0].layers],
+        [...atlasViews[0].exclude],
+      ),
+    ).not.toContain("FMA13295");
+  });
+  it("links every landmark to real geometry and an authored record", () => {
+    for (const stop of airwayStops) {
+      expect(manifest.meshes.some((mesh) => mesh.mesh === stop.mesh)).toBe(
+        true,
+      );
+      expect(anatomyRecords.some((record) => record.mesh === stop.mesh)).toBe(
+        true,
+      );
+    }
+  });
+  it("reveals a selected structure without hiding unrelated choices", () => {
+    const enabled = ["skeletal"],
+      hidden = ["FMA7394", "FMA13295"];
+    const next = revealStructure("FMA7394", enabled, hidden);
+    expect(
+      visibleMeshIds(manifest.meshes, next.enabled, next.hidden),
+    ).toContain("FMA7394");
+    expect(next.hidden).toContain("FMA13295");
+    expect(next.enabled).toContain("skeletal");
+    expect(enabled).toEqual(["skeletal"]);
+    expect(hidden).toEqual(["FMA7394", "FMA13295"]);
+    expect(revealStructure("missing", enabled, hidden)).toEqual({
+      enabled,
+      hidden,
+    });
+  });
+  it("distinguishes a click from an orbit drag", () => {
+    expect(isSelectionGesture({ x: 100, y: 100 }, { x: 103, y: 104 })).toBe(
+      true,
+    );
+    expect(isSelectionGesture({ x: 100, y: 100 }, { x: 106, y: 100 })).toBe(
+      false,
+    );
+    expect(isSelectionGesture({ x: 100, y: 100 }, { x: 180, y: 200 })).toBe(
+      false,
+    );
+  });
+});
+
+describe("study feature availability", () => {
+  it("provides an explanation instead of a failing save action when accounts are unconfigured", () => {
+    const html = renderToStaticMarkup(
+      <FeatureAvailability accounts={false}>
+        <BookmarkButton href="/atlas" title="Anatomy" />
+      </FeatureAvailability>,
+    );
+    expect(html).not.toContain("<button");
+    expect(html).toContain('href="/resources#availability-title"');
+    expect(html).toContain("Bookmark · unavailable");
+  });
+  it("preserves the save action when account infrastructure is configured", () => {
+    const html = renderToStaticMarkup(
+      <FeatureAvailability accounts>
+        <BookmarkButton href="/atlas" title="Anatomy" />
+      </FeatureAvailability>,
+    );
+    expect(html).toContain("<button");
+    expect(html).not.toContain("unavailable");
+  });
+});
+
+vi.mock("@/server/runtime-store", () => ({
+  accountsAvailable: vi.fn(() => false),
+}));
+
+describe("public feature configuration", () => {
+  it("returns only a boolean with no-store and follows runtime configuration", async () => {
+    const { GET } = await import("@/app/api/features/route");
+    const { accountsAvailable } = await import("@/server/runtime-store");
+    for (const configured of [false, true]) {
+      vi.mocked(accountsAvailable).mockReturnValue(configured);
+      const response = GET();
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toEqual({ accounts: configured });
+    }
+  });
+});
+
+it("keeps account APIs blocked while allowing the public configuration endpoint", async () => {
+  const { NextRequest } = await import("next/server");
+  const { middleware } = await import("@/middleware");
+  vi.stubEnv("VERCEL", "1");
+  vi.stubEnv("DATABASE_URL", "");
+  vi.stubEnv("SESSION_SECRET", "");
+  vi.stubEnv("APP_ENCRYPTION_KEY", "");
+  try {
+    const features = middleware(
+      new NextRequest("https://lunglearn.com/api/features"),
+    );
+    expect(features.headers.get("x-middleware-next")).toBe("1");
+    const study = middleware(
+      new NextRequest("https://lunglearn.com/api/study"),
+    );
+    expect(study.status).toBe(503);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

@@ -51,6 +51,18 @@ export default function HomePage() {
           Essential education is free. No subscription needed.
         </p>
       </header>
+      <div className="start-here-note">
+        <div>
+          <strong>New to Lung Learn?</strong>
+          <p>
+            Find out what each tool does, where to begin, and what is available
+            today.
+          </p>
+        </div>
+        <Link className="btn-quiet" href="/resources">
+          Show me around →
+        </Link>
+      </div>
       <nav className="audience-paths" aria-label="Choose your learning path">
         {audiences.map((item) => (
           <Link key={item.href} href={item.href}>

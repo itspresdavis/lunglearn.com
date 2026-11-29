@@ -195,6 +195,7 @@ export function indexablePaths(): string[] {
       "/",
       "/patients",
       "/students",
+      "/resources",
       "/professionals",
       "/editorial",
       "/explore",

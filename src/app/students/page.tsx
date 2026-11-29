@@ -20,6 +20,12 @@ export default function StudentsPage() {
           Build your understanding of respiratory care, one concept at a time.
         </p>
       </header>
+      <p className="start-here-inline">
+        Not sure where to begin?{" "}
+        <Link href="/resources">
+          See what each tool does and what you can use today.
+        </Link>
+      </p>
       <section className="learning-feature" aria-labelledby="foundation-title">
         <div>
           <h2 id="foundation-title">Start with the foundations</h2>

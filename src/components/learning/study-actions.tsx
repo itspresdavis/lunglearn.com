@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useAccountAvailability } from "@/components/feature-availability";
 import { useState } from "react";
 import { postJson } from "@/lib/client-api";
 
@@ -13,9 +15,17 @@ function StudyAction({
   payload: Record<string, unknown>;
   success: (result: Result) => string;
 }) {
+  const accounts = useAccountAvailability();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
+  if (!accounts)
+    return (
+      <span className="study-action no-print">
+        <span className="unavailable-action">{label} · unavailable</span>
+        <Link href="/resources#availability-title">Why can’t I save?</Link>
+      </span>
+    );
   return (
     <span className="study-action no-print">
       <button
