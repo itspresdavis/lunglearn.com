@@ -1,5 +1,15 @@
 # Engineering changelog
 
+## 2026-11-29 — reliable practice and clearer learning (unmerged follow-up)
+
+- Replace silent quiz saves with acknowledged results, preserved answer review and sign-in/retry recovery. Repeated submissions use the same attempt ID; conflicting answers are rejected.
+- Validate question versions and choice indices, compute results on the server and preserve version/choice metadata. Existing last-80-item retention remains; this is bounded deduplication, not permanent attempt history.
+- Refine practice layout using existing tokens: readable choices, optional timing, question navigation, removable review marks, focus management and explicit selected/expected answers with existing references.
+- Group the learning workspace by course with real completion counts and accurate unfinished/complete labels; fetch independent account collections in parallel.
+- Add scoring/validation tests, an SQL retry/isolation regression and seven HTTP checks. Final suite: 107 tests / 9 files; 30 account HTTP checks. Formatting, lint, types and production build passed. Public smoke and dependency audit are recorded in the master audit.
+
+No clinical content was newly approved, no billing changed, and no production deployment/migration occurred. See [readiness](PRODUCTION_READINESS.md) for API compatibility and rollback requirements.
+
 ## 2026-11-29 — account and study quality (unmerged)
 
 - Harden MFA: consume time steps once, rate-limit across networks, revoke old sessions/challenges when an authenticator changes, and require a valid owned session for confirmation. Align SQL user/session lock ordering. Add adversarial in-memory and SQL-adapter tests.
@@ -11,6 +21,6 @@
 - Expand HTTP tests to nullable cards, revision conflicts and cross-user isolation; explicitly smoke-check the now-dynamic study route. Add a loopback-only synthetic browser fixture mode (`LUNGLEARN_BROWSER_FIXTURE=true npm run test:accounts`; stop with Ctrl-C).
 - Reconcile stale database status in capacity documentation. Record exact source coverage, limitations, readiness and next priorities in the master audit.
 
-Verification: 101 unit/integration tests, 23 account HTTP checks, 230 public checks; format/lint/build/typecheck and production dependency audit passed locally. Browser checks cover card/review/note, failed-save preservation, new-tab sign-in recovery, desktop/phone layout and menu keyboard focus. See [audit](LUNGLEARN_MASTER_AUDIT.md) for exact commands and limitations.
+Initial slice verification: 101 unit/integration tests, 23 account HTTP checks, 230 public checks; format/lint/build/typecheck and production dependency audit passed locally. Browser checks cover card/review/note, failed-save preservation, new-tab sign-in recovery, desktop/phone layout and menu keyboard focus. See [audit](LUNGLEARN_MASTER_AUDIT.md) for exact commands and limitations.
 
 This change has no SQL migration or production mutation. It is not the earlier merged free-access release. [Readiness](PRODUCTION_READINESS.md) describes mixed-version auth and rollback precautions, hosted blockers and human clinical review requirements.

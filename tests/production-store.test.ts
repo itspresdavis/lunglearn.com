@@ -101,6 +101,70 @@ describe("durable production store", () => {
     expect(await getStore().users()).toHaveLength(1);
   });
 
+  it("records a retried practice attempt once and rejects changed answers", async () => {
+    const attemptId = "94e519ad-187c-4c63-9a04-80c7ed1202b7";
+    const items = [
+      {
+        questionId: "q1",
+        topic: "Mechanics",
+        missed: true,
+        questionVersion: 1,
+        selectedIndex: 0,
+      },
+    ];
+    const results = await Promise.all([
+      getStore().recordPractice(
+        userId,
+        items,
+        "2026-11-29T12:00:00.000Z",
+        attemptId,
+      ),
+      getStore().recordPractice(
+        userId,
+        items,
+        "2026-11-29T12:00:01.000Z",
+        attemptId,
+      ),
+    ]);
+    expect(results).toEqual(
+      expect.arrayContaining([
+        { ok: true, duplicate: false },
+        { ok: true, duplicate: true },
+      ]),
+    );
+    const records = await db.query<{
+      data: { userId: string; questionVersion: number; selectedIndex: number };
+    }>(
+      "SELECT data FROM lung_learn.records WHERE collection = 'practice' AND data->>'attemptId' = $1",
+      [attemptId],
+    );
+    expect(records.rows).toHaveLength(1);
+    expect(records.rows[0].data).toMatchObject({
+      userId,
+      questionVersion: 1,
+      selectedIndex: 0,
+    });
+    expect(
+      await getStore().recordPractice(
+        userId,
+        [{ ...items[0], selectedIndex: 1, missed: false }],
+        undefined,
+        attemptId,
+      ),
+    ).toMatchObject({ status: 409 });
+    expect(
+      await getStore().recordPractice(
+        "another-user",
+        items,
+        undefined,
+        attemptId,
+      ),
+    ).toEqual({ ok: true, duplicate: false });
+    expect(await getStore().latestMiss(userId)).toMatchObject({
+      at: "2026-11-29T12:00:00.000Z",
+    });
+  });
+
   it("persists shared rate limits", async () => {
     expect(await getStore().consumeRate("integration-rate", 1, 60_000)).toBe(
       true,

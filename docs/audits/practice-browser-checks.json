@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-29",
+  "environment": "Local Next production build; ephemeral PGlite, synthetic users only",
+  "method": "CUA interaction, rendered screenshots and read-only DOM inspection",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "height": 1100,
+      "overflow": false
+    }
+  ],
+  "passed": [
+    "Answer selection persists when navigating previous/next",
+    "Question navigator moves focus to question legend",
+    "Review marks toggle on and off",
+    "Optional timer can be enabled/disabled",
+    "Finish shows selected and expected answers, including unanswered items",
+    "Review focus moves to summary heading",
+    "Unsigned save reports failure without losing answers",
+    "Sign-in in a new tab followed by repeated retry succeeds without losing review",
+    "Authenticated completion reports saved state",
+    "Question references expand with existing source and draft status",
+    "Course disclosure shows actual one-of-three completion and accurate unfinished labels",
+    "Phone practice and learning pages have no horizontal overflow",
+    "Light and dark appearances visually checked"
+  ],
+  "consoleErrors": [],
+  "limitations": [
+    "No full screen-reader/axe/WCAG audit",
+    "Timer expiry and background-tab timing not manually tested",
+    "Not hosted integration or load testing",
+    "Question and source accuracy still needs qualified human review",
+    "Failed first navigation occurred before the local fixture was ready; reopened after readiness"
+  ],
+  "screenshots": [
+    "2026-11-29-practice-desktop.png",
+    "2026-11-29-practice-mobile.png",
+    "2026-11-29-practice-review.png",
+    "2026-11-29-learning-desktop.png",
+    "2026-11-29-learning-mobile.png",
+    "2026-11-29-learning-dark.png"
+  ]
+}

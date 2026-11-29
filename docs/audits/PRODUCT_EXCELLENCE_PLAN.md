@@ -4,14 +4,14 @@
 
 ## Current product
 
-The existing live release has three audience entrypoints and free core learning/reference resources. Student Plus is optional $45/year and test-only. Clinical drafts remain marked and noindex. This branch improves account security and the study workspace; it does not activate hosted accounts or publish new clinical resources.
+The existing live release has three audience entrypoints and free core learning/reference resources. Student Plus is optional $45/year and test-only. Clinical drafts remain marked and noindex. This branch improves account security, the study workspace and practice/review flow; it does not activate hosted accounts or publish new clinical resources.
 
 ## Priority and acceptance
 
 | Order | Slice | Acceptance evidence |
 | --- | --- | --- |
 | 1 | Hosted account foundation | Authorized LungLearn-only credentials; restricted pooled role/TLS; two-account isolation, restart persistence, MFA and recovery; actual isolated restore. Investigate prior customer data before claiming recovery. |
-| 2 | Complete the learning loop | Acknowledged practice saves, stable question versions, lesson continuity and focused remediation. Failed saves preserve input. Cover authenticated browser + HTTP + real PostgreSQL races. |
+| 2 | Complete the learning loop | Implemented locally: acknowledged/retryable practice saves, versioned results, server scoring, course progress and lesson links. Next: durable in-progress resume, archived question versions, attempt history, and real PostgreSQL staging races. |
 | 3 | Clinical trust and reference reading | Named qualified reviewers and credential evidence; verified source dates; overdue/withdrawn presentation and cache invalidation; source/report/print paths usable on mobile. No bulk unreviewed article generation. |
 | 4 | Patient/professional discovery | Search synonyms and abbreviations, concise resource summaries and review labels. Patient → guide → official source/print; professional → concept → calculator/reference. Preserve canonical content and URLs. |
 | 5 | Advanced learning | Confirm official NBRC 2027 blueprint before exam-specific changes; reviewed original question sets, deterministic scenarios and versioned results. No comprehensive-bank or endorsement claim. |
@@ -19,7 +19,7 @@ The existing live release has three audience entrypoints and free core learning/
 
 ## Design system
 
-Preserve the current typography, icon library, light/dark tokens and shared navigation. This slice tightens study reading width, avoids stretched empty panels, preserves multiline notes, adds explicit status/error/loading/empty states and clear sign-in recovery. Next: unify pending/error form conventions across MFA, practice and educator tools; test contrast, keyboard/focus, narrow layouts, long content and actual assistive technology. Do not replace useful components merely to restyle them.
+Preserve the current typography, icon library, light/dark tokens and shared navigation. This slice tightens study reading width, avoids stretched empty panels, preserves multiline notes, adds explicit status/error/loading/empty states and clear sign-in recovery. Next: unify pending/error form conventions across MFA and educator tools; test contrast, keyboard/focus, narrow layouts, long content and actual assistive technology. Practice now uses a quiet question column with a compact session outline, large answer targets, explicit selected states and per-question answer/source review. Course lists are grouped with accessible disclosure and real progress. Do not replace useful components merely to restyle them.
 
 ## Clinical and paid-feature gates
 

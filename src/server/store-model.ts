@@ -103,6 +103,10 @@ export type Progress = {
   completedAt: string;
 };
 export type PracticeMark = {
+  /** Absent on historical records. Deduplication lasts while marks are retained. */
+  attemptId?: string;
+  questionVersion?: number;
+  selectedIndex?: number | null;
   userId: string;
   at: string;
   questionId: string;

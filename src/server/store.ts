@@ -868,10 +868,45 @@ export class Store {
 
   recordPractice(
     userId: string,
-    items: { questionId: string; topic: string; missed: boolean }[],
+    items: {
+      questionId: string;
+      topic: string;
+      missed: boolean;
+      questionVersion?: number;
+      selectedIndex?: number | null;
+    }[],
     at = new Date().toISOString(),
+    attemptId?: string,
   ) {
     const db = this.read();
+    // The owner lock in loadOperation serializes retries across app instances.
+    // Receipts share the existing bounded retention of the last 80 item marks.
+    if (attemptId) {
+      const previous = db.practice.filter(
+        (mark) => mark.userId === userId && mark.attemptId === attemptId,
+      );
+      if (previous.length) {
+        const same =
+          previous.length === items.length &&
+          previous.every((mark) =>
+            items.some(
+              (item) =>
+                item.questionId === mark.questionId &&
+                item.questionVersion === mark.questionVersion &&
+                item.selectedIndex === mark.selectedIndex &&
+                item.missed === mark.missed &&
+                item.topic === mark.topic,
+            ),
+          );
+        return same
+          ? { ok: true, duplicate: true }
+          : {
+              error:
+                "This attempt was already saved with different answers. Start a new practice set.",
+              status: 409,
+            };
+      }
+    }
     for (const item of items.slice(0, 40)) {
       const questionId = item.questionId.trim().slice(0, 40);
       const topic = item.topic.trim().slice(0, 80);
@@ -879,6 +914,13 @@ export class Store {
       db.practice.push({
         userId,
         at,
+        ...(attemptId ? { attemptId } : {}),
+        ...(item.questionVersion !== undefined
+          ? { questionVersion: item.questionVersion }
+          : {}),
+        ...(item.selectedIndex !== undefined
+          ? { selectedIndex: item.selectedIndex }
+          : {}),
         questionId,
         topic,
         missed: item.missed === true,
@@ -893,6 +935,7 @@ export class Store {
       );
     }
     this.write(db);
+    return { ok: true, duplicate: false };
   }
 
   latestMiss(userId: string) {

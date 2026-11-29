@@ -134,6 +134,53 @@ try {
     status: 409,
     body: { action: "review", cardId: card.id, grade: 5, expectedRevision: 0 },
   });
+  const practice = {
+    action: "practice",
+    attemptId: "94e519ad-187c-4c63-9a04-80c7ed1202b7",
+    items: [
+      {
+        questionId: "q1",
+        questionVersion: 1,
+        selectedIndex: null,
+        missed: false,
+      },
+    ],
+  };
+  await check("save versioned practice answers", "/api/study", {
+    body: practice,
+    verify: (data) => data?.ok && data.duplicate === false,
+  });
+  await check("retry practice without duplicate marks", "/api/study", {
+    body: practice,
+    verify: (data) => data?.ok && data.duplicate === true,
+  });
+  await check("reject changed practice retry", "/api/study", {
+    status: 409,
+    body: { ...practice, items: [{ ...practice.items[0], selectedIndex: 0 }] },
+  });
+  await check("reject stale question version", "/api/study", {
+    status: 409,
+    body: {
+      ...practice,
+      items: [{ ...practice.items[0], questionVersion: 999 }],
+    },
+  });
+  await check("reject invalid answer index", "/api/study", {
+    status: 400,
+    body: { ...practice, items: [{ ...practice.items[0], selectedIndex: 20 }] },
+  });
+  await check("reject repeated question in a set", "/api/study", {
+    status: 400,
+    body: { ...practice, items: [...practice.items, ...practice.items] },
+  });
+  const practiceRows = await db.query(
+    "SELECT data FROM lung_learn.records WHERE collection = 'practice'",
+  );
+  if (
+    practiceRows.rows.length !== 1 ||
+    practiceRows.rows[0].data.missed !== true
+  )
+    throw new Error("Practice scoring or duplicate protection failed");
   const ownerCookie = cookie;
   await check("register second learner", "/api/auth/register", {
     useCookie: false,
@@ -152,6 +199,14 @@ try {
     status: 404,
     body: { action: "review", cardId: card.id, grade: 5, expectedRevision: 1 },
   });
+  await check(
+    "practice attempt IDs are scoped to the signed-in learner",
+    "/api/study",
+    {
+      body: practice,
+      verify: (data) => data?.ok && data.duplicate === false,
+    },
+  );
   cookie = ownerCookie;
   await check("owner work unchanged by rejected mutation", "/api/study", {
     verify: (data) =>

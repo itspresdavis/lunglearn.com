@@ -59,10 +59,22 @@ export const schemas = {
     }),
     z.object({
       action: z.literal("practice"),
+      attemptId: z.uuid(),
       items: z
-        .array(z.object({ questionId: text(40), missed: z.boolean() }))
+        .array(
+          z.object({
+            questionId: text(40),
+            questionVersion: z.number().int().positive(),
+            selectedIndex: z.number().int().min(0).max(20).nullable(),
+          }),
+        )
         .min(1)
-        .max(40),
+        .max(40)
+        .refine(
+          (items) =>
+            new Set(items.map((item) => item.questionId)).size === items.length,
+          "Each question may appear only once.",
+        ),
     }),
     z.object({ action: z.literal("complete"), lessonSlug: text(120) }),
   ]),

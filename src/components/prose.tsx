@@ -108,11 +108,19 @@ export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
   );
 }
 
-export function References({ references }: { references: Reference[] }) {
+export function References({
+  references,
+  id = "references",
+  headingAs: Heading = "h2",
+}: {
+  references: Reference[];
+  id?: string;
+  headingAs?: "h2" | "h3" | "h4";
+}) {
   if (!references.length) return null;
   return (
     <section>
-      <h2 id="references">References</h2>
+      <Heading id={id}>References</Heading>
       <ol>
         {references.map((reference) => (
           <li key={reference.url}>

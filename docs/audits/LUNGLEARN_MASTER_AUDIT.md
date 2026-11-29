@@ -4,7 +4,7 @@
 
 Source: `itspresdavis/lunglearn.com`, canonical checkout `/Users/prestondavis/Projects/00-Active/Lung Learn/02 Work/lunglearn.com`.
 Branch: `codex/account-study-quality`, based on main `f836c5dbc0dfff5f968eedaffefbe65b8b4c00bd`.
-This is a completed account-security and study-persistence slice, **not a claim that the full master assignment is complete**. No production writes, migrations, billing changes, merge, or deployment were performed in this slice. RWN was not accessed.
+This is a completed account-security, study-persistence and practice-experience slice, **not a claim that the full master assignment is complete**. No production writes, migrations, billing changes, merge, or deployment were performed in this slice. RWN was not accessed.
 
 [SOURCE_INVENTORY.tsv](SOURCE_INVENTORY.tsv) inventories relevant tracked source/configuration/test files with hashes, line counts and explicit review depth. Account, session, SQL repository, request boundaries, study, admin/retention, search and editorial implementations were inspected. Other content and specialist educational tools remain inventoried rather than fully clinically or line-by-line reviewed. Automated route coverage is not semantic content review.
 
@@ -35,14 +35,31 @@ TOTP replay prevention follows [RFC 6238 section 5.2](https://www.rfc-editor.org
 - Baseline `npm test`: 89 tests / 5 files passed.
 - First reproductions: 3 regressions failed before corrections (stale session, reused code, nullable manual-card source).
 - One local browser-fixture startup was attempted before a rebuild completed; it failed to start. The smoke harness now detects early server exit and cleans up without waiting for an already-exited child. The final completed-build run passed.
-- Final `npm test`: **101 tests / 8 files passed**. Includes formula, editorial, billing policy, SQL isolation, concurrency and security tests.
+- Final `npm test`: **107 tests / 9 files passed**. Includes formula, editorial, billing policy, SQL isolation, concurrency and security tests.
 - `npm run format:check`, `npm run lint`, `npm run build`, `npm run typecheck`, `git diff --check`: passed locally.
-- `npm run test:accounts`: **23 checks passed** against a local production build and ephemeral PGlite via loopback. [Results](../quality/account-http-results.json).
+- `npm run test:accounts`: **30 checks passed** against a local production build and ephemeral PGlite via loopback. [Results](../quality/account-http-results.json).
 - `npm run test:public`: **230 checks passed**, including the now-dynamic study page. [Results](../quality/local-public-results.json).
 - `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities reported. This is not proof of absence of vulnerabilities.
 - Browser: actual UI card creation/review, repeated click, multiline notes, failed-save preservation and successful reauthentication/retry; mobile navigation keyboard wrap and Escape focus restoration. DOM checks: one H1, no unlabelled study inputs, no horizontal overflow at 390px/1440px. No captured console errors/warnings during the study checks. No full screen-reader or WCAG conformance audit, automated axe scan, or field Core Web Vitals measurement was performed.
 - Local screenshots: project `03 Deliverables/2026-11-29-study-quality-desktop.png`, `2026-11-29-study-quality-mobile.png`; failure evidence `2026-11-29-study-draft-preserved.png`. These are synthetic local accounts, not production screenshots.
 - Fresh production GETs: homepage, sign-in, study and asthma guide returned 200; private pages/clinical draft retained noindex. Sign-in explicitly says accounts/saved work are not available yet. [Read-only evidence](live-readonly-check.json).
+
+## Practice and learning follow-up
+
+Source baseline for these findings: `e3b2a67`. The repository was clean before this continuation.
+
+| Severity | Confirmed problem | Implemented correction | Evidence |
+| --- | --- | --- | --- |
+| P1 reliability | `src/components/practice/exam-runner.tsx:32` ignored the practice POST response; failed/unsigned saves disappeared silently | Bounded request with saving/saved/error states; retain the completed answer review; new-tab sign-in and explicit retry | Browser: unsigned finish → 401 → sign in → retry, all eight answers/explanations retained |
+| P1 integrity | `src/server/store.ts:869` appended duplicate attempts; `/api/study` trusted client `missed` booleans and stored no question version | Owner-scoped attempt ID deduplication under the existing SQL operation lock; server derives scoring from validated choice and current editorial version; changed retries/stale versions return 409 | Fail-first SQL test reproduced duplicate behavior; concurrent retry yields one mark; other-user ID remains independent; 7 additional HTTP checks |
+| P2 learning UX | Answer review omitted selected/expected answers; bookmark could not be removed; first/last navigation remained active | Side-by-side labeled answer facts, explanations and source disclosures; review toggles, question navigator, boundary-disabled controls, optional timer, semantic radio group and focus transitions | Desktop/phone interaction; selected answer persists on back/next; marking toggles; review focus; unanswered review |
+| P2 claims/performance | `/learn` labeled the first incomplete lesson “Continue” and all incomplete lessons “Not started”; independent queries ran serially | “Next unfinished lesson” and “Not marked complete”; grouped course progress from actual completion records; independent reads use Promise.all | Browser shows one recorded completion among three foundation lessons and unchanged next unfinished lesson |
+
+The optional practice fields (`attemptId`, `questionVersion`, `selectedIndex`) preserve historical records; no SQL migration is needed. Retry deduplication is bounded by the existing last-80-item retention, **not a permanent exactly-once ledger**. Very old attempts can be accepted after eviction. Repeated reference sections use unique IDs and context-appropriate headings. Question versions must be incremented when a stem, choice, answer key or explanation changes; historical content snapshots and long-term analytics are not implemented. Confidence and review marks are page-local; the interface says so. Page reload still clears in-progress answers.
+
+The existing q8 examination-format fact was checked against the [official NBRC page](https://www.nbrc.org/rt/) on 2026-11-29 (185 items, 160 scored, four hours, January 2027 outline). No examination items were copied, no clinical approval was granted, and no question content was changed. This source check does not verify all site claims. Draft/noindex and non-endorsement messages remain intact.
+
+Additional commands: `npx vitest run tests/production-store.test.ts` (new regression failed before correction), `npx vitest run tests/practice-submission.test.ts tests/production-store.test.ts` (24 passed), then the full release checks above. Final browser evidence is in [practice-browser-checks.json](practice-browser-checks.json). No new dependency or framework change.
 
 ## Previously reported issues rechecked
 
@@ -60,7 +77,7 @@ TOTP replay prevention follows [RFC 6238 section 5.2](https://www.rfc-editor.org
 - P1: account verification/recovery, MFA recovery, export/deletion, session/rate/audit lifecycle policy, hosted restore drill and real PostgreSQL multi-session races.
 - P1: actual Stripe test checkout/portal/webhook delivery, renewal/failure/refund reconciliation and reviewed premium value before sales.
 - P1 clinical: qualified review with dated evidence; source updates; validate automatic expiry/invalidation before the first approved clinical publication. `src/components/prose.tsx:73` displays stored status, so future overdue published records need presentation aligned with eligibility.
-- P1 reliability: `src/components/practice/exam-runner.tsx:32` still fires study persistence without acknowledging failure; `src/components/account/mfa-panel.tsx:21`/`:44` still need guarded pending/network states. These are not claimed fixed by the study-desk work.
+- P1 reliability: `src/components/account/mfa-panel.tsx:21`/`:44` still need guarded pending/network states. Practice persistence is now acknowledged and retryable; full attempt history, archived question versions and in-progress resume remain outstanding.
 - P2: owner-scoped pagination/quotas; `src/app/api/educators/route.ts:19` fetches assignments/enrollments separately per classroom. Batch before large classroom deployments.
 - P2: search synonyms, audience/review-status display; complete manual accessibility, dark-mode, anatomy/device and educational-tool validation; field performance and isolated staging load tests.
 
@@ -71,5 +88,6 @@ Provisional engineering judgment, not survey results or certification. Scale: 1 
 | Completed local journey | Correctness | Learning utility | Usability | Accessibility | Performance | Security | Maintainability | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Sign in → create note/card → review → recover session → return | 4 | 3 | 4 | 3 | 2 | 3 | 4 | 4 |
+| Practice → answer review → sign-in/retry → course next step | 4 | 3 | 4 | 3 | 2 | 3 | 4 | 4 |
 
 The study flow has browser/HTTP/SQL evidence; education is learner-authored, mobile/keyboard coverage is limited, no real-user latency data exists, and hosted security/recovery remains unverified. Patient/professional/educator journeys were preserved and smoke-checked, not newly completed or assigned unsupported scores.

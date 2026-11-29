@@ -3,7 +3,7 @@ import { readBody } from "@/server/request-body";
 import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { lessonByKey } from "@/content/curriculum";
-import { questions } from "@/content/questions";
+import { scorePractice } from "@/server/practice-submission";
 import { sameOrigin } from "@/lib/http";
 import type { ReviewGrade } from "@/lib/srs";
 import { currentSession } from "@/lib/session";
@@ -118,26 +118,26 @@ export const POST = apiHandler(async function POST(request: Request) {
     return NextResponse.json({ ok: true, card: result.card });
   }
   if (body?.action === "practice" && Array.isArray(body.items)) {
-    const items = body.items.flatMap((item) => {
-      if (!item || typeof item.questionId !== "string") return [];
-      const question = questions.find((entry) => entry.id === item.questionId);
-      if (!question) return [];
-      return [
-        {
-          questionId: question.id,
-          topic: question.topic,
-          missed: item.missed === true,
-        },
-      ];
-    });
-    if (!items.length)
+    const scored = scorePractice(body.items);
+    if ("error" in scored)
       return NextResponse.json(
-        { error: "No practice items matched the library." },
-        { status: 400 },
+        { error: scored.error },
+        { status: scored.status },
       );
-    await store.recordPractice(session.user.id, items);
-    return NextResponse.json({ ok: true });
+    const result = await store.recordPractice(
+      session.user.id,
+      scored.items,
+      undefined,
+      body.attemptId,
+    );
+    if ("error" in result)
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status },
+      );
+    return NextResponse.json(result);
   }
+
   if (body?.action === "complete" && body.lessonSlug) {
     const lessonSlug = body.lessonSlug.slice(0, 120);
     if (!lessonByKey(lessonSlug))
