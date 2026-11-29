@@ -146,14 +146,22 @@ export async function loadOperation(
       const hash = hashToken(
         method === "completeMfaLogin" ? input.challenge : first,
       );
+      // Discover the owner without a row lock, then consistently lock user before
+      // session. Re-read the session after locking; it may have been revoked.
+      const rows = await sql<{ data: Database["sessions"][number] }[]>`
+        SELECT data FROM lung_learn.records WHERE collection = 'sessions' AND lookup_key = ${hash}`;
+      const ownerId = rows[0]?.data.userId;
       await lock([
         `token:${hash}`,
+        ...(ownerId ? [`user:${ownerId}`] : []),
         ...(method === "completeMfaLogin" ? [`rate:login:${input.ip}`] : []),
       ]);
+      if (ownerId && method !== "logout") await byId("users", ownerId);
       await load("sessions", "lookup_key", [hash]);
-      const session = persistence.read().sessions[0];
-      if (session && method !== "logout") await byId("users", session.userId);
-      if (method === "completeMfaLogin") await rates(`login:${input.ip}`);
+      if (method === "completeMfaLogin") {
+        await rates(`login:${input.ip}`);
+        if (ownerId) await rates(`mfa-login:${ownerId}`);
+      }
       break;
     }
     case "beginMfa":
@@ -271,9 +279,16 @@ export async function loadOperation(
       await byUser("practice", first);
       break;
     case "addFlashcards":
-    case "updateFlashcard":
       await lock([`cards:${first}`]);
       await byUser("flashcards", first);
+      break;
+    case "reviewFlashcard":
+      persistence.add(
+        await sql<RecordRow[]>`
+        SELECT id, collection, data FROM lung_learn.records
+        WHERE collection = 'flashcards' AND owner_id = ${first} AND entity_id = ${String(args[1])}
+        FOR UPDATE`,
+      );
       break;
     case "completeLesson":
       await lock([`progress:${first}`]);

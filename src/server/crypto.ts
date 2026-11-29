@@ -142,17 +142,17 @@ export function hotp(secret: Buffer, counter: number): string {
   return binary.toString().padStart(6, "0");
 }
 
-export function verifyTotp(
+export function matchingTotpCounter(
   secret: Buffer,
   token: string,
   now = Date.now(),
-): boolean {
-  if (!/^\d{6}$/.test(token)) return false;
+): number | null {
+  if (!/^\d{6}$/.test(token)) return null;
   const counter = Math.floor(now / 30_000);
   for (let offset = -1; offset <= 1; offset += 1) {
     const expected = Buffer.from(hotp(secret, counter + offset));
     const actual = Buffer.from(token);
-    if (timingSafeEqual(expected, actual)) return true;
+    if (timingSafeEqual(expected, actual)) return counter + offset;
   }
-  return false;
+  return null;
 }

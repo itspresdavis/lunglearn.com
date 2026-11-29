@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { lessonByKey } from "@/content/curriculum";
 import { questions } from "@/content/questions";
 import { sameOrigin } from "@/lib/http";
-import { reviewCard, type ReviewGrade } from "@/lib/srs";
+import type { ReviewGrade } from "@/lib/srs";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
@@ -103,14 +103,19 @@ export const POST = apiHandler(async function POST(request: Request) {
     body.grade >= 0 &&
     body.grade <= 5
   ) {
-    const card = (await store.flashcardsFor(session.user.id)).find(
-      (item) => item.id === body.cardId,
+    const result = await store.reviewFlashcard(
+      session.user.id,
+      body.cardId,
+      body.grade as ReviewGrade,
+      today,
+      body.expectedRevision,
     );
-    if (!card)
-      return NextResponse.json({ error: "Card not found." }, { status: 404 });
-    const next = reviewCard(card, body.grade as ReviewGrade, today);
-    await store.updateFlashcard(session.user.id, card.id, next);
-    return NextResponse.json({ ok: true, card: next });
+    if ("error" in result)
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status },
+      );
+    return NextResponse.json({ ok: true, card: result.card });
   }
   if (body?.action === "practice" && Array.isArray(body.items)) {
     const items = body.items.flatMap((item) => {

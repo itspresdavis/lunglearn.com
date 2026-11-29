@@ -45,7 +45,7 @@ export const schemas = {
       action: z.literal("card"),
       front: text(500),
       back: text(2000),
-      sourceHref: localHref.optional(),
+      sourceHref: localHref.nullable().optional(),
     }),
     z.object({
       action: z.literal("cards"),
@@ -54,6 +54,7 @@ export const schemas = {
     z.object({
       action: z.literal("review"),
       cardId: text(128),
+      expectedRevision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
       grade: z.number().int().min(0).max(5),
     }),
     z.object({

@@ -8,6 +8,8 @@ export type User = {
   mfaSecret: string | null;
   mfaPendingSecret: string | null;
   mfaEnabled: boolean;
+  authVersion?: number;
+  mfaLastCounter?: number;
   createdAt: string;
 };
 
@@ -18,6 +20,7 @@ export type Session = {
   expiresAt: string;
   mfaUntil: string | null;
   mfaPending?: boolean;
+  authVersion?: number;
 };
 
 export type Subscription = {
@@ -83,6 +86,7 @@ export type Bookmark = {
   title: string;
 };
 export type Flashcard = {
+  revision?: number;
   id: string;
   userId: string;
   front: string;
