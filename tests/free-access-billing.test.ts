@@ -248,7 +248,10 @@ describe("professional annual access safeguards", () => {
     ).toBeNull();
     expect(
       patchFromSubscription(
-        { ...professionalSubscription, metadata: { userId: "user_test", plan: "student_plus" } },
+        {
+          ...professionalSubscription,
+          metadata: { userId: "user_test", plan: "student_plus" },
+        },
         price.id,
         professionalPrice.id,
       ),

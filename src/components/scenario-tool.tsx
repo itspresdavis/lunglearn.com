@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  MONTHLY_TAKE_HOME_TARGET_CENTS,
-  scenarioMonth,
-} from "@/lib/finance";
+import { MONTHLY_TAKE_HOME_TARGET_CENTS, scenarioMonth } from "@/lib/finance";
 
 const dollars = (cents: number) =>
   (cents / 100).toLocaleString("en-US", {
@@ -126,19 +123,22 @@ export function ScenarioTool() {
         />
       </label>
       <p role="status">
-        Modeled monthly revenue: {dollars(result.revenueCents)}. Ad share:
-        {" "}{dollars(result.advertisingRevenueCents)}. Estimated Stripe card
-        and Billing fees: {dollars(result.processingCents)}. Pre-tax operating
+        Modeled monthly revenue: {dollars(result.revenueCents)}. Ad share:{" "}
+        {dollars(result.advertisingRevenueCents)}. Estimated Stripe card and
+        Billing fees: {dollars(result.processingCents)}. Pre-tax operating
         profit: {dollars(result.profitCents)}.
       </p>
       <p>
-        <strong>Estimated after-tax take-home: {dollars(result.takeHomeCents)}</strong>
-        {" "}against the {dollars(MONTHLY_TAKE_HOME_TARGET_CENTS)} planning goal.
+        <strong>
+          Estimated after-tax take-home: {dollars(result.takeHomeCents)}
+        </strong>{" "}
+        against the {dollars(MONTHLY_TAKE_HOME_TARGET_CENTS)} planning goal.
       </p>
       <p>
         Assumes domestic card transactions and 2.9% + 30 cents plus 0.7%
         subscription Billing fees. Real tax rates, refunds, content review,
-        advertising revenue, variable infrastructure usage, and time costs may differ.
+        advertising revenue, variable infrastructure usage, and time costs may
+        differ.
       </p>
     </section>
   );

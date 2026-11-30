@@ -65,9 +65,10 @@ export default function PricingPage() {
       <h2>Professional Plus · $20 per year</h2>
       <p>
         Planned enhanced professional learning tools will include a personal CEU
-        organizer, saved reference collections, learning history, curated research
-        updates, and educational case challenges. These are planned features,
-        not accredited continuing-education credits or completed products.
+        organizer, saved reference collections, learning history, curated
+        research updates, and educational case challenges. These are planned
+        features, not accredited continuing-education credits or completed
+        products.
       </p>
       <p>
         Clinical references, medications, calculators, anatomy, and patient

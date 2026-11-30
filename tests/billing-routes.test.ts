@@ -36,7 +36,11 @@ const price = {
   type: "recurring",
   recurring: { interval: "year", interval_count: 1, usage_type: "licensed" },
 };
-const professionalPrice = { ...price, id: "price_professional", unit_amount: 2000 };
+const professionalPrice = {
+  ...price,
+  id: "price_professional",
+  unit_amount: 2000,
+};
 const subscription = {
   id: "sub_test",
   livemode: false,

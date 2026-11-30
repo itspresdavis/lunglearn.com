@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  monthlyRecurringRevenueCents,
-  scenarioMonth,
-} from "@/lib/finance";
+import { monthlyRecurringRevenueCents, scenarioMonth } from "@/lib/finance";
 
 describe("multi-audience business planning", () => {
   it("annualizes a real professional subscription but excludes test money", () => {

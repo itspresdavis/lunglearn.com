@@ -29,10 +29,7 @@ export type PlanId =
 export type PaidPlanId = "student_plus" | "professional_plus";
 export type AccessLevel = "free" | "premium" | "professional_plus";
 export type Entitlement =
-  | "free"
-  | "individual_premium"
-  | "professional_premium"
-  | "institutional";
+  "free" | "individual_premium" | "professional_premium" | "institutional";
 
 export function canAccess(
   entitlement: Entitlement,
@@ -44,8 +41,7 @@ export function canAccess(
   if (entitlement === "individual_premium" || entitlement === "institutional")
     return true;
   return (
-    access === "professional_plus" &&
-    entitlement === "professional_premium"
+    access === "professional_plus" && entitlement === "professional_premium"
   );
 }
 

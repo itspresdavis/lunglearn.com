@@ -21,9 +21,10 @@ export default function TermsPage() {
         optional annual enhanced-learning plans are Student Plus at $45 and
         Professional Plus at $20. Neither plan is on sale; test-mode checkout
         cannot collect real money. Professional Plus does not confer accredited
-        continuing-education credits. Annual renewal and cancellation terms
-        must be disclosed before live checkout is enabled. Existing customer
-        agreements and billing records are not automatically changed or repriced.
+        continuing-education credits. Annual renewal and cancellation terms must
+        be disclosed before live checkout is enabled. Existing customer
+        agreements and billing records are not automatically changed or
+        repriced.
       </p>
       <p>
         Anatomical meshes from BodyParts3D remain under CC BY 4.0. Screenshot

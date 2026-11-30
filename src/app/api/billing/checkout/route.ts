@@ -34,7 +34,8 @@ export const POST = apiHandler(async function POST(request: Request) {
     );
   const stripe = stripeClient();
   const priceId = stripePriceId(plan);
-  const planLabel = plan === "student_plus" ? "Student Plus" : "Professional Plus";
+  const planLabel =
+    plan === "student_plus" ? "Student Plus" : "Professional Plus";
   if (!stripe || !priceId)
     return NextResponse.json(
       {

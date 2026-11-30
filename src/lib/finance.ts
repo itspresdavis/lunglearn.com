@@ -1,6 +1,11 @@
 /** Money figures are integer cents except where monthly annualized averages require fractions. */
 export type MoneySubscription = {
-  plan: "student_plus" | "professional_plus" | "student" | "standard" | "institutional";
+  plan:
+    | "student_plus"
+    | "professional_plus"
+    | "student"
+    | "standard"
+    | "institutional";
   billingInterval?: "year" | "month";
   billingMode?: "test" | "live";
   status: "active" | "past_due" | "canceled" | "incomplete";
@@ -104,7 +109,8 @@ export function scenarioMonth(input: ScenarioInput): {
     1000;
   const processingCents = Math.round(
     (students * (studentCents * (processingRate + billingRate) + 30) +
-      professionals * (professionalCents * (processingRate + billingRate) + 30)) /
+      professionals *
+        (professionalCents * (processingRate + billingRate) + 30)) /
       12,
   );
   const revenueCents = Math.round(

@@ -17,8 +17,8 @@ export default function PrivacyPage() {
         in 60 seconds and works once. Legacy files become eligible for deletion
         14 days after a decision or after 30 days while pending. The production
         retention schedule must be activated before deletion timing can be
-        guaranteed. Free access, Student Plus, and Professional Plus require
-        no enrollment documents.
+        guaranteed. Free access, Student Plus, and Professional Plus require no
+        enrollment documents.
       </p>
       <p>
         The tutor searches LungLearn resources locally. Questions are not sent
