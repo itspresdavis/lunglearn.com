@@ -43,6 +43,9 @@ export type Lesson = {
   minutes: number;
   access: "free" | "premium";
   objectives: string[];
+  prerequisites?: string[];
+  takeaways?: string[];
+  experiment?: "oxygen-transport";
   blocks: Block[];
   terms: { term: string; definition: string }[];
   clinical: string[];
@@ -430,12 +433,30 @@ export const lessons: Lesson[] = [
     title: "Oxygen content and delivery",
     level: "intermediate",
     minutes: 30,
+    prerequisites: ["cardiopulmonary-terminology", "airway-nose-to-alveolus"],
+    takeaways: [
+      "State whether you mean oxygen pressure, saturation, content or delivery; the units describe different quantities.",
+      "Content combines a hemoglobin-bound term with a dissolved term. Declare your constants and convert percent saturation to a fraction.",
+      "Delivery adds blood flow to the calculation. A saturation alone cannot supply hemoglobin or cardiac output.",
+    ],
+    experiment: "oxygen-transport",
     access: "free",
     objectives: [
       "Calculate arterial oxygen content with the constants this site declares.",
       "Explain why saturation alone misses anemia and cardiac output.",
     ],
     blocks: [
+      { type: "h", text: "Start with four different questions" },
+      {
+        type: "ul",
+        items: [
+          "Pressure: PaO2 describes dissolved oxygen tension, in mm Hg.",
+          "Saturation: SaO2 describes the fraction of hemoglobin oxygen-binding sites occupied. Enter 98% as 0.98 in this equation.",
+          "Content: CaO2 describes oxygen per volume of blood, in mL/dL.",
+          "Delivery: DO2 combines content and cardiac output, in mL/min.",
+        ],
+      },
+      { type: "h", text: "Two contributions to content" },
       {
         type: "p",
         text: "Almost all of the oxygen in blood is bound to hemoglobin. A small amount is dissolved. The teaching equation used here is CaO2 = (1.34 × hemoglobin × saturation) + (0.0031 × PaO2), with saturation as a fraction and the result in mL of oxygen per dL of blood. The constants 1.34 and 0.0031 are conventions. Other texts use 1.36 or 1.39, and 0.003. The difference matters when you compare two calculations, so this site always shows the constants it used.",
@@ -477,6 +498,26 @@ export const lessons: Lesson[] = [
     ],
     checks: [
       {
+        question:
+          "In this lesson’s equation, how should 98% saturation be entered?",
+        choices: ["98", "0.98", "0.098"],
+        answer: 1,
+        explanation:
+          "Percent means per hundred: 98 ÷ 100 = 0.98. Entering 98 makes the bound term 100 times too large; 0.098 represents 9.8%.",
+      },
+      {
+        question:
+          "With content unchanged at 20.41 mL/dL, what happens when cardiac output falls from 5 to 2.5 L/min in the arithmetic model?",
+        choices: [
+          "Content halves; delivery stays the same",
+          "Delivery halves; content stays the same",
+          "Neither quantity changes",
+        ],
+        answer: 1,
+        explanation:
+          "DO2 = content × flow × 10, so delivery falls from 1,020.5 to 510.25 mL/min. Flow is absent from the content equation; the first choice reverses the relationship and the last ignores flow.",
+      },
+      {
         question: "At ordinary PaO2, most arterial oxygen is:",
         choices: [
           "Dissolved in plasma",
@@ -494,8 +535,26 @@ export const lessons: Lesson[] = [
       { href: "/calculators/oxygen-content", label: "Arterial oxygen content" },
       { href: "/calculators/oxygen-delivery", label: "Oxygen delivery" },
     ],
-    references: [openstax],
-    editorial: teaching,
+    references: [
+      openstax,
+      {
+        title: "22.5 Transport of Gases",
+        source: "OpenStax, Anatomy and Physiology 2e",
+        url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+        accessed: "2026-11-30",
+        note: "Supports the distinction between hemoglobin-bound and dissolved oxygen and the definition of saturation. The interactive arithmetic retains the site’s declared 1.34 and 0.0031 conventions; independent clinical review remains required.",
+      },
+    ],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-11-30",
+          note: "Added prerequisites, explicit units, a bounded arithmetic experiment, worked reasoning and comprehension checks. No human clinical approval claimed.",
+        },
+      ],
+    },
   },
   {
     slug: "arterial-blood-gas-framework",

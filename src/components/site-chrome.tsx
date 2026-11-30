@@ -49,7 +49,7 @@ export function SiteHeader() {
     {
       "/": "Home",
       "/search": "Search",
-      "/pricing": "Free access & Student Plus",
+      "/pricing": "Free access & memberships",
       "/editorial": "Editorial standards",
       "/account": "Account",
       "/study": "Study desk",

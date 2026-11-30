@@ -9,6 +9,7 @@ import {
   CompleteLessonButton,
 } from "@/components/learning/study-actions";
 import { Icon } from "@/components/ui/icon";
+import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
 import { LessonChecks } from "@/components/lesson-check";
 import { getAnatomy } from "@/content/anatomy";
 import {
@@ -140,6 +141,26 @@ export default async function LessonPage({
             title={lesson.title}
           />
         </p>
+        {lesson.prerequisites?.length ? (
+          <section className="lesson-prerequisites">
+            <h2>Before you begin</h2>
+            <p>New to the terminology? Start with these foundations.</p>
+            <ul>
+              {lesson.prerequisites.map((id) => {
+                const prerequisite = findLesson(id);
+                return prerequisite ? (
+                  <li key={id}>
+                    <Link
+                      href={`/academy/${prerequisite.course}/${prerequisite.slug}`}
+                    >
+                      {prerequisite.title}
+                    </Link>
+                  </li>
+                ) : null;
+              })}
+            </ul>
+          </section>
+        ) : null}
         <h2 id="objectives">Objectives</h2>
         <ul>
           {lesson.objectives.map((item) => (
@@ -149,6 +170,7 @@ export default async function LessonPage({
         <div id="key-concepts">
           <Blocks blocks={lesson.blocks} />
         </div>
+        {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
         <h2 id="terms">Terms</h2>
         <p className="actions">
           <AddTermsButton
@@ -192,6 +214,16 @@ export default async function LessonPage({
             </li>
           ))}
         </ul>
+        {lesson.takeaways?.length ? (
+          <section className="lesson-takeaways">
+            <h2>Take it with you</h2>
+            <ul>
+              {lesson.takeaways.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <h2 id="knowledge-check">Check yourself</h2>
         <LessonChecks checks={lesson.checks} />
         {lesson.tools.length ? (

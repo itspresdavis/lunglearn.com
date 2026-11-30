@@ -101,13 +101,10 @@ export function GasExchangeSchematic() {
           fill="#e7eef6"
           stroke="#1d4e89"
         />
-        <path
-          d="M150 70 h60"
-          stroke="#0e5c66"
-          strokeWidth="3"
-          markerEnd="url(#arrow)"
-        />
+        <path d="M150 70 h60" stroke="#0e5c66" strokeWidth="3" />
+        <polygon points="210,70 202,65 202,75" fill="#0e5c66" />
         <path d="M210 100 h-60" stroke="#8a3b12" strokeWidth="3" />
+        <polygon points="150,100 158,95 158,105" fill="#8a3b12" />
         <text x="48" y="86" fill="#142226">
           alveolar air
         </text>

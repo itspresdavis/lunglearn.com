@@ -1,0 +1,82 @@
+.oxygen-experiment {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  background: var(--sidebar);
+  padding: clamp(18px, 3vw, 32px);
+  margin: 32px 0;
+}
+.oxygen-experiment h2 {
+  font: 32px/1.2 var(--display);
+  margin-top: 8px;
+}
+.experiment-assumptions,
+.experiment-controls label > span {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.experiment-controls {
+  display: grid;
+  gap: 24px;
+  margin-block: 28px;
+}
+.experiment-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  font-size: 14px;
+}
+.experiment-controls label > input,
+.experiment-controls label > span {
+  grid-column: 1 / -1;
+}
+.experiment-controls input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+}
+.experiment-results {
+  display: grid;
+  gap: 20px;
+  margin-block: 24px;
+}
+.experiment-results > div {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.experiment-results span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.experiment-results strong {
+  display: block;
+  font-size: clamp(26px, 3vw, 36px);
+  font-variant-numeric: tabular-nums;
+}
+.experiment-results small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.experiment-results p {
+  font-size: 13px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.oxygen-experiment details {
+  margin-bottom: 20px;
+}
+.oxygen-experiment summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+.lesson-prerequisites,
+.lesson-takeaways {
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 20px;
+  margin-block: 28px;
+}
+.lesson-prerequisites h2,
+.lesson-takeaways h2 {
+  margin-top: 8px;
+}
