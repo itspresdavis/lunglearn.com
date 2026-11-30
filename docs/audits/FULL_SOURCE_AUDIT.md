@@ -1,3 +1,38 @@
+# Usability repair review — 2026-11-30
+
+Working branch: `codex/learning-feedback-repairs`; code commit `06f27e4`.
+PR #10 was verified open at 8aa2650 with successful CI before editing. Its exact
+28-file diff and existing relevant implementations were inspected; this follow-up
+preserves all three commits and stacks on that branch. Main remains 86b5e2f.
+
+| Issue | Source and root cause | Implemented correction | Verification |
+| --- | --- | --- | --- |
+| LL-001 P1 | calculator-form.tsx previously kept output independently from edited values. Live 180→170 cm reproduced stale 75.12 kg. | calculator-session.ts reducer atomically invalidates all input edits; shared blank/nonnumeric validation precedes unchanged formula/range logic. Result/status includes units and reasoning. | Reducer tests across every declared input, PBW 75.12→66.02, sex, empty/NaN/range cases; browser Enter, errors and invalidation. |
+| LL-002 P1 | lesson-check.tsx had only a shared explanation and retry did not restore focus. | Shared backward-compatible question type; selected-choice rationale, reasoning, objective/version/link metadata; focused retry and live status. Two oxygen arithmetic checks enriched; lesson v3 stays draft. | Unit selected-distractor/legacy/invalid choice tests; browser wrong/correct/keyboard/unanswered/retry. |
+| LL-003 P1 | simulation-runner.tsx lacked restart and review staging; domain log omitted action label/step and accepted a different scenario's snapshot. | Review → feedback → explicit continuation, progress, contextual values, complete history, revisit summary, restart/library links and focus. Reject mismatched/invalid progress. | All three authored cases tested through wrong/correct/completion/restart; browser completion and keyboard/mobile feedback. No new physiological model or clinical validation. |
+| LL-006 P1 | search.ts used substring matches and had no explicit-topic ranking tier. | Word-boundary matching, curated phrase/subscript normalization, canonical topic metadata before incidental prose; retain existing type filters. | All requested queries; actual ABG top five are lesson/path/case/calculator/question before general articles; browser filter to real calculator. |
+| LL-007 partial | Public account flag false; provider access denied. Unavailable sign-in and sign-up linked to one another. Lesson checks did not explain their transient lifetime. | Remove unavailable form loop, keep free-library routes; explicit page-only practice disclosure. No readiness bypass or storage migration. | Guest/configured render tests, 51 local account HTTP checks. Hosted recovery/persistence remains blocked. |
+| LL-009 P2 | README claimed schema not applied, ROADMAP pointed to abandoned migration, implementation/readiness headers described PR #9 as unmerged. | Current readiness section is authoritative; mark old snapshots historical; correct active schema and pending migration 003. | Source comparison with current git/PR/provider evidence; no production schema mutation. |
+| P2 additional | learn/page.tsx omitted professional_premium from its label conditional. | Show Professional Plus using existing plan definitions. | Render all four entitlements with empty real-data states. |
+
+No authentication, authorization, billing entitlement or schema implementation changed.
+No new clinical sources, reviewers or approvals were invented. Added feedback explains
+arithmetic already present; all clinical review gates remain. Simulation distinctions
+remain the existing authored fit/non-fit model; richer clinically reviewed outcome
+categories, new cases and source-specific clinical validation are still outstanding.
+
+Follow-up review: 33 files fully examined, 5 sampled, 260 inventoried including prior coverage.
+Coverage: TRANSFORMATION_SOURCE_COVERAGE.tsv carries exact current hashes and line
+ranges for this incremental review and preserves prior review attribution. This is
+not an exhaustive whole-repository review. Unexamined large store/atlas/study modules
+remain explicitly outstanding or sampled; do not infer full security assurance.
+
+Next coherent milestones: source-verified ABG curriculum/lab; asthma/COPD visual
+teaching templates; atlas educational expansion. Exact-project hosted recovery and
+backup verification require restored provider access. These are not completed here.
+
+---
+
 # Transformation source review — 2026-11-30
 
 Baseline: main 86b5e2fd100e51296a70c0833082ba1b7ae5bfd4, unchanged after fetch.

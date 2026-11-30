@@ -1,10 +1,37 @@
-## November 30 transformation milestone (not deployed)
+# Current production readiness — 2026-11-30
+
+**This section is the deployment-status source of truth. Historical snapshots below
+retain their original evidence and must not be used as current release instructions.**
+
+- Current fetched main: `86b5e2fd100e51296a70c0833082ba1b7ae5bfd4` (PR #9).
+- PR #10: open/unmerged at `8aa2650b9938a792f2c9eb88309e0a66d7c075ca`, CI successful.
+- Follow-up: `codex/learning-feedback-repairs`, based on PR #10. Calculator state,
+  answer-specific feedback, simulation lifecycle, search ranking and documentation
+  corrections are implemented at code commit `06f27e4`, awaiting release review. No automatic merge/deploy.
+- Public GET `/api/features` rechecked: `accounts=false`. Supabase exact project
+  `ajbwbvbvuskouiftvhzc` denies permission; Vercel exact project in `anlos` returns
+  connector 404. Missing secrets, current DB health, backups and restoration remain unknown.
+- Version-2 schema provisioning is historical approved evidence, not current
+  certification. Migration 003 remains unapproved/unapplied; CE stays disabled.
+- Both annual memberships remain test-only; no live billing or customer changes.
+- Clinical resources remain drafts; new answer feedback does not confer approval.
+- Local checks pass: 210 tests, 51 isolated account HTTP checks, 239 public checks;
+  format/lint/types/build and dependency audit pass. See IMPLEMENTATION_CHANGELOG.md.
+  A successful local
+  build is not a hosted account, Stripe, accessibility or capacity certification.
+
+This follow-up requires no migration or new environment variable. Review the stacked
+PR after PR #10, rebase if its base changes, require exact-head CI and an authorized
+preview runtime check. Production release requires explicit approval. Roll back a
+code-only release to the prior verified deployment; no data rollback is introduced.
+
+## Previous milestone: PR #10 (open, not deployed)
 
 Branch codex/signature-learning-experience adds homepage/path previews, oxygenation lesson v2 and atlas recovery/guided landmarks. Local format/lint/types/build, 171 tests, 51 account checks, 239 public checks and dependency audit pass. Eight-width home/lesson checks and isolated atlas recovery are documented in LIVE_SITE_CRASH_TEST.md. No migration or environment change is needed for these code changes.
 
 Production remains published main 86b5e2f. Its public accounts flag is false. The dedicated Supabase project ajbwbvbvuskouiftvhzc still denies connector access; exact missing production configuration and database health remain unknown. CE organizer stays disabled; Stripe remains test-only. This milestone does not cure account/recovery/backup/clinical-review blockers. New source draft is noindex and awaits a qualified reviewer. Deployment requires explicit authorization after PR/CI review. Rollback the code deployment if needed; no data rollback applies to this milestone.
 
-# Production readiness — 2026-11-29
+# Historical snapshot — 2026-11-29 (superseded release status)
 
 **Not production-complete.** Current review branch is
 `codex/professional-learning-integration`, preserving PR #7 (`83e6f16`) and PR #8

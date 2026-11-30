@@ -15,3 +15,13 @@ Completed local teaching slice: terminology/airway prerequisites → oxygen cont
 | Longitudinal practice | Durable accounts and question versions | Ownership, attempt-version integrity, deterministic recommendations, transparent empty states |
 
 Use one completed module as a template; do not inflate breadth with bulk drafts. Exam-domain changes require rechecking official NBRC 2027 blueprint; no exam pathway or alignment change was made here. Actual learner research and instructor review remain outstanding.
+
+## Implemented feedback foundation — November 30
+
+LessonCheckItem now supports optional objective, difficulty, version, per-choice
+rationale, correct explanation, misconception, next resource and source link. Existing
+checks remain compatible. Two oxygenation arithmetic checks use targeted feedback;
+the lesson is version 3, still clinical_review_required with no reviewer. Case practice
+now supports paced feedback, restart and reflection using existing authored decisions.
+This does not add reviewed cases, mastery estimates, an ABG curriculum or a question
+bank. The eight-part ABG progression and independent clinical review remain next work.
