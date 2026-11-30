@@ -1,6 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 const origin = process.env.SMOKE_ORIGIN || "http://localhost:3101";
-const local = new URL(origin).hostname === "localhost";
+const local = ["localhost", "127.0.0.1", "[::1]"].includes(
+  new URL(origin).hostname,
+);
+// This suite contains write-rejection probes. Never aim it at a hosted service.
+if (!local)
+  throw new Error(
+    "Public smoke mutation probes are restricted to loopback hosts. Use a GET-only check for production.",
+  );
 const manifest = JSON.parse(
   await readFile(".next/prerender-manifest.json", "utf8"),
 );

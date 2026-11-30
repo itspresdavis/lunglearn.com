@@ -1,3 +1,9 @@
+## November 30 transformation milestone (not deployed)
+
+Branch codex/signature-learning-experience adds homepage/path previews, oxygenation lesson v2 and atlas recovery/guided landmarks. Local format/lint/types/build, 171 tests, 51 account checks, 239 public checks and dependency audit pass. Eight-width home/lesson checks and isolated atlas recovery are documented in LIVE_SITE_CRASH_TEST.md. No migration or environment change is needed for these code changes.
+
+Production remains published main 86b5e2f. Its public accounts flag is false. The dedicated Supabase project ajbwbvbvuskouiftvhzc still denies connector access; exact missing production configuration and database health remain unknown. CE organizer stays disabled; Stripe remains test-only. This milestone does not cure account/recovery/backup/clinical-review blockers. New source draft is noindex and awaits a qualified reviewer. Deployment requires explicit authorization after PR/CI review. Rollback the code deployment if needed; no data rollback applies to this milestone.
+
 # Production readiness — 2026-11-29
 
 **Not production-complete.** Current review branch is
