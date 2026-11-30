@@ -3,6 +3,9 @@ import Link from "next/link";
 import { MfaPanel } from "@/components/account/mfa-panel";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { currentSession } from "@/lib/session";
+import { accountsAvailable } from "@/server/runtime-store";
+import { AccountsUnavailable } from "@/components/accounts-unavailable";
+import { SecurityControls } from "@/components/account/security-controls";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -16,15 +19,26 @@ export default async function AccountPage() {
     return (
       <section className="section wrap">
         <h1>Account</h1>
-        <p>
-          <Link href="/sign-in">Sign in</Link>
-        </p>
+        {accountsAvailable() ? (
+          <p>
+            <Link href="/sign-in?next=/account">
+              Sign in to manage your account
+            </Link>
+          </p>
+        ) : (
+          <AccountsUnavailable />
+        )}
       </section>
     );
   }
   return (
-    <section className="section wrap">
-      <h1>Account</h1>
+    <section className="section wrap account-page">
+      <p className="reference-eyebrow">Your learning account</p>
+      <h1>Account & security</h1>
+      <p>
+        Manage access to your account. Security changes do not delete your saved
+        learning or change your membership.
+      </p>
       <dl className="facts">
         <div>
           <dt>Email</dt>
@@ -47,6 +61,7 @@ export default async function AccountPage() {
         · <Link href="/account/billing">Billing</Link> ·{" "}
         <Link href="/account/verification">Student verification</Link>
       </p>
+      <SecurityControls mfaEnabled={session.user.mfaEnabled} />
       <MfaPanel />
     </section>
   );

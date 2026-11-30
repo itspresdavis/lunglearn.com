@@ -52,6 +52,8 @@ export function SiteHeader() {
       "/pricing": "Free access & memberships",
       "/editorial": "Editorial standards",
       "/account": "Account",
+      "/sign-in": "Sign in",
+      "/sign-up": "Create account",
       "/study": "Study desk",
       "/practice/abg": "ABG laboratory",
     }[pathname] ??

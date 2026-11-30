@@ -2,6 +2,25 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { postJson } from "@/lib/client-api";
 afterEach(() => vi.unstubAllGlobals());
 describe("client save responses", () => {
+  it("requires an explicit server acknowledgement for security actions", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response("HTML instead of JSON", { status: 200 }),
+        )
+        .mockResolvedValueOnce(Response.json({ ok: true })),
+    );
+    expect(await postJson("/api/auth/logout", {})).toMatchObject({
+      ok: true,
+      confirmed: false,
+    });
+    expect(await postJson("/api/auth/logout", {})).toMatchObject({
+      ok: true,
+      confirmed: true,
+    });
+  });
   it("preserves an HTTP error for recovery instead of reporting success", async () => {
     vi.stubGlobal(
       "fetch",

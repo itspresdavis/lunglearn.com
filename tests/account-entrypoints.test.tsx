@@ -4,6 +4,7 @@ import { currentSession } from "@/lib/session";
 import { accountsAvailable } from "@/server/runtime-store";
 import SignInPage from "@/app/sign-in/page";
 import SignUpPage from "@/app/sign-up/page";
+import AccountPage from "@/app/account/page";
 import LearnPage from "@/app/learn/page";
 
 vi.mock("next/navigation", () => ({
@@ -29,6 +30,7 @@ describe("honest account entrypoints", () => {
     const pages = [
       await SignInPage({ searchParams: Promise.resolve({}) }),
       SignUpPage(),
+      await AccountPage(),
     ];
     for (const page of pages) {
       const html = renderToStaticMarkup(page);

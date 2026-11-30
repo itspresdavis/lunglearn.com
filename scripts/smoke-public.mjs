@@ -68,6 +68,19 @@ results.push({
   status: rejected.status,
   passed: rejected.status === 503,
 });
+const securityUnavailable = await fetch(origin + "/api/account/security", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin },
+  body: JSON.stringify({ action: "revoke", currentPassword: "unavailable-probe" }),
+});
+results.push({
+  path: "POST /api/account/security (no production database)",
+  status: securityUnavailable.status,
+  passed:
+    securityUnavailable.status === 503 &&
+    securityUnavailable.headers.get("cache-control")?.includes("no-store") &&
+    !securityUnavailable.headers.has("set-cookie"),
+});
 const ceUnavailable = await fetch(origin + "/api/professional/education");
 results.push({
   path: "GET /api/professional/education (disabled)",

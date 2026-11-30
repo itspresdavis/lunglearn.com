@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-11-30T09:32:51.739Z",
+  "testedAt": "2026-11-30T11:44:39.381Z",
   "environment": "Local Next production build, ephemeral PGlite via loopback transport. Hosted TLS remains unverified.",
   "results": [
     {
@@ -254,6 +254,86 @@
     },
     {
       "name": "saved work survives new session",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "security requires an account session",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "security fixture registration",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "security second session",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "security cross-site request denied",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "security identity injection denied",
+      "status": 400,
+      "passed": true
+    },
+    {
+      "name": "security wrong current password denied",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "security rejection preserves session",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "password change acknowledged",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "password change revokes first session",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "password change revokes current session",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "security change preserves unrelated account",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "old password no longer works",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "replacement password works",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "revoke all sessions acknowledged",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "all-session revocation persists",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "revocation preserves password for a new login",
       "status": 200,
       "passed": true
     }

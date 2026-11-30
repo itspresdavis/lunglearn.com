@@ -392,6 +392,89 @@ try {
   await check("saved work survives new session", "/api/study", {
     verify: (data) => data?.notes[0].title === "HTTP fixture",
   });
+  const securityPath = "/api/account/security";
+  const securityCredentials = {
+    email: "security-http@example.test",
+    password: "security-original-fixture",
+  };
+  const replacement = "security-replacement-fixture";
+  await check("security requires an account session", securityPath, {
+    body: { action: "revoke", currentPassword: securityCredentials.password },
+    useCookie: false,
+    status: 401,
+  });
+  const unrelatedCookie = cookie;
+  await check("security fixture registration", "/api/auth/register", {
+    body: securityCredentials,
+    useCookie: false,
+  });
+  const securityFirstCookie = cookie;
+  await check("security second session", "/api/auth/login", {
+    body: securityCredentials,
+    useCookie: false,
+  });
+  const securitySecondCookie = cookie;
+  const securityAction = {
+    action: "password",
+    currentPassword: securityCredentials.password,
+    newPassword: replacement,
+  };
+  await check("security cross-site request denied", securityPath, {
+    body: securityAction,
+    originHeader: "https://attacker.test",
+    status: 403,
+  });
+  await check("security identity injection denied", securityPath, {
+    body: { ...securityAction, userId: "another-account" },
+    status: 400,
+  });
+  await check("security wrong current password denied", securityPath, {
+    body: { ...securityAction, currentPassword: "incorrect" },
+    status: 403,
+  });
+  await check("security rejection preserves session", "/api/me", {
+    verify: (data) => data?.user?.email === securityCredentials.email,
+  });
+  await check("password change acknowledged", securityPath, {
+    body: securityAction,
+    verify: (data) => data?.ok === true,
+  });
+  cookie = securityFirstCookie;
+  await check("password change revokes first session", "/api/study", {
+    status: 401,
+  });
+  cookie = securitySecondCookie;
+  await check("password change revokes current session", "/api/study", {
+    status: 401,
+  });
+  cookie = unrelatedCookie;
+  await check("security change preserves unrelated account", "/api/study", {
+    verify: (data) => data?.notes[0].title === "HTTP fixture",
+  });
+  await check("old password no longer works", "/api/auth/login", {
+    body: securityCredentials,
+    useCookie: false,
+    status: 401,
+  });
+  await check("replacement password works", "/api/auth/login", {
+    body: { ...securityCredentials, password: replacement },
+    useCookie: false,
+  });
+  const replacementCookie = cookie;
+  await check("revoke all sessions acknowledged", securityPath, {
+    body: { action: "revoke", currentPassword: replacement },
+    verify: (data) => data?.ok === true,
+  });
+  cookie = replacementCookie;
+  await check("all-session revocation persists", "/api/study", { status: 401 });
+  await check(
+    "revocation preserves password for a new login",
+    "/api/auth/login",
+    {
+      body: { ...securityCredentials, password: replacement },
+      useCookie: false,
+    },
+  );
   await writeFile(
     "docs/quality/account-http-results.json",
     JSON.stringify(
