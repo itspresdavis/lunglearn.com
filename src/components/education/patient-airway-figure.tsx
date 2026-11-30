@@ -15,9 +15,9 @@ export function PatientAirwayFigure() {
           Simplified comparison of a more open airway and a narrowed airway
         </title>
         <desc id="airway-figure-description">
-          Two cross sections show a wider central airway passage on the left
-          and a smaller passage surrounded by thicker airway walls on the
-          right. This is a teaching schematic, not an anatomical measurement.
+          Two cross sections show a wider central airway passage on the left and
+          a smaller passage surrounded by thicker airway walls on the right.
+          This is a teaching schematic, not an anatomical measurement.
         </desc>
         <g fill="none" strokeWidth="1">
           <line x1="310" y1="24" x2="310" y2="234" stroke="#b6c4ca" />
@@ -35,15 +35,18 @@ export function PatientAirwayFigure() {
           fontWeight="600"
           textAnchor="middle"
         >
-          <text x="152" y="232">More open passage</text>
-          <text x="465" y="232">Narrower passage</text>
+          <text x="152" y="232">
+            More open passage
+          </text>
+          <text x="465" y="232">
+            Narrower passage
+          </text>
         </g>
       </svg>
       <figcaption>
         A simplified cross-sectional illustration of airway narrowing. Asthma
-        can involve inflammation and narrowing that vary over time. This
-        diagram is not to scale or a diagnostic image. Clinical review is
-        pending.
+        can involve inflammation and narrowing that vary over time. This diagram
+        is not to scale or a diagnostic image. Clinical review is pending.
       </figcaption>
     </figure>
   );

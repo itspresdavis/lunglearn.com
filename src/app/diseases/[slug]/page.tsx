@@ -75,8 +75,8 @@ export default async function DiseasePage({
           <div className="reference-rail-note">
             <strong>Check the original source</strong>
             <p>
-              This is a draft educational overview, not a patient-care
-              protocol. Verify current guidelines and local practice.
+              This is a draft educational overview, not a patient-care protocol.
+              Verify current guidelines and local practice.
             </p>
             {disease.references[0] ? (
               <a href={disease.references[0].url}>
@@ -222,9 +222,7 @@ export default async function DiseasePage({
                   return (
                     <li key={item}>
                       <Link
-                        href={
-                          "/academy/" + lesson.course + "/" + lesson.slug
-                        }
+                        href={"/academy/" + lesson.course + "/" + lesson.slug}
                       >
                         <span>Lesson</span>
                         <strong>{lesson.title}</strong>
@@ -246,7 +244,9 @@ export default async function DiseasePage({
 
           <div className="reference-study-actions">
             <h2>Keep studying</h2>
-            <p>Save a reference or make a study card when accounts are available.</p>
+            <p>
+              Save a reference or make a study card when accounts are available.
+            </p>
             <div className="actions">
               <BookmarkButton
                 href={"/diseases/" + disease.slug}

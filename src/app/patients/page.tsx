@@ -27,7 +27,10 @@ export default function PatientsPage() {
         </p>
       </header>
 
-      <nav className="reference-library-jumps" aria-label="Browse patient guides">
+      <nav
+        className="reference-library-jumps"
+        aria-label="Browse patient guides"
+      >
         {categories.map((category) => (
           <a key={category.id} href={"#" + category.id}>
             {category.title}
@@ -37,9 +40,9 @@ export default function PatientsPage() {
       </nav>
 
       <aside className="reference-library-disclosure">
-        These are educational drafts awaiting qualified clinical review.
-        Check original sources and discuss personal health questions with
-        your care team.
+        These are educational drafts awaiting qualified clinical review. Check
+        original sources and discuss personal health questions with your care
+        team.
         <Link href="/editorial">How we review content</Link>
       </aside>
 
@@ -66,7 +69,10 @@ export default function PatientsPage() {
               .map((guide, index) => (
                 <li key={guide.slug}>
                   <Link href={"/patients/" + guide.slug}>
-                    <span className="reference-library-number" aria-hidden="true">
+                    <span
+                      className="reference-library-number"
+                      aria-hidden="true"
+                    >
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="reference-library-description">
@@ -86,8 +92,8 @@ export default function PatientsPage() {
       <section id="more-patient-resources" className="reference-library-more">
         <h2>Explore a little further</h2>
         <p>
-          Looking for information about medicines or how the lungs work?
-          These free references are also available.
+          Looking for information about medicines or how the lungs work? These
+          free references are also available.
         </p>
         <div>
           <Link href="/pharmacology">Medication library</Link>

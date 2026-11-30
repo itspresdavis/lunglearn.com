@@ -58,7 +58,10 @@ export default async function PatientGuidePage({
       <EditorialNote editorial={guide.editorial} />
 
       <div className="reference-columns">
-        <aside className="reference-rail no-print" aria-label="Guide navigation">
+        <aside
+          className="reference-rail no-print"
+          aria-label="Guide navigation"
+        >
           <nav aria-label="In this guide">
             <h2>On this page</h2>
             {guide.sections.map((section) => (
@@ -123,13 +126,12 @@ export default async function PatientGuidePage({
           <footer className="reference-bottom">
             <p>
               Educational draft, version {guide.editorial.version}. Clinical
-              review is pending. Do not change medications or equipment
-              settings based on this guide.
+              review is pending. Do not change medications or equipment settings
+              based on this guide.
             </p>
             <Link
               href={
-                "/report?href=" +
-                encodeURIComponent("/patients/" + guide.slug)
+                "/report?href=" + encodeURIComponent("/patients/" + guide.slug)
               }
             >
               Report an issue with this guide

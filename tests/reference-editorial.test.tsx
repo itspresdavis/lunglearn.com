@@ -21,7 +21,9 @@ describe("educational reference integrity", () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect(ids).not.toContain("references");
       expect(ids).not.toContain("questions");
-      expect(guide.sections.every((section) => section.title && section.text)).toBe(true);
+      expect(
+        guide.sections.every((section) => section.title && section.text),
+      ).toBe(true);
     }
   });
 
