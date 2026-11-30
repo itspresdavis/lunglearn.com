@@ -1,7 +1,35 @@
 # LungLearn engineering audit — 2026-11-29
 
 
-## Current delivery — connected learning and editorial design
+## Current integration — professional learning and truthful operations
+
+Branch `codex/professional-learning-integration`; based on #7 head `83e6f16` and
+cleanly merged #8 head `86a6b03` as `5ec8001`. Both original PRs remain unmodified.
+Source inventory and exact inspection scope: `PROFESSIONAL_LEARNING_SOURCE_REVIEW.tsv`.
+This is a targeted implementation pass, not completion of the requested whole-repo
+line-by-line security/clinical audit. Existing historical findings follow below.
+
+| Severity | Verified evidence before changes | Resolution |
+| --- | --- | --- |
+| P0 | Public `/sign-in` still reports accounts/saved work unavailable; exact Supabase connector permission denial and exact Vercel project 404 reproduced. `runtime-store.ts:81` fails closed when unconfigured. | External configuration remains blocked. Local SQL/HTTP tests continue. No RWN access or substitute DB. |
+| P1 | `src/app/professionals/page.tsx` had no private CE workflow; `store-model.ts`/`records_collection_check` had no CE records. | Added full local CE CRUD/target/export flow and migration 003, disabled by default. No claim of production availability or accreditation. |
+| P1 | At #8 head, `src/app/admin/finance/page.tsx:27` constructs profit with hardcoded zero receipts/refunds/fees; rendered copy calls all-time expense subtraction operating profit and retains $5,000 goal. | Removed unsupported cash/profit figures; disclose unreconciled ledger, show recorded all-time expenses separately, use current $3,000 take-home planning goal. |
+| P2 | `ARCHITECTURE.md:3,27,33` described file-backed production, future PostgreSQL and obsolete billing; `IMPLEMENTATION_STATUS.md` named a stale branch and student-only model. | Rewrote architecture from actual adapter/source, aligned status, deployment and two-plan details; archived designs remain historical. |
+| P2 | `MEDICAL_REVIEW_WORKFLOW.md:24` implied automatic overdue state transition absent from `src/lib/editorial.ts`. | Corrected documentation: eligibility predicate blocks indexing when evaluated; editors must change source state and revalidate. Scheduler/display/cache work remains open. |
+
+New-code review: strict validation at route and persistence boundary, no trusted
+client ownership, session-authoritative membership, per-owner SQL locks and reads,
+revision/target identity conflicts, rate and storage limits, no-store exports,
+CSV formula escaping, no raw HTML/user URL execution, no file uploads or new services.
+A removed/recreated target cannot be deleted by an older browser's revision alone.
+
+Verification: 161 tests / 17 files, 51 SQL-backed HTTP checks, 239 public checks,
+production build/types/lint/format and 0 production dependency vulnerabilities.
+Browser scope and remaining external gates: see PRODUCTION_READINESS.md. New features
+were tested with explicit synthetic accounts, not production users. No deployment,
+production migration, live Stripe configuration or clinical approval performed.
+
+## Previous delivery — connected learning and editorial design
 
 PR #7, `codex/faster-learning-navigation`. This extends the previously tested `88df40d` navigation work; it is not deployed. The published baseline remains PR #6 / `2db1e84`. Review coverage in this pass: homepage, all three audience entrypoints, resources guide, course/lesson time labels, search/catalog, root layout, navigation, practice saving, topic definitions/resolution, shared tokens and responsive styles. All new/modified implementations were inspected; this is not a fresh exhaustive clinical or whole-repository certification.
 

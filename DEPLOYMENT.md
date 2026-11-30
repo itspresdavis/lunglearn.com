@@ -76,11 +76,12 @@ The anatomy model license and provenance are recorded under `public/anatomy` and
 `docs/design`. Platform design concepts and comparison notes are in
 `docs/design/platform-v2`.
 
-## Student Plus test billing
+## Student Plus and Professional Plus test billing
 
 Do not change live products, subscriptions, customer records, or billing keys.
 Set STRIPE_BILLING_MODE=test, a sk_test_ key, a test webhook secret, and
-STRIPE_PRICE_STUDENT_PLUS_ANNUAL for exactly USD 4500 / year / interval_count=1.
+STRIPE_PRICE_STUDENT_PLUS_ANNUAL for exactly USD 4500 / year / interval_count=1,
+and STRIPE_PRICE_PROFESSIONAL_PLUS_ANNUAL for exactly USD 2000 / year / interval_count=1.
 Live keys, monthly prices, other currencies, multi-item subscriptions, and missing
 user bindings fail closed. The return origin comes from NEXT_PUBLIC_SITE_URL.
 The test portal configuration must be active, test mode, disable subscription updates,
@@ -98,3 +99,30 @@ Follow docs/operations.md. RETENTION_ENABLED defaults false. No production sched
 or data purge was enabled by this change. Backups and a restore drill on the actual
 LungLearn project must be verified before enabling accounts. An empty new project
 is not evidence that existing user data was migrated or recovered.
+
+## Continuing education organizer: separately gated rollout
+
+Default: `CEU_ORGANIZER_ENABLED=false`. With this flag off, the organizer displays
+an unavailable explanation and its API returns 503 without touching new collections.
+No production migration or configuration has been performed for this feature.
+
+1. Review the integration PR containing #7 and #8. Require exact-head CI and preview
+   checks; no automatic merge/deploy. Obtain separate release authorization.
+2. Obtain explicit migration approval for dedicated LungLearn project
+   `ajbwbvbvuskouiftvhzc`. Check actual schema version/constraint, take and restore-test
+   an isolated backup, then apply `db/migrations/003_continuing_education.sql` as the
+   schema owner after the version-2 schema. Never use RWN or the archived design.
+3. Verify the runtime role still has only the intended privileges. Existing role
+   policies already cover the same private records table; no new grants are needed.
+4. On preview/staging, enable the flag and verify registration/login, both paid test
+   entitlements, CE CRUD, two-user isolation, stale edits, renewal calculations,
+   exports and expired-member read/delete. Test real pooled SQL concurrency/TLS.
+5. Only after these checks and release approval, enable the production flag. Live
+   Stripe remains disabled. CE availability is not approval to sell memberships.
+
+Rollback: disable CEU_ORGANIZER_ENABLED first. Retain the additive schema and user
+records; do not drop collections or reverse the constraint over existing CE data.
+Redeploy the prior reviewed application only with compatible auth/security behavior.
+A later re-enable must still expose saved records and export/delete functionality.
+The migration is transactional and reapplicable in isolated tests; no hosted lock
+or restore behavior is claimed. Certificate bytes are never uploaded by this tool.

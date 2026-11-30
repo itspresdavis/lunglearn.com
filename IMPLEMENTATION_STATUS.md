@@ -1,9 +1,9 @@
 # Implementation status
 
-Updated 2026-11-29. Source branch: `codex/free-access-student-plus`.
-The previously deployed website is live at https://lunglearn.com. This branch's
-changes are not production evidence; see the review and verification report in
-`docs/quality/free-access-release.md`.
+Updated 2026-11-29. Current review branch: `codex/professional-learning-integration`.
+This branch preserves PR #7 (navigation/connected learning) and PR #8 (two annual
+memberships) and adds a tested, disabled-by-default CE organizer. It is not deployed.
+Published baseline remains main `2db1e84`. See `docs/audits/PRODUCTION_READINESS.md`.
 
 ## Implemented
 
@@ -11,7 +11,7 @@ changes are not production evidence; see the review and verification report in
   Shared navigation, typography, themes, responsive reading and resource layouts.
 - Essential education is free: all current lessons, anatomy, calculators,
   medication/disease references, basic questions/forms, cases, and educator tools.
-- Only new individual plan: optional Student Plus, exactly USD $45/year. Test-only
+- Optional individual plans: Student Plus, exactly USD $45/year, and Professional Plus, exactly USD $20/year. Student Plus includes professional enhancements; Professional Plus excludes student premium. Test-only
   checkout, signed webhooks, current-subscription retrieval, durable deduplication,
   delayed-event protection, and cancellation-only portal validation. Legacy data
   is preserved; live keys are refused. Paid enhancements are not advertised as ready.
@@ -29,10 +29,17 @@ changes are not production evidence; see the review and verification report in
   uniqueness constraints, and a bounded connection pool. The authoritative schema
   and optional least-privilege backend role are separated from archived SQL.
 
+- Professional organizer: create/edit/delete self-reported courses, a personal renewal
+  target, bounded/searchable records and CSV/JSON exports. Read/export/delete survives
+  membership expiry. Requires approved migration 003 and CEU_ORGANIZER_ENABLED=true;
+  both are unconfigured in production. No accredited credit or uploads promised.
+- Admin finance now reports unreconciled cash/profit as unavailable; it does not
+  substitute zero receipts or all-time expenses for a monthly profit ledger.
+
 ## External infrastructure
 
 Free Supabase organization LungLearn: `xlmawzpqlwmorrmznvap`.
-New project LungLearn: `ajbwbvbvuskouiftvhzc`, Nano, us-east-2, Healthy in Chrome.
+Dedicated project LungLearn: `ajbwbvbvuskouiftvhzc`. Previous dashboard inspection reported Nano, us-east-2 and healthy; current Supabase connector denies access. Health, backups and current credentials are not re-certified.
 The owner completed password/project creation and approved both SQL files.
 The application schema and restricted NOLOGIN backend role are now applied.
 Read-only hosted checks confirmed four RLS tables, schema version 2, zero records,

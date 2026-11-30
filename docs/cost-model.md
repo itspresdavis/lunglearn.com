@@ -64,3 +64,22 @@ resources. No ad trackers or sponsorship systems were installed.
 Before 100k MAU claims, run the isolated staging workload in capacity-plan.md,
 measure database bytes/user and write rate, test backup restore, and set cost
 alerts with approved thresholds. A 100k-row local fixture is not a 100k-user load test.
+
+## Two-plan planning update — 2026-11-29
+
+Professional Plus is $20/year ($1.67 monthly equivalent before costs), with roughly
+$1.02 annual domestic card + Billing fees at the same published assumptions.
+The in-app planner remains the interactive source for scenarios. For example,
+800 Student Plus + 1,200 Professional Plus, zero assumed churn, 40,000 eligible
+ad pageviews at $5 RPM, $0 sponsors, $300 monthly operating costs, 2.9% + $0.30
+card processing, 0.7% Billing and 35% tax reserve model approximately $3,035.50
+monthly take-home. These are hypothetical subscribers and advertising, not users,
+actual earnings, a forecast of demand or tax advice. The clinical review/support
+cost of delivering this product is not established. With no advertising or
+sponsors, the same scenario does not meet the $3,000 goal.
+
+Official Stripe domestic-card/Billing rates, Supabase Pro $25 starting price and
+seven-day daily backups, and Vercel Pro $20 platform fee were rechecked against
+the linked official pages during this implementation pass. LungLearn's actual
+invoices/plan settings remain unavailable. This does not re-certify CDN tier
+eligibility or every capacity assumption in the earlier table.

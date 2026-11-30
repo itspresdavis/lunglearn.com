@@ -1,5 +1,19 @@
 # Engineering changelog
 
+## 2026-11-29 — professional organizer integration (review only)
+
+- Preserve #7 connected navigation and #8 two annual membership foundations.
+- Add private CE course records, personal renewal target/tally, edits/deletion,
+  search, bounded display and safe CSV/JSON exports. Membership expiry preserves
+  read/export/delete. Validate ownership, revisions and recreated target identity.
+- Add transactional migration 003, unique owner/entity indexes and opt-in flag;
+  no production mutation. Reuse existing private PostgreSQL store and role policies.
+- Remove unsupported cash/profit claims from finance. Correct stale account/billing
+  architecture and clarify manual editorial overdue transitions.
+- Verify 161 tests, 51 isolated HTTP checks, 239 public checks, build/types/lint/format
+  and dependency audit. Browser validation exercises forms and responsive layouts;
+  no claim of full WCAG conformance, hosted durability or production readiness.
+
 
 ## 2026-11-29 — connected learning and editorial design (PR #7, unmerged)
 

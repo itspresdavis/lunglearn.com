@@ -4,6 +4,14 @@
 **Scope:** `itspresdavis/lunglearn.com` default branch at `2db1e842`, live pages available at `https://lunglearn.com`, repository's prior audits/CI, and draft PR #8.  
 **Release state:** proposed changes in draft only. This is a targeted audit and implementation slice, **not** a claim of complete line-by-line independent review, full accessibility certification, successful production payments, or clinical validation.
 
+## Subsequent integration status
+
+`codex/professional-learning-integration` preserves this PR's implementation and #7,
+adds a locally tested CE organizer (migration/feature flag still disabled in production),
+and corrects the finance page's unsupported cash/profit display. The remaining paid
+launch gates still apply. See PRODUCTION_READINESS.md for current evidence; findings
+below describe the earlier #8 snapshot, not a newly repeated full audit.
+
 ## Non-negotiable product contract
 
 - **Patients/families:** Free public education, with no mandatory account or payment.

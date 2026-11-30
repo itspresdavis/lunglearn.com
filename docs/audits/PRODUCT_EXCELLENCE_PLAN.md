@@ -1,47 +1,62 @@
-# Product excellence — next verified slices
+# Product priorities — 2026-11-29
 
+Current work preserves PR #7 navigation/connected topics and PR #8 two-plan billing.
+The integration adds a complete locally tested CE-record workflow, default disabled;
+it does not make the whole platform commercially ready. Readiness and release gates
+live in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
 
-## Current delivery: a connected learning product
+## Next three engineering tasks
 
-PR #7 now combines the navigation/search/lesson work with four topic sequences, persistent next-step context, a restrained editorial homepage, consistent audience entrypoints, direct professional references and truthful practice-saving availability. Topic resources are linked from existing canonical records; no new medical content or false review status was manufactured. Local behavior is tested; production has not changed.
+1. Restore access to the exact LungLearn Supabase/Vercel projects; verify durable
+   accounts, password/MFA recovery, complete data export/deletion and actual restore
+   in isolated staging. This is the dependency for hosted learning and paid launch.
+2. Finish provider-level tests and financial reconciliation for both annual plans:
+   refunds, payment failures, renewal, cancellation, portal and expiry. Build a real
+   cash/fee ledger with dated expenses. Keep live billing disabled meanwhile.
+3. Build the next student slice: versioned attempt history and transparent mastery
+   recommendations against reviewed original questions. Use the current official
+   NBRC outline; keep incomplete premium marketing disabled.
 
-Next three priorities:
+## Professional experience
 
-1. **Restore a trustworthy learning account.** Reconnect only the dedicated LungLearn infrastructure, establish restricted pooled access in staging, prove cross-session and cross-user persistence, and complete a real restore drill before production activation.
-2. **Make one topic exceptional through qualified review.** Start with airway anatomy and blood gases: a real credential-verified reviewer must approve explanations, source precision, original questions and scenario logic. Deepen authored examples and explanations; acquire licensed lung-surface/pleural anatomy instead of inventing geometry. Existing drafts and the small question bank cannot support a “comprehensive clinical platform” claim.
-3. **Measure usability with actual people.** Test the same find/read/practice/return tasks with patients, students and therapists. Record completion and confusion, use assistive technology and ordinary phones, then measure staging performance and operating cost. Screenshots and automated tests do not prove learning effectiveness or 100k-MAU capacity.
+Implemented: self-reported provider credits, editable/deletable records, one personal
+renewal target with a user-recorded source, honest tally rules, saved-course search,
+20-at-a-time display, 500-record bound and CSV/JSON export. Student Plus includes the
+same workflow; expired members retain read/export/delete. No insecure uploads.
+Next: multiple credential cycles and category requirements only with verified rules;
+private certificate storage only after file/retention review; extend existing saved
+bookmarks into collections rather than building another library store.
 
-Professional quality also needs editorial ownership, correction response and review schedules. A polished interface cannot supply those operations. Preserve free essential education and the optional $45/year test-only Student Plus model.
+## Learning and free discovery
 
-2026-11-29. This plan separates shipped prior work, this unmerged slice, and future work.
+Preserve the shared navigation, four connected topic paths, abbreviation-aware search,
+mobile lesson contents, patient category jumps and professional direct references.
+No duplication of canonical content. Expand educational depth through qualified
+reviewed modules rather than volume. Prioritize complete patient → source/print,
+student → explanation → saved progress, and professional → formula → references.
 
-## Published PR #6 usability foundation
+The official [NBRC RT page](https://www.nbrc.org/rt/) and its linked
+[January 2027 outline](https://www.nbrc.org/doc/RT-DCO) were checked in this pass:
+185 total items (160 scored, 25 pretest), four hours; scored blueprint has 100 breadth
+and 60 depth items. The official FAQ lists first availability January 4, 2027 and
+separately describes the legacy CSE window. Do not conflate these pathways. This
+verification does not establish LungLearn question coverage or reviewer approval.
 
-The account/practice work was published in PR #5. This follow-up, `codex/respiratory-atlas-usability`, makes public tools understandable through a task guide and honest saving status, and makes the existing atlas respiratory-first. It preserves the 74-structure asset while bringing existing location/function/respiratory context alongside it. Desktop and mobile controls, search, model availability and human-review status are explicit.
+## Design and clinical dependencies
 
-Next three priorities: (1) activate and verify isolated production account persistence/recovery; (2) commission qualified review of the existing airway/diaphragm/pleural material and acquire appropriately licensed lung-surface geometry with anatomical verification; (3) run real-device touch/screen-reader testing and measured staging performance. Do not represent this review branch as published or the simplified asset as a complete anatomical model.
+Continue the existing navy/teal tokens, Inter body and restrained serif entry headings.
+CE screens use flat record rows, labeled controls, quiet secondary actions, keyboard
+focus recovery and responsive columns. Verify first-time comprehension with real
+students/clinicians/patients; screenshots do not prove learning efficacy.
 
-## Historical product baseline
+Clinical resources require named qualified reviewers, credential evidence, verified
+source dates, review deadlines and correction histories. Preserve draft labels/noindex.
+Source control is the current editorial workflow; scheduled status transitions and
+cache expiry need implementation before approving time-sensitive clinical material.
 
-The existing live release has three audience entrypoints and free core learning/reference resources. Student Plus is optional $45/year and test-only. Clinical drafts remain marked and noindex. This branch improves account security, the study workspace and practice/review flow; it does not activate hosted accounts or publish new clinical resources.
+## Growth after core readiness
 
-## Priority and acceptance
-
-| Order | Slice | Acceptance evidence |
-| --- | --- | --- |
-| 1 | Hosted account foundation | Authorized LungLearn-only credentials; restricted pooled role/TLS; two-account isolation, restart persistence, MFA and recovery; actual isolated restore. Investigate prior customer data before claiming recovery. |
-| 2 | Complete the learning loop | Implemented locally: acknowledged/retryable practice saves, versioned results, server scoring, course progress and lesson links. Next: durable in-progress resume, archived question versions, attempt history, and real PostgreSQL staging races. |
-| 3 | Clinical trust and reference reading | Named qualified reviewers and credential evidence; verified source dates; overdue/withdrawn presentation and cache invalidation; source/report/print paths usable on mobile. No bulk unreviewed article generation. |
-| 4 | Patient/professional discovery | Search synonyms and abbreviations, concise resource summaries and review labels. Patient → guide → official source/print; professional → concept → calculator/reference. Preserve canonical content and URLs. |
-| 5 | Advanced learning | Confirm official NBRC 2027 blueprint before exam-specific changes; reviewed original question sets, deterministic scenarios and versioned results. No comprehensive-bank or endorsement claim. |
-| 6 | Growth readiness | Paginated study collections, batched classrooms, real-user metrics, reviewed cost alerts and isolated workload testing. Publish capacity only after measured evidence. |
-
-## Design system
-
-Use the consolidated navy/teal light/dark tokens, serif display headings on editorial entrypoints, Inter body text, existing icons and shared navigation. This slice tightens study reading width, avoids stretched empty panels, preserves multiline notes, adds explicit status/error/loading/empty states and clear sign-in recovery. Next: unify pending/error form conventions across MFA and educator tools; test contrast, keyboard/focus, narrow layouts, long content and actual assistive technology. Practice now uses a quiet question column with a compact session outline, large answer targets, explicit selected states and per-question answer/source review. Course lists are grouped with accessible disclosure and real progress. Do not replace useful components merely to restyle them.
-
-## Clinical and paid-feature gates
-
-All clinical publication requires real qualified human approval and dated evidence. Sources and automated formula tests alone are insufficient. No clinical reviewer or endorsement was added here. Actual Stripe test-provider flows and reviewed advanced learning value must precede a separate request to enable sales. Essential patient/professional education stays free.
-
-No new services, paid infrastructure, production migrations or automated clinical rewrites are approved by this plan. Use [production readiness](PRODUCTION_READINESS.md) and the [findings ledger](LUNGLEARN_MASTER_AUDIT.md) for blockers rather than duplicating operations documentation.
+Contextual ad eligibility/consent/suppression, real sponsors, institutional seat tools,
+privacy-preserving analytics and outreach administration remain future work. No
+publisher approval, sponsor, accreditation, earnings or capacity is assumed. Use
+measured staging workload and real bills before adding paid infrastructure.

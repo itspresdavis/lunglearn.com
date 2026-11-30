@@ -1,45 +1,74 @@
 # Production readiness — 2026-11-29
 
-**Current navigation/learning branch is reviewable, not deployed.** PR #6 was published with explicit authorization as main `2db1e842bc2d29dba6d7b8fd53ecd9a2828b7b26`. Production still lacks enabled accounts/saved work. The overall platform is not production-complete.
+**Not production-complete.** Current review branch is
+`codex/professional-learning-integration`, preserving PR #7 (`83e6f16`) and PR #8
+(`86a6b03`). The published baseline remains main `2db1e84` / PR #6. Neither this
+integration nor migration 003 has been deployed/applied to production.
 
-PR #7 now includes connected topic paths, a redesigned homepage/audience experience, mobile lesson orientation, filtered abbreviation-aware search and availability-aware practice saving. No database schema, authentication, entitlement, clinical approval or billing changes. Local build/lint/typecheck/format, 134 tests, 31 isolated account checks and 237 public checks pass. Browser journeys and 320/390px layouts passed targeted inspection; no WCAG or learning-speed certification.
+## Verified versus blocked
 
-Release: review exact-head checks and obtain separate publication authorization; rebuild through the existing main Git integration. Verify home → topic → lesson → calculator → question → case, top/bottom topic context, mobile menu/Escape, patient category jumps, ABG search filters and existing atlas loading. Confirm disabled-account practice shows an explanation instead of a retry, topic/clinical noindex remains, and topic query strings do not change canonical URLs. Rollback target is PR #6 (`2db1e84`), by reviewed revert or authorized restoration of its production deployment. No migration rollback is needed. Preserve the earlier auth-security fixes.
-
-| Area | Verified | Limitation / release gate |
+| Area | Evidence | Remaining release gate |
 | --- | --- | --- |
-| Accounts | Local registration/session/logout, saved work, MFA replay/revocation and two-user isolation | Production sign-in still says unavailable. No hosted account success claimed. |
-| Database | Real SQL adapter exercised with ephemeral PGlite, role/DDL restrictions and indexed fixture | Dedicated project `ajbwbvbvuskouiftvhzc`; prior approved schema/NOLOGIN role installation is historical evidence. Current connector denied access. PGlite serializes internally; hosted PostgreSQL concurrency/TLS/pooling unverified. |
-| Security | Targeted regressions, owner-scoped writes, bounded validation, sanitized errors; dependency audit 0 | Not a comprehensive security certification. Recovery/export/deletion and lifecycle work outstanding. |
-| Billing | Existing free + $45/year test-only policy and local event ordering/entitlement tests | Actual Stripe account/checkout/portal/webhooks/renewal/refunds not verified. No live sales authorized. |
-| Editorial | Existing publication tests and draft noindex preserved | No human clinical approval completed. Validate expired-publication display/cache policy before approving resources. |
-| Education | Notes, cards, scheduling, save recovery, versioned practice scoring/retry and grouped course progress locally verified; existing formulas exercised | Not a reviewed comprehensive exam bank, clinical simulation library or continuing-education accreditation. |
-| Performance | Build succeeds; shared first-load JS 103 kB; study route about 110 kB; practice form 111 kB and learning workspace 107 kB including shared chunks | Build size is not LCP/INP/CLS or capacity evidence. No representative hosted load test. |
-| Accessibility | Study/practice labels and status, phone overflow, question/review focus, menu focus/Escape and limited dark-mode visual checks verified | No comprehensive automated axe or assistive-technology audit; no WCAG conformance claim. |
-| Backups/recovery | Procedure exists in operations docs | No actual hosted backup restore completed or certified. |
-| Deployment | Local build/checks pass; protected main configuration read verified | Separate owner authorization needed to merge/deploy. Correct Vercel connector returns 404; Supabase connector denies project. |
+| Accounts | Local SQL + HTTP registration/login/logout, MFA replay/revocation and ownership tests pass. Live sign-in rechecked in browser: unavailable. | Dedicated hosted configuration, real sessions/restart test, recovery, complete account export/deletion. |
+| Database | Existing real SQL-wire tests plus new CE concurrent-edit/owner-isolation/migration tests in disposable PGlite. | Connector denies project `ajbwbvbvuskouiftvhzc`. Hosted grants, TLS, pool behavior, backups and actual restore are not certified. No substitute database. |
+| Security | Strict CE contracts at API and store boundaries, same-origin checks, membership checks, per-owner indexed queries/locks, revision + target identity guards, 500-record cap, rate limits, private no-store responses and spreadsheet-safe CSV. | Full independent penetration testing and hosted cross-instance concurrency remain unverified. PGlite serializes internally. |
+| Memberships | Preserved $45 annual Student Plus and $20 annual Professional Plus test-mode integration; student includes professional, professional excludes student exam premium. Local billing tests pass. | Real Stripe test checkout, portal, webhooks, failed payments, refunds, renewals and reconciliation; no live key or live sales. |
+| Professional organizer | Local create/read/edit/delete, personal renewal target, tally, search, bounded display and CSV/JSON export. Read/export/delete works after membership expiry. | Migration 003 approval, configured accounts, preview/provider verification. `CEU_ORGANIZER_ENABLED` defaults false. No certificate uploads, accredited credit or verified jurisdiction rules. |
+| Student education | Existing free courses, practice scoring, versioned marks, notes, cards and topic navigation preserved. | Durable hosted access, full attempt history, transparent mastery/diagnostics and substantial original human-reviewed question bank. |
+| Patient education | Free public guides, print/source links and review labels preserved. | All clinical drafts still need qualified review. No new clinical approval in this pass. |
+| Editorial | Source-controlled workflow and publication/indexing tests preserved. Documentation now accurately distinguishes index blocking from automatic status changes. | Real reviewers, credential evidence, source verification, overdue/withdrawn display and cache policy. No database CMS or automated clinical approval. |
+| Finance | Test subscriptions excluded; monthly equivalents distinguished from cash. Removed unsupported zero-cash profit calculation and stale $5,000 goal. Existing two-plan hypothetical planner targets $3,000 take-home. | Actual payment/refund/fee ledger, dated monthly expenses, actual ads/sponsors, retention/churn/CAC and tax review. |
+| Advertising/sponsors | No trackers or ads enabled. | Publisher approval, privacy/consent/placement controls, ad suppression and real sponsor administration are not implemented. |
+| Performance | Production build passes; shared first-load JS 103 kB; organizer 137 kB including shared chunks. Atlas stays optional. No new dependencies. | Real-user Core Web Vitals and representative staging load/cost measurements. No 100k-MAU claim. |
+| Accessibility | Targeted browser keyboard/form/focus and responsive checks; meaningful labels/status/error states. | No full WCAG conformance claim, screen-reader certification or external user study. |
+| Deployment | Local build and regression evidence; original PR #7/#8 checks successful before integration. | Review exact integration-head CI and preview, then separate release approval. Vercel connector returns 404 for the specified project. |
 
-## Infrastructure boundary
+## Verification commands
 
-Vercel target: `anlos/lunglearn.com`, project `prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH`, team `team_mkHPIjbhDOvDqj697UDMDlWX`.
-Supabase target: LungLearn organization `xlmawzpqlwmorrmznvap`, project `ajbwbvbvuskouiftvhzc`.
-The previous release recorded schema installation and absent Vercel environment variables through the authenticated dashboard. This slice rechecked connector failures and the live account-unavailable notice; it did not re-certify hosted grants, backups, current environment values or capacity. RWN is out of scope.
+- `npm ci`: success; 0 vulnerabilities reported at installation. npm warns about the
+  unsupported ESLint 9 release; no framework/toolchain upgrade was forced.
+- `npm run format:check`, `npm run lint`, `npm run typecheck`: pass.
+- `npm test`: 161 tests in 17 files pass.
+- `npm run build`: pass, 255 static pages generated; private organizer is dynamic.
+- `npm run test:accounts`: 51 isolated HTTP checks pass, including 20 new CE checks.
+- `npm run test:public`: 239 checks pass, including organizer unavailable/noindex and disabled API.
+- `npm audit --omit=dev --audit-level=high`: 0 reported vulnerabilities.
 
-## Deploy and rollback procedure
+Initial implementation verification caught a TypeScript union-return inference error
+and a duplicate fixture variable; both were fixed before the successful runs. No
+assertions were weakened. SQL/HTTP fixtures contain synthetic accounts only.
+See `docs/quality/account-http-results.json`, `local-public-results.json` and the
+canonical project's `03 Deliverables/2026-11-29-professional-*` artifacts.
 
-1. Review the PR and require its exact-head CI `verify` success; obtain separate merge/deployment authorization. No automatic merge is enabled.
-2. Run `npm ci`, formatting, tests, lint, build, typecheck, isolated account/public smoke. In staging additionally test real pooled PostgreSQL concurrency and TLS; retain an isolated restorable backup.
-3. No SQL migration or record-shape change is needed for PR #7. The earlier published account release introduced optional `authVersion`, `mfaLastCounter`, flashcard `revision`, and practice `attemptId`/`questionVersion`/`selectedIndex`; absent values default to legacy version 0. No existing records are bulk rewritten.
-4. `/api/study` review requests now require `expectedRevision`; old open clients must refresh. Missing preconditions fail validation; conflicts return 409 and do not alter a card. Practice POSTs now require an attempt UUID and versioned selected indices (null for unanswered); legacy `missed`-only clients must reload. Retry deduplication lasts only while item marks remain in the existing 80-item history. Do not claim full examination analytics or archived answer review.
-5. MFA confirmation intentionally invalidates other sessions and old challenges. Users must wait for a fresh authenticator code after setup; used time steps cannot be replayed. Test user messaging and support recovery before hosted account launch.
-6. Coordinate rollout so older instances stop serving authentication after the versioned implementation activates. Older code ignores the new security fields; mixed or rolled-back authentication writers would weaken replay/revocation protection.
-7. Prefer a forward correction for auth issues. If rollback is essential, disable accounts first, stop writers and obtain authorization for a deliberate session invalidation/recovery procedure. Do not blindly redeploy the old auth code with existing sessions, remove JSON fields, revert database migrations or purge customer records.
-8. Keep live Stripe disabled and retention unscheduled. Verify actual domain, security headers, public noindex and authenticated journeys after any separately approved deployment.
+## Rollout and rollback
 
-Operational details: [DEPLOYMENT.md](../../DEPLOYMENT.md), [operations](../operations.md), [capacity plan](../capacity-plan.md).
+Follow [DEPLOYMENT.md](../../DEPLOYMENT.md), especially the separately gated CE
+rollout. Required server configuration names: `DATABASE_URL`, `SESSION_SECRET`,
+`APP_ENCRYPTION_KEY`, `NEXT_PUBLIC_SITE_URL`; test billing adds
+`STRIPE_BILLING_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+`STRIPE_PRICE_STUDENT_PLUS_ANNUAL`, `STRIPE_PRICE_PROFESSIONAL_PLUS_ANNUAL`,
+`STRIPE_TEST_PORTAL_CONFIGURATION`. Never commit their values.
 
-## Costs and capacity
+The integration PR includes both pending branches; review it as the combined
+proposal, and do not merge superseded heads independently without reconciling them.
+No existing PR is automatically closed or merged. Production approval in this latest
+assignment is required separately, including approval of migration 003.
 
-The existing [cost model](../cost-model.md) uses 200 CDN requests and 20 function requests per MAU/month, plus 20 MB delivered per MAU. Planning ranges are $45–75 at 1,000 MAU, $75–175 at 10,000, $165–440 at 50,000, and $370–920 at 100,000 if the modeled CDN tier is available; the documented 100k on-demand alternative is $610–1,160. These are engineering allowances, not measured bills, quotes or capacity guarantees. Clinical review/support labor is excluded.
+With `CEU_ORGANIZER_ENABLED=false`, the new feature cannot query its collections.
+After an approved migration and preview verification, enable explicitly. Rollback by
+disabling this flag and preserving records/additive schema. Do not drop collections
+or roll back authentication to code that ignores session versions. Hosted backups
+and a real restore drill are still required; an isolated fixture is not a backup.
 
-Current [Supabase pricing](https://supabase.com/pricing) and [Vercel Pro documentation](https://vercel.com/docs/plans/pro-plan) were rechecked; actual LungLearn plan eligibility and usage remain unverified. No paid plan was purchased. Custom authentication means Supabase Auth MAU quotas do not establish this application's capacity. Run the isolated staging workload and restore drill before any 100,000-MAU claim.
+## Business and capacity
+
+See [cost model](../cost-model.md) for assumptions, source links and exclusions.
+Earlier engineering allowances: $45–75 at 1k MAU, $75–175 at 10k, $165–440 at 50k,
+$370–920 at 100k with the assumed CDN tier; alternative 100k on-demand allowance
+$610–1,160. These are not invoices, guarantees or measured capacity. Reviewer,
+legal, support and tax costs remain additional. Actual invoices are unavailable.
+
+The existing interactive scenario shows a hypothetical $3,035.50 monthly take-home
+for 800 student + 1,200 professional members, 40k ad pageviews at $5 RPM, $300 costs,
+zero churn, stated Stripe fees and 35% tax reserve. None of those users/ad earnings
+is claimed to exist. Ad infrastructure and customer demand remain unproven.
