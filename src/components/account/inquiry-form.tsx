@@ -24,7 +24,8 @@ export function InquiryForm() {
             ? "Inquiry saved. This is not a quote and does not start a subscription."
             : result.status === 401
               ? "Sign in before submitting a school inquiry. If accounts are unavailable, institutional inquiries are not yet open."
-              : (result.error ?? "The inquiry was not saved. Please try again."),
+              : (result.error ??
+                "The inquiry was not saved. Please try again."),
         );
       }}
     >
