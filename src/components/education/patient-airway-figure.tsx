@@ -29,7 +29,7 @@ export function PatientAirwayFigure() {
         <circle cx="465" cy="122" r="57" fill="#c47f73" />
         <circle cx="465" cy="122" r="27" fill="#f6fbfc" />
         <g
-          fill="#263d49"
+          fill="var(--ink)"
           fontFamily="Arial, sans-serif"
           fontSize="16"
           fontWeight="600"
