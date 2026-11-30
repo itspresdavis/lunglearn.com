@@ -162,8 +162,8 @@ export function documents(): SearchDocument[] {
 
 const catalogDocuments = documents();
 
-export function queryCatalog(query: string) {
-  return searchDocuments(catalogDocuments, query.slice(0, 160));
+export function queryCatalog(query: string, limit = 24) {
+  return searchDocuments(catalogDocuments, query.slice(0, 160), limit);
 }
 
 export function resourceCounts() {

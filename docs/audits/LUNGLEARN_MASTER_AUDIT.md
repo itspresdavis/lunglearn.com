@@ -1,5 +1,24 @@
 # LungLearn engineering audit — 2026-11-29
 
+
+## Faster navigation and learning — November 29, 2026
+
+Branch `codex/faster-learning-navigation`, based on published PR #6 / main `2db1e842bc2d29dba6d7b8fd53ecd9a2828b7b26`. This follow-up is review-only. PR #6 was subsequently published; the older sections below retain their historical findings.
+
+| Priority | Confirmed finding and evidence | Correction |
+| --- | --- | --- |
+| P1 | `src/components/site-chrome.tsx:8`: eleven primary links mixed audiences and tools. At 390px the guide was an unexplained arrow, and the search form had no submit button. | Six task destinations; secondary audiences/resources grouped and automatically expanded for the current route. Visible Guide label, 44px search submit control, existing modal focus/Escape handling preserved. |
+| P1 | `src/styles/platform.css` hides `.lesson-rail` below 960px. Browser confirmed no section navigation at 390px. Lesson continuation followed all related links and sources. | `src/app/academy/[course]/[slug]/page.tsx:101`: course outline with current location, mobile section disclosure, direct reading/practice anchors, next step near question feedback. Shared server-rendered section list; no new client bundle for lesson controls. |
+| P1 | Home/student/course entrypoints required additional directory choices before reading a lesson. | Direct first-lesson links in home, students and academy; course jumps appear only for the currently visible course results. |
+| P1 | `src/lib/search.ts:32`: literal matching missed ABG and CO₂ queries for expanded or hyphenated titles. Results were truncated before users could narrow resource type. | Token aliases and normalization preserve all-term matching; exact titles ranked higher. `src/app/search/page.tsx:19` filters the full bounded local catalog before displaying up to 24 hits. Counts, linked type filters, draft status and no-result suggestions provide orientation. API default result limit unchanged. |
+| P2 | Rendered search had abrupt excerpts without a truncation marker when only the title matched. | Preserve a word boundary and ellipsis in fallback excerpts; regression test. Singular result copy corrected during browser QA. |
+
+Coverage: shared shell, home, student entry, academy library, lesson route/content controls, search page/API/domain/catalog, referenced curriculum/publication metadata, relevant styling and tests. No claim of a new whole-repository audit. Clinical text and approval rules, geometry, auth, billing and database boundaries are unchanged. Verified unreferenced `nav-divider` styles removed after a source reference search.
+
+Validation: 124 tests / 11 files; production build, types, lint and format checks; 232 local public-route checks. Browser: home → lesson, mobile section jump → answer feedback → next lesson, course outline/current item, course filtering/empty recovery, ABG type filters and existing simulation discovery, mobile menu/Escape/focus, desktop light/dark and 320/390px widths without overflow in tested pages. No captured app console errors or framework overlay. Dedicated Browser plugin absent; used the available CUA in-app Playwright interface. These are usability checks, not WCAG or measured learning-speed certification. Build remains statically rendered for home/course/lesson pages; shared first-load JS 103 kB.
+
+Evidence lives in the canonical project’s `03 Deliverables/2026-11-29-navigation-*` artifacts. No production deployment, migrations, customer changes or new dependencies in this slice. Account availability, qualified clinical review, hosted restore tests and representative capacity testing remain unresolved.
+
 ## Current usability slice — November 29, 2026
 
 Branch `codex/respiratory-atlas-usability`, based on published main `9d7f8b13675d80b1784021eb2f3c42af63b9de95` (PR #5). Earlier audit sections below describe that now-published release. This new slice is review-only and makes no production, database or billing changes.

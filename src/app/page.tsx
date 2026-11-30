@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { lessonsIn } from "@/content/curriculum";
 import { Icon } from "@/components/ui/icon";
 export const metadata: Metadata = {
   title: "Lung Learn — Free respiratory education",
@@ -34,6 +35,7 @@ const audiences = [
   },
 ];
 export default function HomePage() {
+  const firstLesson = lessonsIn("foundations")[0];
   return (
     <div className="section wrap-wide audience-home">
       <header className="audience-hero">
@@ -53,15 +55,18 @@ export default function HomePage() {
       </header>
       <div className="start-here-note">
         <div>
-          <strong>New to Lung Learn?</strong>
-          <p>
-            Find out what each tool does, where to begin, and what is available
-            today.
-          </p>
+          <strong>Ready to learn?</strong>
+          <p>Start a lesson now, or choose the path that fits you below.</p>
         </div>
-        <Link className="btn-quiet" href="/resources">
-          Show me around →
-        </Link>
+        <div className="start-actions">
+          <Link
+            className="btn"
+            href={`/academy/${firstLesson.course}/${firstLesson.slug}`}
+          >
+            Start lesson 1 →
+          </Link>
+          <Link href="/resources">Help me choose</Link>
+        </div>
       </div>
       <nav className="audience-paths" aria-label="Choose your learning path">
         {audiences.map((item) => (

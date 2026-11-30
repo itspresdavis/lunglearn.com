@@ -33,8 +33,11 @@ export default function StudentsPage() {
             A clear path through respiratory anatomy, physiology, and clinical
             reasoning.
           </p>
-          <Link className="btn" href="/academy">
-            Explore courses
+          <Link
+            className="btn"
+            href={`/academy/${foundations[0].course}/${foundations[0].slug}`}
+          >
+            Start lesson 1
             <Icon name="arrow" size={17} />
           </Link>
         </div>

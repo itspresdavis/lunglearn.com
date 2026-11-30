@@ -17,6 +17,7 @@ import {
   getCourse,
   getLesson,
   lessons,
+  lessonsIn,
 } from "@/content/curriculum";
 import { canAccess } from "@/lib/entitlements";
 import { currentSession } from "@/lib/session";
@@ -42,6 +43,27 @@ export async function generateMetadata({
     alternates: { canonical: `/academy/${lesson.course}/${lesson.slug}` },
     robots: { index: isIndexable(lesson), follow: true },
   };
+}
+
+const lessonSections = [
+  ["objectives", "What you’ll learn"],
+  ["key-concepts", "Read the lesson"],
+  ["terms", "Terms to know"],
+  ["clinical-notes", "Clinical notes"],
+  ["knowledge-check", "Check your understanding"],
+  ["references", "Sources"],
+] as const;
+
+function LessonContents({ label }: { label: string }) {
+  return (
+    <nav aria-label={label}>
+      {lessonSections.map(([id, title]) => (
+        <a key={id} href={`#${id}`}>
+          {title}
+        </a>
+      ))}
+    </nav>
+  );
 }
 
 export default async function LessonPage({
@@ -79,6 +101,40 @@ export default async function LessonPage({
           <span>{lesson.minutes} min</span>
           <span>{lesson.access === "free" ? "Free" : "Student Plus"}</span>
         </p>
+        <details className="course-outline">
+          <summary>
+            Course outline · Lesson {place.index + 1} of {place.total}
+          </summary>
+          <nav aria-label="Lessons in this course">
+            <ol>
+              {lessonsIn(course).map((item, index) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/academy/${course}/${item.slug}`}
+                    aria-current={item.slug === slug ? "page" : undefined}
+                  >
+                    <span>
+                      {index + 1}. {item.title}
+                    </span>
+                    <small>
+                      {item.slug === slug
+                        ? "You are here"
+                        : `${item.minutes} min`}
+                    </small>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+        <nav className="lesson-shortcuts" aria-label="Quick lesson navigation">
+          <a href="#key-concepts">Read the lesson ↓</a>
+          <a href="#knowledge-check">Jump to practice ↓</a>
+        </nav>
+        <details className="mobile-lesson-contents">
+          <summary>Jump to a section</summary>
+          <LessonContents label="Lesson sections" />
+        </details>
         <EditorialNote editorial={lesson.editorial} />
         <p className="actions">
           <BookmarkButton
@@ -155,6 +211,36 @@ export default async function LessonPage({
             </ul>
           </>
         ) : null}
+        <section className="lesson-next" aria-labelledby="next-step-title">
+          <h2 id="next-step-title">Your next step</h2>
+          <p>
+            Review the explanation above, then continue when you’re ready. You
+            can move on without an account.
+          </p>
+          <nav className="actions lesson-actions" aria-label="Lesson order">
+            {place.previous ? (
+              <Link
+                className="btn-quiet"
+                href={`/academy/${place.previous.course}/${place.previous.slug}`}
+              >
+                Previous: {place.previous.title}
+              </Link>
+            ) : null}
+            <CompleteLessonButton slug={`${lesson.course}/${lesson.slug}`} />
+            {place.next ? (
+              <Link
+                className="btn"
+                href={`/academy/${place.next.course}/${place.next.slug}`}
+              >
+                Next: {place.next.title}
+              </Link>
+            ) : (
+              <Link className="btn" href="/academy">
+                Choose another course →
+              </Link>
+            )}
+          </nav>
+        </section>
         <h2>Related</h2>
         <ul className="rows">
           {lesson.anatomy.map((item) => {
@@ -184,36 +270,10 @@ export default async function LessonPage({
           })}
         </ul>
         <References references={lesson.references} />
-        <nav className="actions lesson-actions" aria-label="Lesson order">
-          {place.previous ? (
-            <Link
-              className="btn-quiet"
-              href={`/academy/${place.previous.course}/${place.previous.slug}`}
-            >
-              Previous: {place.previous.title}
-            </Link>
-          ) : null}
-          <CompleteLessonButton slug={`${lesson.course}/${lesson.slug}`} />
-          {place.next ? (
-            <Link
-              className="btn"
-              href={`/academy/${place.next.course}/${place.next.slug}`}
-            >
-              Next: {place.next.title}
-            </Link>
-          ) : null}
-        </nav>
       </article>
       <aside className="lesson-rail">
         <h2>In this lesson</h2>
-        <nav aria-label="Lesson contents">
-          <a href="#objectives">Objectives</a>
-          <a href="#key-concepts">Key concepts</a>
-          <a href="#terms">Terms to know</a>
-          <a href="#clinical-notes">Clinical notes</a>
-          <a href="#knowledge-check">Check your understanding</a>
-          <a href="#references">References</a>
-        </nav>
+        <LessonContents label="Lesson contents" />
         <p>
           Lesson {place.index + 1} of {place.total}
           <br />

@@ -47,6 +47,15 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
         {count} {count === 1 ? "lesson" : "lessons"} · Educational drafts
         awaiting clinical review
       </p>
+      {matching.length > 1 && (
+        <nav className="course-jump" aria-label="Jump to a course">
+          {matching.map((course) => (
+            <a key={course.slug} href={`#${course.slug}`}>
+              {course.title}
+            </a>
+          ))}
+        </nav>
+      )}
       {matching.length ? (
         matching.map((course) => (
           <section

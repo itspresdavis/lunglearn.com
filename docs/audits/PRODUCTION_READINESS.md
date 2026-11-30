@@ -1,10 +1,10 @@
 # Production readiness — 2026-11-29
 
-**Current atlas/usability branch is reviewable, not deployed.** Main `9d7f8b13675d80b1784021eb2f3c42af63b9de95` (PR #5) was published with explicit authorization. The overall platform is not production-complete. Earlier GET-only evidence remains historical.
+**Current navigation/learning branch is reviewable, not deployed.** PR #6 was published with explicit authorization as main `2db1e842bc2d29dba6d7b8fd53ecd9a2828b7b26`. Production still lacks enabled accounts/saved work. The overall platform is not production-complete.
 
-The current follow-up adds a runtime public configuration endpoint, availability-aware save controls, a resource guide and respiratory atlas improvements. It changes no database schema, account entitlement, clinical approval or billing mode. Build/lint/typecheck/format and 115 tests pass locally; the account/public smoke harnesses now check runtime feature availability in configured and unconfigured environments. Rendered QA covers 1440px/390px layouts, 3D loading/presets, selection recovery, search, noindex and mobile menu focus.
+The follow-up simplifies navigation and adds mobile lesson orientation, direct lesson entry and filtered abbreviation-aware search. No database schema, authentication, entitlement, clinical text/approval or billing changes. Local build/lint/typecheck/format, 124 tests and 232 public checks pass; targeted CUA browser flows cover 1440px desktop, 390px/320px phone layouts, dark mode, keyboard, search filters and lesson continuity. These checks do not establish WCAG compliance or measured learning-speed improvement.
 
-For this UI-only release: review the exact-head PR checks, authorize publication separately, and rebuild/deploy through the existing LungLearn main Git integration. Confirm `/api/features` contains only the public boolean with no-store and matches account configuration. It is not a health probe. Rollback target is the published PR #5 commit above, preserving its security changes. The older auth rollout precautions below still apply if reverting further.
+Release: review the exact-head PR checks and obtain separate publication authorization for this follow-up; rebuild through the existing main Git integration. Smoke-test home → first lesson → practice → next lesson, mobile menu/Escape, search `ABG` with a Simulation filter, and existing atlas loading. Preserve account-unavailable messaging and clinical noindex. Rollback target is PR #6 (`2db1e84`), by reviewed revert or authorized restoration of its production deployment. No migration rollback needed. Earlier auth rollout precautions below still apply to older versions.
 
 | Area | Verified | Limitation / release gate |
 | --- | --- | --- |

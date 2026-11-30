@@ -1,5 +1,14 @@
 # Engineering changelog
 
+
+## 2026-11-29 — fewer navigation detours (review branch)
+
+- Reduce primary navigation from eleven links to six; preserve all destinations in labeled audience/resource groups and keep the active group open. Label the mobile guide and add a visible search submit button.
+- Link directly into the first lesson from home, students and courses. Add course outlines, mobile section navigation and a next-step area beside lesson practice.
+- Find abbreviated/subscript/hyphenated topics; rank exact titles, filter before limiting results, show review status and provide useful empty states. Correct truncated excerpts and singular result text.
+- Add nine meaningful search/discovery regressions. Final local suite: 124 tests / 11 files; 232 public checks, build/types/lint/format pass. Desktop/phone keyboard and visual QA recorded in the master audit.
+- No new dependencies, clinical approval, auth/billing changes or production publication. PR #6 below was already published as `2db1e84`; this is a separate follow-up.
+
 ## 2026-11-29 — respiratory atlas and clear feature availability (review branch)
 
 - Add a task-oriented Start here guide, plain-language navigation and configuration-aware save explanations. Refresh public configuration once per mounted app layout so static lessons do not retain obsolete account availability; keep account API enforcement unchanged.

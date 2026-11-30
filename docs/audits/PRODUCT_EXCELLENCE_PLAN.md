@@ -1,5 +1,12 @@
 # Product excellence — next verified slices
 
+
+## Current delivery: faster orientation
+
+Implemented on `codex/faster-learning-navigation`: six primary tool choices; grouped audience links; visible mobile guide/search submission; direct lesson entry; mobile lesson contents and course outlines; continuation beside practice; abbreviation-aware search with type filters and honest review labels. Verified through local regression and rendered flows, not timed user research. PR #6 atlas work is already live; this follow-up is not.
+
+Next priorities: (1) stage and verify actual account persistence so learners can return to saved work, (2) conduct first-time patient/student/professional task testing to measure navigation success and time, (3) commission qualified clinical review and enrich the most-used lessons/anatomy records with reviewed explanations. Preserve free essential education and the optional $45/year test-only membership. Do not confuse interface polish with verified educational outcomes.
+
 2026-11-29. This plan separates shipped prior work, this unmerged slice, and future work.
 
 ## Current usability delivery

@@ -6,19 +6,20 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Home", icon: "home" },
   { href: "/resources", label: "Start here", icon: "help" },
-  { href: "/patients", label: "Patients & families", icon: "lungs" },
-  { href: "/students", label: "Students", icon: "book" },
-  { href: "/professionals", label: "Professionals", icon: "briefcase" },
   { href: "/academy", label: "Courses & lessons", icon: "layers" },
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
   { href: "/board-prep", label: "Practice questions", icon: "practice" },
   { href: "/calculators", label: "Calculators", icon: "calculator" },
   { href: "/reference", label: "Clinical references", icon: "book" },
-  { href: "/explore", label: "Career pathways", icon: "briefcase" },
 ];
+const audiences = [
+  ["/patients", "Patients & families"],
+  ["/students", "Students"],
+  ["/professionals", "Healthcare professionals"],
+] as const;
 const secondary = [
+  ["/explore", "Career pathways"],
   ["/diseases", "Disease library"],
   ["/pharmacology", "Medication library"],
   ["/simulations", "Case simulations"],
@@ -43,8 +44,9 @@ export function SiteHeader() {
       : pathname === href || pathname.startsWith(`${href}/`);
   const label =
     navigation.find((item) => current(item.href))?.label ??
-    secondary.find(([href]) => current(href))?.[1] ??
+    [...audiences, ...secondary].find(([href]) => current(href))?.[1] ??
     {
+      "/": "Home",
       "/search": "Search",
       "/pricing": "Free access & Student Plus",
       "/editorial": "Editorial standards",
@@ -171,11 +173,10 @@ export function SiteHeader() {
           <Icon name="close" />
         </button>
         <nav aria-label="Primary" className="sidebar-links">
-          {navigation.map(({ href, label: title, icon }, index) => (
+          {navigation.map(({ href, label: title, icon }) => (
             <Link
               key={href}
               href={href}
-              className={index === 5 ? "nav-divider" : undefined}
               aria-current={current(href) ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
@@ -184,21 +185,30 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <details className="sidebar-more">
-          <summary>More resources</summary>
-          <nav aria-label="More resources">
-            {secondary.map(([href, title]) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={current(href) ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                {title}
-              </Link>
-            ))}
-          </nav>
-        </details>
+        {[
+          { title: "Browse by audience", links: audiences },
+          { title: "More resources", links: secondary },
+        ].map((group) => (
+          <details
+            className="sidebar-more"
+            key={`${group.title}-${pathname}`}
+            open={group.links.some(([href]) => current(href))}
+          >
+            <summary>{group.title}</summary>
+            <nav aria-label={group.title}>
+              {group.links.map(([href, title]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={current(href) ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {title}
+                </Link>
+              ))}
+            </nav>
+          </details>
+        ))}
         <div className="sidebar-bottom">
           <Link href="/report">
             <Icon name="help" />
@@ -248,10 +258,13 @@ export function SiteHeader() {
             placeholder="Search the library"
             required
           />
+          <button type="submit" aria-label="Search the library">
+            <Icon name="arrow" size={18} />
+          </button>
         </form>
         <Link className="toolbar-desk" href="/resources">
-          What can I use?
-          <Icon name="arrow" size={16} />
+          <Icon name="help" size={18} />
+          Guide
         </Link>
       </header>
     </>
