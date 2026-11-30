@@ -11,7 +11,7 @@ const Viewer = dynamic(
   },
 );
 class AtlasBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; onRetry: () => void },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -20,10 +20,16 @@ class AtlasBoundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <p role="alert">
-        The interactive atlas could not load. Refresh to retry, or use the
-        anatomy records below.
-      </p>
+      <div className="banner" role="alert">
+        <p>
+          The interactive atlas could not load. The anatomy records remain
+          available.
+        </p>
+        <button type="button" className="btn" onClick={this.props.onRetry}>
+          Retry 3D
+        </button>{" "}
+        <Link href="/atlas#records">Read anatomy records</Link>
+      </div>
     ) : (
       this.props.children
     );
@@ -31,9 +37,11 @@ class AtlasBoundary extends Component<
 }
 export function AtlasLoader(props: { highlight?: string; quiz?: boolean }) {
   const [loaded, setLoaded] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt((value) => value + 1);
   return loaded ? (
-    <AtlasBoundary>
-      <Viewer {...props} />
+    <AtlasBoundary key={attempt} onRetry={retry}>
+      <Viewer {...props} onRetry={retry} />
     </AtlasBoundary>
   ) : (
     <section className="atlas-launch">

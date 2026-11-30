@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AtlasTour } from "@/components/atlas-tour";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -14,6 +15,7 @@ import {
   isSelectionGesture,
   type AtlasViewId,
 } from "@/lib/atlas-exploration";
+import { loadAtlasBytes } from "@/lib/atlas-loading";
 import { ATLAS_LAYERS, visibleMeshIds } from "@/lib/atlas-model";
 
 type MeshInfo = (typeof manifest.meshes)[number];
@@ -75,9 +77,11 @@ function disposeModel(root: THREE.Object3D) {
 export function AtlasViewer({
   highlight,
   quiz = false,
+  onRetry,
 }: {
   highlight?: string;
   quiz?: boolean;
+  onRetry: () => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef({
@@ -121,6 +125,7 @@ export function AtlasViewer({
   const [quizId, setQuizId] = useState<string | null>(null);
   const [quizNote, setQuizNote] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
+  const tourFocus = useRef<string | null>(null);
 
   useEffect(() => {
     const preset = atlasViews[0];
@@ -160,7 +165,21 @@ export function AtlasViewer({
       breathe,
     };
     apiRef.current?.invalidate();
-  }, [selected, hidden, enabled, opacity, clips, explode, depth, breathe]);
+    if (tourFocus.current && ready) {
+      apiRef.current?.focus(tourFocus.current);
+      tourFocus.current = null;
+    }
+  }, [
+    selected,
+    hidden,
+    enabled,
+    opacity,
+    clips,
+    explode,
+    depth,
+    breathe,
+    ready,
+  ]);
 
   useEffect(() => {
     if (activeView) apiRef.current?.view("anterior");
@@ -267,10 +286,16 @@ export function AtlasViewer({
       invalidate();
     }
 
+    const download = new AbortController();
     const loader = new GLTFLoader();
-    loader.load(
-      manifest.file,
-      (gltf) => {
+    loadAtlasBytes(manifest.file, download.signal)
+      .then((bytes) => {
+        if (stopped) return null;
+        setStatus("Model downloaded. Preparing the 3D display…");
+        return loader.parseAsync(bytes, "");
+      })
+      .then((gltf) => {
+        if (!gltf) return;
         if (stopped) {
           disposeModel(gltf.scene);
           return;
@@ -303,21 +328,27 @@ export function AtlasViewer({
           center.applyMatrix4(mesh.matrixWorld);
           centers.set(mesh.name, center);
         });
-        setReady(true);
         fit("anterior");
+        // Apply visibility and render before reporting a ready display.
+        cancelAnimationFrame(frame);
+        tick();
+        setReady(true);
         setStatus(
           `${manifest.structures} structures ready. Select a structure to explore its anatomy.`,
         );
-      },
-      undefined,
-      () => {
+      })
+      .catch((error: unknown) => {
         if (stopped) return;
+        stopped = true;
+        cancelAnimationFrame(frame);
+        setReady(false);
         setWebgl(false);
         setStatus(
-          "The model file did not load. The structure list below still works.",
+          error instanceof Error && error.message.includes("timed out")
+            ? error.message
+            : "The model could not be displayed. Retry 3D or continue with the anatomy records.",
         );
-      },
-    );
+      });
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -374,10 +405,13 @@ export function AtlasViewer({
     renderer.domElement.addEventListener("pointercancel", cancelPick);
     function contextLost(event: Event) {
       event.preventDefault();
+      stopped = true;
+      download.abort();
+      cancelAnimationFrame(frame);
       setReady(false);
       setWebgl(false);
       setStatus(
-        "The 3D display was interrupted. Reload this page to retry; anatomy records remain available below.",
+        "The 3D display was interrupted. Retry 3D here; anatomy records remain available below.",
       );
     }
     renderer.domElement.addEventListener("webglcontextlost", contextLost);
@@ -543,6 +577,7 @@ export function AtlasViewer({
 
     return () => {
       stopped = true;
+      download.abort();
       cancelAnimationFrame(frame);
       resize.disconnect();
       renderer.domElement.removeEventListener("pointerdown", beginPick);
@@ -705,6 +740,26 @@ export function AtlasViewer({
             tabIndex={0}
             aria-label="Interactive adult male thoracic model. Drag to rotate; use camera buttons or named structure selector as alternatives."
           >
+            {!ready && (
+              <div className="atlas-stage-message">
+                <strong>
+                  {webgl
+                    ? "Preparing your anatomy view"
+                    : "Continue learning without 3D"}
+                </strong>
+                <p>
+                  {webgl
+                    ? "Downloading and preparing the model. The anatomy records work while you wait."
+                    : "Your browser could not display this model. Retry or use the named anatomy records."}
+                </p>
+                {!webgl && (
+                  <button type="button" className="btn" onClick={onRetry}>
+                    Retry 3D
+                  </button>
+                )}
+                <Link href="/atlas#records">Read anatomy records →</Link>
+              </div>
+            )}
             <span className="atlas-orientation">
               Adult male · {cameraView} starting view
             </span>
@@ -861,6 +916,13 @@ export function AtlasViewer({
           </details>
         </div>
         <aside className="atlas-inspector" aria-label="Structure details">
+          <AtlasTour
+            selected={selected[0]}
+            onSelect={(mesh) => {
+              tourFocus.current = mesh;
+              selectStructure(mesh);
+            }}
+          />
           <p className="kicker">Explore a structure</p>
           <label className="field atlas-structure-picker">
             Choose by name
