@@ -17,10 +17,7 @@ export function InquiryForm() {
         const form = new FormData(event.currentTarget);
         setMessage("");
         setPending(true);
-        const result = await postJson(
-          "/api/educators",
-          serializeInquiry(form),
-        );
+        const result = await postJson("/api/educators", serializeInquiry(form));
         setPending(false);
         setMessage(
           result.ok
