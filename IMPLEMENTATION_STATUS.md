@@ -1,10 +1,11 @@
 # Implementation status
 
-Updated 2026-11-30. See [Production readiness](docs/audits/PRODUCTION_READINESS.md)
-for current release status. Main is `86b5e2f` (PR #9); the earlier integration
-branch and PR #7/#8 are historical development context. PR #10 remains open at
-`8aa2650` and is preserved by `codex/learning-feedback-repairs`. Neither of these
-new milestones has been merged or deployed. Code inventory below is not hosted certification.
+Updated 2026-11-30. [Production readiness](docs/audits/PRODUCTION_READINESS.md) is
+the current release source of truth. Main is 86b5e2f. Open PRs #10, #11 and draft
+#12 remain unmerged; `codex/abg-reasoning-laboratory` preserves their integrated
+553fff6 head. This branch adds the free ABG lab, lesson v2, consistency/compensation
+repair and regression coverage. None of these branches has been published by this work.
+Local software checks are not hosted account or qualified clinical approval.
 
 ## Implemented
 

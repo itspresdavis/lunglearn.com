@@ -21,3 +21,15 @@ Case practice separates context, authored values, decision, reasoning and contin
 A responsive definition grid, restrained teal rule, native progress and labeled history
 replace an undifferentiated button/log layout. Feedback headings receive focus before
 the next action. No animation, dependency, palette or typography-system replacement.
+
+## ABG learning workspace
+
+`abg.css` uses existing tokens and display/sans fonts: compact editorial title,
+neutral sample column, prominent values with units/intervals, readable reasoning
+panel, native radios/progress and restrained feedback rule. On narrow screens the
+three values stay together above the question. Full answer labels are touch targets;
+focus moves to each new question, feedback or review heading. Mode/sample changes
+explicitly reset temporary work. Native disclosure hints appear only in guided mode.
+No animations, generated anatomical images or new design dependency. The lab header
+uses its actual name, and the acid-base calculator leads with the interpretation
+instead of styling the entered pH as a newly calculated answer.

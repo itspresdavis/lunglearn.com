@@ -1,3 +1,4 @@
+import { abgLab } from "@/content/abg-lab";
 import { findLesson } from "@/content/curriculum";
 import { getAnatomy } from "@/content/anatomy";
 import { getCalculator } from "@/content/tools";
@@ -6,7 +7,8 @@ import { getSimulation } from "@/content/simulation-cases";
 import { getPatientGuide } from "@/content/patient-guides";
 import type { TopicContext } from "@/lib/topic-navigation";
 
-type ResourceKind = "lesson" | "anatomy" | "calculator" | "question" | "case";
+type ResourceKind =
+  "lesson" | "anatomy" | "calculator" | "question" | "case" | "lab";
 type Step = { kind: ResourceKind; id: string; stage: string; purpose: string };
 type Topic = {
   slug: string;
@@ -93,7 +95,15 @@ const definitions: Topic[] = [
         kind: "lesson",
         id: "arterial-blood-gas-framework",
         stage: "Read",
-        purpose: "Begin with the lesson and its comprehension check.",
+        purpose:
+          "Learn the physiology and work through a compensation example.",
+      },
+      {
+        kind: "lab",
+        id: "abg",
+        stage: "Reason",
+        purpose:
+          "Practice four fictional samples with guided or independent feedback.",
       },
       {
         kind: "calculator",
@@ -151,15 +161,19 @@ const definitions: Topic[] = [
 
 function resolveStep(step: Step) {
   const item =
-    step.kind === "lesson"
-      ? findLesson(step.id)
-      : step.kind === "anatomy"
-        ? getAnatomy(step.id)
-        : step.kind === "calculator"
-          ? getCalculator(step.id)
-          : step.kind === "question"
-            ? getQuestion(step.id)
-            : getSimulation(step.id);
+    step.kind === "lab"
+      ? step.id === "abg"
+        ? { ...abgLab, access: "free" }
+        : undefined
+      : step.kind === "lesson"
+        ? findLesson(step.id)
+        : step.kind === "anatomy"
+          ? getAnatomy(step.id)
+          : step.kind === "calculator"
+            ? getCalculator(step.id)
+            : step.kind === "question"
+              ? getQuestion(step.id)
+              : getSimulation(step.id);
   if (!item || ("access" in item && item.access !== "free")) {
     throw new Error(
       `Topic resource must exist and be free: ${step.kind}/${step.id}`,
@@ -172,16 +186,19 @@ function resolveStep(step: Step) {
         ? item.title
         : `${item.topic} question`;
   const href =
-    step.kind === "lesson" && "course" in item
-      ? `/academy/${item.course}/${step.id}`
-      : step.kind === "anatomy"
-        ? `/atlas/${step.id}`
-        : step.kind === "calculator"
-          ? `/calculators/${step.id}`
-          : step.kind === "question"
-            ? `/board-prep/questions/${step.id}`
-            : `/simulations/${step.id}`;
+    step.kind === "lab"
+      ? abgLab.href
+      : step.kind === "lesson" && "course" in item
+        ? `/academy/${item.course}/${step.id}`
+        : step.kind === "anatomy"
+          ? `/atlas/${step.id}`
+          : step.kind === "calculator"
+            ? `/calculators/${step.id}`
+            : step.kind === "question"
+              ? `/board-prep/questions/${step.id}`
+              : `/simulations/${step.id}`;
   const action = {
+    lab: "Open laboratory",
     lesson: "Open lesson",
     anatomy: "Open anatomy",
     calculator: "Open calculator",

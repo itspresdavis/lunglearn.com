@@ -1,3 +1,36 @@
+# November 30 — ABG reasoning laboratory (not deployed)
+
+Branch `codex/abg-reasoning-laboratory` starts at PR #12 head 553fff6, preserving
+PR #10 homepage/atlas, #11 learning repairs and #12 editorial reading layouts.
+
+- Refactor acid-base evaluation into numerical validation, Henderson–Hasselbalch
+  consistency, cautious pattern classification, compensation bands and explanations.
+  Distinguish chemistry total CO2 from calculated bicarbonate. Expose the educational
+  tolerance rather than inventing a clinical threshold; do not assign a primary label
+  when values require reconciliation. Calculator shows interpretation first.
+- Add free `/practice/abg`: four authored fictional samples, 16 explained decisions,
+  guided feedback, independent delayed review/revision, complete summary/restart,
+  accessible focus and native controls, responsive values and honest guest lifetime.
+- Deepen the canonical ABG lesson to version 2 with typed equation/worked/process
+  blocks, physiology, targeted checks and connected next learning. No raw HTML.
+- Connect the lab to search, homepage blood-gas preview, topic navigation and calculators;
+  register it in the clinical editorial inventory and retain noindex/review gates.
+- Correct new-route header and document exact integrated baseline/provider blockers.
+  No auth, billing, database, assets, dependencies or environment configuration changed.
+
+Baseline: 213 tests / 22 files. Final: 254 / 23; 51 isolated account HTTP; 240 local
+public checks; format/lint/types/build (256 generated pages) and production dependency
+audit pass. Full commands and browser evidence: LIVE_SITE_CRASH_TEST.md and delivery.
+Lab route is 2.65 kB, 109 kB first-load JS including shared chunks; this is a build
+metric, not a Core Web Vitals result. No increase in infrastructure subscriptions.
+
+The only initial test failure was a fixture resolver that needed to recognize the
+new lab resource type. All canonical/free/existence assertions retained. Browser QA
+caught misleading route/output labels; these were corrected. No known final failure.
+This is a complete local teaching milestone, not a complete platform transformation.
+
+---
+
 # November 30 — learning usability repairs (not deployed)
 
 Code commit 06f27e4 on codex/learning-feedback-repairs, stacked on PR #10.

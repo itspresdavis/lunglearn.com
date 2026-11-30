@@ -1,3 +1,46 @@
+# ABG implementation review — November 30, 2026
+
+Baseline: clean fetched main 86b5e2f; all open PRs #10/11/12 inspected. Exact heads
+8aa2650/c192b4a/553fff6 have successful CI. New branch
+`codex/abg-reasoning-laboratory` starts from PR #12's 553fff6 integration, preserving
+its eight-file editorial redesign and upstream work. No PR merged or production released.
+
+| Priority / finding | Evidence and location | Correction / status |
+| --- | --- | --- |
+| P1 ABG coherence | Prior acid-base.ts validated broad numeric bounds but did not compute the relation between pH, CO2 and bicarbonate | Separate validation, consistency, classification and compensation; pause labeling on educational discrepancy, preserve values and explain source/timing/rounding. 7.40/60/12 now shows implied 6.924 rather than a vague mixed/compensated label |
+| P1 teaching depth | Existing ABG lesson had three short teaching paragraphs and one check | Canonical lesson v2 with ratio/physiology, worked compensation comparison, structured blocks and two targeted checks; four-case/16-decision lab. Not an eight-lesson completed curriculum |
+| P1 learning continuity | No free guided/independent ABG workspace existed | Explicit state transitions, answer-specific feedback, revision, complete review/restart and temporary-work disclosure. Links from home topic preview/path/lesson/search/calculator |
+| P2 result clarity | Calculator displayed entered pH beneath “Calculated result” | Acid-base output now leads with “Educational interpretation” and reconciliation/limits; numeric calculators retain values/units |
+| P2 navigation | New route inherited fallback header “My learning” during browser QA | Exact ABG laboratory header; no generic account destination |
+| P0 operational, unchanged | GET /api/features false; exact Supabase permission denial; exact Vercel connector 404 with slug and team ID | No readiness bypass or substitute project. Current hosted configuration/health/backups unknown. Local 51 account HTTP checks pass, not hosted certification |
+
+Clinical source checking is recorded in ABG_CLINICAL_REVIEW_PACKET.md; Merck pages
+were retrieved, Kidney360 metadata/indexed passages checked with full-text retrieval
+blocked. No real reviewer or approval. New lab is included in the same editorial
+inventory/sitemap eligibility pipeline; all affected clinical resources stay noindex.
+
+Review coverage is incremental. TRANSFORMATION_SOURCE_COVERAGE.tsv records exact
+hashes/ranges for this pass: 23 fully examined, 6 sampled, 268 inventory entries; old coverage is explicitly historical. New code and the
+complete acid-base engine were examined; account configuration/runtime/session/http
+were read, while large store/viewer and PR #12 source coverage remain sampled or
+outstanding. This is not a completed semantic review of 27,000 lines or a full security audit.
+No evidence justifies a new auth architecture or production availability claim.
+
+Verification: 254 tests / 23 files, 51 isolated account HTTP, 240 public-route checks,
+format/lint/types/build and production dependency audit. New topic-kind integration
+initially failed the existing canonical-resource test because its fixture resolver
+had no lab branch; the resolver was extended with unchanged existence/free/title
+assertions. No assertion was weakened. Browser findings and limitations are in
+LIVE_SITE_CRASH_TEST.md. No production-load, CWV or 100k-MAU evidence is claimed.
+
+Remaining high-value work: qualified review of this packet, complete account
+verification/recovery/export/deletion plus dedicated hosted recovery evidence,
+longitudinal attempt persistence, reviewed alkalosis/advanced cases, atlas geometry
+and cross-browser/performance research. CSP/proxy trust were inspected but not changed
+without hosted observation; a header assumption is not reported as a proven exploit.
+
+---
+
 # Usability repair review — 2026-11-30
 
 Working branch: `codex/learning-feedback-repairs`; code commit `06f27e4`.

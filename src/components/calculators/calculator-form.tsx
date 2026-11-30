@@ -79,16 +79,24 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
         {output && !output.ok ? <p className="banner">{output.error}</p> : null}
         {output && output.ok ? (
           <div>
-            <h2>Calculated result</h2>
-            <p className="stat">
-              {output.value} {output.unit}
-            </p>
+            <h2>
+              {spec.slug === "acid-base"
+                ? "Educational interpretation"
+                : "Calculated result"}
+            </h2>
+            {spec.slug === "acid-base" ? (
+              <p className="result-reading">{output.reading}</p>
+            ) : (
+              <p className="stat">
+                {output.value} {output.unit}
+              </p>
+            )}
             <ol>
               {output.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>
-            {output.reading ? (
+            {output.reading && spec.slug !== "acid-base" ? (
               <p className="result-reading">{output.reading}</p>
             ) : null}
           </div>

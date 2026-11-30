@@ -1,29 +1,47 @@
 # Current production readiness — 2026-11-30
 
-**This section is the deployment-status source of truth. Historical snapshots below
-retain their original evidence and must not be used as current release instructions.**
+**This is the current deployment-status source of truth. Older snapshots below are historical evidence.**
 
-- Current fetched main: `86b5e2fd100e51296a70c0833082ba1b7ae5bfd4` (PR #9).
-- PR #10: open/unmerged at `8aa2650b9938a792f2c9eb88309e0a66d7c075ca`, CI successful.
-- Follow-up: `codex/learning-feedback-repairs`, based on PR #10. Calculator state,
-  answer-specific feedback, simulation lifecycle, search ranking and documentation
-  corrections are implemented at code commit `06f27e4`, awaiting release review. No automatic merge/deploy.
-- Public GET `/api/features` rechecked: `accounts=false`. Supabase exact project
-  `ajbwbvbvuskouiftvhzc` denies permission; Vercel exact project in `anlos` returns
-  connector 404. Missing secrets, current DB health, backups and restoration remain unknown.
-- Version-2 schema provisioning is historical approved evidence, not current
-  certification. Migration 003 remains unapproved/unapplied; CE stays disabled.
-- Both annual memberships remain test-only; no live billing or customer changes.
-- Clinical resources remain drafts; new answer feedback does not confer approval.
-- Local checks pass: 210 tests, 51 isolated account HTTP checks, 239 public checks;
-  format/lint/types/build and dependency audit pass. See IMPLEMENTATION_CHANGELOG.md.
-  A successful local
-  build is not a hosted account, Stripe, accessibility or capacity certification.
+Fetched main remains `86b5e2fd100e51296a70c0833082ba1b7ae5bfd4`.
+All open PRs were inspected before implementation: #10 at `8aa2650`, #11 at
+`c192b4a`, and draft #12 at `553fff66ae014ea212fbc941346ea454efe64e69`.
+Their exact-head CI passed (runs 82, 84 and 97). They remain unmerged.
+New branch `codex/abg-reasoning-laboratory` starts at #12, preserving the stack.
+No merge, production deployment, schema change, customer write or live billing occurred.
 
-This follow-up requires no migration or new environment variable. Review the stacked
-PR after PR #10, rebase if its base changes, require exact-head CI and an authorized
-preview runtime check. Production release requires explicit approval. Roll back a
-code-only release to the prior verified deployment; no data rollback is introduced.
+| Area | Implemented / local evidence | Hosted / release status |
+| --- | --- | --- |
+| ABG learning | Four fictional samples, 16 explained decisions, guided/independent feedback, review/restart, deeper canonical lesson and safe typed blocks | Clinical review pending; noindex. Not an eight-lesson comprehensive curriculum or NBRC bank |
+| Acid-base engine | Consistency assessment, cautious classifications, structured compensation bands and independent numerical fixtures | Teaching model only. 0.03 tolerance is explicitly not a clinical cutoff; qualified reviewer must approve assumptions |
+| Accounts | Existing custom PostgreSQL/session architecture preserved; 51 isolated HTTP checks pass, including synthetic user isolation | Public GET `/api/features` still returns accounts=false. Which secret/configuration is missing cannot be determined from this boolean |
+| Account lifecycle | Existing registration/login/logout/MFA are locally tested | Email verification, password recovery, complete export/deletion and retention remain implementation work as well as provider-verification work. Not completed by this milestone |
+| Database | Existing local SQL fixture/migration tests preserved | Exact Supabase project `ajbwbvbvuskouiftvhzc` still returns permission denied. Hosted schema/grants/TLS/pooling/backups/restore/capacity unverified. RWN untouched |
+| Vercel | Public domain reachable; exact team/project queried by both slug and known team ID | Connector 404 for `prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH`; runtime logs/configuration/usage unavailable. This is an access limitation, not proof of a failed deployment |
+| Billing / CE | Student $45/year and Professional $20/year foundations unchanged; local tests preserved | Test-only. Real Stripe lifecycle not verified. Migration 003 remains separately gated; CE disabled |
+| Atlas / reading | PR #10–12 preserved; local atlas first frame, landmark selection/camera verified; partial 74-structure geometry unchanged | No universal browser/GPU/recovery certification or added anatomy assets |
+| Accessibility / performance | Keyboard focus/feedback, mobile interaction and eight lab widths checked; route first-load JS 109 kB (103 kB shared), 256 generated pages | No WCAG conformance, real-user CWV, educational effectiveness or 100k-MAU claim |
+| Operating cost | No new service, dependency, background job or network request in the lab | Actual bills/provider usage unavailable; no revised capacity/cost estimate claimed |
+
+Local release checks: npm ci; format:check; lint; typecheck; 254 tests in 23 files;
+build; 51 isolated account HTTP checks; 240 loopback public checks;
+production dependency audit reports zero vulnerabilities. Final remote checks belong
+to the exact PR head and are linked in its description. See LIVE_SITE_CRASH_TEST.md.
+
+## Rollout and rollback for this milestone
+
+Review #10 → #11 → #12 → this follow-up in dependency order. Rebase/retarget as
+upstream PRs merge and rerun exact-head CI. Inspect an authorized preview before
+requesting approval for a concrete production release. Keep clinical draft/noindex,
+CE disabled and billing test-only. No new environment variable or migration is needed.
+Rollback is a code deployment revert to the previous verified release; no data change
+requires reversal. Existing main 86b5e2f remains the production reference.
+
+Account enablement remains a separate release: configure `DATABASE_URL`,
+`SESSION_SECRET`, `APP_ENCRYPTION_KEY` and site URL in the correct environment;
+verify exact-project health, schema/runtime privileges, durable cross-instance sessions,
+complete recovery/ownership workflows, log visibility and an actual isolated restore.
+Do not enable accounts merely by changing the flag. Historical v2 provisioning evidence
+is not current hosted certification. Do not apply migration 003 without separate approval.
 
 ## Previous milestone: PR #10 (open, not deployed)
 

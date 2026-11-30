@@ -1,3 +1,4 @@
+import { abgLab } from "@/content/abg-lab";
 import { anatomyRecords } from "@/content/anatomy";
 import { allCareerArticles, specialties } from "@/content/career";
 import { lessons } from "@/content/curriculum";
@@ -17,6 +18,7 @@ export type PublicationRecord = {
 /** One inventory drives editorial review and public sitemap eligibility. */
 export function publicationRecords(): PublicationRecord[] {
   return [
+    { title: abgLab.title, href: abgLab.href, item: abgLab },
     ...allCareerArticles().map((item) => ({
       title: item.title,
       href: specialties.some((s) => s.slug === item.slug)

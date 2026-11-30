@@ -1,3 +1,4 @@
+import { abgLesson } from "@/content/abg-lesson";
 import type { LessonCheckItem } from "@/lib/lesson-feedback";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 import type { Block } from "@/content/career";
@@ -583,84 +584,7 @@ export const lessons: Lesson[] = [
       ],
     },
   },
-  {
-    slug: "arterial-blood-gas-framework",
-    course: "gases-and-ventilation",
-    title: "A framework for arterial blood gases",
-    level: "intermediate",
-    minutes: 35,
-    access: "free",
-    objectives: [
-      "Use pH, PaCO2, and bicarbonate in that order.",
-      "Refuse a single label when the pattern is mixed or fully compensated.",
-    ],
-    blocks: [
-      {
-        type: "p",
-        text: "Start with the pH. Below 7.35, in the adult interval this site uses, the blood is acidemic. Above 7.45 it is alkalemic. Then ask which of PaCO2 or bicarbonate is pushing in that same direction. A high PaCO2 pushes toward acid. A low bicarbonate pushes toward acid. The one that agrees with the pH is the leading process in a simple disorder. The other may be compensating.",
-      },
-      {
-        type: "p",
-        text: "These intervals — pH 7.35 to 7.45, PaCO2 35 to 45 mm Hg, bicarbonate 22 to 26 mEq/L — are teaching intervals. They are not every laboratory's reference range, and they are not adjusted for a person who lives with chronic carbon dioxide retention. Temperature changes the values. Three numbers cannot tell you the history.",
-      },
-      { type: "h", text: "Compensation is a check, not a treatment" },
-      {
-        type: "p",
-        text: "For a metabolic acidosis, Winter's formula estimates the PaCO2 you would expect if the lungs were compensating: 1.5 times the bicarbonate, plus 8, plus or minus 2. If the measured PaCO2 is far from that band, a second process is likely. For respiratory disorders, the expected bicarbonate change depends on whether the disorder is acute or chronic, and the blood gas does not contain a clock. The acid-base tool shows both expectations and stops there.",
-      },
-    ],
-    terms: [
-      { term: "Acidemia", definition: "A low blood pH." },
-      {
-        term: "Acidosis",
-        definition:
-          "The process pushing the pH down. The pH itself may still be inside the interval if compensation is complete.",
-      },
-    ],
-    clinical: [
-      "Do not give bicarbonate because a formula produced a number. The formula is a description of the sample.",
-    ],
-    example: {
-      title: "A simple respiratory pattern",
-      steps: [
-        "pH 7.25, PaCO2 60 mm Hg, bicarbonate 26 mEq/L.",
-        "The pH is low and the PaCO2 is high, so the leading process is respiratory acidosis.",
-        "The bicarbonate has barely moved, which fits an acute time course better than a chronic one. You still do not know the cause.",
-      ],
-    },
-    misconceptions: [
-      {
-        myth: "A normal pH means the gas is normal.",
-        correction:
-          "Both PaCO2 and bicarbonate can be abnormal and leave the pH inside the interval. That pattern needs a second look, not a signature that says unremarkable.",
-      },
-    ],
-    checks: [
-      {
-        question:
-          "pH 7.25 and PaCO2 60 mm Hg, with bicarbonate still near 26, is first called:",
-        choices: [
-          "Metabolic alkalosis",
-          "Respiratory acidosis",
-          "A fully compensated metabolic acidosis",
-        ],
-        answer: 1,
-        explanation:
-          "The low pH and the high PaCO2 agree. The bicarbonate has not made a large chronic-style move.",
-      },
-    ],
-    related: [
-      "oxygen-content-and-delivery",
-      "introduction-to-invasive-ventilation",
-    ],
-    anatomy: ["text-alveolus"],
-    tools: [
-      { href: "/calculators/acid-base", label: "Acid-base compensation check" },
-      { href: "/calculators/winters-formula", label: "Winter's formula" },
-    ],
-    references: [openstax],
-    editorial: teaching,
-  },
+  abgLesson,
   {
     slug: "introduction-to-invasive-ventilation",
     course: "gases-and-ventilation",
