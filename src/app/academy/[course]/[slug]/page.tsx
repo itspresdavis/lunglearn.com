@@ -98,7 +98,7 @@ export default async function LessonPage({
         <p className="meta">
           <span>{courseRecord?.title ?? "Academy"}</span>
           <span>{lesson.level}</span>
-          <span>{lesson.minutes} min</span>
+          <span>Self-paced</span>
           <span>{lesson.access === "free" ? "Free" : "Student Plus"}</span>
         </p>
         <details className="course-outline">
@@ -117,9 +117,7 @@ export default async function LessonPage({
                       {index + 1}. {item.title}
                     </span>
                     <small>
-                      {item.slug === slug
-                        ? "You are here"
-                        : `${item.minutes} min`}
+                      {item.slug === slug ? "You are here" : "Open lesson"}
                     </small>
                   </Link>
                 </li>
@@ -212,7 +210,7 @@ export default async function LessonPage({
           </>
         ) : null}
         <section className="lesson-next" aria-labelledby="next-step-title">
-          <h2 id="next-step-title">Your next step</h2>
+          <h2 id="next-step-title">Continue this course</h2>
           <p>
             Review the explanation above, then continue when you’re ready. You
             can move on without an account.
@@ -277,7 +275,7 @@ export default async function LessonPage({
         <p>
           Lesson {place.index + 1} of {place.total}
           <br />
-          {lesson.minutes} minute read
+          Self-paced study
         </p>
       </aside>
     </div>

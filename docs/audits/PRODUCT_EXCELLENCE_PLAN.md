@@ -1,15 +1,21 @@
 # Product excellence — next verified slices
 
 
-## Current delivery: faster orientation
+## Current delivery: a connected learning product
 
-Implemented on `codex/faster-learning-navigation`: six primary tool choices; grouped audience links; visible mobile guide/search submission; direct lesson entry; mobile lesson contents and course outlines; continuation beside practice; abbreviation-aware search with type filters and honest review labels. Verified through local regression and rendered flows, not timed user research. PR #6 atlas work is already live; this follow-up is not.
+PR #7 now combines the navigation/search/lesson work with four topic sequences, persistent next-step context, a restrained editorial homepage, consistent audience entrypoints, direct professional references and truthful practice-saving availability. Topic resources are linked from existing canonical records; no new medical content or false review status was manufactured. Local behavior is tested; production has not changed.
 
-Next priorities: (1) stage and verify actual account persistence so learners can return to saved work, (2) conduct first-time patient/student/professional task testing to measure navigation success and time, (3) commission qualified clinical review and enrich the most-used lessons/anatomy records with reviewed explanations. Preserve free essential education and the optional $45/year test-only membership. Do not confuse interface polish with verified educational outcomes.
+Next three priorities:
+
+1. **Restore a trustworthy learning account.** Reconnect only the dedicated LungLearn infrastructure, establish restricted pooled access in staging, prove cross-session and cross-user persistence, and complete a real restore drill before production activation.
+2. **Make one topic exceptional through qualified review.** Start with airway anatomy and blood gases: a real credential-verified reviewer must approve explanations, source precision, original questions and scenario logic. Deepen authored examples and explanations; acquire licensed lung-surface/pleural anatomy instead of inventing geometry. Existing drafts and the small question bank cannot support a “comprehensive clinical platform” claim.
+3. **Measure usability with actual people.** Test the same find/read/practice/return tasks with patients, students and therapists. Record completion and confusion, use assistive technology and ordinary phones, then measure staging performance and operating cost. Screenshots and automated tests do not prove learning effectiveness or 100k-MAU capacity.
+
+Professional quality also needs editorial ownership, correction response and review schedules. A polished interface cannot supply those operations. Preserve free essential education and the optional $45/year test-only Student Plus model.
 
 2026-11-29. This plan separates shipped prior work, this unmerged slice, and future work.
 
-## Current usability delivery
+## Published PR #6 usability foundation
 
 The account/practice work was published in PR #5. This follow-up, `codex/respiratory-atlas-usability`, makes public tools understandable through a task guide and honest saving status, and makes the existing atlas respiratory-first. It preserves the 74-structure asset while bringing existing location/function/respiratory context alongside it. Desktop and mobile controls, search, model availability and human-review status are explicit.
 
@@ -32,7 +38,7 @@ The existing live release has three audience entrypoints and free core learning/
 
 ## Design system
 
-Preserve the current typography, icon library, light/dark tokens and shared navigation. This slice tightens study reading width, avoids stretched empty panels, preserves multiline notes, adds explicit status/error/loading/empty states and clear sign-in recovery. Next: unify pending/error form conventions across MFA and educator tools; test contrast, keyboard/focus, narrow layouts, long content and actual assistive technology. Practice now uses a quiet question column with a compact session outline, large answer targets, explicit selected states and per-question answer/source review. Course lists are grouped with accessible disclosure and real progress. Do not replace useful components merely to restyle them.
+Use the consolidated navy/teal light/dark tokens, serif display headings on editorial entrypoints, Inter body text, existing icons and shared navigation. This slice tightens study reading width, avoids stretched empty panels, preserves multiline notes, adds explicit status/error/loading/empty states and clear sign-in recovery. Next: unify pending/error form conventions across MFA and educator tools; test contrast, keyboard/focus, narrow layouts, long content and actual assistive technology. Practice now uses a quiet question column with a compact session outline, large answer targets, explicit selected states and per-question answer/source review. Course lists are grouped with accessible disclosure and real progress. Do not replace useful components merely to restyle them.
 
 ## Clinical and paid-feature gates
 

@@ -1,7 +1,26 @@
 # LungLearn engineering audit — 2026-11-29
 
 
-## Faster navigation and learning — November 29, 2026
+## Current delivery — connected learning and editorial design
+
+PR #7, `codex/faster-learning-navigation`. This extends the previously tested `88df40d` navigation work; it is not deployed. The published baseline remains PR #6 / `2db1e84`. Review coverage in this pass: homepage, all three audience entrypoints, resources guide, course/lesson time labels, search/catalog, root layout, navigation, practice saving, topic definitions/resolution, shared tokens and responsive styles. All new/modified implementations were inspected; this is not a fresh exhaustive clinical or whole-repository certification.
+
+| Priority | Verified problem (before this pass) | Implemented correction |
+| --- | --- | --- |
+| P1 | `src/app/page.tsx:15`, `src/app/students/page.tsx:14`, `src/app/professionals/page.tsx:58` at `88df40d`: separate directories, without a connected cross-resource study sequence. Professional entry required another directory before reaching a formula. | Four curated topic paths use existing free resources and canonical titles. Direct reference/calculator shortcuts, student sequences and patient category jumps. Topic context and next step appear above and below resources. |
+| P1 | `src/components/practice/exam-runner.tsx:43,73,149` at `88df40d`: completing a public question posted to unavailable accounts and offered an ineffective retry. Reproduced in browser with q6. | Gate requests on shared account availability. Keep answer review and an availability explanation; preserve configured-service reauthentication/retry, conflicts and acknowledged success. Review heading receives focus independently of saving. |
+| P2 | `src/app/academy/[course]/[slug]/page.tsx:280` at `88df40d` labeled the short ABG lesson a “35 minute read,” with no measured basis. | Replace fixed lesson-time claims across course, lesson and saved-learning surfaces with “Self-paced.” Keep author metadata intact. |
+| P2 | Homepage/audience pages used mixed feature-panel hierarchies. | Coherent navy/teal tokens, restrained serif display hierarchy, flat numbered rows and responsive editorial layouts. Retain existing brand, Inter body text, icons, route URLs and functional shell. |
+
+Engineering: resource definitions fail at build time if a linked item is missing or paywalled; client context contains only titles/stages/paths. Unknown topic or unrelated pathname produces no trail. No arbitrary return URL, persistent completion claim, schema or entitlement change. New topic pages stay noindex; search explicitly labels their review status. Source content, formulas and licensed anatomy geometry are preserved.
+
+Verification: `npm test` 134 tests / 13 files; `npm run test:accounts` 31 isolated HTTP checks; `npm run test:public` 237 local checks; build, lint, format and standalone types pass. Ten new regressions cover real-resource resolution, noindex, search review labels, context rejection/continuation and availability-aware practice feedback. Browser: topic → lesson → example calculator → question feedback → authored case; bottom continuation; menu Escape/focus; patient anchor; light/dark; homepage/audience/topic/practice layouts at nominal 390px and 320px without horizontal overflow. Captured console errors/warnings: none. Original source hubs verified for AARC guidelines, NHLBI lungs and MedlinePlus lung diseases. No new clinical advice or claim of review.
+
+Design evidence: two generated full-surface concepts preceded implementation; code uses real HTML/CSS, not generated screenshots as UI. Paired image inspection checked (1) sidebar/toolbar proportion, (2) headline hierarchy, (3) three audience choices, (4) numbered topic rows and separators, (5) restrained colors/standards band, (6) sequence/sidebar split and (7) mobile stacking. Adjusted headline weight, search width, sequence spacing and professional shortcut count after inspection. Intentional deviations: preserve existing brand/icons and footer, flat accessible buttons, primary “Study by topic” label, explicit unsaved-position explanation, three related topics and real resource titles. The generated fake browser chrome/domain was never implemented. Quality is improved, not rated perfect or user-approved.
+
+Evidence: canonical project `03 Deliverables/2026-11-29-connected-learning-*` includes file/hash manifest, concepts and provenance, screenshots, test/build logs and browser checks. No dependencies, paid services, production writes, merge or deployment in this pass. Remaining P0/P1 product gates: actual hosted accounts/recovery, qualified human clinical review and deeper reviewed resources; realistic staging workload, assistive-technology and first-time-user studies remain unverified.
+
+## Earlier PR #7 increment — faster navigation and learning — November 29, 2026
 
 Branch `codex/faster-learning-navigation`, based on published PR #6 / main `2db1e842bc2d29dba6d7b8fd53ecd9a2828b7b26`. This follow-up is review-only. PR #6 was subsequently published; the older sections below retain their historical findings.
 

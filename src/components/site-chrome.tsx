@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
-  { href: "/resources", label: "Start here", icon: "help" },
+  { href: "/topics", label: "Study by topic", icon: "book" },
   { href: "/academy", label: "Courses & lessons", icon: "layers" },
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
   { href: "/board-prep", label: "Practice questions", icon: "practice" },
@@ -19,6 +19,7 @@ const audiences = [
   ["/professionals", "Healthcare professionals"],
 ] as const;
 const secondary = [
+  ["/resources", "Guide to the tools"],
   ["/explore", "Career pathways"],
   ["/diseases", "Disease library"],
   ["/pharmacology", "Medication library"],

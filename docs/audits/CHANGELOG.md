@@ -1,6 +1,14 @@
 # Engineering changelog
 
 
+## 2026-11-29 — connected learning and editorial design (PR #7, unmerged)
+
+- Connect four core topics to existing free lessons, anatomy, calculators, questions and cases; resolve titles from canonical records and reject missing/paywalled definitions. Add top/bottom next-step context without claiming saved completion.
+- Replace homepage feature panels with three audience choices, topic sequences and explicit review limitations. Apply shared navy/teal tokens, serif display headings and mobile layouts. Add patient jumps and direct professional references/calculator shortcuts.
+- Include topic paths in internal search with draft labels and noindex metadata. Retain clinical review rules and all existing resource routes.
+- Reproduce and fix practice completion offering impossible save retries when accounts are disabled; keep explanations and existing configured-account recovery. Remove unsupported fixed reading-time claims.
+- Add ten regression tests. Final local suite: 134 tests / 13 files; 31 isolated account HTTP and 237 public checks. Build/types/lint/format pass; browser journeys, dark mode and narrow layouts checked. No full WCAG, educational efficacy or capacity certification.
+
 ## 2026-11-29 — fewer navigation detours (review branch)
 
 - Reduce primary navigation from eleven links to six; preserve all destinations in labeled audience/resource groups and keep the active group open. Label the mobile guide and add a visible search submit button.

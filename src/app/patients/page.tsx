@@ -9,13 +9,21 @@ export const metadata: Metadata = {
 };
 export default function PatientsPage() {
   return (
-    <section className="section wrap reading">
-      <p className="kicker">Patients & families</p>
-      <h1>Make sense of lung health.</h1>
-      <p className="lede">
-        Learn the words, understand the tests, and prepare for a conversation
-        with your care team. Everything here is free.
-      </p>
+    <section className="section wrap reading editorial-page">
+      <header className="editorial-heading">
+        <p className="kicker">Patients & families</p>
+        <h1>Make sense of lung health.</h1>
+        <p className="lede">
+          Learn the words, understand the tests, and prepare for a conversation
+          with your care team. Everything here is free.
+        </p>
+      </header>
+      <nav className="patient-jumps" aria-label="Patient topics">
+        <a href="#lung-conditions">Lung conditions</a>
+        <a href="#equipment-tests">Equipment & tests</a>
+        <a href="#living-well">Living well</a>
+        <a href="#medicines-anatomy">Medicines & anatomy</a>
+      </nav>
       <aside className="editorial-note">
         <div>
           <strong>These guides are awaiting clinical review</strong>
@@ -28,7 +36,16 @@ export default function PatientsPage() {
       </aside>
       {["Lung conditions", "Equipment & tests", "Living well"].map(
         (category) => (
-          <section key={category}>
+          <section
+            key={category}
+            id={
+              {
+                "Lung conditions": "lung-conditions",
+                "Equipment & tests": "equipment-tests",
+                "Living well": "living-well",
+              }[category]
+            }
+          >
             <h2>{category}</h2>
             <ul className="patient-index">
               {patientGuides
@@ -43,7 +60,7 @@ export default function PatientsPage() {
           </section>
         ),
       )}
-      <h2>Medicines & anatomy</h2>
+      <h2 id="medicines-anatomy">Medicines & anatomy</h2>
       <p>
         <Link href="/pharmacology">Browse medication information</Link> ·{" "}
         <Link href="/atlas">Explore respiratory anatomy</Link>

@@ -101,9 +101,9 @@ export default async function SearchPage({
                     </span>
                     <h2>{hit.title}</h2>
                     {hit.excerpt && <p>{hit.excerpt}</p>}
-                    {publication && (
+                    {(publication || hit.type === "Study path") && (
                       <span className="review-caption">
-                        {isIndexable(publication)
+                        {publication && isIndexable(publication)
                           ? "Editorially approved · See review details"
                           : "Draft or review required · Check source details"}
                       </span>

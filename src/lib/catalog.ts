@@ -1,3 +1,4 @@
+import { topicPaths } from "@/content/topic-paths";
 import { patientGuides } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
 import { anatomyRecords } from "@/content/anatomy";
@@ -14,7 +15,14 @@ import { isIndexable } from "@/lib/editorial";
 import { searchDocuments, type SearchDocument } from "@/lib/search";
 
 export function documents(): SearchDocument[] {
-  const docs: SearchDocument[] = [];
+  const docs: SearchDocument[] = topicPaths.map((topic) => ({
+    id: `topic-${topic.slug}`,
+    type: "Study path",
+    title: topic.title,
+    href: `/topics/${topic.slug}`,
+    text: `${topic.summary} ${topic.steps.map((step) => step.title).join(" ")} Educational drafts awaiting clinical review.`,
+    access: "free",
+  }));
   for (const article of allCareerArticles()) {
     docs.push({
       id: `career-${article.slug}`,

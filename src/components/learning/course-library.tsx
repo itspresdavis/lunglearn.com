@@ -83,7 +83,7 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
                         name={lesson.access === "free" ? "clock" : "lock"}
                         size={14}
                       />
-                      {lesson.minutes} min ·{" "}
+                      Self-paced ·{" "}
                       {lesson.access === "free" ? "Free" : "Student Plus"}
                       <Icon name="chevron" size={16} />
                     </span>

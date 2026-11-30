@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { TopicTrail } from "@/components/learning/topic-trail";
+import { topicContexts } from "@/content/topic-paths";
 import { Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { FeatureAvailability } from "@/components/feature-availability";
@@ -17,10 +20,11 @@ export const metadata: Metadata = {
   ),
   title: { default: "Lung Learn", template: "%s · Lung Learn" },
   description:
-    "The home of respiratory education. Learn anatomy. Understand disease. Master respiratory care.",
+    "Free respiratory education: connected lessons, anatomy, practice and reference resources.",
   openGraph: {
     title: "Lung Learn",
-    description: "Learn anatomy. Understand disease. Master respiratory care.",
+    description:
+      "Connected respiratory education for patients, students and professionals.",
     siteName: "Lung Learn",
     type: "website",
   },
@@ -39,7 +43,15 @@ export default function RootLayout({
         </a>
         <FeatureAvailability accounts={accountsAvailable()}>
           <SiteHeader />
-          <main id="content">{children}</main>
+          <main id="content">
+            <Suspense fallback={null}>
+              <TopicTrail topics={topicContexts} />
+            </Suspense>
+            {children}
+            <Suspense fallback={null}>
+              <TopicTrail topics={topicContexts} footer />
+            </Suspense>
+          </main>
           <SiteFooter />
         </FeatureAvailability>
       </body>

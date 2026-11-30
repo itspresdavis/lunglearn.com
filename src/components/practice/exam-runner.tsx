@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Question } from "@/content/questions";
 import { References } from "@/components/prose";
+import { useAccountAvailability } from "@/components/feature-availability";
 import { postJson } from "@/lib/client-api";
 import { topicStudyLinks } from "@/lib/study-links";
 
@@ -22,6 +23,7 @@ export function ExamRunner({
   items: Question[];
   note: string;
 }) {
+  const accounts = useAccountAvailability();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [confidence, setConfidence] = useState<Record<string, string>>({});
@@ -41,7 +43,7 @@ export function ExamRunner({
   const score = items.filter((item) => picked[item.id] === item.answer).length;
 
   const saveResults = useCallback(async () => {
-    if (saving.current) return;
+    if (!accounts || saving.current) return;
     saving.current = true;
     setSave({ state: "saving" });
     attemptId.current ??= crypto.randomUUID();
@@ -68,14 +70,17 @@ export function ExamRunner({
                   "Your results could not be saved. Please retry."),
           },
     );
-  }, [items, picked]);
+  }, [accounts, items, picked]);
 
   useEffect(() => {
-    if (!done || posted.current || !items.length) return;
+    if (!done || posted.current || !items.length || !accounts) return;
     posted.current = true;
-    reviewTitle.current?.focus();
     void saveResults();
-  }, [done, items.length, saveResults]);
+  }, [accounts, done, items.length, saveResults]);
+
+  useEffect(() => {
+    if (done) reviewTitle.current?.focus();
+  }, [done]);
 
   useEffect(() => {
     if (navigated.current) questionTitle.current?.focus();
@@ -129,42 +134,11 @@ export function ExamRunner({
               prediction of a credential. Review the explanations and sources,
               especially for draft questions.
             </p>
-            <div className="practice-save" aria-busy={save.state === "saving"}>
-              {save.state === "error" ? (
-                <>
-                  <p role="alert">
-                    {save.message} Your answers and explanations are still
-                    below.
-                  </p>
-                  <div className="toolbar">
-                    {save.status === 401 ? (
-                      <Link
-                        className="btn-quiet"
-                        href="/sign-in"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Sign in in a new tab
-                      </Link>
-                    ) : null}
-                    {save.status !== 409 ? (
-                      <button
-                        className="btn-quiet"
-                        onClick={() => void saveResults()}
-                      >
-                        Retry saving results
-                      </button>
-                    ) : null}
-                  </div>
-                </>
-              ) : (
-                <p role="status">
-                  {save.state === "saved"
-                    ? "Practice results saved to your account. Answer explanations remain available on this page."
-                    : "Saving practice results…"}
-                </p>
-              )}
-            </div>
+            <PracticeSaveFeedback
+              save={save}
+              accounts={accounts}
+              retry={() => void saveResults()}
+            />
           </header>
           <section
             aria-labelledby="practice-next-heading"
@@ -455,4 +429,55 @@ function topicTally(items: Question[], picked: Record<string, number>) {
     ...row,
     missed: row.matched < row.total,
   }));
+}
+
+export function PracticeSaveFeedback({
+  save,
+  accounts,
+  retry,
+}: {
+  save: SaveState;
+  accounts: boolean;
+  retry: () => void;
+}) {
+  return (
+    <div className="practice-save" aria-busy={save.state === "saving"}>
+      {!accounts && save.state !== "saved" ? (
+        <p role="status">
+          Practice is available without an account. Your answers and
+          explanations remain on this page; saving is currently unavailable.{" "}
+          <Link href="/resources#availability-title">About saved work</Link>
+        </p>
+      ) : save.state === "error" ? (
+        <>
+          <p role="alert">
+            {save.message} Your answers and explanations are still below.
+          </p>
+          <div className="toolbar">
+            {save.status === 401 ? (
+              <Link
+                className="btn-quiet"
+                href="/sign-in"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Sign in in a new tab
+              </Link>
+            ) : null}
+            {save.status !== 409 ? (
+              <button className="btn-quiet" onClick={retry}>
+                Retry saving results
+              </button>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <p role="status">
+          {save.state === "saved"
+            ? "Practice results saved to your account. Answer explanations remain available on this page."
+            : "Saving practice results…"}
+        </p>
+      )}
+    </div>
+  );
 }
