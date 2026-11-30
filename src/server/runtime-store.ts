@@ -110,7 +110,10 @@ export async function getFinanceSummary(): Promise<
       (item) => item.status === "active" && item.billingMode !== "test",
     );
     const months = (item: (typeof active)[number]) =>
-      item.billingInterval === "year" || item.plan === "student_plus" ? 12 : 1;
+      item.billingInterval === "year" ||
+      ["student_plus", "professional_plus"].includes(item.plan)
+        ? 12
+        : 1;
     return {
       recurringCents: active.reduce(
         (sum, item) => sum + item.priceCents / months(item),
@@ -131,16 +134,20 @@ export async function getFinanceSummary(): Promise<
         ["student", "student_plus"].includes(item.plan),
       ).length,
       activeStandard: active.filter((item) => item.plan === "standard").length,
+      activeProfessionals: active.filter(
+        (item) => item.plan === "professional_plus",
+      ).length,
     };
   }
   const sql = databaseConnection();
   const [row] = await sql`
     SELECT
-      COALESCE(sum((data->>'priceCents')::numeric / CASE WHEN data->>'billingInterval' = 'year' OR data->>'plan' = 'student_plus' THEN 12 ELSE 1 END) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test'),0) AS recurring,
+      COALESCE(sum((data->>'priceCents')::numeric / CASE WHEN data->>'billingInterval' = 'year' OR data->>'plan' IN ('student_plus','professional_plus') THEN 12 ELSE 1 END) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test'),0) AS recurring,
       COALESCE(sum((data->>'cents')::bigint) FILTER (WHERE collection = 'expenses' AND data->>'actual' = 'true'),0) AS expenses,
-      COALESCE(sum(CASE WHEN (data->>'priceCents')::bigint > 0 THEN (round((data->>'priceCents')::numeric * 0.029) + 30) / CASE WHEN data->>'billingInterval' = 'year' OR data->>'plan' = 'student_plus' THEN 12 ELSE 1 END ELSE 0 END) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test'),0) AS fees,
+      COALESCE(sum(CASE WHEN (data->>'priceCents')::bigint > 0 THEN (round((data->>'priceCents')::numeric * 0.029) + 30) / CASE WHEN data->>'billingInterval' = 'year' OR data->>'plan' IN ('student_plus','professional_plus') THEN 12 ELSE 1 END ELSE 0 END) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test'),0) AS fees,
       count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test' AND data->>'plan' IN ('student','student_plus')) AS students,
-      count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test' AND data->>'plan' = 'standard') AS standard
+      count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test' AND data->>'plan' = 'standard') AS standard,
+      count(*) FILTER (WHERE collection = 'subscriptions' AND data->>'status' = 'active' AND COALESCE(data->>'billingMode','live') <> 'test' AND data->>'plan' = 'professional_plus') AS professionals
     FROM lung_learn.records WHERE collection IN ('subscriptions','expenses')
   `;
   return {
@@ -149,5 +156,6 @@ export async function getFinanceSummary(): Promise<
     estimatedFeeCents: Number(row.fees),
     activeStudents: Number(row.students),
     activeStandard: Number(row.standard),
+    activeProfessionals: Number(row.professionals),
   };
 }

@@ -19,7 +19,8 @@ export default async function BillingPage() {
       </section>
     );
   const sub = session.subscription;
-  const legacy = sub && sub.plan !== "student_plus";
+  const legacy =
+    sub && !["student_plus", "professional_plus"].includes(sub.plan);
   return (
     <section className="section wrap reading">
       <h1>Billing</h1>
@@ -32,7 +33,11 @@ export default async function BillingPage() {
           <div>
             <dt>Plan</dt>
             <dd>
-              {legacy ? `Legacy ${sub.plan} (retained record)` : "Student Plus"}
+              {legacy
+                ? `Legacy ${sub.plan} (retained record)`
+                : sub.plan === "professional_plus"
+                  ? "Professional Plus"
+                  : "Student Plus"}
             </dd>
           </div>
           <div>
@@ -60,7 +65,7 @@ export default async function BillingPage() {
                 : sub.status === "active"
                   ? legacy
                     ? "Legacy renewal terms require billing review"
-                    : "Automatic annual renewal for Student Plus"
+                    : `Automatic annual renewal for ${sub.plan === "professional_plus" ? "Professional Plus" : "Student Plus"}`
                   : "No active renewal confirmed"}
             </dd>
           </div>
@@ -81,7 +86,7 @@ export default async function BillingPage() {
         <p>No test subscription is connected.</p>
       )}
       <p>
-        <Link href="/pricing">Free access and Student Plus</Link>
+        <Link href="/pricing">Free education and memberships</Link>
       </p>
     </section>
   );

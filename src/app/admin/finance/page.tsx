@@ -20,6 +20,7 @@ export default async function FinancePage() {
     actualExpenseCents: actualExpense,
     estimatedFeeCents: feeProjection,
     activeStudents,
+    activeProfessionals,
     activeStandard,
   } = summary;
   const profit = operatingProfitCents({
@@ -39,7 +40,8 @@ export default async function FinancePage() {
       </p>
       <p>
         Active Student Plus and legacy student subscriptions: {activeStudents}.
-        Legacy standard subscriptions: {activeStandard}. Institutional revenue
+        Active Professional Plus subscriptions: {activeProfessionals}. Legacy
+        standard subscriptions: {activeStandard}. Institutional revenue
         recorded: $0.
       </p>
       <p>

@@ -104,7 +104,9 @@ export const schemas = {
       .optional(),
   }),
   consent: z.object({ consent: z.literal(true) }),
-  checkout: z.object({ plan: z.literal("student_plus") }).strict(),
+  checkout: z
+    .object({ plan: z.enum(["student_plus", "professional_plus"]) })
+    .strict(),
   reports: z.object({ href: localHref, message: text(4000).min(12) }),
   tutor: z.object({ question: text(1200).min(8) }),
   expense: z.object({

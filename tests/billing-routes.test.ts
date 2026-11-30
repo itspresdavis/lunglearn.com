@@ -36,6 +36,11 @@ const price = {
   type: "recurring",
   recurring: { interval: "year", interval_count: 1, usage_type: "licensed" },
 };
+const professionalPrice = {
+  ...price,
+  id: "price_professional",
+  unit_amount: 2000,
+};
 const subscription = {
   id: "sub_test",
   livemode: false,
@@ -49,6 +54,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_fixture_only");
   vi.stubEnv("STRIPE_PRICE_STUDENT_PLUS_ANNUAL", "price_annual");
+  vi.stubEnv("STRIPE_PRICE_PROFESSIONAL_PLUS_ANNUAL", "price_professional");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://lunglearn.com");
   mocks.session.mockResolvedValue({
     user: { id: "u1", email: "fixture@example.test" },
@@ -137,6 +143,53 @@ describe("billing HTTP boundaries", () => {
     expect((await checkout(request({ plan: "standard" }))).status).toBe(400);
     expect(mocks.checkout).not.toHaveBeenCalled();
   });
+  it("creates a separate $20 professional checkout without activating access", async () => {
+    mocks.price.mockResolvedValue(professionalPrice);
+    const response = await checkout(request({ plan: "professional_plus" }));
+    expect(response.status).toBe(200);
+    expect(mocks.checkout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        line_items: [{ price: "price_professional", quantity: 1 }],
+        subscription_data: {
+          metadata: { userId: "u1", plan: "professional_plus" },
+        },
+      }),
+      { idempotencyKey: expect.stringMatching(/^professional-plus:u1:/) },
+    );
+    expect(mocks.apply).not.toHaveBeenCalled();
+  });
+
+  it("rejects the $45 student price for a professional checkout", async () => {
+    expect(
+      (await checkout(request({ plan: "professional_plus" }))).status,
+    ).toBe(503);
+    expect(mocks.checkout).not.toHaveBeenCalled();
+  });
+
+  it("maps signed professional events to professional entitlements only", async () => {
+    mocks.retrieve.mockResolvedValue({
+      ...subscription,
+      metadata: { userId: "u1", plan: "professional_plus" },
+      items: {
+        data: [
+          {
+            price: professionalPrice,
+            quantity: 1,
+            current_period_end: 1893456000,
+          },
+        ],
+      },
+    });
+    expect((await webhook(signed())).status).toBe(200);
+    expect(mocks.apply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plan: "professional_plus",
+        priceCents: 2000,
+        billingMode: "test",
+      }),
+    );
+  });
+
   it("preserves legacy customer subscriptions", async () => {
     mocks.session.mockResolvedValue({
       user: { id: "u1" },

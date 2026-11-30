@@ -10,12 +10,13 @@ import {
   transition,
   type Publishable,
 } from "@/lib/editorial";
-import { PLANS, resolveEntitlement } from "@/lib/entitlements";
+import { PLANS, canAccess, resolveEntitlement } from "@/lib/entitlements";
 import { monthlyRecurringRevenueCents } from "@/lib/finance";
 import {
   patchFromSubscription,
   stripeClient,
   validStudentPlusPrice,
+  validProfessionalPlusPrice,
 } from "@/lib/stripe-billing";
 
 const price = {
@@ -51,9 +52,14 @@ const subscription = {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("free essential education", () => {
-  it("offers only free and $45 annual Student Plus", () => {
-    expect(Object.keys(PLANS)).toEqual(["free", "student_plus"]);
+  it("offers free access and two annual memberships, without paywalling public content", () => {
+    expect(Object.keys(PLANS)).toEqual([
+      "free",
+      "student_plus",
+      "professional_plus",
+    ]);
     expect(PLANS.student_plus.annualCents).toBe(4500);
+    expect(PLANS.professional_plus.annualCents).toBe(2000);
     expect(documents().every((item) => item.access === "free")).toBe(true);
   });
   it("keeps every patient guide and unreviewed calculator out of the sitemap", () => {
@@ -185,6 +191,80 @@ describe("annual test-only billing", () => {
         },
       ]),
     ).toBe(0);
+  });
+});
+
+describe("professional annual access safeguards", () => {
+  const professionalPrice = {
+    ...price,
+    id: "price_professional",
+    unit_amount: 2000,
+  } as Stripe.Price;
+  const professionalSubscription = {
+    ...subscription,
+    metadata: {
+      userId: "user_test",
+      plan: "professional_plus",
+    } as Stripe.Metadata,
+    items: {
+      ...subscription.items,
+      data: [{ ...subscription.items.data[0], price: professionalPrice }],
+    },
+  } as Stripe.Subscription;
+
+  it("accepts the $20 annual test price but rejects the student price", () => {
+    expect(validProfessionalPlusPrice(professionalPrice)).toBe(true);
+    expect(validProfessionalPlusPrice(price)).toBe(false);
+    expect(validStudentPlusPrice(professionalPrice)).toBe(false);
+  });
+
+  it("never treats a $20 professional subscription as Student Plus", () => {
+    const patch = patchFromSubscription(
+      professionalSubscription,
+      price.id,
+      professionalPrice.id,
+    );
+    expect(patch).toMatchObject({
+      plan: "professional_plus",
+      priceCents: 2000,
+      billingMode: "test",
+    });
+    const entitlement = resolveEntitlement({
+      plan: "professional_plus",
+      subscriptionStatus: "active",
+      verificationStatus: "none",
+      periodEndsAt: "2030-01-01",
+      now: "2026-11-29",
+    });
+    expect(entitlement).toBe("professional_premium");
+    expect(canAccess(entitlement, "professional_plus")).toBe(true);
+    expect(canAccess(entitlement, "premium")).toBe(false);
+    expect(canAccess("individual_premium", "professional_plus")).toBe(true);
+  });
+
+  it("rejects mismatched product, wrong metadata, and past-due access", () => {
+    expect(
+      patchFromSubscription(professionalSubscription, price.id),
+    ).toBeNull();
+    expect(
+      patchFromSubscription(
+        {
+          ...professionalSubscription,
+          metadata: { userId: "user_test", plan: "student_plus" },
+        },
+        price.id,
+        professionalPrice.id,
+      ),
+    ).toBeNull();
+    expect(
+      resolveEntitlement({
+        plan: "professional_plus",
+        subscriptionStatus: "past_due",
+        verificationStatus: "none",
+        periodEndsAt: "2030-01-01",
+        now: "2026-11-29",
+      }),
+    ).toBe("free");
   });
 });
 

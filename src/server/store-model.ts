@@ -26,7 +26,12 @@ export type Session = {
 export type Subscription = {
   id: string;
   userId: string;
-  plan: "student_plus" | "student" | "standard" | "institutional";
+  plan:
+    | "student_plus"
+    | "professional_plus"
+    | "student"
+    | "standard"
+    | "institutional";
   billingInterval?: "year" | "month";
   stripeEventCreated?: number;
   cancelAtPeriodEnd?: boolean;
