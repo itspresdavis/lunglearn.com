@@ -50,6 +50,7 @@ export function documents(): SearchDocument[] {
       id: `anatomy-${record.id}`,
       type: "Anatomy",
       title: record.name,
+      keywords: record.synonyms,
       href: `/atlas/${record.id}`,
       text: [
         record.location,
@@ -88,6 +89,7 @@ export function documents(): SearchDocument[] {
       id: `disease-${disease.slug}`,
       type: "Disease",
       title: disease.title,
+      keywords: disease.synonyms,
       href: `/diseases/${disease.slug}`,
       text: [
         disease.definition,
@@ -150,6 +152,7 @@ export function documents(): SearchDocument[] {
       id: question.id,
       type: "Question",
       title: question.stem.slice(0, 90),
+      keywords: [question.topic],
       href: `/board-prep/questions/${question.id}`,
       text: question.topic,
       access: question.access,
@@ -164,6 +167,16 @@ export function documents(): SearchDocument[] {
       text: `${school.program} ${school.state} ${school.degreeLabel}`,
       access: "free",
     });
+  }
+  // Reuse authored learning relationships; incidental prose is a weaker signal.
+  for (const doc of docs) {
+    const topics = topicPaths.filter((topic) =>
+      topic.steps.some((step) => step.href === doc.href),
+    );
+    doc.keywords = [
+      ...(doc.keywords ?? []),
+      ...topics.map((topic) => topic.title),
+    ];
   }
   return docs;
 }

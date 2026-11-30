@@ -23,9 +23,11 @@ export default async function SignInPage({
       ) : (
         <AccountsUnavailable />
       )}
-      <p>
-        <Link href="/sign-up">Create an account</Link>
-      </p>
+      {accountsAvailable() && (
+        <p>
+          <Link href="/sign-up">Create an account</Link>
+        </p>
+      )}
     </section>
   );
 }

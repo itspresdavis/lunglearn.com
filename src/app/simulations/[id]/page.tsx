@@ -48,21 +48,27 @@ export default async function SimulationPage({
   }
   return (
     <article className="section wrap reading">
-      <p className="kicker">{simulation.setting}</p>
+      <p className="kicker">Fictional case · {simulation.minutes} minutes</p>
       <h1>{simulation.title}</h1>
+      <p className="lede">{simulation.description}</p>
       <EditorialNote editorial={simulation.editorial} />
-      <h2>Assumptions</h2>
-      <ul>
-        {simulation.assumptions.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-      <h2>Simplifications</h2>
-      <ul>
-        {simulation.simplifications.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
+      <h2>Case context</h2>
+      <p>{simulation.setting}</p>
+      <details className="simulation-history">
+        <summary>Read the case assumptions and limitations</summary>
+        <h2>Assumptions</h2>
+        <ul>
+          {simulation.assumptions.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <h2>Simplifications</h2>
+        <ul>
+          {simulation.simplifications.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </details>
       <SimulationRunner scenario={simulation} />
       <References references={simulation.references} />
     </article>
