@@ -1,3 +1,5 @@
+import type { CeAction } from "@/lib/continuing-education";
+import { changeContinuingEducation } from "@/server/continuing-education";
 import { reviewCard, type ReviewGrade } from "@/lib/srs";
 import { FilePersistence } from "@/server/file-persistence";
 import type {
@@ -752,6 +754,31 @@ export class Store {
     db.notes.push(note);
     this.write(db);
     return note;
+  }
+
+  continuingEducationFor(userId: string) {
+    const db = this.read();
+    return {
+      entries: db.ceEntries
+        .filter((entry) => entry.userId === userId)
+        .sort(
+          (a, b) =>
+            b.completedOn.localeCompare(a.completedOn) ||
+            a.id.localeCompare(b.id),
+        ),
+      plan: db.cePlans.find((plan) => plan.userId === userId) ?? null,
+    };
+  }
+
+  changeContinuingEducation(
+    userId: string,
+    action: CeAction,
+    now = new Date().toISOString(),
+  ) {
+    const db = this.read();
+    const result = changeContinuingEducation(db, userId, action, now);
+    if ("ok" in result) this.write(db);
+    return result;
   }
 
   notesFor(userId: string) {

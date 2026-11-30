@@ -1,3 +1,4 @@
+import type { CeEntry, CePlan } from "@/lib/continuing-education";
 export type Role = "learner" | "admin" | "editor" | "reviewer" | "support";
 
 export type User = {
@@ -150,6 +151,8 @@ export type Expense = {
 export type Rate = { key: string; at: string };
 
 export type Database = {
+  ceEntries: CeEntry[];
+  cePlans: CePlan[];
   users: User[];
   sessions: Session[];
   subscriptions: Subscription[];
@@ -177,6 +180,8 @@ export type Database = {
 
 export function emptyDatabase(): Database {
   return {
+    ceEntries: [],
+    cePlans: [],
     users: [],
     sessions: [],
     subscriptions: [],

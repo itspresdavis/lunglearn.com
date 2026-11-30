@@ -41,7 +41,10 @@ export default async function AccountPage() {
       </dl>
       <SignOutButton />
       <p>
-        <Link href="/account/billing">Billing</Link> ·{" "}
+        <Link href="/professionals/organizer">
+          Continuing education organizer
+        </Link>{" "}
+        · <Link href="/account/billing">Billing</Link> ·{" "}
         <Link href="/account/verification">Student verification</Link>
       </p>
       <MfaPanel />

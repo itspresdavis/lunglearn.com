@@ -138,6 +138,9 @@ export default function ProfessionalsPage() {
         </div>
         <div>
           <Link href="/editorial">Review & publication standards</Link>
+          <Link href="/professionals/organizer">
+            Continuing education organizer & availability
+          </Link>
           <Link href="/resources">What is available</Link>
         </div>
       </aside>
