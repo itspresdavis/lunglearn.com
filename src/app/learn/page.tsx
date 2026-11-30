@@ -217,6 +217,7 @@ export default async function LearnPage() {
       </section>
       <p className="muted">
         <Link href="/study">Study desk</Link> ·{" "}
+        <Link href="/account">Account & security</Link> ·{" "}
         <Link href="/account/billing">Billing</Link> ·{" "}
         <Link href="/account/verification">Verification</Link>
       </p>

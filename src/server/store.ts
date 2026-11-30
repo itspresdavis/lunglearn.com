@@ -1,4 +1,8 @@
 import type { CeAction } from "@/lib/continuing-education";
+import {
+  accountSecuritySchema,
+  type AccountSecurityAction,
+} from "@/lib/account-security";
 import { changeContinuingEducation } from "@/server/continuing-education";
 import { reviewCard, type ReviewGrade } from "@/lib/srs";
 import { FilePersistence } from "@/server/file-persistence";
@@ -234,12 +238,107 @@ export class Store {
     this.write(db);
   }
 
+  /** Re-check ownership and credentials inside the locked persistence operation. */
+  async secureAccount(
+    token: string,
+    input: AccountSecurityAction,
+    now = Date.now(),
+  ) {
+    const parsed = accountSecuritySchema.safeParse(input);
+    if (!parsed.success)
+      return { error: "Check the submitted fields.", status: 400 as const };
+    const action = parsed.data;
+    const db = this.read();
+    const session = db.sessions.find(
+      (item) => item.tokenHash === hashToken(token),
+    );
+    const user = session && db.users.find((item) => item.id === session.userId);
+    if (
+      !session ||
+      !user ||
+      session.mfaPending ||
+      !(Date.parse(session.expiresAt) > now) ||
+      (session.authVersion ?? 0) !== (user.authVersion ?? 0)
+    )
+      return {
+        error: "Sign in again before changing account security.",
+        status: 401 as const,
+      };
+    if (!this.limit(db, `security:${user.id}`, 5, 15 * 60 * 1000, now)) {
+      this.write(db);
+      return {
+        error: "Too many security attempts. Wait 15 minutes and try again.",
+        status: 429 as const,
+      };
+    }
+    if (!(await verifyPassword(action.currentPassword, user.passwordHash))) {
+      this.audit(db, user.id, "security_rejected", "current password rejected");
+      this.write(db);
+      return {
+        error: "The current password was not accepted.",
+        status: 403 as const,
+      };
+    }
+    if (
+      action.action === "password" &&
+      action.newPassword === action.currentPassword
+    ) {
+      this.write(db);
+      return {
+        error: "Choose a different new password.",
+        status: 400 as const,
+      };
+    }
+    let counter: number | null = null;
+    if (user.mfaEnabled) {
+      counter = user.mfaSecret
+        ? matchingTotpCounter(
+            decryptBytes(Buffer.from(user.mfaSecret, "base64")),
+            action.code ?? "",
+            now,
+          )
+        : null;
+      if (counter === null || counter <= (user.mfaLastCounter ?? -1)) {
+        this.audit(
+          db,
+          user.id,
+          "security_rejected",
+          "authenticator code rejected",
+        );
+        this.write(db);
+        return {
+          error:
+            "Enter a new code from your current authenticator. A code already used to sign in cannot be reused.",
+          status: 403 as const,
+        };
+      }
+    }
+    if (action.action === "password")
+      user.passwordHash = await hashPassword(action.newPassword);
+    if (counter !== null) user.mfaLastCounter = counter;
+    // Existing version checks invalidate every browser and pending login challenge,
+    // without loading or scanning the user's whole session collection.
+    user.authVersion = (user.authVersion ?? 0) + 1;
+    user.mfaPendingSecret = null;
+    db.sessions = db.sessions.filter(
+      (item) => item.tokenHash !== session.tokenHash,
+    );
+    this.audit(
+      db,
+      user.id,
+      action.action === "password" ? "password_changed" : "sessions_revoked",
+      "all existing sessions invalidated",
+    );
+    this.write(db);
+    return { ok: true as const };
+  }
+
   userForToken(token: string, now = Date.now()) {
     const db = this.read();
     const sessionsBefore = db.sessions.length;
     const tokensBefore = db.fileTokens.length;
     db.sessions = db.sessions.filter(
-      (session) => Date.parse(session.expiresAt) >= now,
+      (session) => Date.parse(session.expiresAt) > now,
     );
     db.fileTokens = db.fileTokens.filter(
       (item) => Date.parse(item.expiresAt) >= now,

@@ -1,0 +1,48 @@
+.account-page {
+  max-width: 60rem;
+}
+.account-page > p {
+  max-width: 68ch;
+}
+.account-security {
+  margin-block: 2.5rem;
+}
+.account-security-section {
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
+}
+.account-security-section > p {
+  max-width: 68ch;
+  line-height: 1.7;
+}
+.account-security-fields {
+  border: 0;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  max-width: 30rem;
+  min-width: 0;
+}
+.account-security-fields .field {
+  margin-block: 1rem;
+}
+.account-security-fields .field span {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.account-security-fields input {
+  width: 100%;
+  min-height: 44px;
+}
+.account-security-fields button {
+  min-height: 44px;
+  white-space: normal;
+}
+.account-security-section .banner {
+  max-width: 68ch;
+}
+@media (max-width: 480px) {
+  .account-security-fields button {
+    width: 100%;
+  }
+}

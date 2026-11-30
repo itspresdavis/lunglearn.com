@@ -18,6 +18,7 @@ export async function postJson(url: string, body: unknown) {
     };
     return {
       ok: response.ok,
+      confirmed: data.ok === true,
       status: response.status,
       card: data.card,
       url: data.url,
