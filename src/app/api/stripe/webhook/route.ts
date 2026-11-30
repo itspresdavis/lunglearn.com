@@ -12,8 +12,9 @@ import { getStore } from "@/server/runtime-store";
 export const POST = apiHandler(async function POST(request: Request) {
   const stripe = stripeClient();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  const priceId = stripePriceId();
-  if (!stripe || !secret || !priceId)
+  const studentPriceId = stripePriceId("student_plus");
+  const professionalPriceId = stripePriceId("professional_plus");
+  if (!stripe || !secret || (!studentPriceId && !professionalPriceId))
     return NextResponse.json(
       { error: "Test webhook is not configured." },
       { status: 503 },
@@ -45,7 +46,11 @@ export const POST = apiHandler(async function POST(request: Request) {
   // Retrieve current state to handle delayed/out-of-order notifications, including
   // invoice events whose metadata does not contain an application user ID.
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-  const patch = patchFromSubscription(subscription, priceId);
+  const patch = patchFromSubscription(
+    subscription,
+    studentPriceId,
+    professionalPriceId,
+  );
   if (!patch) return NextResponse.json({ received: true, ignored: true });
   const result = await getStore().applyStripeEvent({
     id: event.id,

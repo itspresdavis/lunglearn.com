@@ -410,7 +410,7 @@ export class Store {
     id: string;
     type: string;
     userId?: string;
-    plan?: "student_plus" | "student" | "standard";
+    plan?: "student_plus" | "professional_plus" | "student" | "standard";
     created?: number;
     billingInterval?: "year" | "month";
     cancelAtPeriodEnd?: boolean;

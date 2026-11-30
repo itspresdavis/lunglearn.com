@@ -1,8 +1,15 @@
 "use client";
 import { useState } from "react";
 import { postJson } from "@/lib/client-api";
+import type { PaidPlanId } from "@/lib/entitlements";
 
-function BillingButton({ portal = false }: { portal?: boolean }) {
+function BillingButton({
+  portal = false,
+  plan = "student_plus",
+}: {
+  portal?: boolean;
+  plan?: PaidPlanId;
+}) {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   async function start() {
@@ -11,7 +18,7 @@ function BillingButton({ portal = false }: { portal?: boolean }) {
     setMessage("");
     const data = await postJson(
       portal ? "/api/billing/portal" : "/api/billing/checkout",
-      portal ? {} : { plan: "student_plus" },
+      portal ? {} : { plan },
     );
     if (data.url) {
       try {
@@ -37,7 +44,7 @@ function BillingButton({ portal = false }: { portal?: boolean }) {
           ? "Opening…"
           : portal
             ? "Manage test subscription"
-            : "Try Student Plus test checkout"}
+            : `Try ${plan === "student_plus" ? "Student Plus" : "Professional Plus"} test checkout`}
       </button>
       <p role="status" aria-live="polite">
         {message}
@@ -45,8 +52,12 @@ function BillingButton({ portal = false }: { portal?: boolean }) {
     </div>
   );
 }
-export function CheckoutButtons() {
-  return <BillingButton />;
+export function CheckoutButtons({
+  plan = "student_plus",
+}: {
+  plan?: PaidPlanId;
+}) {
+  return <BillingButton plan={plan} />;
 }
 export function PortalButton() {
   return <BillingButton portal />;

@@ -8,7 +8,7 @@ import {
   billingReturnOrigin,
   stripeClient,
   stripePriceId,
-  validStudentPlusPrice,
+  validPaidPrice,
 } from "@/lib/stripe-billing";
 import { getStore } from "@/server/runtime-store";
 
@@ -26,13 +26,19 @@ export const POST = apiHandler(async function POST(request: Request) {
     );
   const parsed = await readBody(request, schemas.checkout);
   if (parsed.response) return parsed.response;
+  const plan = parsed.data?.plan;
+  if (!plan)
+    return NextResponse.json(
+      { error: "Choose a supported plan." },
+      { status: 400 },
+    );
   const stripe = stripeClient();
-  const priceId = stripePriceId();
+  const priceId = stripePriceId(plan);
+  const planLabel = plan === "student_plus" ? "Student Plus" : "Professional Plus";
   if (!stripe || !priceId)
     return NextResponse.json(
       {
-        error:
-          "Student Plus test checkout is not configured. No charge was created.",
+        error: `${planLabel} test checkout is not configured. No charge was created.`,
       },
       { status: 503 },
     );
@@ -64,11 +70,10 @@ export const POST = apiHandler(async function POST(request: Request) {
       { status: 429 },
     );
   const price = await stripe.prices.retrieve(priceId);
-  if (!validStudentPlusPrice(price))
+  if (!validPaidPrice(price, plan))
     return NextResponse.json(
       {
-        error:
-          "Checkout requires a test-mode USD $45 annual price. No charge was created.",
+        error: `Checkout requires the matching test-mode USD $${plan === "student_plus" ? 45 : 20} annual price. No charge was created.`,
       },
       { status: 503 },
     );
@@ -83,14 +88,14 @@ export const POST = apiHandler(async function POST(request: Request) {
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${origin}/account/billing?checkout=success`,
       cancel_url: `${origin}/pricing?checkout=cancelled`,
-      metadata: { userId: session.user.id, plan: "student_plus" },
+      metadata: { userId: session.user.id, plan },
       subscription_data: {
-        metadata: { userId: session.user.id, plan: "student_plus" },
+        metadata: { userId: session.user.id, plan },
       },
       allow_promotion_codes: false,
     },
     {
-      idempotencyKey: `student-plus:${session.user.id}:${Math.floor(Date.now() / 600_000)}`,
+      idempotencyKey: `${plan.replace("_", "-")}:${session.user.id}:${Math.floor(Date.now() / 600_000)}`,
     },
   );
   return NextResponse.json({ url: checkout.url, mode: "test" });
