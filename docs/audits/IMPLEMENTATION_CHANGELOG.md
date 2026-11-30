@@ -1,3 +1,32 @@
+# November 30 — learning usability repairs (not deployed)
+
+Code commit 06f27e4 on codex/learning-feedback-repairs, stacked on PR #10.
+
+- Separate calculator session state/calculation dispatch from rendering; invalidate
+  old output on every edit; preserve formulas, steps, units and range validation.
+- Add optional, shared question metadata and selected-distractor feedback; enrich
+  two existing arithmetic checks and restore keyboard focus on retry.
+- Replace immediate case advancement with deliberate feedback/continue, contextual
+  assessment data, progress, history, final reflection and full restart. Guard
+  scenario identity/invalid steps. No simulated clinical behavior added.
+- Rank explicit topic relationships above incidental search prose; normalize
+  medical abbreviations, phrases and subscript digits with token boundaries.
+- Explain temporary guest practice, eliminate unavailable account-page loops,
+  correct Professional Plus display and reconcile active/historical deployment docs.
+
+Verification on this code: npm ci, format:check, lint, typecheck, npm test (210 tests,
+21 files), production build (255 generated pages), local test:accounts (51 checks),
+local test:public (239 checks), production dependency audit (0 vulnerabilities).
+See LIVE_SITE_CRASH_TEST.md and canonical project delivery artifacts for browser evidence.
+
+During implementation, typecheck caught a missing `reading` in a test fixture;
+new entrypoint tests initially lacked the Next router mock and leaked availability
+between tests. Fixtures were corrected with per-test reset; assertions preserved.
+No known failing final checks. ESLint 9 deprecation remains a toolchain follow-up.
+No production deploy, schema migration, customer write, paid infrastructure or live billing.
+
+---
+
 # Implementation milestone — 2026-11-30
 
 Branch codex/signature-learning-experience from published 86b5e2f. Not merged or deployed.

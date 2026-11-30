@@ -28,7 +28,13 @@ export type SimSnapshot = {
   scenarioId: string;
   step: number;
   vitals: Record<string, string>;
-  log: { actionId: string; appropriate: boolean; explanation: string }[];
+  log: {
+    step: number;
+    actionId: string;
+    label: string;
+    appropriate: boolean;
+    explanation: string;
+  }[];
   completed: boolean;
 };
 
@@ -38,7 +44,7 @@ export function startSimulation(scenario: SimScenario): SimSnapshot {
     step: 0,
     vitals: { ...scenario.initial },
     log: [],
-    completed: false,
+    completed: scenario.steps.length === 0,
   };
 }
 
@@ -47,6 +53,15 @@ export function applySimulationAction(
   snapshot: SimSnapshot,
   actionId: string,
 ): SimSnapshot | { error: string } {
+  if (snapshot.scenarioId !== scenario.id)
+    return {
+      error:
+        "This progress belongs to a different case. Restart this case to continue.",
+    };
+  if (!Number.isInteger(snapshot.step) || snapshot.step < 0)
+    return {
+      error: "This decision is invalid. Restart this case to continue.",
+    };
   if (snapshot.completed) return { error: "This case is already complete." };
   const step = scenario.steps[snapshot.step];
   if (!step) return { error: "This case has no further decision." };
@@ -56,7 +71,9 @@ export function applySimulationAction(
   const log = [
     ...snapshot.log,
     {
+      step: snapshot.step,
       actionId,
+      label: action.label,
       appropriate: action.appropriate,
       explanation: action.explanation,
     },

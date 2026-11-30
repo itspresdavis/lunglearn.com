@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { courses, getLesson, lessons } from "@/content/curriculum";
 import { topicStudyLinks } from "@/lib/study-links";
+import { PLANS } from "@/lib/entitlements";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable, getStore } from "@/server/runtime-store";
 
@@ -72,10 +73,12 @@ export default async function LearnPage() {
     : undefined;
   const plan =
     session.entitlement === "individual_premium"
-      ? "Student Plus"
-      : session.entitlement === "institutional"
-        ? "Institutional"
-        : "Free";
+      ? PLANS.student_plus.name
+      : session.entitlement === "professional_premium"
+        ? PLANS.professional_plus.name
+        : session.entitlement === "institutional"
+          ? "Institutional"
+          : PLANS.free.name;
   return (
     <section className="section wrap">
       <p className="kicker">Your learning workspace</p>

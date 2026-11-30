@@ -27,7 +27,7 @@ describe("oxygen transport teaching examples", () => {
   it("keeps the expanded lesson under review and connects valid prerequisites", () => {
     const lesson = findLesson("oxygen-content-and-delivery")!;
     expect(isIndexable(lesson)).toBe(false);
-    expect(lesson.editorial.version).toBe(2);
+    expect(lesson.editorial.version).toBe(3);
     expect(lesson.editorial.reviewer).toBeNull();
     for (const slug of lesson.prerequisites ?? []) {
       expect(findLesson(slug)?.access).toBe("free");

@@ -11,3 +11,13 @@ Source of truth: src/styles/tokens.css, base.css, navigation.css; homepage compo
 - Existing focus, reduced-motion and mobile menu behavior retained. Homepage and flagship lesson checked at eight widths; mobile focus restoration checked. This is not a WCAG conformance claim.
 
 Avoid decorative cards for every feature. Prefer rules, whitespace, readable sequences and meaningful links. Next visual work: better licensed high-detail respiratory assets, shared figure/source presentation, and direct patient-guide usability sessions.
+
+## Learning interaction refinements — November 30
+
+Calculator results are transactional with their inputs: edits clear output and a
+polite status explains recalculation. Native labeled inputs and keyboard submission
+remain. Knowledge checks use one stable action button, radio groups and focused retry.
+Case practice separates context, authored values, decision, reasoning and continuation.
+A responsive definition grid, restrained teal rule, native progress and labeled history
+replace an undifferentiated button/log layout. Feedback headings receive focus before
+the next action. No animation, dependency, palette or typography-system replacement.

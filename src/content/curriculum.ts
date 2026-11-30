@@ -1,3 +1,4 @@
+import type { LessonCheckItem } from "@/lib/lesson-feedback";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 import type { Block } from "@/content/career";
 
@@ -51,12 +52,7 @@ export type Lesson = {
   clinical: string[];
   example: { title: string; steps: string[] } | null;
   misconceptions: { myth: string; correction: string }[];
-  checks: {
-    question: string;
-    choices: string[];
-    answer: number;
-    explanation: string;
-  }[];
+  checks: LessonCheckItem[];
   related: string[];
   anatomy: string[];
   tools: { href: string; label: string }[];
@@ -501,6 +497,21 @@ export const lessons: Lesson[] = [
         question:
           "In this lesson’s equation, how should 98% saturation be entered?",
         choices: ["98", "0.98", "0.098"],
+        version: 2,
+        objective:
+          "Convert a percentage to the fraction required by the equation.",
+        difficulty: "beginner",
+        choiceRationales: [
+          "98 is the percentage, not the fraction. Divide by 100 before substituting it into this equation.",
+          "0.98 represents 98 parts out of 100, which is the fraction the equation requires.",
+          "0.098 represents 9.8%, not 98%. Move the decimal two places when dividing by 100.",
+        ],
+        misconception:
+          "A percentage and a fraction express the same proportion using different scales.",
+        related: {
+          href: "/calculators/oxygen-content",
+          label: "Practice entering an oxygen-content calculation",
+        },
         answer: 1,
         explanation:
           "Percent means per hundred: 98 ÷ 100 = 0.98. Entering 98 makes the bound term 100 times too large; 0.098 represents 9.8%.",
@@ -513,6 +524,18 @@ export const lessons: Lesson[] = [
           "Delivery halves; content stays the same",
           "Neither quantity changes",
         ],
+        version: 2,
+        objective: "Distinguish oxygen content from flow-dependent delivery.",
+        difficulty: "intermediate",
+        choiceRationales: [
+          "This reverses the variables: flow appears in the delivery equation, while the given content stays at 20.41 mL/dL.",
+          "Halving flow halves the product of content × flow × 10 when content is fixed.",
+          "Delivery includes flow. Keeping content fixed does not keep the product fixed when flow changes.",
+        ],
+        related: {
+          href: "/calculators/oxygen-delivery",
+          label: "Work through the oxygen-delivery equation",
+        },
         answer: 1,
         explanation:
           "DO2 = content × flow × 10, so delivery falls from 1,020.5 to 510.25 mL/min. Flow is absent from the content equation; the first choice reverses the relationship and the last ignores flow.",
@@ -547,8 +570,12 @@ export const lessons: Lesson[] = [
     ],
     editorial: {
       ...teaching,
-      version: 2,
+      version: 3,
       corrections: [
+        {
+          on: "2026-11-30",
+          note: "Added answer-specific arithmetic feedback and linked practice to two checks. Clinical review remains pending.",
+        },
         {
           on: "2026-11-30",
           note: "Added prerequisites, explicit units, a bounded arithmetic experiment, worked reasoning and comprehension checks. No human clinical approval claimed.",

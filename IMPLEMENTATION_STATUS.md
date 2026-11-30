@@ -1,9 +1,10 @@
 # Implementation status
 
-Updated 2026-11-29. Current review branch: `codex/professional-learning-integration`.
-This branch preserves PR #7 (navigation/connected learning) and PR #8 (two annual
-memberships) and adds a tested, disabled-by-default CE organizer. It is not deployed.
-Published baseline remains main `2db1e84`. See `docs/audits/PRODUCTION_READINESS.md`.
+Updated 2026-11-30. See [Production readiness](docs/audits/PRODUCTION_READINESS.md)
+for current release status. Main is `86b5e2f` (PR #9); the earlier integration
+branch and PR #7/#8 are historical development context. PR #10 remains open at
+`8aa2650` and is preserved by `codex/learning-feedback-repairs`. Neither of these
+new milestones has been merged or deployed. Code inventory below is not hosted certification.
 
 ## Implemented
 
@@ -41,8 +42,8 @@ Published baseline remains main `2db1e84`. See `docs/audits/PRODUCTION_READINESS
 Free Supabase organization LungLearn: `xlmawzpqlwmorrmznvap`.
 Dedicated project LungLearn: `ajbwbvbvuskouiftvhzc`. Previous dashboard inspection reported Nano, us-east-2 and healthy; current Supabase connector denies access. Health, backups and current credentials are not re-certified.
 The owner completed password/project creation and approved both SQL files.
-The application schema and restricted NOLOGIN backend role are now applied.
-Read-only hosted checks confirmed four RLS tables, schema version 2, zero records,
+Historical November 29 evidence records the approved application schema and restricted NOLOGIN backend role as applied.
+Those read-only hosted checks reported four RLS tables, schema version 2, zero records,
 runtime CRUD, and denial of schema DDL/migration-table access. No backup or
 restore is certified. The empty-project advisor check preceded these migrations.
 Supabase connector cannot access this organization/project; no RWN data was accessed.

@@ -1,3 +1,40 @@
+# Learning repair browser verification — November 30
+
+Current code: 06f27e4, local production server 127.0.0.1:3101, IAB only.
+Live read-only reproduction: male 180 cm → 75.12 kg; edit 170 cm → unchanged
+75.12 kg. No account creation or production mutation. Public accounts flag is false.
+
+Local repaired behavior:
+- PBW Enter submits 180 cm → 75.12 kg; editing 170 clears output and announces
+  recalculation; recalculate → 66.02 kg; changing sex clears output. Empty, abc,
+  100 and 251 produce readable status errors. Existing formulas/limitations visible.
+- Lesson unanswered submit disabled; keyboard selects wrong 98 with specific rationale;
+  retry clears answer and focuses first radio; ArrowDown selects 0.98 and correct
+  reasoning appears. All practice is labeled temporary, not cloud-saved.
+- Case wrong choice shows explanation and keeps decision 1; retry records history;
+  correct choice → deliberate Continue → decision 2; final summary shows 2/2 and
+  concepts to revisit. Restart after completion and during feedback restores 0/2,
+  initial values, no history and no checked choices. Focus moves to feedback/decision.
+- ABG results order: lesson, study path, case, calculator, question, then incidental
+  career/general lessons. Calculator filter leads to actual acid-base calculator.
+- Homepage → Oxygenation → lesson → third distractor → explanatory calculator link
+  → 20.41 mL/dL calculation exercised. Lesson/calculator also fit 320/390/768/1440.
+- Registration unavailable view offers academy/atlas without circular auth links.
+- Case widths 320/375/390/430/768/1024/1440/1920: no horizontal overflow. Mobile
+  radio/review/restart tested. Light/dark controls exercised; no console errors seen.
+- Final code: 239 local public checks and 51 isolated SQL-backed account HTTP checks
+  passed. No external provider lifecycle was tested.
+
+Evidence in canonical home `03 Deliverables/2026-11-30-learning-repairs-*`:
+browser.json, public.json, build.log, case-mobile.png, case-desktop.png, feedback.png.
+Viewport-only IAB screenshots clip wide overridden viewports; full-page captures
+were used for complete evidence. A body-key scroll attempt was unsupported; no
+application defect is inferred from it. No Safari/Firefox, screen-reader certification,
+representative load or Core Web Vitals claim. Prior atlas/home evidence below is
+historical PR #10 verification, not a new full-site audit in this follow-up.
+
+---
+
 # Read-only production and isolated browser QA — 2026-11-30
 
 Production baseline: 86b5e2f at https://lunglearn.com. New code tested only at http://127.0.0.1:3101; model-failure fixture at 127.0.0.1:3103. Browser: Codex IAB through CUA Playwright controls; no separate Browser plugin listed. No Chrome/Firefox/Safari matrix executed.
