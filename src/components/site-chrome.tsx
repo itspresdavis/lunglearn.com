@@ -53,6 +53,7 @@ export function SiteHeader() {
       "/editorial": "Editorial standards",
       "/account": "Account",
       "/study": "Study desk",
+      "/practice/abg": "ABG laboratory",
     }[pathname] ??
     "My learning";
 

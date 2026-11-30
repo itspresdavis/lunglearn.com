@@ -67,6 +67,13 @@ export default async function CalculatorPage({
         ))}
       </ul>
       <CalculatorForm spec={calculator} />
+      {slug === "acid-base" || slug === "winters-formula" ? (
+        <p>
+          <Link href="/practice/abg">
+            Practice the reasoning with fictional ABG samples →
+          </Link>
+        </p>
+      ) : null}
       <References references={calculator.references} />
     </article>
   );

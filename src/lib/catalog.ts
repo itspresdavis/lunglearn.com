@@ -1,3 +1,5 @@
+import type { Block } from "@/content/career";
+import { abgLab } from "@/content/abg-lab";
 import { topicPaths } from "@/content/topic-paths";
 import { patientGuides } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
@@ -14,6 +16,16 @@ import { calculators, referenceArticles } from "@/content/tools";
 import { isIndexable } from "@/lib/editorial";
 import { searchDocuments, type SearchDocument } from "@/lib/search";
 
+function blockText(block: Block): string {
+  if ("text" in block) return block.text;
+  if ("steps" in block) return `${block.title} ${block.steps.join(" ")}`;
+  return block.items
+    .map((item) =>
+      typeof item === "string" ? item : `${item.title} ${item.text}`,
+    )
+    .join(" ");
+}
+
 export function documents(): SearchDocument[] {
   const docs: SearchDocument[] = topicPaths.map((topic) => ({
     id: `topic-${topic.slug}`,
@@ -23,6 +35,21 @@ export function documents(): SearchDocument[] {
     text: `${topic.summary} ${topic.steps.map((step) => step.title).join(" ")} Educational drafts awaiting clinical review.`,
     access: "free",
   }));
+  docs.push({
+    id: "abg-lab",
+    type: "Learning lab",
+    title: abgLab.title,
+    href: abgLab.href,
+    text: abgLab.description,
+    keywords: [
+      "blood gases",
+      "arterial blood gases",
+      "compensation",
+      "PaCO2",
+      "HCO3",
+    ],
+    access: "free",
+  });
   for (const article of allCareerArticles()) {
     docs.push({
       id: `career-${article.slug}`,
@@ -33,15 +60,7 @@ export function documents(): SearchDocument[] {
       href: specialties.some((item) => item.slug === article.slug)
         ? `/explore/specialties/${article.slug}`
         : `/explore/${article.slug}`,
-      text: article.blocks
-        .map((block) =>
-          "text" in block
-            ? block.text
-            : "items" in block
-              ? block.items.join(" ")
-              : "",
-        )
-        .join(" "),
+      text: article.blocks.map(blockText).join(" "),
       access: "free",
     });
   }
@@ -69,9 +88,7 @@ export function documents(): SearchDocument[] {
       type: "Lesson",
       title: lesson.title,
       href: `/academy/${lesson.course}/${lesson.slug}`,
-      text: lesson.blocks
-        .map((block) => ("text" in block ? block.text : ""))
-        .join(" "),
+      text: lesson.blocks.map(blockText).join(" "),
       access: lesson.access,
     });
   }

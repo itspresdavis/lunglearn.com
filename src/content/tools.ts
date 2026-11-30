@@ -1,3 +1,4 @@
+import { abgReferences } from "@/content/abg-sources";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 import type { Block } from "@/content/career";
 
@@ -335,17 +336,30 @@ export const calculators: CalculatorSpec[] = [
     slug: "acid-base",
     title: "Acid-base compensation check",
     formula:
-      "A ruled teaching interpretation of pH, PaCO2, and bicarbonate. See the acid-base module for the rules.",
+      "Consistency: pH ≈ 6.1 + log10[HCO3 ÷ (0.03 × PaCO2)]. Pattern-specific compensation estimates follow only after this check.",
     unit: "interpretation",
     inputs: [
       { name: "pH", label: "pH", unit: "" },
       { name: "paCO2", label: "PaCO2", unit: "mm Hg" },
       { name: "bicarbonate", label: "Bicarbonate", unit: "mEq/L" },
     ],
-    limitations: ["Teaching intervals only.", "No treatment is produced."],
+    limitations: [
+      "Adult arterial teaching intervals only; no treatment is produced.",
+      "A pH discrepancy above 0.03 pauses classification. This educational tolerance is not a validated diagnostic threshold.",
+      "Confirm bicarbonate source and sample timing. Chemistry total CO2 and calculated blood-gas bicarbonate are different measurements.",
+    ],
     example: "pH 7.25, PaCO2 60, bicarbonate 26: respiratory acidosis.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: abgReferences,
+    editorial: {
+      ...formulaEditorial,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-11-30",
+          note: "Added consistency assessment, explicit mixed-pattern handling and source-linked compensation ranges. Human review remains required.",
+        },
+      ],
+    },
   },
   {
     slug: "oxygenation-index",

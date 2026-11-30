@@ -5,7 +5,14 @@ export type Block =
   | { type: "p"; text: string }
   | { type: "h"; text: string }
   | { type: "ul"; items: string[] }
-  | { type: "note"; text: string };
+  | { type: "note"; text: string }
+  | { type: "equation"; title: string; text: string; caption: string }
+  | { type: "worked"; title: string; steps: string[] }
+  | {
+      type: "process";
+      title: string;
+      items: { title: string; text: string }[];
+    };
 
 export type Article = {
   slug: string;

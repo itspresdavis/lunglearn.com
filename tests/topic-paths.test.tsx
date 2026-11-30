@@ -1,3 +1,4 @@
+import { abgLab } from "@/content/abg-lab";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { topicPaths, topicContexts, getTopicPath } from "@/content/topic-paths";
@@ -22,15 +23,17 @@ describe("connected topic resources", () => {
       );
       for (const step of topic.steps) {
         const source =
-          step.kind === "lesson"
-            ? findLesson(step.id)
-            : step.kind === "anatomy"
-              ? getAnatomy(step.id)
-              : step.kind === "calculator"
-                ? getCalculator(step.id)
-                : step.kind === "question"
-                  ? getQuestion(step.id)
-                  : getSimulation(step.id);
+          step.kind === "lab" && step.id === "abg"
+            ? abgLab
+            : step.kind === "lesson"
+              ? findLesson(step.id)
+              : step.kind === "anatomy"
+                ? getAnatomy(step.id)
+                : step.kind === "calculator"
+                  ? getCalculator(step.id)
+                  : step.kind === "question"
+                    ? getQuestion(step.id)
+                    : getSimulation(step.id);
         expect(source).toBeDefined();
         if (!source) throw new Error("Missing resource");
         if ("access" in source) expect(source.access).toBe("free");
