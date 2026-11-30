@@ -1,3 +1,43 @@
+# ABG milestone browser verification — November 30
+
+Local production build, IAB desktop engine only. Main remains 86b5e2f, branch starts
+from integrated 553fff6. Live read-only GET /api/features again returned accounts=false.
+No production account creation, form submission, database mutation or load test.
+
+Executed local interactions:
+- Guided: unanswered disabled; Space/Enter selects and submits Alkalemia against
+  acidemic sample; feedback explains that exact choice, shows best answer and reasoning.
+  Heading receives focus. Continue through all four decisions; complete review retains
+  each chosen answer and rationale. Restart returns to question 1, zero answers.
+- Independent: no explanation/hint revealed during the four-question attempt; navigate
+  backward, revise the compensation answer, submit, inspect revised-answer rationale.
+  Next sample clears old answers and retains independent mode. No cloud-save claim.
+- Widths 320/375/390/430/768/1024/1440/1920: no horizontal overflow in the lab.
+  At 390, full-label touch selection and next-question control work. This is not proof
+  of all pages, all interactions or real mobile Safari/Android behavior.
+- Homepage Blood gases preview → existing canonical lesson → new lab → acid-base
+  calculator. Incoherent 7.4/60/12 gives implied pH 6.924 and reconciliation explanation,
+  no primary label. Enter submission works. Final rebuilt output leads with Educational interpretation, not the entered pH as a calculated result. The lab breadcrumb is ABG laboratory.
+- Preserved atlas: actual first frame renders 74 named structures; next landmark selects
+  Right main bronchus, Patient’s right changes camera. Screenshot confirms geometry.
+  No new mesh, cross-browser benchmark or GPU context-loss injection performed here.
+- Final build: dark/light appearance visually checked, phone Continue focuses the next question; native definition lists retain values/units/intervals. Final 240 public checks pass.
+- No console warnings/errors observed in exercised lab/atlas interactions.
+
+Tool limitations: the native AX tree describes pressed homepage buttons as checkboxes;
+DOM locators must use their button role and include the arrow-bearing name. A checkbox
+selector and exact-text lookup failed; corrected button selection worked. A radio
+check immediately after viewport change did not select; refreshed observation and
+full visible label click succeeded. These are recorded, not hidden or called crashes.
+Full-page screenshots can place fixed navigation at the current scroll offset.
+
+Evidence under canonical `03 Deliverables/2026-11-30-abg-lab-*`: build.log, public.json,
+feedback.png, mobile.png, dark.png, atlas.png and final browser/delivery records. Existing
+PR #10–12 evidence remains historical. 240 local HTTP checks passed; no full WCAG,
+screen-reader certification, cross-browser matrix, CWV or capacity test claimed.
+
+---
+
 # Learning repair browser verification — November 30
 
 Current code: 06f27e4, local production server 127.0.0.1:3101, IAB only.
