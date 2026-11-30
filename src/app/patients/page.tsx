@@ -1,73 +1,105 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { patientGuides } from "@/content/patient-guides";
+
 export const metadata: Metadata = {
   title: "Patients & families",
   description:
     "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.",
   alternates: { canonical: "/patients" },
 };
+
+const categories = [
+  { title: "Lung conditions", id: "lung-conditions" },
+  { title: "Equipment & tests", id: "equipment-tests" },
+  { title: "Living well", id: "living-well" },
+] as const;
+
 export default function PatientsPage() {
   return (
-    <section className="section wrap reading editorial-page">
-      <header className="editorial-heading">
-        <p className="kicker">Patients & families</p>
-        <h1>Make sense of lung health.</h1>
-        <p className="lede">
-          Learn the words, understand the tests, and prepare for a conversation
-          with your care team. Everything here is free.
+    <section className="section wrap-wide reference-library">
+      <header className="reference-hero reference-library-hero">
+        <p className="reference-eyebrow">Patients and families</p>
+        <h1>Understand your lungs.</h1>
+        <p className="reference-intro">
+          Clear explanations of lung conditions, tests, and equipment. Find
+          questions to bring to your care team, without creating an account.
         </p>
       </header>
-      <nav className="patient-jumps" aria-label="Patient topics">
-        <a href="#lung-conditions">Lung conditions</a>
-        <a href="#equipment-tests">Equipment & tests</a>
-        <a href="#living-well">Living well</a>
-        <a href="#medicines-anatomy">Medicines & anatomy</a>
+
+      <nav
+        className="reference-library-jumps"
+        aria-label="Browse patient guides"
+      >
+        {categories.map((category) => (
+          <a key={category.id} href={"#" + category.id}>
+            {category.title}
+          </a>
+        ))}
+        <a href="#more-patient-resources">Medicines and anatomy</a>
       </nav>
-      <aside className="editorial-note">
-        <div>
-          <strong>These guides are awaiting clinical review</strong>
-          <p>
-            Use the linked NIH and MedlinePlus resources alongside your care
-            team’s advice. These drafts do not diagnose symptoms or provide a
-            personal treatment plan.
-          </p>
-        </div>
+
+      <aside className="reference-library-disclosure">
+        These are educational drafts awaiting qualified clinical review. Check
+        original sources and discuss personal health questions with your care
+        team.
+        <Link href="/editorial">How we review content</Link>
       </aside>
-      {["Lung conditions", "Equipment & tests", "Living well"].map(
-        (category) => (
-          <section
-            key={category}
-            id={
+
+      {categories.map((category) => (
+        <section
+          id={category.id}
+          key={category.id}
+          className="reference-library-section"
+        >
+          <div className="reference-library-heading">
+            <h2>{category.title}</h2>
+            <span>
               {
-                "Lung conditions": "lung-conditions",
-                "Equipment & tests": "equipment-tests",
-                "Living well": "living-well",
-              }[category]
-            }
-          >
-            <h2>{category}</h2>
-            <ul className="patient-index">
-              {patientGuides
-                .filter((guide) => guide.category === category)
-                .map((guide) => (
-                  <li key={guide.slug}>
-                    <Link href={`/patients/${guide.slug}`}>{guide.title}</Link>
-                    <small>Free · Clinical review pending</small>
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ),
-      )}
-      <h2 id="medicines-anatomy">Medicines & anatomy</h2>
-      <p>
-        <Link href="/pharmacology">Browse medication information</Link> ·{" "}
-        <Link href="/atlas">Explore respiratory anatomy</Link>
-      </p>
-      <p>
-        <Link href="/editorial">How we review educational content</Link>
-      </p>
+                patientGuides.filter(
+                  (guide) => guide.category === category.title,
+                ).length
+              }{" "}
+              guides
+            </span>
+          </div>
+          <ol className="reference-library-list" role="list">
+            {patientGuides
+              .filter((guide) => guide.category === category.title)
+              .map((guide, index) => (
+                <li key={guide.slug}>
+                  <Link href={"/patients/" + guide.slug}>
+                    <span
+                      className="reference-library-number"
+                      aria-hidden="true"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="reference-library-description">
+                      <strong>{guide.title}</strong>
+                      <span>{guide.summary}</span>
+                    </span>
+                    <span className="reference-library-open" aria-hidden="true">
+                      Read guide
+                    </span>
+                  </Link>
+                </li>
+              ))}
+          </ol>
+        </section>
+      ))}
+
+      <section id="more-patient-resources" className="reference-library-more">
+        <h2>Explore a little further</h2>
+        <p>
+          Looking for information about medicines or how the lungs work? These
+          free references are also available.
+        </p>
+        <div>
+          <Link href="/pharmacology">Medication library</Link>
+          <Link href="/atlas">Respiratory anatomy</Link>
+        </div>
+      </section>
     </section>
   );
 }
