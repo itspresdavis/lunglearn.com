@@ -1,5 +1,11 @@
+/** Money figures are integer cents except where monthly annualized averages require fractions. */
 export type MoneySubscription = {
-  plan: "student_plus" | "student" | "standard" | "institutional";
+  plan:
+    | "student_plus"
+    | "professional_plus"
+    | "student"
+    | "standard"
+    | "institutional";
   billingInterval?: "year" | "month";
   billingMode?: "test" | "live";
   status: "active" | "past_due" | "canceled" | "incomplete";
@@ -26,7 +32,7 @@ export function monthlyRecurringRevenueCents(
         sum +
         subscription.priceCents /
           (subscription.billingInterval === "year" ||
-          subscription.plan === "student_plus"
+          ["student_plus", "professional_plus"].includes(subscription.plan)
             ? 12
             : 1),
       0,
@@ -54,30 +60,79 @@ export function operatingProfitCents(ledger: Ledger): number {
   );
 }
 
+/** Historical operating-profit benchmark, distinct from the new take-home goal. */
 export const MONTHLY_PROFIT_TARGET_CENTS = 500_000;
+export const MONTHLY_TAKE_HOME_TARGET_CENTS = 300_000;
 
 export type ScenarioInput = {
   studentSubscribers: number;
+  professionalSubscribers?: number;
   monthlyChurn: number;
   processingRate: number;
+  billingRate?: number;
   fixedExpenseCents: number;
+  adPageviews?: number;
+  adPageRpmCents?: number;
+  sponsorRevenueCents?: number;
+  taxReserveRate?: number;
 };
 
+/**
+ * Prospective next-month economics. Active subscriptions are reduced by assumed
+ * churn with no replacement signups. RPM is cents per 1,000 ad-supported
+ * pageviews. Neither traffic, sponsorship, nor taxable income is guaranteed.
+ */
 export function scenarioMonth(input: ScenarioInput): {
   revenueCents: number;
+  subscriptionRevenueCents: number;
+  advertisingRevenueCents: number;
   processingCents: number;
   profitCents: number;
+  takeHomeCents: number;
   label: "projection";
 } {
-  const revenueCents = (input.studentSubscribers * 4500) / 12;
+  const bounded = (n: number, min: number, max: number) =>
+    Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
+  const retain = 1 - bounded(input.monthlyChurn, 0, 1);
+  const students = bounded(input.studentSubscribers, 0, 1_000_000) * retain;
+  const professionals =
+    bounded(input.professionalSubscribers ?? 0, 0, 1_000_000) * retain;
+  const processingRate = bounded(input.processingRate, 0, 1);
+  const billingRate = bounded(input.billingRate ?? 0.007, 0, 1);
+  const studentCents = 4500;
+  const professionalCents = 2000;
+  const subscriptionRevenueCents =
+    (students * studentCents + professionals * professionalCents) / 12;
+  const advertisingRevenueCents =
+    (bounded(input.adPageviews ?? 0, 0, 100_000_000) *
+      bounded(input.adPageRpmCents ?? 0, 0, 100_000)) /
+    1000;
   const processingCents = Math.round(
-    (input.studentSubscribers * (4500 * input.processingRate + 30)) / 12,
+    (students * (studentCents * (processingRate + billingRate) + 30) +
+      professionals *
+        (professionalCents * (processingRate + billingRate) + 30)) /
+      12,
   );
-  const retained = Math.round(revenueCents * (1 - input.monthlyChurn));
+  const revenueCents = Math.round(
+    subscriptionRevenueCents +
+      advertisingRevenueCents +
+      bounded(input.sponsorRevenueCents ?? 0, 0, 100_000_000),
+  );
+  const profitCents =
+    revenueCents -
+    processingCents -
+    bounded(input.fixedExpenseCents, 0, 100_000_000);
+  const takeHomeCents = Math.round(
+    Math.max(0, profitCents) *
+      (1 - bounded(input.taxReserveRate ?? 0.35, 0, 1)),
+  );
   return {
     revenueCents,
+    subscriptionRevenueCents: Math.round(subscriptionRevenueCents),
+    advertisingRevenueCents: Math.round(advertisingRevenueCents),
     processingCents,
-    profitCents: retained - processingCents - input.fixedExpenseCents,
+    profitCents,
+    takeHomeCents,
     label: "projection",
   };
 }
@@ -87,5 +142,6 @@ export type FinanceSummary = {
   actualExpenseCents: number;
   estimatedFeeCents: number;
   activeStudents: number;
+  activeProfessionals: number;
   activeStandard: number;
 };

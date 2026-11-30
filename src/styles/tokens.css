@@ -6,16 +6,19 @@
   --ink: #172033;
   --muted: #627084;
   --line: #dfe4ec;
-  --link: #3648b1;
-  --accent: #4658c9;
-  --accent-hover: #3446b3;
-  --accent-soft: #eef0ff;
+  --link: #08676b;
+  --accent: #08676b;
+  --accent-hover: #07575a;
+  --accent-soft: #edf5f5;
   --warn: #865a15;
   --warn-bg: #fff8e9;
   --good: #237458;
   --sans:
     var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --serif: var(--sans);
+  --display: Georgia, "Times New Roman", serif;
+  --button-bg: #08676b;
+  --button-hover: #07575a;
   --radius: 10px;
   --sidebar-width: 232px;
   --shadow: 0 2px 8px #17203306;
@@ -31,10 +34,10 @@
   --ink: #e8edf6;
   --muted: #a5b2c5;
   --line: #2d394c;
-  --link: #a6b0ff;
-  --accent: #a6b0ff;
-  --accent-hover: #c1c8ff;
-  --accent-soft: #252d4b;
+  --link: #8dd6d4;
+  --accent: #8dd6d4;
+  --accent-hover: #b8ecea;
+  --accent-soft: #19373e;
   --warn: #e7c58a;
   --warn-bg: #332c20;
   --good: #8dd6b6;

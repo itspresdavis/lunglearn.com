@@ -48,7 +48,7 @@ button:disabled {
   outline-offset: 3px;
 }
 ::selection {
-  background: #dce1ff;
+  background: #c5e8e7;
   color: #172033;
 }
 img,
@@ -132,14 +132,14 @@ h3 {
     border-color var(--fast);
 }
 .btn {
-  background: #4658c9;
+  background: var(--button-bg);
   color: #fff;
-  border-color: #4658c9;
+  border-color: var(--button-bg);
 }
 .btn:hover {
-  background: #3446b3;
+  background: var(--button-hover);
   color: #fff;
-  border-color: #3446b3;
+  border-color: var(--button-hover);
 }
 .btn-quiet {
   background: var(--bg-raise);

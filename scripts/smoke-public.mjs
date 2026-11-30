@@ -11,6 +11,7 @@ const paths = [
     "/learn",
     "/study",
     "/resources",
+    "/professionals/organizer",
     "/api/features",
     "/sign-in",
     "/robots.txt",
@@ -31,6 +32,9 @@ for (let offset = 0; offset < paths.length; offset += 6) {
         (response.headers.get("content-type")?.includes("text/html")
           ? body.includes("<h1") || path === "/opengraph-image"
           : body.length > 0) &&
+        (path !== "/professionals/organizer" ||
+          (body.includes("Organizer not yet available") &&
+            /name="robots" content="[^"]*noindex/.test(body))) &&
         (path !== "/api/features" ||
           (JSON.parse(body).accounts === false &&
             response.headers.get("cache-control")?.includes("no-store")));
@@ -56,6 +60,14 @@ results.push({
   path: "POST /api/study (no production database)",
   status: rejected.status,
   passed: rejected.status === 503,
+});
+const ceUnavailable = await fetch(origin + "/api/professional/education");
+results.push({
+  path: "GET /api/professional/education (disabled)",
+  status: ceUnavailable.status,
+  passed:
+    ceUnavailable.status === 503 &&
+    ceUnavailable.headers.get("cache-control")?.includes("no-store"),
 });
 await writeFile(
   process.env.SMOKE_REPORT ||

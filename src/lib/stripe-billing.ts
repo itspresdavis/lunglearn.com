@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { PLANS } from "@/lib/entitlements";
+import { PLANS, type PaidPlanId } from "@/lib/entitlements";
 import type { Subscription } from "@/server/store-model";
 
 /** This release is test-only. A live key can never create or modify a charge. */
@@ -13,19 +13,26 @@ export function stripeClient(): Stripe | null {
   return new Stripe(key, { maxNetworkRetries: 2, timeout: 15_000 });
 }
 
-export function stripePriceId(): string | null {
-  return process.env.STRIPE_PRICE_STUDENT_PLUS_ANNUAL || null;
+export function stripePriceId(
+  plan: PaidPlanId = "student_plus",
+): string | null {
+  return (
+    (plan === "student_plus"
+      ? process.env.STRIPE_PRICE_STUDENT_PLUS_ANNUAL
+      : process.env.STRIPE_PRICE_PROFESSIONAL_PLUS_ANNUAL) || null
+  );
 }
 
-export function validStudentPlusPrice(
+export function validPaidPrice(
   price: Stripe.Price,
+  plan: PaidPlanId,
   requireActive = true,
 ): boolean {
   return (
     (!requireActive || price.active) &&
     !price.livemode &&
     price.currency === "usd" &&
-    price.unit_amount === PLANS.student_plus.annualCents &&
+    price.unit_amount === PLANS[plan].annualCents &&
     price.type === "recurring" &&
     price.recurring?.interval === "year" &&
     price.recurring.interval_count === 1 &&
@@ -33,9 +40,23 @@ export function validStudentPlusPrice(
   );
 }
 
+export function validStudentPlusPrice(
+  price: Stripe.Price,
+  requireActive = true,
+): boolean {
+  return validPaidPrice(price, "student_plus", requireActive);
+}
+
+export function validProfessionalPlusPrice(
+  price: Stripe.Price,
+  requireActive = true,
+): boolean {
+  return validPaidPrice(price, "professional_plus", requireActive);
+}
+
 export type BillingPatch = {
   userId: string;
-  plan: "student_plus";
+  plan: PaidPlanId;
   status: Subscription["status"];
   priceCents: number;
   customerId: string;
@@ -49,27 +70,32 @@ export type BillingPatch = {
 /** Derive access from a retrieved subscription, never from a browser redirect. */
 export function patchFromSubscription(
   subscription: Stripe.Subscription,
-  expectedPriceId: string,
+  studentPriceId: string | null,
+  professionalPriceId: string | null = null,
 ): BillingPatch | null {
   const item = subscription.items.data[0];
   const userId = subscription.metadata.userId;
+  const plan = subscription.metadata.plan;
+  if (plan !== "student_plus" && plan !== "professional_plus") return null;
+  const expectedPriceId =
+    plan === "student_plus" ? studentPriceId : professionalPriceId;
   const price = item?.price;
   if (
     subscription.livemode ||
     !userId ||
-    subscription.metadata.plan !== "student_plus" ||
+    !expectedPriceId ||
     subscription.items.data.length !== 1 ||
     item.quantity !== 1 ||
     !price ||
     price.id !== expectedPriceId ||
-    !validStudentPlusPrice(price, false)
+    !validPaidPrice(price, plan, false)
   )
     return null;
   const end = item.current_period_end;
   return {
     userId,
-    plan: "student_plus",
-    priceCents: 4500,
+    plan,
+    priceCents: PLANS[plan].annualCents,
     status:
       subscription.status === "active"
         ? "active"

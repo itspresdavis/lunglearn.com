@@ -1,0 +1,161 @@
+/* Continuing education: quiet record lists and a focused two-column workspace. */
+.ce-organizer {
+  margin-top: 2rem;
+}
+.ce-toolbar,
+.ce-toolbar nav,
+.ce-actions,
+.ce-section-heading,
+.ce-record-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.ce-toolbar,
+.ce-section-heading,
+.ce-record-heading {
+  justify-content: space-between;
+}
+.ce-toolbar {
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+}
+.ce-organizer section {
+  scroll-margin-top: 6rem;
+}
+.ce-organizer h2 {
+  margin-top: 1.75rem;
+}
+.ce-organizer h3 {
+  margin: 0;
+}
+.ce-organizer p {
+  max-width: 72ch;
+}
+.ce-organizer a,
+.ce-organizer button {
+  min-height: 44px;
+}
+.ce-toolbar a {
+  display: inline-flex;
+  align-items: center;
+}
+.ce-records {
+  list-style: none;
+  padding: 0;
+}
+.ce-records > li {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.ce-records > li > p {
+  margin-block: 0.5rem;
+}
+.ce-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-block: 1rem;
+}
+.ce-facts dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ce-facts dd {
+  margin: 0.25rem 0 0;
+}
+.ce-notes {
+  white-space: pre-wrap;
+}
+.ce-workspace {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+.ce-workspace > section {
+  min-width: 0;
+}
+.ce-fields {
+  display: grid;
+  gap: 1rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.ce-fields label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.ce-fields input,
+.ce-fields textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.65rem;
+  background: var(--bg-raise);
+  color: var(--ink);
+}
+.ce-fields:disabled {
+  opacity: 0.65;
+}
+.ce-fields button {
+  justify-self: start;
+}
+.ce-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.ce-empty,
+.ce-summary {
+  border-left: 3px solid var(--accent);
+  padding: 1.2rem 1.5rem;
+  margin-block: 1.5rem;
+  background: var(--bg-raise);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .ce-workspace {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+@media (max-width: 400px) {
+  .ce-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ce-record-search {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 30rem;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.ce-record-search input {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.65rem;
+  font: inherit;
+  background: var(--bg-raise);
+  color: var(--ink);
+}
+.ce-summary + form {
+  margin-top: 1rem;
+}
+.ce-workspace form + .ce-actions {
+  margin-top: 1rem;
+}

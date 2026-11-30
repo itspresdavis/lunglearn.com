@@ -23,6 +23,9 @@ describe("durable production store", () => {
     db = await PGlite.create();
     await db.exec(await readFile("db/production-store.sql", "utf8"));
     await db.exec(await readFile("db/runtime-role.sql", "utf8"));
+    await db.exec(
+      await readFile("db/migrations/003_continuing_education.sql", "utf8"),
+    );
     server = new PGLiteSocketServer({
       db,
       host: "127.0.0.1",
@@ -163,6 +166,87 @@ describe("durable production store", () => {
     expect(await getStore().latestMiss(userId)).toMatchObject({
       at: "2026-11-29T12:00:00.000Z",
     });
+  });
+
+  it("persists private CE records, serializes conflicting edits and preserves unrelated data", async () => {
+    const id = "1466ca70-83e8-4d74-b79a-d1ac199e1e73";
+    const entry = {
+      title: "SQL course fixture",
+      provider: "Fixture provider",
+      completedOn: "2026-01-02",
+      credits: 1.25,
+      category: "General",
+      documentation: "My certificate",
+      expiresOn: null,
+      notes: "",
+    };
+    expect(
+      await getStore().changeContinuingEducation(userId, {
+        action: "save",
+        id,
+        expectedRevision: 0,
+        entry,
+      }),
+    ).toEqual({ ok: true });
+    await closeStore();
+    expect(
+      (await getStore().continuingEducationFor(userId)).entries[0],
+    ).toMatchObject({ ...entry, revision: 1 });
+    expect(
+      (await getStore().continuingEducationFor("intruder")).entries,
+    ).toEqual([]);
+    expect(
+      await getStore().changeContinuingEducation("intruder", {
+        action: "delete",
+        id,
+        expectedRevision: 1,
+      }),
+    ).toMatchObject({ status: 404 });
+    const results = await Promise.all(
+      [1, 2].map((credits) =>
+        getStore().changeContinuingEducation(userId, {
+          action: "save",
+          id,
+          expectedRevision: 1,
+          entry: { ...entry, credits },
+        }),
+      ),
+    );
+    expect(results.filter((result) => "ok" in result)).toHaveLength(1);
+    expect(
+      results.filter((result) => "status" in result && result.status === 409),
+    ).toHaveLength(1);
+    expect(await getStore().notesFor(userId)).toHaveLength(6);
+    expect(
+      await getStore().changeContinuingEducation(userId, {
+        action: "plan",
+        id,
+        expectedRevision: 0,
+        plan: {
+          label: "Personal target",
+          startsOn: "2026-01-01",
+          renewsOn: "2026-12-31",
+          requiredCredits: 10,
+          source: "Synthetic rules fixture",
+        },
+      }),
+    ).toEqual({ ok: true });
+    await db.exec(
+      await readFile("db/migrations/003_continuing_education.sql", "utf8"),
+    );
+    expect(
+      (await getStore().continuingEducationFor(userId)).plan?.requiredCredits,
+    ).toBe(10);
+    expect(
+      await getStore().changeContinuingEducation(userId, {
+        action: "delete",
+        id,
+        expectedRevision: 2,
+      }),
+    ).toEqual({ ok: true });
+    expect((await getStore().continuingEducationFor(userId)).entries).toEqual(
+      [],
+    );
   });
 
   it("persists shared rate limits", async () => {

@@ -1,4 +1,4 @@
-/** Public education is free; only optional enhanced student tools are paid. */
+/** Essential clinical and patient education stays free; enhanced learning tools are optional. */
 export const PLANS = {
   free: {
     id: "free",
@@ -14,13 +14,22 @@ export const PLANS = {
     summary:
       "Optional enhanced study tools, billed once per year. Essential education remains free.",
   },
+  professional_plus: {
+    id: "professional_plus",
+    name: "Professional Plus",
+    annualCents: 2000,
+    summary:
+      "Optional professional learning tools, billed once per year. Clinical references and patient information remain free.",
+  },
 } as const;
 
 /** Legacy identifiers are retained for stored customer records, never offered at checkout. */
 export type PlanId =
   keyof typeof PLANS | "student" | "standard" | "institutional";
-export type AccessLevel = "free" | "premium";
-export type Entitlement = "free" | "individual_premium" | "institutional";
+export type PaidPlanId = "student_plus" | "professional_plus";
+export type AccessLevel = "free" | "premium" | "professional_plus";
+export type Entitlement =
+  "free" | "individual_premium" | "professional_premium" | "institutional";
 
 export function canAccess(
   entitlement: Entitlement,
@@ -28,10 +37,11 @@ export function canAccess(
   educator = false,
 ): boolean {
   if (educator) return true;
+  if (access === "free") return true;
+  if (entitlement === "individual_premium" || entitlement === "institutional")
+    return true;
   return (
-    access === "free" ||
-    entitlement === "individual_premium" ||
-    entitlement === "institutional"
+    access === "professional_plus" && entitlement === "professional_premium"
   );
 }
 
@@ -53,6 +63,7 @@ export function resolveEntitlement(input: {
   if (input.plan === "institutional") return "institutional";
   if (input.plan === "student_plus" || input.plan === "standard")
     return "individual_premium";
+  if (input.plan === "professional_plus") return "professional_premium";
   if (
     input.plan === "student" &&
     ["approved", "expired"].includes(input.verificationStatus)

@@ -12,6 +12,13 @@ export const metadata: Metadata = {
 };
 const resources = [
   {
+    href: "/topics",
+    title: "Follow a topic from reading to practice",
+    description:
+      "Connected paths through existing lessons, anatomy, calculations and cases. Your next step stays with you.",
+    type: "Study paths",
+  },
+  {
     href: "/patients",
     title: "Understand a lung condition",
     description:

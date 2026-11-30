@@ -1,5 +1,36 @@
 # Engineering changelog
 
+## 2026-11-29 — professional organizer integration (review only)
+
+- Preserve #7 connected navigation and #8 two annual membership foundations.
+- Add private CE course records, personal renewal target/tally, edits/deletion,
+  search, bounded display and safe CSV/JSON exports. Membership expiry preserves
+  read/export/delete. Validate ownership, revisions and recreated target identity.
+- Add transactional migration 003, unique owner/entity indexes and opt-in flag;
+  no production mutation. Reuse existing private PostgreSQL store and role policies.
+- Remove unsupported cash/profit claims from finance. Correct stale account/billing
+  architecture and clarify manual editorial overdue transitions.
+- Verify 161 tests, 51 isolated HTTP checks, 239 public checks, build/types/lint/format
+  and dependency audit. Browser validation exercises forms and responsive layouts;
+  no claim of full WCAG conformance, hosted durability or production readiness.
+
+
+## 2026-11-29 — connected learning and editorial design (PR #7, unmerged)
+
+- Connect four core topics to existing free lessons, anatomy, calculators, questions and cases; resolve titles from canonical records and reject missing/paywalled definitions. Add top/bottom next-step context without claiming saved completion.
+- Replace homepage feature panels with three audience choices, topic sequences and explicit review limitations. Apply shared navy/teal tokens, serif display headings and mobile layouts. Add patient jumps and direct professional references/calculator shortcuts.
+- Include topic paths in internal search with draft labels and noindex metadata. Retain clinical review rules and all existing resource routes.
+- Reproduce and fix practice completion offering impossible save retries when accounts are disabled; keep explanations and existing configured-account recovery. Remove unsupported fixed reading-time claims.
+- Add ten regression tests. Final local suite: 134 tests / 13 files; 31 isolated account HTTP and 237 public checks. Build/types/lint/format pass; browser journeys, dark mode and narrow layouts checked. No full WCAG, educational efficacy or capacity certification.
+
+## 2026-11-29 — fewer navigation detours (review branch)
+
+- Reduce primary navigation from eleven links to six; preserve all destinations in labeled audience/resource groups and keep the active group open. Label the mobile guide and add a visible search submit button.
+- Link directly into the first lesson from home, students and courses. Add course outlines, mobile section navigation and a next-step area beside lesson practice.
+- Find abbreviated/subscript/hyphenated topics; rank exact titles, filter before limiting results, show review status and provide useful empty states. Correct truncated excerpts and singular result text.
+- Add nine meaningful search/discovery regressions. Final local suite: 124 tests / 11 files; 232 public checks, build/types/lint/format pass. Desktop/phone keyboard and visual QA recorded in the master audit.
+- No new dependencies, clinical approval, auth/billing changes or production publication. PR #6 below was already published as `2db1e84`; this is a separate follow-up.
+
 ## 2026-11-29 — respiratory atlas and clear feature availability (review branch)
 
 - Add a task-oriented Start here guide, plain-language navigation and configuration-aware save explanations. Refresh public configuration once per mounted app layout so static lessons do not retain obsolete account availability; keep account API enforcement unchanged.

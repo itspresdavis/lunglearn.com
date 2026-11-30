@@ -17,12 +17,14 @@ export default function TermsPage() {
         for a designated reviewer to see.
       </p>
       <p>
-        Essential patient, student, and professional education is free. The only
-        optional individual membership offered is Student Plus at $45 per year.
-        Student Plus is currently available for testing only and is not on sale.
-        Annual renewal and cancellation will be disclosed before paid checkout
-        is enabled. Existing customer agreements and billing records are not
-        automatically converted to a new plan.
+        Essential patient, student, and professional education is free. The
+        optional annual enhanced-learning plans are Student Plus at $45 and
+        Professional Plus at $20. Neither plan is on sale; test-mode checkout
+        cannot collect real money. Professional Plus does not confer accredited
+        continuing-education credits. Annual renewal and cancellation terms must
+        be disclosed before live checkout is enabled. Existing customer
+        agreements and billing records are not automatically changed or
+        repriced.
       </p>
       <p>
         Anatomical meshes from BodyParts3D remain under CC BY 4.0. Screenshot

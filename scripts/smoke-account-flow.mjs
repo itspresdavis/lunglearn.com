@@ -7,6 +7,9 @@ import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 // Isolated local fixture only. Never points at a hosted database or creates real accounts.
 const db = await PGlite.create();
 await db.exec(await readFile("db/production-store.sql", "utf8"));
+await db.exec(
+  await readFile("db/migrations/003_continuing_education.sql", "utf8"),
+);
 const socket = new PGLiteSocketServer({
   db,
   host: "127.0.0.1",
@@ -32,6 +35,7 @@ const server = spawn(
       VERCEL: "",
       DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:55440/postgres",
       ADMIN_EMAILS: "",
+      CEU_ORGANIZER_ENABLED: "true",
       SESSION_SECRET: randomBytes(32).toString("base64"),
       APP_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
     },
@@ -247,6 +251,136 @@ try {
       },
     },
   );
+  const cePath = "/api/professional/education";
+  const ceId = "2466ca70-83e8-4d74-b79a-d1ac199e1e73";
+  const ceEntry = {
+    title: "HTTP continuing education fixture",
+    provider: "Synthetic provider",
+    completedOn: "2026-01-01",
+    credits: 1.5,
+    category: "General",
+    documentation: "local-certificate.pdf",
+    expiresOn: null,
+    notes: "Synthetic, not accredited credit",
+  };
+  const ceBody = {
+    action: "save",
+    id: ceId,
+    expectedRevision: 0,
+    entry: ceEntry,
+  };
+  await check("CE requires authentication", cePath, {
+    useCookie: false,
+    status: 401,
+  });
+  await check("CE rejects cross-origin save", cePath, {
+    body: ceBody,
+    originHeader: "https://attacker.test",
+    status: 403,
+  });
+  await check("free members cannot create CE records", cePath, {
+    body: ceBody,
+    status: 403,
+  });
+  // Synthetic membership in the isolated database only. Never calls Stripe or a hosted database.
+  const me = await check("CE session owner", "/api/me");
+  const ceUserId = me.user.id;
+  await db.query(
+    "UPDATE lung_learn.records SET data = data || $1::jsonb WHERE collection = 'subscriptions' AND owner_id = $2",
+    [
+      JSON.stringify({
+        plan: "professional_plus",
+        status: "active",
+        billingMode: "test",
+        periodEndsAt: "2099-01-01T00:00:00Z",
+      }),
+      ceUserId,
+    ],
+  );
+  await check("professional creates CE record", cePath, { body: ceBody });
+  await check("retried CE create cannot duplicate", cePath, {
+    body: ceBody,
+    status: 409,
+  });
+  await check("CE records persist", cePath, {
+    verify: (data) =>
+      data.entries.length === 1 && data.entries[0].credits === 1.5,
+  });
+  await check("CE edits require current revision", cePath, {
+    body: { ...ceBody, expectedRevision: 1, entry: { ...ceEntry, credits: 2 } },
+  });
+  await check("CE stale edit rejected", cePath, {
+    body: { ...ceBody, expectedRevision: 1 },
+    status: 409,
+  });
+  await check("CE invalid future date rejected", cePath, {
+    body: {
+      ...ceBody,
+      expectedRevision: 2,
+      entry: { ...ceEntry, completedOn: "2099-01-01" },
+    },
+    status: 400,
+  });
+  await check("CE renewal plan saves", cePath, {
+    body: {
+      action: "plan",
+      id: ceId,
+      expectedRevision: 0,
+      plan: {
+        label: "Personal test cycle",
+        startsOn: "2026-01-01",
+        renewsOn: "2026-12-31",
+        requiredCredits: 10,
+        source: "Synthetic requirement, not a legal rule",
+      },
+    },
+  });
+  await check(
+    "CE JSON export includes personal renewal plan",
+    cePath + "?format=json",
+    {
+      verify: (data) =>
+        data.schemaVersion === 1 &&
+        data.plan.requiredCredits === 10 &&
+        data.entries.length === 1,
+    },
+  );
+  const ceOwnerCookie = cookie;
+  await check("second CE account", "/api/auth/register", {
+    body: {
+      email: "ce-other@example.test",
+      password: "synthetic-other-password-only",
+    },
+    useCookie: false,
+  });
+  await check("CE cross-user read isolation", cePath + "?userId=" + ceUserId, {
+    verify: (data) => data.entries.length === 0 && data.plan === null,
+  });
+  await check("CE cross-user deletion denied", cePath, {
+    body: { action: "delete", id: ceId, expectedRevision: 2 },
+    status: 404,
+  });
+  cookie = ceOwnerCookie;
+  await db.query(
+    "UPDATE lung_learn.records SET data = data || $1::jsonb WHERE collection = 'subscriptions' AND owner_id = $2",
+    [JSON.stringify({ status: "canceled", periodEndsAt: null }), ceUserId],
+  );
+  await check("expired member cannot edit CE", cePath, {
+    body: { ...ceBody, expectedRevision: 2 },
+    status: 403,
+  });
+  await check("expired member can export CE", cePath + "?format=json", {
+    verify: (data) => data.entries[0].credits === 2,
+  });
+  await check("expired member can delete CE", cePath, {
+    body: { action: "delete", id: ceId, expectedRevision: 2 },
+  });
+  await check("expired member can remove renewal target", cePath, {
+    body: { action: "deletePlan", id: ceId, expectedRevision: 1 },
+  });
+  await check("CE deletion persisted", cePath, {
+    verify: (data) => data.entries.length === 0 && data.plan === null,
+  });
   const priorCookie = cookie;
   await check("logout", "/api/auth/logout", { body: {} });
   cookie = priorCookie;
@@ -273,6 +407,18 @@ try {
   );
   console.log(`${results.length} account HTTP checks passed`);
   if (process.env.LUNGLEARN_BROWSER_FIXTURE === "true") {
+    await db.query(
+      "UPDATE lung_learn.records SET data = data || $1::jsonb WHERE collection = 'subscriptions' AND owner_id = $2",
+      [
+        JSON.stringify({
+          plan: "professional_plus",
+          status: "active",
+          billingMode: "test",
+          periodEndsAt: "2099-01-01T00:00:00Z",
+        }),
+        ceUserId,
+      ],
+    );
     console.log(
       "Local synthetic browser fixture ready at " +
         origin +

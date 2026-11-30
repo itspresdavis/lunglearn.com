@@ -87,6 +87,7 @@ export async function loadOperation(
 ) {
   const persistence = new RecordPersistence();
   const readOnly = new Set<keyof Store>([
+    "continuingEducationFor",
     "subscriptionFor",
     "notesFor",
     "bookmarksFor",
@@ -262,6 +263,12 @@ export async function loadOperation(
     case "resolveReport":
       await lock([`report:${first}`]);
       await byId("reports", first);
+      break;
+    case "continuingEducationFor":
+    case "changeContinuingEducation":
+      if (method === "changeContinuingEducation") await lock([`ceu:${first}`]);
+      await byUser("ceEntries", first);
+      await byUser("cePlans", first);
       break;
     case "notesFor":
       await byUser("notes", first);

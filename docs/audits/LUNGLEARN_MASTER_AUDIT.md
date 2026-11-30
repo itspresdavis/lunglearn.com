@@ -1,5 +1,71 @@
 # LungLearn engineering audit — 2026-11-29
 
+
+## Current integration — professional learning and truthful operations
+
+Branch `codex/professional-learning-integration`; based on #7 head `83e6f16` and
+cleanly merged #8 head `86a6b03` as `5ec8001`. Both original PRs remain unmodified.
+Source inventory and exact inspection scope: `PROFESSIONAL_LEARNING_SOURCE_REVIEW.tsv`.
+This is a targeted implementation pass, not completion of the requested whole-repo
+line-by-line security/clinical audit. Existing historical findings follow below.
+
+| Severity | Verified evidence before changes | Resolution |
+| --- | --- | --- |
+| P0 | Public `/sign-in` still reports accounts/saved work unavailable; exact Supabase connector permission denial and exact Vercel project 404 reproduced. `runtime-store.ts:81` fails closed when unconfigured. | External configuration remains blocked. Local SQL/HTTP tests continue. No RWN access or substitute DB. |
+| P1 | `src/app/professionals/page.tsx` had no private CE workflow; `store-model.ts`/`records_collection_check` had no CE records. | Added full local CE CRUD/target/export flow and migration 003, disabled by default. No claim of production availability or accreditation. |
+| P1 | At #8 head, `src/app/admin/finance/page.tsx:27` constructs profit with hardcoded zero receipts/refunds/fees; rendered copy calls all-time expense subtraction operating profit and retains $5,000 goal. | Removed unsupported cash/profit figures; disclose unreconciled ledger, show recorded all-time expenses separately, use current $3,000 take-home planning goal. |
+| P2 | `ARCHITECTURE.md:3,27,33` described file-backed production, future PostgreSQL and obsolete billing; `IMPLEMENTATION_STATUS.md` named a stale branch and student-only model. | Rewrote architecture from actual adapter/source, aligned status, deployment and two-plan details; archived designs remain historical. |
+| P2 | `MEDICAL_REVIEW_WORKFLOW.md:24` implied automatic overdue state transition absent from `src/lib/editorial.ts`. | Corrected documentation: eligibility predicate blocks indexing when evaluated; editors must change source state and revalidate. Scheduler/display/cache work remains open. |
+
+New-code review: strict validation at route and persistence boundary, no trusted
+client ownership, session-authoritative membership, per-owner SQL locks and reads,
+revision/target identity conflicts, rate and storage limits, no-store exports,
+CSV formula escaping, no raw HTML/user URL execution, no file uploads or new services.
+A removed/recreated target cannot be deleted by an older browser's revision alone.
+
+Verification: 161 tests / 17 files, 51 SQL-backed HTTP checks, 239 public checks,
+production build/types/lint/format and 0 production dependency vulnerabilities.
+Browser scope and remaining external gates: see PRODUCTION_READINESS.md. New features
+were tested with explicit synthetic accounts, not production users. No deployment,
+production migration, live Stripe configuration or clinical approval performed.
+
+## Previous delivery — connected learning and editorial design
+
+PR #7, `codex/faster-learning-navigation`. This extends the previously tested `88df40d` navigation work; it is not deployed. The published baseline remains PR #6 / `2db1e84`. Review coverage in this pass: homepage, all three audience entrypoints, resources guide, course/lesson time labels, search/catalog, root layout, navigation, practice saving, topic definitions/resolution, shared tokens and responsive styles. All new/modified implementations were inspected; this is not a fresh exhaustive clinical or whole-repository certification.
+
+| Priority | Verified problem (before this pass) | Implemented correction |
+| --- | --- | --- |
+| P1 | `src/app/page.tsx:15`, `src/app/students/page.tsx:14`, `src/app/professionals/page.tsx:58` at `88df40d`: separate directories, without a connected cross-resource study sequence. Professional entry required another directory before reaching a formula. | Four curated topic paths use existing free resources and canonical titles. Direct reference/calculator shortcuts, student sequences and patient category jumps. Topic context and next step appear above and below resources. |
+| P1 | `src/components/practice/exam-runner.tsx:43,73,149` at `88df40d`: completing a public question posted to unavailable accounts and offered an ineffective retry. Reproduced in browser with q6. | Gate requests on shared account availability. Keep answer review and an availability explanation; preserve configured-service reauthentication/retry, conflicts and acknowledged success. Review heading receives focus independently of saving. |
+| P2 | `src/app/academy/[course]/[slug]/page.tsx:280` at `88df40d` labeled the short ABG lesson a “35 minute read,” with no measured basis. | Replace fixed lesson-time claims across course, lesson and saved-learning surfaces with “Self-paced.” Keep author metadata intact. |
+| P2 | Homepage/audience pages used mixed feature-panel hierarchies. | Coherent navy/teal tokens, restrained serif display hierarchy, flat numbered rows and responsive editorial layouts. Retain existing brand, Inter body text, icons, route URLs and functional shell. |
+
+Engineering: resource definitions fail at build time if a linked item is missing or paywalled; client context contains only titles/stages/paths. Unknown topic or unrelated pathname produces no trail. No arbitrary return URL, persistent completion claim, schema or entitlement change. New topic pages stay noindex; search explicitly labels their review status. Source content, formulas and licensed anatomy geometry are preserved.
+
+Verification: `npm test` 134 tests / 13 files; `npm run test:accounts` 31 isolated HTTP checks; `npm run test:public` 237 local checks; build, lint, format and standalone types pass. Ten new regressions cover real-resource resolution, noindex, search review labels, context rejection/continuation and availability-aware practice feedback. Browser: topic → lesson → example calculator → question feedback → authored case; bottom continuation; menu Escape/focus; patient anchor; light/dark; homepage/audience/topic/practice layouts at nominal 390px and 320px without horizontal overflow. Captured console errors/warnings: none. Original source hubs verified for AARC guidelines, NHLBI lungs and MedlinePlus lung diseases. No new clinical advice or claim of review.
+
+Design evidence: two generated full-surface concepts preceded implementation; code uses real HTML/CSS, not generated screenshots as UI. Paired image inspection checked (1) sidebar/toolbar proportion, (2) headline hierarchy, (3) three audience choices, (4) numbered topic rows and separators, (5) restrained colors/standards band, (6) sequence/sidebar split and (7) mobile stacking. Adjusted headline weight, search width, sequence spacing and professional shortcut count after inspection. Intentional deviations: preserve existing brand/icons and footer, flat accessible buttons, primary “Study by topic” label, explicit unsaved-position explanation, three related topics and real resource titles. The generated fake browser chrome/domain was never implemented. Quality is improved, not rated perfect or user-approved.
+
+Evidence: canonical project `03 Deliverables/2026-11-29-connected-learning-*` includes file/hash manifest, concepts and provenance, screenshots, test/build logs and browser checks. No dependencies, paid services, production writes, merge or deployment in this pass. Remaining P0/P1 product gates: actual hosted accounts/recovery, qualified human clinical review and deeper reviewed resources; realistic staging workload, assistive-technology and first-time-user studies remain unverified.
+
+## Earlier PR #7 increment — faster navigation and learning — November 29, 2026
+
+Branch `codex/faster-learning-navigation`, based on published PR #6 / main `2db1e842bc2d29dba6d7b8fd53ecd9a2828b7b26`. This follow-up is review-only. PR #6 was subsequently published; the older sections below retain their historical findings.
+
+| Priority | Confirmed finding and evidence | Correction |
+| --- | --- | --- |
+| P1 | `src/components/site-chrome.tsx:8`: eleven primary links mixed audiences and tools. At 390px the guide was an unexplained arrow, and the search form had no submit button. | Six task destinations; secondary audiences/resources grouped and automatically expanded for the current route. Visible Guide label, 44px search submit control, existing modal focus/Escape handling preserved. |
+| P1 | `src/styles/platform.css` hides `.lesson-rail` below 960px. Browser confirmed no section navigation at 390px. Lesson continuation followed all related links and sources. | `src/app/academy/[course]/[slug]/page.tsx:101`: course outline with current location, mobile section disclosure, direct reading/practice anchors, next step near question feedback. Shared server-rendered section list; no new client bundle for lesson controls. |
+| P1 | Home/student/course entrypoints required additional directory choices before reading a lesson. | Direct first-lesson links in home, students and academy; course jumps appear only for the currently visible course results. |
+| P1 | `src/lib/search.ts:32`: literal matching missed ABG and CO₂ queries for expanded or hyphenated titles. Results were truncated before users could narrow resource type. | Token aliases and normalization preserve all-term matching; exact titles ranked higher. `src/app/search/page.tsx:19` filters the full bounded local catalog before displaying up to 24 hits. Counts, linked type filters, draft status and no-result suggestions provide orientation. API default result limit unchanged. |
+| P2 | Rendered search had abrupt excerpts without a truncation marker when only the title matched. | Preserve a word boundary and ellipsis in fallback excerpts; regression test. Singular result copy corrected during browser QA. |
+
+Coverage: shared shell, home, student entry, academy library, lesson route/content controls, search page/API/domain/catalog, referenced curriculum/publication metadata, relevant styling and tests. No claim of a new whole-repository audit. Clinical text and approval rules, geometry, auth, billing and database boundaries are unchanged. Verified unreferenced `nav-divider` styles removed after a source reference search.
+
+Validation: 124 tests / 11 files; production build, types, lint and format checks; 232 local public-route checks. Browser: home → lesson, mobile section jump → answer feedback → next lesson, course outline/current item, course filtering/empty recovery, ABG type filters and existing simulation discovery, mobile menu/Escape/focus, desktop light/dark and 320/390px widths without overflow in tested pages. No captured app console errors or framework overlay. Dedicated Browser plugin absent; used the available CUA in-app Playwright interface. These are usability checks, not WCAG or measured learning-speed certification. Build remains statically rendered for home/course/lesson pages; shared first-load JS 103 kB.
+
+Evidence lives in the canonical project’s `03 Deliverables/2026-11-29-navigation-*` artifacts. No production deployment, migrations, customer changes or new dependencies in this slice. Account availability, qualified clinical review, hosted restore tests and representative capacity testing remain unresolved.
+
 ## Current usability slice — November 29, 2026
 
 Branch `codex/respiratory-atlas-usability`, based on published main `9d7f8b13675d80b1784021eb2f3c42af63b9de95` (PR #5). Earlier audit sections below describe that now-published release. This new slice is review-only and makes no production, database or billing changes.

@@ -1,58 +1,73 @@
 "use client";
 
 import { useState } from "react";
+import { postJson } from "@/lib/client-api";
+import { serializeInquiry } from "@/lib/inquiry-payload";
+import Link from "next/link";
 
 export function InquiryForm() {
   const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
   return (
     <form
       className="card"
       onSubmit={async (event) => {
         event.preventDefault();
+        if (pending) return;
         const form = new FormData(event.currentTarget);
-        const response = await fetch("/api/educators", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            action: "inquiry",
-            organization: form.get("organization"),
-            email: form.get("email"),
-            seats: form.get("seats"),
-            note: form.get("note"),
-          }),
-        });
+        setMessage("");
+        setPending(true);
+        const result = await postJson("/api/educators", serializeInquiry(form));
+        setPending(false);
         setMessage(
-          response.ok
-            ? "The inquiry is saved. It is not a quote and it does not start a subscription."
-            : "The inquiry was not saved.",
+          result.ok
+            ? "Inquiry saved. This is not a quote and does not start a subscription."
+            : result.status === 401
+              ? "Sign in before submitting a school inquiry. If accounts are unavailable, institutional inquiries are not yet open."
+              : (result.error ??
+                "The inquiry was not saved. Please try again."),
         );
       }}
     >
       <h2>Institutional licensing</h2>
       <p>
         Pricing is arranged per organization. There is no self-serve
-        institutional checkout.
+        institutional checkout. An active account is required to submit an
+        inquiry.
       </p>
       <label className="field">
         Organization
-        <input name="organization" required />
+        <input name="organization" required maxLength={160} />
       </label>
       <label className="field">
         Email
-        <input name="email" type="email" required />
+        <input name="email" type="email" required maxLength={254} />
       </label>
       <label className="field">
         Seats
-        <input name="seats" type="number" min={1} defaultValue={25} />
+        <input
+          name="seats"
+          type="number"
+          min={1}
+          max={5000}
+          step={1}
+          defaultValue={25}
+          required
+        />
       </label>
       <label className="field">
         Note
-        <textarea name="note" />
+        <textarea name="note" maxLength={2000} />
       </label>
-      <button className="btn" type="submit">
-        Send inquiry
+      <button className="btn" type="submit" disabled={pending}>
+        {pending ? "Sending…" : "Send inquiry"}
       </button>
-      {message ? <p>{message}</p> : null}
+      <p role="status" aria-live="polite">
+        {message}
+      </p>
+      <p>
+        <Link href="/sign-in">Sign in to submit an inquiry</Link>
+      </p>
     </form>
   );
 }

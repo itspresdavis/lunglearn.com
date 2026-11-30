@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { topicPaths, topicContexts, getTopicPath } from "@/content/topic-paths";
+import { findLesson } from "@/content/curriculum";
+import { getAnatomy } from "@/content/anatomy";
+import { getCalculator } from "@/content/tools";
+import { getQuestion } from "@/content/questions";
+import { getSimulation } from "@/content/simulation-cases";
+import { findTopicPosition, topicStepHref } from "@/lib/topic-navigation";
+import TopicPage, { generateMetadata } from "@/app/topics/[slug]/page";
+import SearchPage from "@/app/search/page";
+
+describe("connected topic resources", () => {
+  it("uses unique topics and actual free resources with canonical names", () => {
+    expect(new Set(topicPaths.map((topic) => topic.slug)).size).toBe(
+      topicPaths.length,
+    );
+    for (const topic of topicPaths) {
+      expect(getTopicPath(topic.slug)).toBe(topic);
+      expect(new Set(topic.steps.map((step) => step.href)).size).toBe(
+        topic.steps.length,
+      );
+      for (const step of topic.steps) {
+        const source =
+          step.kind === "lesson"
+            ? findLesson(step.id)
+            : step.kind === "anatomy"
+              ? getAnatomy(step.id)
+              : step.kind === "calculator"
+                ? getCalculator(step.id)
+                : step.kind === "question"
+                  ? getQuestion(step.id)
+                  : getSimulation(step.id);
+        expect(source).toBeDefined();
+        if (!source) throw new Error("Missing resource");
+        if ("access" in source) expect(source.access).toBe("free");
+        const title =
+          "name" in source
+            ? source.name
+            : "title" in source
+              ? source.title
+              : `${source.topic} question`;
+        expect(step.title).toBe(title);
+        expect(step.href.startsWith("/")).toBe(true);
+      }
+    }
+  });
+  it("renders every step as a real navigable link and keeps review restrictions", async () => {
+    for (const topic of topicPaths) {
+      const params = Promise.resolve({ slug: topic.slug });
+      const html = renderToStaticMarkup(await TopicPage({ params }));
+      for (const step of topic.steps)
+        expect(html).toContain(
+          `href="${topicStepHref(topic.slug, step.href)}"`,
+        );
+      expect(html).toContain(`href="${topic.patient.href}"`);
+      expect(html).toContain("Clinical review pending");
+      expect((await generateMetadata({ params })).robots).toEqual({
+        index: false,
+        follow: true,
+      });
+    }
+  });
+  it("makes paths discoverable without presenting them as reviewed", async () => {
+    const html = renderToStaticMarkup(
+      await SearchPage({
+        searchParams: Promise.resolve({ q: "blood gases", type: "Study path" }),
+      }),
+    );
+    expect(html).toContain('href="/topics/blood-gases"');
+    expect(html).toContain("Draft or review required");
+    expect(html).not.toContain("Editorially approved");
+  });
+});
+
+describe("topic navigation context", () => {
+  it("finds each real position and returns only the next authored resource", () => {
+    for (const topic of topicContexts)
+      for (const [index, step] of topic.steps.entries()) {
+        const position = findTopicPosition(
+          topicContexts,
+          topic.slug,
+          step.href,
+        );
+        expect(position?.index).toBe(index);
+        expect(position?.next).toEqual(topic.steps[index + 1]);
+      }
+  });
+  it("ignores missing, forged, external and unrelated contexts", () => {
+    const path = topicContexts[0].steps[0].href;
+    for (const slug of [null, "missing", "https://evil.example", "../account"])
+      expect(findTopicPosition(topicContexts, slug, path)).toBeNull();
+    expect(
+      findTopicPosition(topicContexts, "airway-anatomy", "/account"),
+    ).toBeNull();
+    expect(findTopicPosition(topicContexts, "blood-gases", path)).toBeNull();
+  });
+  it("carries the selected topic in the URL without inventing saved completion", () => {
+    const topic = topicContexts[0];
+    const url = new URL(
+      topicStepHref(topic.slug, topic.steps[0].href),
+      "https://lunglearn.com",
+    );
+    expect(url.pathname).toBe(topic.steps[0].href);
+    expect([...url.searchParams]).toEqual([["topic", topic.slug]]);
+    expect(
+      findTopicPosition(topicContexts, topic.slug, topic.steps.at(-1)!.href)
+        ?.next,
+    ).toBeUndefined();
+  });
+});

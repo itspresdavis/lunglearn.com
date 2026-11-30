@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-11-29T22:55:44.177Z",
+  "testedAt": "2026-11-30T04:44:52.359Z",
   "environment": "Local Next production build, ephemeral PGlite via loopback transport. Hosted TLS remains unverified.",
   "results": [
     {
@@ -135,6 +135,106 @@
     {
       "name": "learner cannot approve verification",
       "status": 403,
+      "passed": true
+    },
+    {
+      "name": "CE requires authentication",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "CE rejects cross-origin save",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "free members cannot create CE records",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "CE session owner",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "professional creates CE record",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "retried CE create cannot duplicate",
+      "status": 409,
+      "passed": true
+    },
+    {
+      "name": "CE records persist",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "CE edits require current revision",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "CE stale edit rejected",
+      "status": 409,
+      "passed": true
+    },
+    {
+      "name": "CE invalid future date rejected",
+      "status": 400,
+      "passed": true
+    },
+    {
+      "name": "CE renewal plan saves",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "CE JSON export includes personal renewal plan",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "second CE account",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "CE cross-user read isolation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "CE cross-user deletion denied",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "name": "expired member cannot edit CE",
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "expired member can export CE",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "expired member can delete CE",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "expired member can remove renewal target",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "CE deletion persisted",
+      "status": 200,
       "passed": true
     },
     {

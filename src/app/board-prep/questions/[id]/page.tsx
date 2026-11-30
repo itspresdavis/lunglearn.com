@@ -51,6 +51,11 @@ export default async function QuestionPage({
       <p className="kicker">{question.topic}</p>
       <h1>Practice item</h1>
       <EditorialNote editorial={question.editorial} />
+      <p className="muted">
+        Choose an answer, then select <strong>Finish &amp; review</strong> to
+        see the answer key and explanation. Selecting an option alone does not
+        reveal whether it matches the key.
+      </p>
       <QuestionPractice item={question} />
       <References references={question.references} />
     </article>

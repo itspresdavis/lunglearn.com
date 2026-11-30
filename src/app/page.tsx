@@ -1,102 +1,81 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Icon } from "@/components/ui/icon";
+import { TopicIndex } from "@/components/topic-index";
+
 export const metadata: Metadata = {
   title: "Lung Learn — Free respiratory education",
   description:
-    "Free respiratory education for patients, families, students and healthcare professionals. Find the resources that fit your needs.",
+    "Connected respiratory education: follow a topic through lessons, anatomy, calculations and practice. Free resources for patients, students and professionals.",
   alternates: { canonical: "/" },
 };
-const audiences = [
-  {
-    href: "/patients",
-    number: "01",
-    title: "Patients & families",
-    description:
-      "Understand lung conditions, medicines, breathing equipment, and the questions to bring to your care team.",
-    label: "Explore patient education",
-  },
-  {
-    href: "/students",
-    number: "02",
-    title: "Students",
-    description:
-      "Build your foundations with structured lessons, interactive anatomy, practice questions, and study tools.",
-    label: "Start learning",
-  },
-  {
-    href: "/professionals",
-    number: "03",
-    title: "Healthcare professionals",
-    description:
-      "Find clinical references, respiratory calculators, medication resources, and educational cases. Free access throughout.",
-    label: "Open the professional library",
-  },
-];
 export default function HomePage() {
   return (
-    <div className="section wrap-wide audience-home">
-      <header className="audience-hero">
-        <p className="kicker">Respiratory education, open to everyone</p>
-        <h1>
-          Understand the lungs.
-          <br />
-          Find your next step.
-        </h1>
-        <p className="lede">
-          A shared learning library for the people living with lung conditions,
-          learning respiratory care, and supporting others.
-        </p>
-        <p className="access-note">
-          Essential education is free. No subscription needed.
-        </p>
-      </header>
-      <div className="start-here-note">
+    <div className="editorial-home section wrap-wide">
+      <section className="home-opening" aria-labelledby="home-title">
         <div>
-          <strong>New to Lung Learn?</strong>
-          <p>
-            Find out what each tool does, where to begin, and what is available
-            today.
+          <h1 id="home-title">
+            Respiratory care,
+            <br />
+            connected.
+          </h1>
+          <p className="home-intro">
+            Learn a concept. See the anatomy. Work through a case.
           </p>
+          <form
+            action="/search"
+            className="home-search"
+            role="search"
+            aria-label="Find a topic"
+          >
+            <label className="sr-only" htmlFor="home-query">
+              What do you want to understand?
+            </label>
+            <input
+              id="home-query"
+              name="q"
+              type="search"
+              maxLength={160}
+              placeholder="What do you want to understand?"
+              required
+            />
+            <button className="btn" type="submit">
+              Search
+            </button>
+          </form>
         </div>
-        <Link className="btn-quiet" href="/resources">
-          Show me around →
-        </Link>
-      </div>
-      <nav className="audience-paths" aria-label="Choose your learning path">
-        {audiences.map((item) => (
-          <Link key={item.href} href={item.href}>
-            <span className="path-number">{item.number}</span>
-            <div>
-              <h2>{item.title}</h2>
-              <p>{item.description}</p>
-              <span className="path-action">
-                {item.label} <Icon name="arrow" size={18} />
-              </span>
-            </div>
+        <nav className="home-audiences" aria-label="Choose your learning path">
+          <Link href="/patients">
+            <strong>Patients & families</strong>
+            <span>Understand lung health</span>
           </Link>
-        ))}
-      </nav>
-      <section className="library-shelf" aria-labelledby="browse-title">
-        <h2 id="browse-title">One library. Many ways to learn.</h2>
-        <div>
-          <Link href="/pharmacology">Medication library</Link>
-          <Link href="/atlas">Interactive anatomy</Link>
-          <Link href="/calculators">Respiratory calculators</Link>
-          <Link href="/academy">Fundamental courses</Link>
-          <Link href="/schools">Find a school</Link>
-        </div>
+          <Link href="/students">
+            <strong>Students</strong>
+            <span>Build clinical understanding</span>
+          </Link>
+          <Link href="/professionals">
+            <strong>Professionals</strong>
+            <span>Find a reference</span>
+          </Link>
+        </nav>
       </section>
-      <aside className="editorial-note">
-        <Icon name="info" />
+      <section className="home-topics" aria-labelledby="home-topics-title">
         <div>
-          <strong>Know what you’re reading</strong>
+          <h2 id="home-topics-title">Study by topic</h2>
+          <p>A clear sequence through the resources you need.</p>
+        </div>
+        <TopicIndex />
+      </section>
+      <aside className="home-standards">
+        <div>
+          <h2>Built for learning. Clear about its limits.</h2>
           <p>
-            Clinical drafts are labeled and await qualified human review.
-            Sources and review status appear with each resource. Lung Learn is
-            education, not personal medical advice.
+            Clinical drafts await qualified human review. Essential resources
+            are free.
           </p>
-          <Link href="/editorial">Our editorial standards</Link>
+        </div>
+        <div>
+          <Link href="/editorial">How review works</Link>
+          <Link href="/resources">What is available</Link>
         </div>
       </aside>
     </div>

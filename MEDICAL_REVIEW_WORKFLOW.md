@@ -21,7 +21,7 @@ High-risk items, including ventilator teaching, drug monographs, blood-gas inter
 
 ## After publication
 
-A published item keeps its version, publication date, reviewer, and correction list. When the review date is past the policy the editors set, the state moves to `review_overdue` and the item leaves the index until it is reviewed again. No review interval is being pretended for items that were never approved.
+A published item keeps its version, publication date, reviewer, and correction list. When `reviewDueOn` is due or past, `publishBlockers` prevents indexing when evaluated. An editor must explicitly change the source status to `review_overdue`; no scheduler currently performs this transition. Revalidate/redeploy affected static pages and the sitemap when publication status changes. No review interval is being pretended for items that were never approved.
 
 ## Reporting
 

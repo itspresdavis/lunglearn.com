@@ -197,7 +197,7 @@ export default async function LearnPage() {
                             {index + 1}. {lesson.title}
                           </span>
                           <span className="row-meta">
-                            {lesson.minutes} min ·{" "}
+                            Self-paced ·{" "}
                             {done.has(key)
                               ? "Marked complete"
                               : "Not marked complete"}

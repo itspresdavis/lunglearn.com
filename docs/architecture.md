@@ -23,7 +23,7 @@ account-dependent requests resolve sessions. Three.js is confined to atlas route
 
 ## Persistence
 
-`db/production-store.sql` is the authoritative schema. Each entity is an independent
+`db/production-store.sql` plus ordered approved migrations in `db/migrations` are the authoritative schema. Migration 003 adds the CE organizer collections. Each entity is an independent
 JSONB record in a private table, with generated indexed columns for owner, identifier,
 lookup key, and classroom. Uniqueness constraints enforce email, session tokens,
 classroom codes, subscriptions, lesson progress, and enrollment. This keeps the
@@ -54,6 +54,16 @@ Passwords use asynchronous scrypt. Session tokens are hashed with an application
 secret. Successful MFA exchanges rotate the challenge token. Confirmation attempts
 are rate-limited. Existing MFA requires a current authenticator check before changing
 its enrollment. Public production signup cannot grant an administrator role.
+
+## Continuing education
+
+`src/lib/continuing-education.ts` owns CE contracts, personal tally and CSV escaping.
+`src/server/continuing-education.ts` owns validated, owner-scoped mutations. The
+record adapter loads only that owner's bounded CE collections under a `ceu:` lock.
+The API enforces membership on additions/edits and preserves export/deletion after
+expiry. The page is private/noindex; enable only after migration 003 and verification.
+The organizer does not assert accreditation, jurisdiction compliance or certificate
+validation. User-entered references render as text, not executable links.
 
 ## Run and validate
 
