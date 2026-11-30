@@ -113,7 +113,7 @@ export default async function PatientGuidePage({
               These questions may help you start a conversation. Your care team
               can explain what applies to your situation.
             </p>
-            <ol>
+            <ol role="list">
               {guide.questions.map((question) => (
                 <li key={question}>{question}</li>
               ))}

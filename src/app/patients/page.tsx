@@ -63,7 +63,7 @@ export default function PatientsPage() {
               guides
             </span>
           </div>
-          <ol className="reference-library-list">
+          <ol className="reference-library-list" role="list">
             {patientGuides
               .filter((guide) => guide.category === category.title)
               .map((guide, index) => (

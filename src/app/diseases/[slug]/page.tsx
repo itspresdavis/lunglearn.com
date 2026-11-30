@@ -191,7 +191,7 @@ export default async function DiseasePage({
                 Use these connections to examine the underlying anatomy,
                 relevant medications, and supporting physiology.
               </p>
-              <ul className="reference-related">
+              <ul className="reference-related" role="list">
                 {disease.anatomy.map((item) => {
                   const record = getAnatomy(item);
                   if (!record) return null;
