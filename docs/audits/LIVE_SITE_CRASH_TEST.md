@@ -1,3 +1,41 @@
+# Account security browser verification — November 30
+
+Code `73ebd68`, local production build only. SQL-backed disposable accounts at
+127.0.0.1:3102; logout-failure proxy 127.0.0.1:3104. Public unavailable environment
+127.0.0.1:3101. IAB only; no physical phone/Safari/Firefox certification.
+Read-only production GET /api/features: HTTP 200, accounts=false, no-store.
+Provider access was not retried; no production writes occurred.
+
+Executed:
+- Existing synthetic account sign-in → Account & security. Blank password-change
+  submission triggers native required-field validation. Password replacement itself
+  was exercised by the HTTP/SQL suites, not browser entry of a new credential.
+- Wrong current password on Sign out everywhere → exact rejection, current-password
+  field cleared, alert receives focus, retry enabled. Final code removes the unrelated
+  connection-interruption caveat. On phone, Enter submits the native form.
+- Correct existing password → sessions-ended sign-in notice. Direct /account after
+  revocation cannot show private controls. A new legitimate login still works.
+- Controlled logout 503 → remains on /account, error shown, retry enabled. This is
+  intentionally injected, not a production outage. Ordinary logout success goes home.
+- Widths 320/375/390/430/768/1024/1440/1920: document scroll width equals client width
+  (15px scrollbar allowance). Phone controls, desktop light/dark inspected visually.
+- Browser logs captured after final local interactions returned no warnings/errors.
+  This does not claim that intentionally rejected HTTP requests succeeded.
+
+Testing-tool limitations: an unscoped alert lookup matched Next's route announcer
+as well as the form error; scoped to the Sign out everywhere region and verified focus.
+Full-page capture at a scrolled offset misplaced fixed navigation; final layout
+screenshots were captured from page top. No application crash inferred from either.
+
+Final checks: 274 automated tests / 24 files, 67 account HTTP and 241 public checks;
+format/lint/types/build/audit pass. Evidence in canonical `03 Deliverables/`:
+`2026-11-30-account-security-{desktop,mobile,dark}.png`,
+`2026-11-30-account-signout-failure.png`, build.log and delivery records.
+No hosted auth, email delivery/recovery, browser MFA enrollment, backup restore,
+comprehensive screen-reader/WCAG, CWV or load test claimed.
+
+---
+
 # ABG milestone browser verification — November 30
 
 Local production build, IAB desktop engine only. Main remains 86b5e2f, branch starts

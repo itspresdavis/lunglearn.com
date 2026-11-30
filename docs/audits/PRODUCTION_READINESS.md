@@ -1,47 +1,47 @@
 # Current production readiness — 2026-11-30
 
-**This is the current deployment-status source of truth. Older snapshots below are historical evidence.**
+**Current release source of truth. Historical snapshots below are not current hosted certification.**
 
-Fetched main remains `86b5e2fd100e51296a70c0833082ba1b7ae5bfd4`.
-All open PRs were inspected before implementation: #10 at `8aa2650`, #11 at
-`c192b4a`, and draft #12 at `553fff66ae014ea212fbc941346ea454efe64e69`.
-Their exact-head CI passed (runs 82, 84 and 97). They remain unmerged.
-New branch `codex/abg-reasoning-laboratory` starts at #12, preserving the stack.
-No merge, production deployment, schema change, customer write or live billing occurred.
+Fetched main remains `86b5e2fd100e51296a70c0833082ba1b7ae5bfd4`. PRs #10–13
+remain open: 8aa2650 → c192b4a → draft #12 553fff6 → #13 119bc7f. Their latest
+inspected CI passed; #13 run 99 passed at the exact 119bc7f head.
+`codex/account-security-controls` starts at #13; code commit `73ebd68` preserves
+the entire stack. No merge, production deployment, schema mutation or live billing.
 
-| Area | Implemented / local evidence | Hosted / release status |
+| Area | Implemented / locally tested | Hosted / remaining gate |
 | --- | --- | --- |
-| ABG learning | Four fictional samples, 16 explained decisions, guided/independent feedback, review/restart, deeper canonical lesson and safe typed blocks | Clinical review pending; noindex. Not an eight-lesson comprehensive curriculum or NBRC bank |
-| Acid-base engine | Consistency assessment, cautious classifications, structured compensation bands and independent numerical fixtures | Teaching model only. 0.03 tolerance is explicitly not a clinical cutoff; qualified reviewer must approve assumptions |
-| Accounts | Existing custom PostgreSQL/session architecture preserved; 51 isolated HTTP checks pass, including synthetic user isolation | Public GET `/api/features` still returns accounts=false. Which secret/configuration is missing cannot be determined from this boolean |
-| Account lifecycle | Existing registration/login/logout/MFA are locally tested | Email verification, password recovery, complete export/deletion and retention remain implementation work as well as provider-verification work. Not completed by this milestone |
-| Database | Existing local SQL fixture/migration tests preserved | Exact Supabase project `ajbwbvbvuskouiftvhzc` still returns permission denied. Hosted schema/grants/TLS/pooling/backups/restore/capacity unverified. RWN untouched |
-| Vercel | Public domain reachable; exact team/project queried by both slug and known team ID | Connector 404 for `prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH`; runtime logs/configuration/usage unavailable. This is an access limitation, not proof of a failed deployment |
-| Billing / CE | Student $45/year and Professional $20/year foundations unchanged; local tests preserved | Test-only. Real Stripe lifecycle not verified. Migration 003 remains separately gated; CE disabled |
-| Atlas / reading | PR #10–12 preserved; local atlas first frame, landmark selection/camera verified; partial 74-structure geometry unchanged | No universal browser/GPU/recovery certification or added anatomy assets |
-| Accessibility / performance | Keyboard focus/feedback, mobile interaction and eight lab widths checked; route first-load JS 109 kB (103 kB shared), 256 generated pages | No WCAG conformance, real-user CWV, educational effectiveness or 100k-MAU claim |
-| Operating cost | No new service, dependency, background job or network request in the lab | Actual bills/provider usage unavailable; no revised capacity/cost estimate claimed |
+| Account security | Current-password change, fresh unused MFA code when enabled, account-wide session/pending-login invalidation, per-user throttling, safe errors and usable account page | Not deployed. Public GET `/api/features` still returned accounts=false in this pass |
+| Session persistence | 274 tests, including competing SQL password changes, reconnect persistence, other-user isolation, expiry and MFA replay rejection; 67 isolated SQL-backed account HTTP checks | PGlite fixture is not proof of hosted concurrency, backups or recovery. Existing authorized in-flight requests are not forcibly interrupted |
+| Account lifecycle | Existing registration/login/logout/MFA preserved; logout now waits for explicit server acknowledgement | Email ownership verification, forgotten-password recovery, MFA recovery, complete account export/deletion and retention still require implementation and provider verification |
+| Database | No migration, new collection, privileged browser access or new auth system | Dedicated Supabase `ajbwbvbvuskouiftvhzc` permission denied at the prior November 30 provider check. Not retried in this pass; schema/grants/TLS/pooling/backups/restore/capacity remain unverified. RWN untouched |
+| Vercel | Existing stack and configuration preserved | Prior exact-project connector 404 for `prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH` under anlos; logs/configuration/usage unavailable. No new runtime-health claim |
+| Billing / CE | Student $45/year, Professional $20/year and tested entitlement separation unchanged | Stripe test-only; actual provider lifecycle unverified. CE remains disabled, migration 003 separately gated |
+| Education / atlas | PR #10–13 homepage, reading layouts, ABG lab and partial 74-structure atlas preserved | No new clinical material or approval. Draft/noindex stays; qualified ABG/asthma/COPD review remains pending |
+| Accessibility / performance | Eight account widths, keyboard submission/focused errors, native empty-field validation, light/dark and local logout failure tested. Account first-load JS 109 kB, 257 generated pages | No WCAG certification, real-device/browser matrix, CWV or 100k-MAU claim |
+| Cost | No new service, dependency, migration, background job or paid resource | No updated bill, revenue or measured capacity estimate |
 
-Local release checks: npm ci; format:check; lint; typecheck; 254 tests in 23 files;
-build; 51 isolated account HTTP checks; 240 loopback public checks;
-production dependency audit reports zero vulnerabilities. Final remote checks belong
-to the exact PR head and are linked in its description. See LIVE_SITE_CRASH_TEST.md.
+## Verification and release
 
-## Rollout and rollback for this milestone
+Executed: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`,
+`npm test` (274 / 24 files), `npm run build`, `npm run test:accounts` (67),
+`SMOKE_ORIGIN=http://127.0.0.1:3101 npm run test:public` (241), and
+`npm audit --omit=dev --audit-level=high` (0 reported vulnerabilities).
+Installation still warns about unsupported ESLint 9. Browser details and limitations:
+[LIVE_SITE_CRASH_TEST.md](LIVE_SITE_CRASH_TEST.md). Exact-head remote checks are linked
+in the follow-up PR; build success alone does not establish provider readiness.
 
-Review #10 → #11 → #12 → this follow-up in dependency order. Rebase/retarget as
-upstream PRs merge and rerun exact-head CI. Inspect an authorized preview before
-requesting approval for a concrete production release. Keep clinical draft/noindex,
-CE disabled and billing test-only. No new environment variable or migration is needed.
-Rollback is a code deployment revert to the previous verified release; no data change
-requires reversal. Existing main 86b5e2f remains the production reference.
+Review #10 → #11 → #12 → #13 → this follow-up in order; retarget/rebase as upstream
+merges and rerun exact-head CI. Inspect an authorized preview and obtain separate
+production-release approval. No new environment variable or migration is required.
+Rollback this code to PR #13 (119bc7f), which already enforces `authVersion`; preserve
+records and changed password hashes. Never roll back to code that ignores session
+versions, or restore old credential/session data as an ordinary UI rollback.
 
-Account enablement remains a separate release: configure `DATABASE_URL`,
-`SESSION_SECRET`, `APP_ENCRYPTION_KEY` and site URL in the correct environment;
-verify exact-project health, schema/runtime privileges, durable cross-instance sessions,
-complete recovery/ownership workflows, log visibility and an actual isolated restore.
-Do not enable accounts merely by changing the flag. Historical v2 provisioning evidence
-is not current hosted certification. Do not apply migration 003 without separate approval.
+Account enablement remains separately gated on correct `DATABASE_URL`, `SESSION_SECRET`,
+`APP_ENCRYPTION_KEY`, `NEXT_PUBLIC_SITE_URL`; exact-project identity, schema/runtime
+privileges, cross-instance durable sessions, ownership/recovery workflows, observable
+errors and an actual isolated backup restoration. A configured flag is not readiness.
+Historical v2 provisioning is not current certification. Migration 003 requires separate approval.
 
 ## Previous milestone: PR #10 (open, not deployed)
 

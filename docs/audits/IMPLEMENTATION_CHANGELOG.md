@@ -1,3 +1,36 @@
+# November 30 — account security controls (not deployed)
+
+Code `73ebd68`, branch `codex/account-security-controls`, based on PR #13 119bc7f.
+
+- Add authenticated password change and sign-out-everywhere. Strict API/store input
+  validation binds the target to the session token; current password and a fresh unused
+  MFA code (when enabled) are checked within the locked SQL operation. Five attempts
+  per user per 15 minutes, redacted audit records, existing password hashing, atomic
+  credential/version updates. No migration or account-data deletion.
+- Use existing session versions to revoke all older sessions and pending sign-ins.
+  Preserve other users, saved notes and subscriptions. Reconnect/concurrent-write
+  tests verify the local SQL behavior; do not claim hosted capacity or restore evidence.
+- Improve account layout, keyboard errors, explicit consequences and sign-in notices.
+  Remove unavailable account-entry loop; add workspace account link and accurate
+  sign-in/sign-up header labels. Ordinary logout no longer redirects after HTTP failure
+  or an unacknowledged 200 response; it remains retryable.
+- Browser QA caught an overly broad connection-interruption caveat after a rejected
+  password. Show it only for unknown outcomes; rejected credentials now show only the
+  relevant error. No new dependencies, clinical claims, billing changes or feature-flag bypass.
+
+Final: 274 tests / 24 files, 67 account HTTP checks, 241 public checks; installation,
+format/lint/types/build and dependency audit pass. Eight-width account inspection,
+phone Enter/error focus/revocation/relogin, native validation, light/dark and controlled
+logout failure exercised. Password mutation is verified through synthetic HTTP/SQL;
+no new credential was entered through browser automation. See current readiness and browser log.
+
+Design basis: [OWASP authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+and [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html):
+reauthenticate sensitive changes and invalidate sessions on the server. This is not
+certification of the complete authentication lifecycle.
+
+---
+
 # November 30 — ABG reasoning laboratory (not deployed)
 
 Branch `codex/abg-reasoning-laboratory` starts at PR #12 head 553fff6, preserving

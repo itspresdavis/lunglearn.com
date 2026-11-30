@@ -1,3 +1,29 @@
+# Account security implementation review — November 30, 2026
+
+Baseline: all open PRs #10–13 inspected; main 86b5e2f unchanged. PR #13 exact-head
+119bc7f CI passed. New branch `codex/account-security-controls`, code `73ebd68`.
+
+| Priority / confirmed finding | Source / correction | Evidence |
+| --- | --- | --- |
+| P1 missing security controls | No password-change or revoke-all route existed. New `src/lib/account-security.ts`, `src/app/api/account/security/route.ts`, `src/server/store.ts:242` and `src/server/record-store.ts:145` implement token-bound, reauthenticated atomic updates | Strict identity-injection rejection, wrong password, MFA missing/replay, session expiry/pending/revoked, throttling, preservation of other users/data, SQL reconnect and competing changes |
+| P1 false logout success | Prior `sign-out-button.tsx` redirected after every fetch response, including 503. Lines 21–35 now require explicit acknowledgement and show retryable failure | Controlled local proxy 503 stays on /account with error; ordinary success goes home; malformed-200 client test |
+| P2 account usability | `src/app/account/page.tsx` had no authenticated self-service security controls and unavailable entrypoint could lead back to disabled sign-in | Named native forms, consequences, focusable alerts, phone layout, configured/unavailable render tests and browser flows |
+| P2 ambiguous error | First draft showed interruption warning even for rejected credentials | `security-controls.tsx` now distinguishes unknown outcomes from 401 and explicit rejection; browser wrong-password retest |
+| P0 operational unchanged | Read-only public /api/features still returns accounts=false | No flag bypass. Prior exact-project Supabase/Vercel access denials remain external blockers, not newly verified provider health |
+
+Review is incremental, not exhaustive. Coverage manifest records current hashes and
+ranges of the touched modules. Store/record-store and other large modules are sampled;
+no whole-repository security certification. Existing schema, custom authentication,
+password policy, billing and clinical-publication gates are preserved. Outstanding:
+email verification/recovery, MFA recovery, complete export/deletion/retention and
+actual hosted backups/logs/persistence. This milestone does not solve those by adding a form.
+
+Validation: 274 tests / 24 files; 67 isolated account HTTP and 241 public checks;
+format/lint/types/build/audit. Browser evidence and known test limitations below in
+LIVE_SITE_CRASH_TEST.md. No production mutation or simulated production attack.
+
+---
+
 # ABG implementation review — November 30, 2026
 
 Baseline: clean fetched main 86b5e2f; all open PRs #10/11/12 inspected. Exact heads
