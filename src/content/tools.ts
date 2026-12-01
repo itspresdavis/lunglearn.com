@@ -43,13 +43,15 @@ const yang: Reference = {
 
 const globalArds: Reference = {
   title: "A New Global Definition of Acute Respiratory Distress Syndrome",
-  source: "Matthay and colleagues, American Journal of Respiratory and Critical Care Medicine",
+  source:
+    "Matthay and colleagues, American Journal of Respiratory and Critical Care Medicine",
   url: "https://doi.org/10.1164/rccm.202303-0558WS",
   published: "2024",
 };
 
 const aarcSbt: Reference = {
-  title: "Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
+  title:
+    "Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
   source: "AARC Clinical Practice Guideline, Respiratory Care",
   url: "https://doi.org/10.4187/respcare.11735",
   published: "2024",

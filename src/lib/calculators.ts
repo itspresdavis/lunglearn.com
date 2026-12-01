@@ -179,8 +179,7 @@ export function aaGradient(input: {
   // Rounding an intermediate can change the final hundredth near boundaries.
   const rawAlveolarPo2 =
     input.fiO2Fraction *
-      ((input.barometricPressure ?? 760) -
-        (input.waterVaporPressure ?? 47)) -
+      ((input.barometricPressure ?? 760) - (input.waterVaporPressure ?? 47)) -
     input.paCO2 / (input.respiratoryQuotient ?? 0.8);
   const value = rawAlveolarPo2 - input.paO2;
   return ok(value, "mm Hg", [

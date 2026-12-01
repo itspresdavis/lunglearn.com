@@ -20,7 +20,9 @@ describe("NBRC January 2027 exam guide", () => {
   it("reconciles the official scored, pretest, breadth, depth and scenario distributions", () => {
     expect(RT_2027.totalQuestions).toBe(185);
     expect(RT_2027.scoredQuestions + RT_2027.pretestQuestions).toBe(185);
-    expect(RT_2027.breadthQuestions + RT_2027.clinicalJudgmentQuestions).toBe(160);
+    expect(RT_2027.breadthQuestions + RT_2027.clinicalJudgmentQuestions).toBe(
+      160,
+    );
     expect(sum(RT_2027.breadthDomains)).toBe(100);
     expect(sum(RT_2027.clinicalJudgmentTasks)).toBe(60);
     expect(sum(RT_2027.clinicalJudgmentPatients)).toBe(60);
@@ -53,9 +55,7 @@ describe("independent calculations and clinical context", () => {
       paO2: 70.7761,
     };
     const expected =
-      input.fiO2Fraction * (760 - 47) -
-      input.paCO2 / 0.8 -
-      input.paO2;
+      input.fiO2Fraction * (760 - 47) - input.paCO2 / 0.8 - input.paO2;
     expect(aaGradient(input)).toMatchObject({
       ok: true,
       value: Math.round((expected + Number.EPSILON) * 100) / 100,
@@ -89,7 +89,13 @@ describe("independent calculations and clinical context", () => {
     expect(rsbi.ok && rsbi.reading).toContain("not an SBT-readiness rule");
     const pfReference = getCalculator("pf-ratio");
     const rsbiReference = getCalculator("rsbi");
-    expect(pfReference?.references.some((source) => source.url.includes("202303-0558WS"))).toBe(true);
-    expect(rsbiReference?.references.some((source) => source.url.includes("11735"))).toBe(true);
+    expect(
+      pfReference?.references.some((source) =>
+        source.url.includes("202303-0558WS"),
+      ),
+    ).toBe(true);
+    expect(
+      rsbiReference?.references.some((source) => source.url.includes("11735")),
+    ).toBe(true);
   });
 });

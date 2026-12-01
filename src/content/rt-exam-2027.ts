@@ -18,8 +18,16 @@ export const RT_2027 = {
   clinicalJudgmentQuestions: 60,
   breadthDomains: [
     { id: "I", title: "Patient data", count: 25 },
-    { id: "II", title: "Management of devices and patient safety procedures", count: 25 },
-    { id: "III", title: "Initiation and modification of interventions", count: 50 },
+    {
+      id: "II",
+      title: "Management of devices and patient safety procedures",
+      count: 25,
+    },
+    {
+      id: "III",
+      title: "Initiation and modification of interventions",
+      count: 50,
+    },
   ],
   clinicalJudgmentTasks: [
     { title: "Information gathering", count: 20 },

@@ -52,36 +52,54 @@ export default function Exam2027GuidePage() {
       <section aria-labelledby="exam-format">
         <h2 id="exam-format">Know the examination format</h2>
         <dl className="facts">
-          <div><dt>Time allowed</dt><dd>4 hours</dd></div>
-          <div><dt>Questions shown</dt><dd>{RT_2027.totalQuestions}</dd></div>
-          <div><dt>Scored questions</dt><dd>{RT_2027.scoredQuestions}</dd></div>
-          <div><dt>Unscored pretest questions</dt><dd>{RT_2027.pretestQuestions}</dd></div>
+          <div>
+            <dt>Time allowed</dt>
+            <dd>4 hours</dd>
+          </div>
+          <div>
+            <dt>Questions shown</dt>
+            <dd>{RT_2027.totalQuestions}</dd>
+          </div>
+          <div>
+            <dt>Scored questions</dt>
+            <dd>{RT_2027.scoredQuestions}</dd>
+          </div>
+          <div>
+            <dt>Unscored pretest questions</dt>
+            <dd>{RT_2027.pretestQuestions}</dd>
+          </div>
         </dl>
         <p>
-          The scored portion contains {RT_2027.breadthQuestions} breadth-of-knowledge
-          items and {RT_2027.clinicalJudgmentQuestions} depth-of-clinical-judgment
-          items. The single RT examination uses two cut scores for CRT and RRT.
-          The official outline applies from {RT_2027.effective}.
+          The scored portion contains {RT_2027.breadthQuestions}{" "}
+          breadth-of-knowledge items and {RT_2027.clinicalJudgmentQuestions}{" "}
+          depth-of-clinical-judgment items. The single RT examination uses two
+          cut scores for CRT and RRT. The official outline applies from{" "}
+          {RT_2027.effective}.
         </p>
       </section>
       <section aria-labelledby="exam-breadth">
         <h2 id="exam-breadth">Breadth of knowledge: 100 scored items</h2>
         <table>
           <thead>
-            <tr><th scope="col">Official domain</th><th scope="col">Items</th></tr>
+            <tr>
+              <th scope="col">Official domain</th>
+              <th scope="col">Items</th>
+            </tr>
           </thead>
           <tbody>
             {RT_2027.breadthDomains.map((domain) => (
               <tr key={domain.id}>
-                <th scope="row">{domain.id}. {domain.title}</th>
+                <th scope="row">
+                  {domain.id}. {domain.title}
+                </th>
                 <td>{domain.count}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p>
-          These counts indicate the domains represented in the scored exam,
-          not how many reviewed questions LungLearn has published in each domain.
+          These counts indicate the domains represented in the scored exam, not
+          how many reviewed questions LungLearn has published in each domain.
           For individual objectives, consult the original NBRC outline.
         </p>
       </section>
@@ -90,26 +108,29 @@ export default function Exam2027GuidePage() {
         <p>
           The 60-item portion includes 20 information-gathering items and 40
           decision-making items. Fifty involve adult cases and ten involve
-          neonatal or pediatric cases. There are 46 hospital-setting items
-          and 14 outside-hospital items in this portion.
+          neonatal or pediatric cases. There are 46 hospital-setting items and
+          14 outside-hospital items in this portion.
         </p>
         <p>
-          Across the entire 160 scored questions, the NBRC specifies a
-          minimum of {RT_2027.pediatricScoredMinimum} and a maximum of
-          {" "}{RT_2027.pediatricScoredMaximum} neonatal or pediatric items.
-          That figure is not limited to the 60-item clinical-judgment portion.
+          Across the entire 160 scored questions, the NBRC specifies a minimum
+          of {RT_2027.pediatricScoredMinimum} and a maximum of{" "}
+          {RT_2027.pediatricScoredMaximum} neonatal or pediatric items. That
+          figure is not limited to the 60-item clinical-judgment portion.
         </p>
       </section>
       <section aria-labelledby="exam-learning">
         <h2 id="exam-learning">Use the learning resources available today</h2>
         <p>
-          These are relevant introductory resources, not proof of objective-by-objective
-          2027 blueprint coverage. Read the source and review status on each activity.
+          These are relevant introductory resources, not proof of
+          objective-by-objective 2027 blueprint coverage. Read the source and
+          review status on each activity.
         </p>
         <div className="resource-rows">
           {learningRoutes.map((route) => (
             <div key={route.href}>
-              <h3><Link href={route.href}>{route.title}</Link></h3>
+              <h3>
+                <Link href={route.href}>{route.title}</Link>
+              </h3>
               <p>{route.description}</p>
             </div>
           ))}
@@ -128,10 +149,15 @@ export default function Exam2027GuidePage() {
             effective January 2027
           </a>
           . For current examination eligibility, scheduling and policies,
-          consult the <a href="https://www.nbrc.org/rt/">NBRC RT examination page</a>.
+          consult the{" "}
+          <a href="https://www.nbrc.org/rt/">NBRC RT examination page</a>.
         </p>
       </section>
-      <p><Link href="/report?href=%2Fboard-prep%2F2027">Report an error in this guide</Link></p>
+      <p>
+        <Link href="/report?href=%2Fboard-prep%2F2027">
+          Report an error in this guide
+        </Link>
+      </p>
     </article>
   );
 }
