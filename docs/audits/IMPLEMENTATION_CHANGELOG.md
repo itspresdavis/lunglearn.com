@@ -1,3 +1,20 @@
+# Free launch update — November 30, 2026
+
+- Made all learning access free without upgrading recorded subscription entitlements.
+- Removed new checkout creation and UI; known, obsolete and malformed checkout requests
+  return410 before account/store/provider work. Historical signed webhooks and test
+  cancellation portal remain secure and unchanged in scope.
+- Opened CE editing to free accounts while preserving auth, owner scope, availability,
+  validation, rate limits, optimistic revisions, export and deletion.
+- Removed account/billing lookups and premium gates from public learning routes;
+  retained static rendering, URLs and clinical review/noindex.
+- Replaced pricing/upsells with free-access guidance across public and account pages.
+  Empty registration subscription placeholders no longer appear as paid membership.
+- Closed new enrollment uploads to avoid collecting unnecessary documents; existing
+  evidence and billing records remain private and intact. No migration/provider mutation.
+- Added real route/markup tests with legacy premium metadata, closed-checkout/no-provider
+  tests, private-portal tests and free-user SQL-backed CE create/edit/isolation checks.
+
 # Release evidence update — November 30, 2026
 
 Source commit 131b023: 322 tests/28 files, 67 SQL-backed account checks, 247 public checks,

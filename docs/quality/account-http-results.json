@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-12-01T00:15:20.184Z",
+  "testedAt": "2026-12-01T01:05:59.343Z",
   "environment": "Local Next production build, ephemeral PGlite via loopback transport. Hosted TLS remains unverified.",
   "results": [
     {
@@ -148,17 +148,12 @@
       "passed": true
     },
     {
-      "name": "free members cannot create CE records",
-      "status": 403,
-      "passed": true
-    },
-    {
-      "name": "CE session owner",
+      "name": "CE free session owner",
       "status": 200,
       "passed": true
     },
     {
-      "name": "professional creates CE record",
+      "name": "free account creates CE record",
       "status": 200,
       "passed": true
     },
@@ -213,22 +208,27 @@
       "passed": true
     },
     {
-      "name": "expired member cannot edit CE",
-      "status": 403,
+      "name": "CE cross-user edit denied",
+      "status": 404,
       "passed": true
     },
     {
-      "name": "expired member can export CE",
+      "name": "free owner edits CE record",
       "status": 200,
       "passed": true
     },
     {
-      "name": "expired member can delete CE",
+      "name": "free owner can export CE",
       "status": 200,
       "passed": true
     },
     {
-      "name": "expired member can remove renewal target",
+      "name": "free owner can delete CE",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "name": "free owner can remove renewal target",
       "status": 200,
       "passed": true
     },

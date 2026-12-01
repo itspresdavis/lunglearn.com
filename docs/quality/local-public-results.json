@@ -1,35 +1,185 @@
 {
-  "testedAt": "2026-12-01T00:35:44.718Z",
+  "testedAt": "2026-12-01T01:08:44.034Z",
   "origin": "http://127.0.0.1:3101",
   "results": [
     {
-      "path": "/robots.txt",
+      "path": "/opengraph-image",
       "status": 200,
-      "milliseconds": 62,
-      "passed": true
-    },
-    {
-      "path": "/sitemap.xml",
-      "status": 200,
-      "milliseconds": 35,
+      "milliseconds": 85,
       "passed": true
     },
     {
       "path": "/icon.svg",
       "status": 200,
-      "milliseconds": 36,
+      "milliseconds": 123,
       "passed": true
     },
     {
-      "path": "/opengraph-image",
+      "path": "/sitemap.xml",
       "status": 200,
-      "milliseconds": 36,
+      "milliseconds": 86,
+      "passed": true
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "milliseconds": 90,
       "passed": true
     },
     {
       "path": "/_not-found",
       "status": 404,
-      "milliseconds": 37,
+      "milliseconds": 99,
+      "passed": true
+    },
+    {
+      "path": "/account/verification",
+      "status": 200,
+      "milliseconds": 99,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q2",
+      "status": 200,
+      "milliseconds": 47,
+      "passed": true
+    },
+    {
+      "path": "/atlas/physiology",
+      "status": 200,
+      "milliseconds": 50,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q1",
+      "status": 200,
+      "milliseconds": 50,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q11",
+      "status": 200,
+      "milliseconds": 50,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q12",
+      "status": 200,
+      "milliseconds": 50,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q10",
+      "status": 200,
+      "milliseconds": 50,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q4",
+      "status": 200,
+      "milliseconds": 56,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q3",
+      "status": 200,
+      "milliseconds": 57,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q6",
+      "status": 200,
+      "milliseconds": 60,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q8",
+      "status": 200,
+      "milliseconds": 60,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q7",
+      "status": 200,
+      "milliseconds": 61,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q5",
+      "status": 200,
+      "milliseconds": 70,
+      "passed": true
+    },
+    {
+      "path": "/academy/foundations/cardiopulmonary-terminology",
+      "status": 200,
+      "milliseconds": 40,
+      "passed": true
+    },
+    {
+      "path": "/academy/foundations/professional-ethics",
+      "status": 200,
+      "milliseconds": 41,
+      "passed": true
+    },
+    {
+      "path": "/board-prep/questions/q9",
+      "status": 200,
+      "milliseconds": 42,
+      "passed": true
+    },
+    {
+      "path": "/academy/cardiopulmonary/airway-nose-to-alveolus",
+      "status": 200,
+      "milliseconds": 42,
+      "passed": true
+    },
+    {
+      "path": "/calculators",
+      "status": 200,
+      "milliseconds": 43,
+      "passed": true
+    },
+    {
+      "path": "/academy/cardiopulmonary/mechanics-of-breathing",
+      "status": 200,
+      "milliseconds": 43,
+      "passed": true
+    },
+    {
+      "path": "/academy/foundations/what-respiratory-therapy-studies",
+      "status": 200,
+      "milliseconds": 34,
+      "passed": true
+    },
+    {
+      "path": "/educators",
+      "status": 200,
+      "milliseconds": 35,
+      "passed": true
+    },
+    {
+      "path": "/academy/gases-and-ventilation/introduction-to-invasive-ventilation",
+      "status": 200,
+      "milliseconds": 36,
+      "passed": true
+    },
+    {
+      "path": "/editorial",
+      "status": 200,
+      "milliseconds": 36,
+      "passed": true
+    },
+    {
+      "path": "/academy/gases-and-ventilation/oxygen-content-and-delivery",
+      "status": 200,
+      "milliseconds": 36,
+      "passed": true
+    },
+    {
+      "path": "/academy/gases-and-ventilation/arterial-blood-gas-framework",
+      "status": 200,
+      "milliseconds": 36,
       "passed": true
     },
     {
@@ -39,1431 +189,1287 @@
       "passed": true
     },
     {
-      "path": "/academy/foundations/professional-ethics",
+      "path": "/explore",
       "status": 200,
-      "milliseconds": 35,
-      "passed": true
-    },
-    {
-      "path": "/academy/cardiopulmonary/airway-nose-to-alveolus",
-      "status": 200,
-      "milliseconds": 36,
-      "passed": true
-    },
-    {
-      "path": "/academy/foundations/cardiopulmonary-terminology",
-      "status": 200,
-      "milliseconds": 35,
-      "passed": true
-    },
-    {
-      "path": "/academy/cardiopulmonary/mechanics-of-breathing",
-      "status": 200,
-      "milliseconds": 36,
-      "passed": true
-    },
-    {
-      "path": "/academy/gases-and-ventilation/arterial-blood-gas-framework",
-      "status": 200,
-      "milliseconds": 35,
-      "passed": true
-    },
-    {
-      "path": "/academy/foundations/what-respiratory-therapy-studies",
-      "status": 200,
-      "milliseconds": 35,
-      "passed": true
-    },
-    {
-      "path": "/calculators",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/academy/gases-and-ventilation/oxygen-content-and-delivery",
-      "status": 200,
-      "milliseconds": 25,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/forms/short-form-free",
-      "status": 200,
-      "milliseconds": 27,
-      "passed": true
-    },
-    {
-      "path": "/board-prep",
-      "status": 200,
-      "milliseconds": 27,
-      "passed": true
-    },
-    {
-      "path": "/academy/gases-and-ventilation/introduction-to-invasive-ventilation",
-      "status": 200,
-      "milliseconds": 27,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/forms/short-form-premium",
-      "status": 200,
-      "milliseconds": 27,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q1",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q11",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q2",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q12",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q3",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q10",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q8",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q7",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q6",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q9",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q5",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/board-prep/questions/q4",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-13295",
-      "status": 200,
-      "milliseconds": 14,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-13323",
-      "status": 200,
-      "milliseconds": 36,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-11359",
-      "status": 200,
-      "milliseconds": 38,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-13322",
-      "status": 200,
-      "milliseconds": 38,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-3855",
-      "status": 200,
-      "milliseconds": 42,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-3802",
-      "status": 200,
-      "milliseconds": 42,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-49916",
-      "status": 200,
-      "milliseconds": 40,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-49914",
-      "status": 200,
-      "milliseconds": 40,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-50872",
-      "status": 200,
-      "milliseconds": 40,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-49911",
-      "status": 200,
-      "milliseconds": 40,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-49913",
-      "status": 200,
-      "milliseconds": 40,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-50873",
-      "status": 200,
-      "milliseconds": 40,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-55130",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-55099",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-55245",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-54738",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-54737",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-55246",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68216",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68211",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68212",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68218",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-59503",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68213",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68220",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68222",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68226",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68225",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68221",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68223",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68228",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68230",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68232",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68231",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68227",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68233",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7394",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7131",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68321",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7396",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7487",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-68418",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7987",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-74912",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7882",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7957",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7857",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-7909",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8093",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8039",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8148",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8066",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8175",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8012",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8256",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8202",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8229",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8310",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8364",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8283",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8533",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8445",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8472",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8391",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8531",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8532",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-9615",
-      "status": 200,
-      "milliseconds": 9,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-9465",
-      "status": 200,
-      "milliseconds": 17,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-9466",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8534",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-8612",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-9291",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-9756",
-      "status": 200,
-      "milliseconds": 52,
-      "passed": true
-    },
-    {
-      "path": "/atlas/fma-9757",
-      "status": 200,
-      "milliseconds": 52,
-      "passed": true
-    },
-    {
-      "path": "/atlas/text-lung",
-      "status": 200,
-      "milliseconds": 52,
-      "passed": true
-    },
-    {
-      "path": "/atlas/text-carina",
-      "status": 200,
-      "milliseconds": 52,
-      "passed": true
-    },
-    {
-      "path": "/atlas/text-alveolus",
-      "status": 200,
-      "milliseconds": 52,
-      "passed": true
-    },
-    {
-      "path": "/atlas/text-pleura",
-      "status": 200,
-      "milliseconds": 52,
-      "passed": true
-    },
-    {
-      "path": "/editorial",
-      "status": 200,
-      "milliseconds": 29,
-      "passed": true
-    },
-    {
-      "path": "/educators",
-      "status": 200,
-      "milliseconds": 30,
+      "milliseconds": 37,
       "passed": true
     },
     {
       "path": "/diseases",
       "status": 200,
-      "milliseconds": 29,
-      "passed": true
-    },
-    {
-      "path": "/explore/specialties/adult-critical-care",
-      "status": 200,
-      "milliseconds": 29,
+      "milliseconds": 37,
       "passed": true
     },
     {
       "path": "/educators/resources",
       "status": 200,
-      "milliseconds": 30,
+      "milliseconds": 38,
       "passed": true
     },
     {
-      "path": "/explore/specialties/education-and-management",
+      "path": "/board-prep/forms/short-form-free",
       "status": 200,
-      "milliseconds": 30,
+      "milliseconds": 38,
       "passed": true
     },
     {
-      "path": "/explore/specialties/pulmonary-function-testing",
+      "path": "/board-prep/forms/short-form-premium",
       "status": 200,
-      "milliseconds": 16,
+      "milliseconds": 38,
       "passed": true
     },
     {
-      "path": "/explore/specialties/sleep-medicine",
+      "path": "/explore/specialties/adult-critical-care",
       "status": 200,
-      "milliseconds": 16,
+      "milliseconds": 31,
       "passed": true
     },
     {
       "path": "/explore/specialties/neonatal-and-pediatric",
       "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/explore/specialties/research-and-industry",
-      "status": 200,
-      "milliseconds": 16,
+      "milliseconds": 30,
       "passed": true
     },
     {
       "path": "/explore/specialties/home-respiratory-care",
       "status": 200,
-      "milliseconds": 16,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/research-and-industry",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/pulmonary-function-testing",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/education-and-management",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/explore/specialties/sleep-medicine",
+      "status": 200,
+      "milliseconds": 31,
       "passed": true
     },
     {
       "path": "/explore/specialties/transport-medicine",
       "status": 200,
-      "milliseconds": 16,
+      "milliseconds": 31,
       "passed": true
     },
     {
-      "path": "/explore/crt-and-rrt",
+      "path": "/board-prep",
       "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/explore/respiratory-therapist-salary",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/explore/respiratory-therapy-vs-allied-health",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/explore/a-day-in-the-life",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/explore/degree-pathways",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/explore/how-to-become-a-respiratory-therapist",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/explore/travel-respiratory-therapy",
-      "status": 200,
-      "milliseconds": 47,
-      "passed": true
-    },
-    {
-      "path": "/explore/state-licensing",
-      "status": 200,
-      "milliseconds": 47,
-      "passed": true
-    },
-    {
-      "path": "/explore/what-respiratory-therapists-do",
-      "status": 200,
-      "milliseconds": 47,
-      "passed": true
-    },
-    {
-      "path": "/explore/respiratory-therapy-vs-nursing",
-      "status": 200,
-      "milliseconds": 47,
-      "passed": true
-    },
-    {
-      "path": "/legal/terms",
-      "status": 200,
-      "milliseconds": 49,
-      "passed": true
-    },
-    {
-      "path": "/legal/privacy",
-      "status": 200,
-      "milliseconds": 49,
+      "milliseconds": 31,
       "passed": true
     },
     {
       "path": "/diseases/asthma",
       "status": 200,
-      "milliseconds": 24,
-      "passed": true
-    },
-    {
-      "path": "/diseases/bronchiectasis",
-      "status": 200,
-      "milliseconds": 24,
+      "milliseconds": 31,
       "passed": true
     },
     {
       "path": "/diseases/atelectasis",
       "status": 200,
-      "milliseconds": 24,
+      "milliseconds": 31,
       "passed": true
     },
     {
       "path": "/diseases/ards",
       "status": 200,
-      "milliseconds": 24,
-      "passed": true
-    },
-    {
-      "path": "/diseases/chronic-bronchitis",
-      "status": 200,
-      "milliseconds": 24,
+      "milliseconds": 31,
       "passed": true
     },
     {
       "path": "/diseases/copd",
       "status": 200,
-      "milliseconds": 24,
-      "passed": true
-    },
-    {
-      "path": "/diseases/cystic-fibrosis",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/diseases/emphysema",
-      "status": 200,
-      "milliseconds": 21,
+      "milliseconds": 30,
       "passed": true
     },
     {
       "path": "/diseases/pleural-effusion",
       "status": 200,
-      "milliseconds": 21,
+      "milliseconds": 30,
+      "passed": true
+    },
+    {
+      "path": "/diseases/chronic-bronchitis",
+      "status": 200,
+      "milliseconds": 30,
+      "passed": true
+    },
+    {
+      "path": "/diseases/cystic-fibrosis",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/diseases/emphysema",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/diseases/bronchiectasis",
+      "status": 200,
+      "milliseconds": 31,
       "passed": true
     },
     {
       "path": "/diseases/pneumonia",
       "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/diseases/pneumothorax",
-      "status": 200,
-      "milliseconds": 22,
-      "passed": true
-    },
-    {
-      "path": "/diseases/pulmonary-edema",
-      "status": 200,
-      "milliseconds": 23,
-      "passed": true
-    },
-    {
-      "path": "/",
-      "status": 200,
-      "milliseconds": 25,
-      "passed": true
-    },
-    {
-      "path": "/diseases/pulmonary-embolism",
-      "status": 200,
-      "milliseconds": 35,
-      "passed": true
-    },
-    {
-      "path": "/diseases/pulmonary-hypertension",
-      "status": 200,
-      "milliseconds": 35,
-      "passed": true
-    },
-    {
-      "path": "/explore",
-      "status": 200,
-      "milliseconds": 36,
+      "milliseconds": 129,
       "passed": true
     },
     {
       "path": "/diseases/pulmonary-fibrosis",
       "status": 200,
+      "milliseconds": 128,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pulmonary-embolism",
+      "status": 200,
+      "milliseconds": 131,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pneumothorax",
+      "status": 200,
+      "milliseconds": 133,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pulmonary-hypertension",
+      "status": 200,
+      "milliseconds": 133,
+      "passed": true
+    },
+    {
+      "path": "/diseases/pulmonary-edema",
+      "status": 200,
+      "milliseconds": 133,
+      "passed": true
+    },
+    {
+      "path": "/explore/respiratory-therapist-salary",
+      "status": 200,
+      "milliseconds": 117,
+      "passed": true
+    },
+    {
+      "path": "/explore/how-to-become-a-respiratory-therapist",
+      "status": 200,
+      "milliseconds": 117,
+      "passed": true
+    },
+    {
+      "path": "/explore/respiratory-therapy-vs-allied-health",
+      "status": 200,
+      "milliseconds": 118,
+      "passed": true
+    },
+    {
+      "path": "/explore/crt-and-rrt",
+      "status": 200,
+      "milliseconds": 118,
+      "passed": true
+    },
+    {
+      "path": "/explore/degree-pathways",
+      "status": 200,
+      "milliseconds": 118,
+      "passed": true
+    },
+    {
+      "path": "/explore/a-day-in-the-life",
+      "status": 200,
+      "milliseconds": 118,
+      "passed": true
+    },
+    {
+      "path": "/explore/respiratory-therapy-vs-nursing",
+      "status": 200,
+      "milliseconds": 112,
+      "passed": true
+    },
+    {
+      "path": "/explore/state-licensing",
+      "status": 200,
+      "milliseconds": 113,
+      "passed": true
+    },
+    {
+      "path": "/explore/what-respiratory-therapists-do",
+      "status": 200,
+      "milliseconds": 115,
+      "passed": true
+    },
+    {
+      "path": "/explore/travel-respiratory-therapy",
+      "status": 200,
+      "milliseconds": 117,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-11359",
+      "status": 200,
+      "milliseconds": 124,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-13295",
+      "status": 200,
+      "milliseconds": 125,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-49911",
+      "status": 200,
+      "milliseconds": 72,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-3855",
+      "status": 200,
+      "milliseconds": 72,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-13322",
+      "status": 200,
+      "milliseconds": 73,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-49913",
+      "status": 200,
+      "milliseconds": 72,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-3802",
+      "status": 200,
+      "milliseconds": 73,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-13323",
+      "status": 200,
+      "milliseconds": 74,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-50873",
+      "status": 200,
+      "milliseconds": 35,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-49914",
+      "status": 200,
       "milliseconds": 36,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-49916",
+      "status": 200,
+      "milliseconds": 36,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-50872",
+      "status": 200,
+      "milliseconds": 37,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-54738",
+      "status": 200,
+      "milliseconds": 36,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-54737",
+      "status": 200,
+      "milliseconds": 37,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-55130",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-55245",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-55099",
+      "status": 200,
+      "milliseconds": 45,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68211",
+      "status": 200,
+      "milliseconds": 45,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-55246",
+      "status": 200,
+      "milliseconds": 45,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-59503",
+      "status": 200,
+      "milliseconds": 45,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68218",
+      "status": 200,
+      "milliseconds": 46,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68213",
+      "status": 200,
+      "milliseconds": 46,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68212",
+      "status": 200,
+      "milliseconds": 47,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68216",
+      "status": 200,
+      "milliseconds": 46,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68221",
+      "status": 200,
+      "milliseconds": 46,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68220",
+      "status": 200,
+      "milliseconds": 46,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68225",
+      "status": 200,
+      "milliseconds": 41,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68222",
+      "status": 200,
+      "milliseconds": 42,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68227",
+      "status": 200,
+      "milliseconds": 43,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68223",
+      "status": 200,
+      "milliseconds": 47,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68226",
+      "status": 200,
+      "milliseconds": 47,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68228",
+      "status": 200,
+      "milliseconds": 47,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68233",
+      "status": 200,
+      "milliseconds": 43,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68231",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68230",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68321",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68232",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-68418",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7487",
+      "status": 200,
+      "milliseconds": 120,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-74912",
+      "status": 200,
+      "milliseconds": 121,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7131",
+      "status": 200,
+      "milliseconds": 121,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7857",
+      "status": 200,
+      "milliseconds": 122,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7394",
+      "status": 200,
+      "milliseconds": 122,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7396",
+      "status": 200,
+      "milliseconds": 123,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7909",
+      "status": 200,
+      "milliseconds": 43,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7882",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7957",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8012",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-7987",
+      "status": 200,
+      "milliseconds": 45,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8039",
+      "status": 200,
+      "milliseconds": 45,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8175",
+      "status": 200,
+      "milliseconds": 68,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8202",
+      "status": 200,
+      "milliseconds": 68,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8148",
+      "status": 200,
+      "milliseconds": 70,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8066",
+      "status": 200,
+      "milliseconds": 71,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8229",
+      "status": 200,
+      "milliseconds": 72,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8093",
+      "status": 200,
+      "milliseconds": 73,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8391",
+      "status": 200,
+      "milliseconds": 52,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8256",
+      "status": 200,
+      "milliseconds": 53,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8283",
+      "status": 200,
+      "milliseconds": 52,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8445",
+      "status": 200,
+      "milliseconds": 52,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8364",
+      "status": 200,
+      "milliseconds": 53,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8310",
+      "status": 200,
+      "milliseconds": 53,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8534",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8531",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8472",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8612",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8533",
+      "status": 200,
+      "milliseconds": 27,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-8532",
+      "status": 200,
+      "milliseconds": 28,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-9465",
+      "status": 200,
+      "milliseconds": 38,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-9615",
+      "status": 200,
+      "milliseconds": 38,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-9757",
+      "status": 200,
+      "milliseconds": 38,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-9466",
+      "status": 200,
+      "milliseconds": 38,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-9291",
+      "status": 200,
+      "milliseconds": 39,
+      "passed": true
+    },
+    {
+      "path": "/atlas/fma-9756",
+      "status": 200,
+      "milliseconds": 38,
+      "passed": true
+    },
+    {
+      "path": "/atlas/text-alveolus",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/atlas/text-pleura",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/atlas/text-carina",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/legal/terms",
+      "status": 200,
+      "milliseconds": 31,
+      "passed": true
+    },
+    {
+      "path": "/atlas/text-lung",
+      "status": 200,
+      "milliseconds": 32,
+      "passed": true
+    },
+    {
+      "path": "/legal/privacy",
+      "status": 200,
+      "milliseconds": 37,
       "passed": true
     },
     {
       "path": "/pharmacology",
       "status": 200,
-      "milliseconds": 36,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/budesonide",
-      "status": 200,
-      "milliseconds": 30,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/ipratropium",
-      "status": 200,
-      "milliseconds": 30,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/fluticasone-salmeterol",
-      "status": 200,
-      "milliseconds": 31,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/montelukast",
-      "status": 200,
-      "milliseconds": 31,
+      "milliseconds": 77,
       "passed": true
     },
     {
       "path": "/patients",
       "status": 200,
-      "milliseconds": 31,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/albuterol",
-      "status": 200,
-      "milliseconds": 31,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/norepinephrine",
-      "status": 200,
-      "milliseconds": 27,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/prednisone",
-      "status": 200,
-      "milliseconds": 27,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/rocuronium",
-      "status": 200,
-      "milliseconds": 27,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/nintedanib",
-      "status": 200,
-      "milliseconds": 28,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/propofol",
-      "status": 200,
-      "milliseconds": 28,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/roflumilast",
-      "status": 200,
-      "milliseconds": 28,
-      "passed": true
-    },
-    {
-      "path": "/reference",
-      "status": 200,
-      "milliseconds": 13,
-      "passed": true
-    },
-    {
-      "path": "/pharmacology/tiotropium",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/reference/oxygen-devices",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/reference/reference-intervals",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/professionals",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/practice/abg",
-      "status": 200,
-      "milliseconds": 21,
-      "passed": true
-    },
-    {
-      "path": "/practice",
-      "status": 200,
-      "milliseconds": 13,
-      "passed": true
-    },
-    {
-      "path": "/reference/ventilator-modes",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/schools",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/reference/waveforms",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/schools/boise-state-university",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/schools/georgia-state-university",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/schools/valencia-college",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/schools/miami-dade-college",
-      "status": 200,
-      "milliseconds": 23,
-      "passed": true
-    },
-    {
-      "path": "/calculators/alveolar-gas",
-      "status": 200,
-      "milliseconds": 23,
-      "passed": true
-    },
-    {
-      "path": "/calculators/airway-resistance",
-      "status": 200,
-      "milliseconds": 23,
-      "passed": true
-    },
-    {
-      "path": "/calculators/aa-gradient",
-      "status": 200,
-      "milliseconds": 23,
-      "passed": true
-    },
-    {
-      "path": "/calculators/acid-base",
-      "status": 200,
-      "milliseconds": 23,
-      "passed": true
-    },
-    {
-      "path": "/calculators/cylinder-duration",
-      "status": 200,
-      "milliseconds": 16,
-      "passed": true
-    },
-    {
-      "path": "/calculators/corrected-minute-ventilation",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/calculators/dead-space",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/calculators/dynamic-compliance",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/calculators/anion-gap",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/calculators/ideal-body-weight",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/calculators/mean-airway-pressure",
-      "status": 200,
-      "milliseconds": 14,
-      "passed": true
-    },
-    {
-      "path": "/calculators/oxygen-consumption",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/mean-arterial-pressure",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/oxygen-delivery",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/oxygen-content",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/minute-ventilation",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/oxygenation-index",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/rsbi",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/predicted-body-weight",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/pf-ratio",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/static-compliance",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/pvr",
-      "status": 200,
-      "milliseconds": 15,
-      "passed": true
-    },
-    {
-      "path": "/calculators/svr",
-      "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/calculators/stroke-volume",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/calculators/winters-formula",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/calculators/time-constant",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/sign-up",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/shift",
-      "status": 200,
-      "milliseconds": 20,
+      "milliseconds": 95,
       "passed": true
     },
     {
       "path": "/pricing",
       "status": 200,
-      "milliseconds": 22,
+      "milliseconds": 95,
       "passed": true
     },
     {
-      "path": "/simulations",
+      "path": "/pharmacology/albuterol",
       "status": 200,
-      "milliseconds": 22,
+      "milliseconds": 99,
       "passed": true
     },
     {
-      "path": "/simulations/high-pressure-alarm",
+      "path": "/practice/abg",
       "status": 200,
-      "milliseconds": 22,
+      "milliseconds": 110,
       "passed": true
     },
     {
-      "path": "/simulations/oxygen-device",
+      "path": "/",
       "status": 200,
-      "milliseconds": 22,
+      "milliseconds": 119,
       "passed": true
     },
     {
-      "path": "/study/tutor",
+      "path": "/pharmacology/nintedanib",
       "status": 200,
-      "milliseconds": 22,
+      "milliseconds": 164,
       "passed": true
     },
     {
-      "path": "/simulations/abg-ward-round",
+      "path": "/pharmacology/ipratropium",
       "status": 200,
-      "milliseconds": 23,
+      "milliseconds": 165,
       "passed": true
     },
     {
-      "path": "/topics",
+      "path": "/pharmacology/budesonide",
       "status": 200,
-      "milliseconds": 14,
+      "milliseconds": 166,
       "passed": true
     },
     {
-      "path": "/students",
+      "path": "/pharmacology/norepinephrine",
       "status": 200,
-      "milliseconds": 23,
+      "milliseconds": 166,
       "passed": true
     },
     {
-      "path": "/patients/breathing-tests",
+      "path": "/pharmacology/montelukast",
       "status": 200,
-      "milliseconds": 23,
+      "milliseconds": 167,
       "passed": true
     },
     {
-      "path": "/patients/copd",
+      "path": "/pharmacology/fluticasone-salmeterol",
       "status": 200,
-      "milliseconds": 24,
+      "milliseconds": 168,
       "passed": true
     },
     {
-      "path": "/patients/cystic-fibrosis",
+      "path": "/pharmacology/prednisone",
       "status": 200,
-      "milliseconds": 25,
+      "milliseconds": 101,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/rocuronium",
+      "status": 200,
+      "milliseconds": 103,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/roflumilast",
+      "status": 200,
+      "milliseconds": 103,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/tiotropium",
+      "status": 200,
+      "milliseconds": 104,
+      "passed": true
+    },
+    {
+      "path": "/pharmacology/propofol",
+      "status": 200,
+      "milliseconds": 104,
+      "passed": true
+    },
+    {
+      "path": "/reference/oxygen-devices",
+      "status": 200,
+      "milliseconds": 112,
+      "passed": true
+    },
+    {
+      "path": "/reference/waveforms",
+      "status": 200,
+      "milliseconds": 95,
+      "passed": true
+    },
+    {
+      "path": "/reference/reference-intervals",
+      "status": 200,
+      "milliseconds": 103,
+      "passed": true
+    },
+    {
+      "path": "/reference/ventilator-modes",
+      "status": 200,
+      "milliseconds": 132,
+      "passed": true
+    },
+    {
+      "path": "/professionals",
+      "status": 200,
+      "milliseconds": 133,
+      "passed": true
+    },
+    {
+      "path": "/reference",
+      "status": 200,
+      "milliseconds": 134,
       "passed": true
     },
     {
       "path": "/patients/asthma",
       "status": 200,
-      "milliseconds": 25,
+      "milliseconds": 141,
       "passed": true
     },
     {
-      "path": "/patients/inhalers-and-spacers",
+      "path": "/patients/copd",
       "status": 200,
-      "milliseconds": 18,
-      "passed": true
-    },
-    {
-      "path": "/patients/pulmonary-embolism",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/patients/pulmonary-fibrosis",
-      "status": 200,
-      "milliseconds": 19,
-      "passed": true
-    },
-    {
-      "path": "/patients/pneumonia",
-      "status": 200,
-      "milliseconds": 19,
+      "milliseconds": 68,
       "passed": true
     },
     {
       "path": "/patients/home-oxygen",
       "status": 200,
-      "milliseconds": 19,
+      "milliseconds": 69,
+      "passed": true
+    },
+    {
+      "path": "/patients/inhalers-and-spacers",
+      "status": 200,
+      "milliseconds": 83,
+      "passed": true
+    },
+    {
+      "path": "/patients/cystic-fibrosis",
+      "status": 200,
+      "milliseconds": 84,
+      "passed": true
+    },
+    {
+      "path": "/patients/breathing-tests",
+      "status": 200,
+      "milliseconds": 86,
       "passed": true
     },
     {
       "path": "/patients/lung-cancer",
       "status": 200,
-      "milliseconds": 19,
+      "milliseconds": 94,
       "passed": true
     },
     {
-      "path": "/patients/pulmonary-rehabilitation",
+      "path": "/patients/pneumonia",
       "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/patients/sleep-apnea",
-      "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/topics/airway-anatomy",
-      "status": 200,
-      "milliseconds": 20,
+      "milliseconds": 74,
       "passed": true
     },
     {
       "path": "/patients/pulmonary-hypertension",
       "status": 200,
-      "milliseconds": 20,
+      "milliseconds": 74,
       "passed": true
     },
     {
-      "path": "/topics/blood-gases",
+      "path": "/patients/pulmonary-rehabilitation",
       "status": 200,
-      "milliseconds": 21,
+      "milliseconds": 74,
       "passed": true
     },
     {
-      "path": "/topics/mechanical-ventilation",
+      "path": "/patients/pulmonary-fibrosis",
       "status": 200,
-      "milliseconds": 21,
+      "milliseconds": 74,
+      "passed": true
+    },
+    {
+      "path": "/patients/pulmonary-embolism",
+      "status": 200,
+      "milliseconds": 74,
+      "passed": true
+    },
+    {
+      "path": "/patients/sleep-apnea",
+      "status": 200,
+      "milliseconds": 84,
+      "passed": true
+    },
+    {
+      "path": "/practice",
+      "status": 200,
+      "milliseconds": 41,
+      "passed": true
+    },
+    {
+      "path": "/schools/boise-state-university",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/schools/miami-dade-college",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/schools/valencia-college",
+      "status": 200,
+      "milliseconds": 44,
+      "passed": true
+    },
+    {
+      "path": "/schools/georgia-state-university",
+      "status": 200,
+      "milliseconds": 47,
+      "passed": true
+    },
+    {
+      "path": "/simulations",
+      "status": 200,
+      "milliseconds": 47,
+      "passed": true
+    },
+    {
+      "path": "/schools",
+      "status": 200,
+      "milliseconds": 107,
+      "passed": true
+    },
+    {
+      "path": "/sign-up",
+      "status": 200,
+      "milliseconds": 108,
+      "passed": true
+    },
+    {
+      "path": "/calculators/airway-resistance",
+      "status": 200,
+      "milliseconds": 112,
+      "passed": true
+    },
+    {
+      "path": "/calculators/acid-base",
+      "status": 200,
+      "milliseconds": 113,
+      "passed": true
+    },
+    {
+      "path": "/study/tutor",
+      "status": 200,
+      "milliseconds": 115,
+      "passed": true
+    },
+    {
+      "path": "/calculators/aa-gradient",
+      "status": 200,
+      "milliseconds": 121,
+      "passed": true
+    },
+    {
+      "path": "/calculators/dynamic-compliance",
+      "status": 200,
+      "milliseconds": 67,
+      "passed": true
+    },
+    {
+      "path": "/calculators/alveolar-gas",
+      "status": 200,
+      "milliseconds": 68,
+      "passed": true
+    },
+    {
+      "path": "/calculators/anion-gap",
+      "status": 200,
+      "milliseconds": 68,
+      "passed": true
+    },
+    {
+      "path": "/calculators/dead-space",
+      "status": 200,
+      "milliseconds": 68,
+      "passed": true
+    },
+    {
+      "path": "/calculators/cylinder-duration",
+      "status": 200,
+      "milliseconds": 68,
+      "passed": true
+    },
+    {
+      "path": "/calculators/corrected-minute-ventilation",
+      "status": 200,
+      "milliseconds": 68,
+      "passed": true
+    },
+    {
+      "path": "/calculators/ideal-body-weight",
+      "status": 200,
+      "milliseconds": 121,
+      "passed": true
+    },
+    {
+      "path": "/calculators/oxygen-consumption",
+      "status": 200,
+      "milliseconds": 119,
+      "passed": true
+    },
+    {
+      "path": "/calculators/mean-airway-pressure",
+      "status": 200,
+      "milliseconds": 123,
+      "passed": true
+    },
+    {
+      "path": "/calculators/mean-arterial-pressure",
+      "status": 200,
+      "milliseconds": 123,
+      "passed": true
+    },
+    {
+      "path": "/calculators/minute-ventilation",
+      "status": 200,
+      "milliseconds": 127,
+      "passed": true
+    },
+    {
+      "path": "/calculators/oxygen-content",
+      "status": 200,
+      "milliseconds": 127,
+      "passed": true
+    },
+    {
+      "path": "/calculators/oxygen-delivery",
+      "status": 200,
+      "milliseconds": 102,
+      "passed": true
+    },
+    {
+      "path": "/calculators/pf-ratio",
+      "status": 200,
+      "milliseconds": 111,
+      "passed": true
+    },
+    {
+      "path": "/calculators/predicted-body-weight",
+      "status": 200,
+      "milliseconds": 115,
+      "passed": true
+    },
+    {
+      "path": "/calculators/oxygenation-index",
+      "status": 200,
+      "milliseconds": 116,
+      "passed": true
+    },
+    {
+      "path": "/calculators/rsbi",
+      "status": 200,
+      "milliseconds": 116,
+      "passed": true
+    },
+    {
+      "path": "/calculators/pvr",
+      "status": 200,
+      "milliseconds": 116,
+      "passed": true
+    },
+    {
+      "path": "/calculators/winters-formula",
+      "status": 200,
+      "milliseconds": 136,
+      "passed": true
+    },
+    {
+      "path": "/calculators/static-compliance",
+      "status": 200,
+      "milliseconds": 136,
+      "passed": true
+    },
+    {
+      "path": "/calculators/stroke-volume",
+      "status": 200,
+      "milliseconds": 138,
+      "passed": true
+    },
+    {
+      "path": "/calculators/time-constant",
+      "status": 200,
+      "milliseconds": 145,
+      "passed": true
+    },
+    {
+      "path": "/calculators/svr",
+      "status": 200,
+      "milliseconds": 149,
+      "passed": true
+    },
+    {
+      "path": "/simulations/abg-ward-round",
+      "status": 200,
+      "milliseconds": 149,
+      "passed": true
+    },
+    {
+      "path": "/simulations/high-pressure-alarm",
+      "status": 200,
+      "milliseconds": 75,
+      "passed": true
+    },
+    {
+      "path": "/simulations/oxygen-device",
+      "status": 200,
+      "milliseconds": 87,
+      "passed": true
+    },
+    {
+      "path": "/topics",
+      "status": 200,
+      "milliseconds": 88,
+      "passed": true
+    },
+    {
+      "path": "/shift",
+      "status": 200,
+      "milliseconds": 92,
+      "passed": true
+    },
+    {
+      "path": "/students",
+      "status": 200,
+      "milliseconds": 95,
+      "passed": true
+    },
+    {
+      "path": "/topics/airway-anatomy",
+      "status": 200,
+      "milliseconds": 96,
       "passed": true
     },
     {
       "path": "/atlas",
       "status": 200,
-      "milliseconds": 64,
-      "passed": true
-    },
-    {
-      "path": "/atlas?mode=guided&tour=landmarks",
-      "status": 200,
-      "milliseconds": 65,
+      "milliseconds": 513,
       "passed": true
     },
     {
       "path": "/atlas?structure=fma-7394",
       "status": 200,
-      "milliseconds": 65,
+      "milliseconds": 515,
       "passed": true
     },
     {
       "path": "/search?q=oxygen",
       "status": 200,
-      "milliseconds": 66,
+      "milliseconds": 519,
       "passed": true
     },
     {
       "path": "/topics/oxygenation",
       "status": 200,
-      "milliseconds": 70,
+      "milliseconds": 530,
       "passed": true
     },
     {
-      "path": "/atlas/physiology",
+      "path": "/topics/blood-gases",
       "status": 200,
-      "milliseconds": 70,
+      "milliseconds": 530,
       "passed": true
     },
     {
-      "path": "/atlas?mode=practice&view=text",
+      "path": "/topics/mechanical-ventilation",
       "status": 200,
-      "milliseconds": 56,
+      "milliseconds": 530,
       "passed": true
     },
     {
       "path": "/study",
       "status": 200,
-      "milliseconds": 56,
+      "milliseconds": 289,
       "passed": true
     },
     {
-      "path": "/atlas?mode=practice",
+      "path": "/atlas?mode=guided&tour=landmarks",
       "status": 200,
-      "milliseconds": 56,
+      "milliseconds": 290,
       "passed": true
     },
     {
       "path": "/learn",
       "status": 200,
-      "milliseconds": 56,
+      "milliseconds": 290,
       "passed": true
     },
     {
       "path": "/atlas?structure=unknown&mode=unknown",
       "status": 200,
-      "milliseconds": 56,
+      "milliseconds": 290,
       "passed": true
     },
     {
-      "path": "/resources",
+      "path": "/atlas?mode=practice&view=text",
       "status": 200,
-      "milliseconds": 56,
+      "milliseconds": 290,
+      "passed": true
+    },
+    {
+      "path": "/atlas?mode=practice",
+      "status": 200,
+      "milliseconds": 290,
       "passed": true
     },
     {
       "path": "/api/features",
       "status": 200,
-      "milliseconds": 8,
+      "milliseconds": 199,
       "passed": true
     },
     {
       "path": "/api/search?q=oxygen",
       "status": 200,
-      "milliseconds": 20,
-      "passed": true
-    },
-    {
-      "path": "/professionals/organizer",
-      "status": 200,
-      "milliseconds": 31,
+      "milliseconds": 225,
       "passed": true
     },
     {
       "path": "/sign-in",
       "status": 200,
-      "milliseconds": 31,
+      "milliseconds": 303,
+      "passed": true
+    },
+    {
+      "path": "/professionals/organizer",
+      "status": 200,
+      "milliseconds": 325,
+      "passed": true
+    },
+    {
+      "path": "/resources",
+      "status": 200,
+      "milliseconds": 326,
       "passed": true
     },
     {
@@ -1479,6 +1485,21 @@
     {
       "path": "GET /api/professional/education (disabled)",
       "status": 503,
+      "passed": true
+    },
+    {
+      "path": "POST /api/billing/checkout (free launch)",
+      "status": 410,
+      "passed": true
+    },
+    {
+      "path": "POST /api/verification (free launch)",
+      "status": 410,
+      "passed": true
+    },
+    {
+      "path": "/pricing (no sales)",
+      "status": 200,
       "passed": true
     }
   ]

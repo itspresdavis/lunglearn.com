@@ -1,3 +1,43 @@
+# Current policy: free access for everyone — November 30, 2026
+
+The owner changed the launch model after the atlas milestone: all available learning
+resources and personal learning tools are free. No new subscription is offered, including
+Stripe test checkout. Historical plan identifiers/prices, billing records, verified webhooks
+and cancellation-only test portal are retained for reconciliation, not sales. No customer
+agreement, charge, renewal or production record has been changed or canceled automatically.
+
+Public learning routes no longer depend on session or billing lookups, including historical
+premium-tagged resources. CE editing requires a valid account and operational service,
+but no membership. Existing ownership, roles/MFA, limits, conflict handling and clinical
+noindex/review gates remain. New enrollment documents are neither required nor accepted;
+existing evidence retains its private read, review and retention controls.
+
+Lean launch: no new service, dependency, migration, paid purchase, advertising script,
+background job or runtime generative-AI call. Public learning remains static/deterministic;
+3D download remains optional outside the deliberate atlas workspace. Keep accounts and CE
+health gates disabled in production until hosted account/recovery/backup validation. Existing
+unbounded personal-study collections and educator write limits still need a separate capacity
+and abuse-control pass before broader account enablement. No scale/cost certification.
+
+This update is part of the existing release/atlas-learning-experience candidate, PR #15.
+Source commit `85cf1713cf36fffad72b820d7f48bf088cca24a9`: `npm ci`, format/lint/types, 343 tests/29 files,
+production build (259 generated pages), 67 isolated SQL-backed account HTTP checks,
+251 public checks and production dependency audit (0 reported vulnerabilities) pass.
+The public smoke test first caught the broad account middleware returning 503 before
+closed endpoints could return 410. Exact-path exemptions fixed it; final HTTP checks pass.
+No protected account endpoint was opened. Independent targeted diff review found no
+additional important issue. Exact final-head CI is linked in PR #15.
+
+IAB: free-access page reviewed on desktop and 390px phone; final no-overflow checks at
+320/375/390/430/768/1024/1440/1920; direct lesson works, the retained short-form-premium
+URL permits guest answers/review, and disabled organizer has an honest unavailable state.
+Local app console had no warnings/errors in exercised flows. Hosted sign-in remains
+blocked; no production publication, account enablement or payment operation occurred.
+Previous $45/$20 model descriptions below are historical and do not describe current offers.
+Protected Vercel preview still requires owner sign-in; no production publication claimed.
+
+---
+
 # Current release candidate — 2026-11-30
 
 **Current readiness source of truth. This describes the integrated development candidate, not a production deployment.**

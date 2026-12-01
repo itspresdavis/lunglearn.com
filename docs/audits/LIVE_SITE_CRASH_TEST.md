@@ -1,3 +1,31 @@
+# Free-launch browser verification — November 30, 2026
+
+Source 85cf171, local production build, Codex IAB only. Desktop free-access page and
+390px phone layout inspected. Direct Start a lesson opens the real airway lesson with
+Free label and review disclosure. Retained short-form-premium URL permits guest selection
+and Finish/review; one correct answer yields 1/12 and 11 unanswered, with page-only saving
+disclosure. Disabled CE organizer states account/database setup is pending, without upsell.
+No local app console warnings/errors in these flows. Final pricing widths
+320/375/390/430/768/1024/1440/1920 have document scroll width equal to client width.
+
+One navigation was attempted during an intentional server rebuild and hit connection
+refusal. The browser cached an internal error page; after restart, a fresh authorized
+localhost tab loaded the final build normally. This was test-harness/server sequencing,
+not a deployed application outage or security-warning bypass.
+
+Screenshots in canonical 03 Deliverables: 2026-11-30-free-launch-desktop.png and
+2026-11-30-free-launch-mobile.png; width evidence: 2026-11-30-free-launch-widths.json.
+HTTP suite 251 passes, including no-sales pricing, checkout 410 and new-upload 410 with
+accounts unavailable. The 67 isolated SQL-backed account checks include free-user CE
+create/edit/export/delete and cross-user manipulation rejection. 343 unit tests/29 files,
+format/lint/types/build and production dependency audit 0 pass. No printer, physical-device,
+cross-browser, hosted account/backup, live billing or full WCAG/CWV claim.
+
+Protected preview still requires Vercel owner sign-in. Production remains unchanged at
+this checkpoint. No production database, customer, charge or renewal was mutated.
+
+---
+
 # Integrated release verification checkpoint — November 30
 
 Candidate branch `release/atlas-learning-experience`, starting at integrated head

@@ -1,3 +1,25 @@
+# Free-launch follow-up — November 30, 2026
+
+At source 85cf171, all shipped public content was already free; the real remaining
+payment gate was CE create/edit. Removed that condition and preserved authentication,
+owner scope, feature readiness, rate limits, strict validation and optimistic revisions.
+New checkout and new enrollment uploads now return 410 without account/provider work.
+Public-route testing identified that middleware initially intercepted these endpoints
+with 503; exact-path exceptions fix the response while private APIs stay protected.
+
+Removed obsolete public subscription offers, checkout UI and account/billing lookups
+from learning routes. Stable URLs, clinical review/noindex and retained Stripe/customer
+records remain. Exact empty registration placeholders no longer imply paid membership.
+Historical plan reconciliation and private cancellation portal remain unchanged in scope.
+
+Executed: 343 tests/29 files, 67 isolated SQL-backed account checks, 251 public checks,
+format/lint/types/build, dependency audit 0. Guest markup is tested with synthetic premium
+metadata and throwing account/store mocks; free-account CE create/edit/export/delete
+and cross-user edit/delete rejection are tested through real local SQL/HTTP.
+Coverage is focused, not a new claim of exhaustive full-source security certification.
+
+---
+
 # Integrated atlas and practice review — November 30, 2026
 
 Main `86b5e2f` and open PR #10–14 exact heads/CI were reconciled before editing.
