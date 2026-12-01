@@ -64,6 +64,52 @@ export function operatingProfitCents(ledger: Ledger): number {
 export const MONTHLY_PROFIT_TARGET_CENTS = 500_000;
 export const MONTHLY_TAKE_HOME_TARGET_CENTS = 300_000;
 
+export type FreeAccessScenario = {
+  monthlyPageviews: number;
+  eligiblePercent: number;
+  eligiblePageRpmCents: number;
+  sponsorshipCents: number;
+  monthlyExpenseCents: number;
+};
+
+/** Illustrative pre-tax economics; inputs do not represent measured traffic or revenue. */
+export function freeAccessScenario(input: FreeAccessScenario) {
+  const values = Object.values(input);
+  if (
+    values.some((value) => !Number.isFinite(value) || value < 0) ||
+    !Number.isSafeInteger(input.monthlyPageviews) ||
+    ![
+      input.eligiblePageRpmCents,
+      input.sponsorshipCents,
+      input.monthlyExpenseCents,
+    ].every(Number.isSafeInteger) ||
+    input.eligiblePercent > 100 ||
+    input.monthlyPageviews > 100_000_000 ||
+    [
+      input.eligiblePageRpmCents,
+      input.sponsorshipCents,
+      input.monthlyExpenseCents,
+    ].some((value) => value > 100_000_000)
+  ) {
+    return null;
+  }
+  const eligiblePageviews =
+    input.monthlyPageviews * (input.eligiblePercent / 100);
+  const advertisingCents = Math.round(
+    (eligiblePageviews * input.eligiblePageRpmCents) / 1000,
+  );
+  return {
+    eligiblePageviews,
+    advertisingCents,
+    sitewideRpmCents:
+      input.monthlyPageviews === 0
+        ? null
+        : (advertisingCents * 1000) / input.monthlyPageviews,
+    operatingProfitCents:
+      advertisingCents + input.sponsorshipCents - input.monthlyExpenseCents,
+  };
+}
+
 export type ScenarioInput = {
   studentSubscribers: number;
   professionalSubscribers?: number;

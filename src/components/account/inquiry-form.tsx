@@ -8,6 +8,7 @@ import Link from "next/link";
 export function InquiryForm() {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [signInRequired, setSignInRequired] = useState(false);
   return (
     <form
       className="card"
@@ -19,21 +20,22 @@ export function InquiryForm() {
         setPending(true);
         const result = await postJson("/api/educators", serializeInquiry(form));
         setPending(false);
+        setSignInRequired(result.status === 401);
         setMessage(
           result.ok
-            ? "Inquiry saved. This is not a quote and does not start a subscription."
+            ? "Your program inquiry is saved for the site team to review."
             : result.status === 401
-              ? "Sign in before submitting a school inquiry. If accounts are unavailable, institutional inquiries are not yet open."
+              ? "Your session has ended. Sign in again in a new tab, then return here and retry. Your entries remain on this page."
               : (result.error ??
                 "The inquiry was not saved. Please try again."),
         );
       }}
     >
-      <h2>Institutional licensing</h2>
+      <h3>Program inquiry</h3>
       <p>
-        Pricing is arranged per organization. There is no self-serve
-        institutional checkout. An active account is required to submit an
-        inquiry.
+        Ask about using Lung Learn with your school or program. All available
+        learning resources are free. This form stores an inquiry for the site
+        team; it does not send an email or arrange an institutional service.
       </p>
       <label className="field">
         Organization
@@ -44,7 +46,7 @@ export function InquiryForm() {
         <input name="email" type="email" required maxLength={254} />
       </label>
       <label className="field">
-        Seats
+        Estimated number of learners
         <input
           name="seats"
           type="number"
@@ -60,14 +62,18 @@ export function InquiryForm() {
         <textarea name="note" maxLength={2000} />
       </label>
       <button className="btn" type="submit" disabled={pending}>
-        {pending ? "Sending…" : "Send inquiry"}
+        {pending ? "Saving…" : "Save inquiry"}
       </button>
       <p role="status" aria-live="polite">
         {message}
       </p>
-      <p>
-        <Link href="/sign-in">Sign in to submit an inquiry</Link>
-      </p>
+      {signInRequired && (
+        <p>
+          <Link href="/sign-in?next=/educators" target="_blank" rel="noopener">
+            Sign in again in a new tab
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

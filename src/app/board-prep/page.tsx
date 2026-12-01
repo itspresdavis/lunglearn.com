@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { practiceForms, questions } from "@/content/questions";
+import { practiceTopics } from "@/lib/practice-topics";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
   title: "Respiratory therapy examination practice",
   description:
-    "Original practice questions aligned with public NBRC examination descriptions. Not an NBRC product and not a score prediction.",
+    "Free original respiratory therapy practice questions with answer explanations. Educational drafts, not an NBRC product or a score prediction.",
 };
 
 export default function BoardPage() {
-  const topics = [...new Set(questions.map((question) => question.topic))];
+  const topics = practiceTopics();
+  const examInformation = questions.filter(
+    (question) => question.topic === "Credential",
+  );
   return (
     <section className="section wrap">
       <p className="kicker">Practice</p>
@@ -41,14 +45,23 @@ export default function BoardPage() {
           </li>
         ))}
       </ul>
-      <h2>Topics</h2>
+      <h2>Practice one topic</h2>
+      <p>
+        Use the questions available for one subject. These small exercises are
+        untimed by default and do not represent complete examination coverage.
+      </p>
       {topics.map((topic) => (
-        <section key={topic}>
-          <h3>{topic}</h3>
-          <ul className="rows notes">
-            {questions
-              .filter((question) => question.topic === topic)
-              .map((question) => (
+        <section key={topic.slug}>
+          <h3>
+            <Link href={`/board-prep/topics/${topic.slug}`}>
+              {topic.title} · {topic.questions.length}{" "}
+              {topic.questions.length === 1 ? "question" : "questions"}
+            </Link>
+          </h3>
+          <details>
+            <summary>Preview questions</summary>
+            <ul className="rows notes">
+              {topic.questions.map((question) => (
                 <li key={question.id}>
                   <Link href={`/board-prep/questions/${question.id}`}>
                     <span className="row-title">{question.stem}</span>
@@ -58,9 +71,29 @@ export default function BoardPage() {
                   </Link>
                 </li>
               ))}
-          </ul>
+            </ul>
+          </details>
         </section>
       ))}
+      {examInformation.length ? (
+        <section>
+          <h2>Examination information questions</h2>
+          <p>
+            These questions cover credentialing and exam format. They are
+            separate from the respiratory-topic exercises above; historical
+            questions state the dates they describe.
+          </p>
+          <ul className="rows notes">
+            {examInformation.map((question) => (
+              <li key={question.id}>
+                <Link href={`/board-prep/questions/${question.id}`}>
+                  {question.stem}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <p>
         Public source:{" "}
         <a href="https://www.nbrc.org/rt/">

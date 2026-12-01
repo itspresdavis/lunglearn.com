@@ -1,6 +1,18 @@
 # Current release manifest and production readiness
 
-Cardiopulmonary atlas candidate, 2026-11-30 Eastern (2026-12-01 UTC). This is the current source-readiness record; the historical PR15 report below is retained as evidence, not current deployment identity. Post-publication identity/screenshots are recorded in the canonical Lung Learn Deliverables and RESUME.md.
+Free-learning usability candidate, 2026-12-01. This entry describes a local candidate; check the exact PR head and Vercel production deployment before claiming publication. The earlier atlas and PR15 entries below are historical records.
+
+- Baseline: `main` at `b2e810b62386d15a7a2b2a3ad5df446ad443ee0d`; last verified Vercel production deployment `DCKRWGDwsnggNmzq9NbHsYEiuHus` on lunglearn.com. Candidate branch: `feature/free-learning-planning`.
+- The candidate adds seven free, short topic sessions using the ten existing respiratory questions; separates two credential-information questions; makes educator and correction-service unavailability explicit; handles repeated correction URL parameters; and replaces obsolete subscription assumptions in the private planner. It adds no clinical questions, ad trackers, subscriptions, migrations or production configuration.
+- PR #17 remains an independent **draft** at `9bed64c767d5f7579e8658c727c3e52c520ed93e`. Its clinical questions and calculation changes require the review described in that PR. It is not included in this candidate.
+- Local verification: clean install; formatting, lint, typecheck, 525 tests in 46 files, production build (265 generated pages), 67 isolated PGlite account HTTP checks, 263 loopback public checks, and production/full dependency audits reporting zero vulnerabilities. The lockfile refreshes dev-only `cross-spawn` from 7.0.6 to 7.1.2 for GHSA-ghv9-86vm-4v8m; Windows exploit behavior was not independently reproduced.
+- Browser verification: local production-mode educator and repeated-parameter correction states; ventilation topic answer and explanation, follow-on lesson and guest save disclosure; responsive 390px interaction and no measured horizontal overflow in that view. No physical-device, full screen-reader or cross-browser certification is claimed. Owner-authenticated preview and deployed exact SHA must still be verified.
+- Dedicated Supabase `ajbwbvbvuskouiftvhzc` returned a connector permission error on 2026-12-01. Account service remains disabled in production; connectivity, roles, schema, backup restoration and clinical correction intake are not verified or operational. No unrelated database was accessed.
+- If the candidate passes exact-head CI and hosted preview review, merge and verify the Vercel production Git deployment under the owner's publication instruction. For rollback, revert the focused PR or redeploy `b2e810b62386d15a7a2b2a3ad5df446ad443ee0d`; that baseline retains free access. No schema rollback is needed.
+
+## Historical cardiopulmonary atlas release record
+
+Cardiopulmonary atlas candidate, 2026-11-30 Eastern (2026-12-01 UTC). This historical source-readiness record predates the current candidate above. Post-publication identity/screenshots are recorded in the canonical Lung Learn Deliverables and RESUME.md.
 
 ## Current identity
 
