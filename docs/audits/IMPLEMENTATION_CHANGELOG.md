@@ -1,3 +1,17 @@
+# Product polish and release completion, 2026-11-30
+
+Same integrated PR15, based on bfb0705. No new PR stack, clinical content batch, geometry, service, dependency, schema, configuration or billing change.
+
+- Student entry starts at a genuine foundations lesson and course outline, keeps direct ABG/mechanics access, and offers actual next reading from opt-in browser marks. Course directory remains fully searchable. Empty history stays in optional controls rather than another dashboard panel.
+- Homepage uses the existing licensed asset with closer CSS framing, direct named-structure3D links, less repeated copy and a compact optional saving disclosure. Topic controls use two columns at intermediate widths.
+- Search results after24 are now reachable using server-rendered Previous/Next links that preserve query/type. Invalid and stale page parameters fail safely. The explicit3D action now overrides saved lightweight mode.
+- Primary section state and exact laboratory labels agree. Mobile drawer preserves prior inert/overflow, focuses the current destination, contains keyboard focus, restores its trigger on Escape and avoids stealing destination focus after navigation.
+- Anatomy setup changes retain the session and current scene until Start; model picking is paused while settings are open. Summary presents actual first/latest responses by format, prioritizes missed items and offers remediation before long review. Guided modules have position indicators, direct landmarks and working continuation actions. Record and practice remediation links retain validated lesson/topic/view context.
+
+Executed regression suite:452 tests/37files; format/lint pass. Local account67 and public252 HTTP checks pass. Build/types and final-head CI are recorded in the release manifest and delivery evidence. No qualified clinical approval or complete WCAG/device/scale certification is implied.
+
+---
+
 # Connected learning and respiratory mechanics, 2026-11-30
 
 Source `c0621c3`, same PR15 release branch. Free access and closed checkout/uploads preserved.

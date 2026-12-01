@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getAnatomy } from "@/content/anatomy";
 import { airwayStops } from "@/lib/atlas-exploration";
-import type { AtlasTourId } from "@/lib/atlas-location";
+import type { AtlasMode, AtlasTourId } from "@/lib/atlas-location";
 
 const tours = {
   airway: {
@@ -27,11 +27,15 @@ export function AtlasTour({
   onSelect,
   tour = "airway",
   onTourChange,
+  onModeChange,
+  recordHref,
 }: {
   selected: string | undefined;
   onSelect: (mesh: string) => void;
   tour?: AtlasTourId;
   onTourChange?: (tour: AtlasTourId) => void;
+  onModeChange?: (mode: AtlasMode) => void;
+  recordHref?: (id: string) => string;
 }) {
   const current = tours[tour];
   const index = current.meshes.findIndex((mesh) => mesh === selected);
@@ -48,6 +52,7 @@ export function AtlasTour({
           value={tour}
           onChange={(event) => {
             const next = event.target.value as AtlasTourId;
+            if (!Object.hasOwn(tours, next)) return;
             onTourChange?.(next);
             onSelect(tours[next].meshes[0]);
           }}
@@ -64,9 +69,45 @@ export function AtlasTour({
       <p className="atlas-tour-progress">
         {index < 0
           ? "Choose Start study to focus the first structure."
-          : `Structure ${index + 1} of ${current.meshes.length}: ${stop?.label}`}
+          : `Structure ${index + 1} of ${current.meshes.length}`}
       </p>
-      {record && <p>{record.function ?? record.location}</p>}
+      <progress
+        className="atlas-tour-meter"
+        max={current.meshes.length}
+        value={Math.max(0, index + 1)}
+        aria-label={`Current structure: ${Math.max(0, index + 1)} of ${current.meshes.length}`}
+      />
+      <nav
+        className="atlas-tour-steps"
+        aria-label="Structures in this study module"
+      >
+        <ol>
+          {current.meshes.map((mesh, stepIndex) => {
+            const landmark = airwayStops.find((item) => item.mesh === mesh);
+            return (
+              <li key={mesh}>
+                <button
+                  type="button"
+                  aria-current={stepIndex === index ? "step" : undefined}
+                  onClick={() => onSelect(mesh)}
+                >
+                  <span>{stepIndex + 1}</span>
+                  {landmark?.label}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      {record && (
+        <div className="atlas-tour-current">
+          <h3>{stop?.label}</h3>
+          <p>{record.function ?? record.location}</p>
+          <Link href={recordHref?.(record.id) ?? `/atlas/${record.id}`}>
+            Read anatomy and sources
+          </Link>
+        </div>
+      )}
       <div className="atlas-camera">
         <button
           className="btn-quiet"
@@ -95,11 +136,36 @@ export function AtlasTour({
         </button>
       </div>
       {index === current.meshes.length - 1 && (
-        <p>
-          You have reached the last structure.{" "}
-          <Link href="/atlas?mode=practice">Try anatomy practice</Link> or
-          return to Explore.
-        </p>
+        <div className="atlas-tour-next">
+          <p>This is the last structure in this module.</p>
+          {onModeChange ? (
+            <>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onModeChange("practice")}
+              >
+                Try anatomy practice
+              </button>
+              <button
+                type="button"
+                className="btn-quiet"
+                onClick={() => onModeChange("explore")}
+              >
+                Return to Explore
+              </button>
+            </>
+          ) : (
+            <>
+              <Link className="btn" href="/atlas?mode=practice">
+                Try anatomy practice
+              </Link>
+              <Link className="btn-quiet" href="/atlas">
+                Return to Explore
+              </Link>
+            </>
+          )}
+        </div>
       )}
       <p className="muted">
         Uses the available reference geometry. Teaching notes await clinical

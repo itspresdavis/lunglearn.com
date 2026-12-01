@@ -5,6 +5,8 @@ import { publicationRecords } from "@/lib/publication-records";
 import { getAnatomy } from "@/content/anatomy";
 import { atlasHref } from "@/lib/atlas-location";
 import { isIndexable } from "@/lib/editorial";
+import { paginateSearch, searchHref } from "@/lib/search-page";
+import "@/styles/search.css";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -16,7 +18,11 @@ const suggestions = ["Asthma", "Oxygen", "ABG", "Inhalers", "Trachea"];
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; type?: string | string[] }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    type?: string | string[];
+    page?: string | string[];
+  }>;
 }) {
   const params = await searchParams;
   const q = (typeof params.q === "string" ? params.q : "").slice(0, 160).trim();
@@ -27,18 +33,17 @@ export default async function SearchPage({
       ? params.type
       : "";
   const matches = type ? allHits.filter((hit) => hit.type === type) : allHits;
-  const hits = matches.slice(0, 24);
+  const results = paginateSearch(matches, params.page);
+  const hits = results.items;
   const publications = new Map(
     publicationRecords().map((record) => [record.href, record.item]),
   );
-  const hrefFor = (category: string) =>
-    `/search?${new URLSearchParams({ q, ...(category ? { type: category } : {}) })}`;
+  const hrefFor = (category: string) => searchHref(q, category);
   return (
-    <section className="section wrap">
+    <section className="section wrap search-page">
       <header className="page-heading">
-        <p className="kicker">Find your next step</p>
         <h1>Search the library</h1>
-        <p>Look up a topic, medicine, structure or formula.</p>
+        <p>Find a lesson, anatomical structure, calculation or reference.</p>
       </header>
       <form
         className="finder"
@@ -81,7 +86,7 @@ export default async function SearchPage({
       <p className="muted" role="status">
         {q
           ? matches.length
-            ? `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${q}”${type ? ` · ${type}` : ""}.${matches.length > hits.length ? ` Showing the best ${hits.length}. Choose a resource type to narrow your search.` : ""}`
+            ? `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${q}”${type ? ` · ${type}` : ""}.${results.pages > 1 ? ` Showing ${results.start}–${results.end}.` : ""}`
             : `No results for “${q}”. Try a shorter topic or one of the suggestions below.`
           : "Search free lessons, patient guides and reference tools. No account needed."}
       </p>
@@ -91,7 +96,7 @@ export default async function SearchPage({
             Check each resource’s review status. Search results are educational
             resources, not treatment advice.
           </p>
-          <ul className="search-results">
+          <ol className="search-results" start={results.start}>
             {hits.map((hit) => {
               const publication = publications.get(hit.href);
               const anatomy = hit.href.startsWith("/atlas/")
@@ -116,7 +121,7 @@ export default async function SearchPage({
                   {anatomy?.mesh && (
                     <Link
                       className="search-atlas-action"
-                      href={atlasHref({ structure: anatomy.id })}
+                      href={atlasHref({ structure: anatomy.id, view: "3d" })}
                     >
                       Open in 3D atlas
                     </Link>
@@ -124,7 +129,28 @@ export default async function SearchPage({
                 </li>
               );
             })}
-          </ul>
+          </ol>
+          {results.pages > 1 && (
+            <nav className="search-pagination" aria-label="Search result pages">
+              {results.page > 1 ? (
+                <Link href={searchHref(q, type, results.page - 1)} rel="prev">
+                  ← Previous results
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span>
+                Page {results.page} of {results.pages}
+              </span>
+              {results.page < results.pages ? (
+                <Link href={searchHref(q, type, results.page + 1)} rel="next">
+                  Next results →
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
+          )}
         </>
       ) : (
         <section

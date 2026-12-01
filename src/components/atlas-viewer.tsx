@@ -79,6 +79,8 @@ export function AtlasViewer({
   mode = "explore",
   tour = "airway",
   onTourChange,
+  onModeChange,
+  recordHref = (id: string) => `/atlas/${id}`,
   onSelectionChange,
   practiceSession,
   onPracticeSessionChange,
@@ -88,6 +90,8 @@ export function AtlasViewer({
   mode?: AtlasMode;
   tour?: AtlasTourId;
   onTourChange: (tour: AtlasTourId) => void;
+  onModeChange?: (mode: AtlasMode) => void;
+  recordHref?: (id: string) => string;
   onSelectionChange: (mesh: string) => void;
   practiceSession: AnatomyPracticeSession | null;
   onPracticeSessionChange: Dispatch<
@@ -139,6 +143,7 @@ export function AtlasViewer({
   const labelRef = useRef<HTMLSpanElement>(null);
   const [practicePresentation, setPracticePresentation] =
     useState<AtlasPracticePresentation | null>(null);
+  const [practiceSetupOpen, setPracticeSetupOpen] = useState(false);
   const [practicePick, setPracticePick] = useState<{
     mesh: string | null;
     revision: number;
@@ -205,6 +210,7 @@ export function AtlasViewer({
   useEffect(() => {
     if (mode !== "practice") {
       setPracticePresentation(null);
+      setPracticeSetupOpen(false);
       setPracticePick((current) => ({
         mesh: null,
         revision: current.revision,
@@ -227,6 +233,7 @@ export function AtlasViewer({
       practice: mode === "practice",
       acceptsPick:
         mode === "practice" &&
+        !practiceSetupOpen &&
         practicePresentation?.phase === "question" &&
         practicePresentation.requiresSelection,
     };
@@ -241,6 +248,7 @@ export function AtlasViewer({
     }
   }, [
     selected,
+    practiceSetupOpen,
     hidden,
     enabled,
     opacity,
@@ -1117,12 +1125,14 @@ export function AtlasViewer({
         <aside className="atlas-inspector" aria-label="Structure details">
           {mode === "practice" ? (
             <AnatomyPractice
+              recordHref={recordHref}
               sessionState={practiceSession}
               onSessionChange={onPracticeSessionChange}
               selectedMesh={practicePick.mesh}
               selectionRevision={practicePick.revision}
               modelStatus={ready ? "ready" : webgl ? "loading" : "unavailable"}
               onPresentationChange={presentPractice}
+              onSetupChange={setPracticeSetupOpen}
             />
           ) : (
             <>
@@ -1130,6 +1140,8 @@ export function AtlasViewer({
                 <AtlasTour
                   tour={tour}
                   onTourChange={onTourChange}
+                  onModeChange={onModeChange}
+                  recordHref={recordHref}
                   selected={selected[0]}
                   onSelect={(mesh) => {
                     tourFocus.current = mesh;
@@ -1181,7 +1193,7 @@ export function AtlasViewer({
                   )}
                   <Link
                     className="atlas-record-link"
-                    href={`/atlas/${record.id}`}
+                    href={recordHref(record.id)}
                   >
                     Read full record & sources →
                   </Link>

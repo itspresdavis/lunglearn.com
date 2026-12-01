@@ -181,6 +181,63 @@
   font-size: 14px;
   margin-block: 10px 0;
 }
+.anatomy-practice-setup-return {
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.anatomy-practice-setup-return p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.anatomy-practice-session-options,
+.anatomy-practice-correct-review,
+.anatomy-practice-saving-options {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.anatomy-practice-session-options > summary,
+.anatomy-practice-correct-review > summary,
+.anatomy-practice-saving-options > summary {
+  padding-block: 14px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--link);
+}
+.anatomy-practice-session-options > p {
+  font-size: 13px;
+}
+.anatomy-practice-method-review {
+  margin-block: 16px;
+}
+.anatomy-practice-method-review h4 {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+.anatomy-practice-answer-review {
+  margin: 0;
+}
+.anatomy-practice-answer-review > div {
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.anatomy-practice-answer-review dt {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.anatomy-practice-answer-review dd {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.anatomy-practice-answer-review small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
 @media (max-width: 480px) {
   .anatomy-practice {
     padding: 20px 16px;

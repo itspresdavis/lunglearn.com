@@ -7,6 +7,7 @@ import { topicStepHref } from "@/lib/topic-navigation";
 import { GuestLearningDesk } from "@/components/learning/guest-learning";
 import { lessons } from "@/content/curriculum";
 import { anatomyRecords } from "@/content/anatomy";
+import { atlasHref } from "@/lib/atlas-location";
 
 export const metadata: Metadata = {
   title: "Lung Learn | Free respiratory education",
@@ -23,15 +24,16 @@ export default function HomePage() {
     <div className="signature-home section wrap-wide">
       <section className="signature-hero" aria-labelledby="home-title">
         <div className="signature-copy">
-          <p className="kicker">Free respiratory education</p>
+          <p className="kicker">Respiratory therapy education</p>
           <h1 id="home-title">
             Understand
             <br />
             <em>respiratory care.</em>
           </h1>
           <p className="signature-intro">
-            Study respiratory physiology, explore 3D anatomy and work through
-            practice questions and fictional clinical cases.
+            Learn the physiology behind respiratory care. Explore anatomy, work
+            through calculations and test your understanding with questions and
+            fictional cases.
           </p>
           <div className="signature-actions">
             <Link
@@ -45,7 +47,7 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="signature-access">
-            Free to read and practice. No account required.
+            All learning resources are free. No account required.
           </p>
           <nav
             className="signature-shortcuts"
@@ -62,19 +64,35 @@ export default function HomePage() {
             <span>Anatomy atlas</span>
             <span>Anterior view</span>
           </div>
-          <Image
-            src="/anatomy/thoracic-preview.png"
-            alt="Front view of the partial thoracic model, showing the rib cage and central airway."
-            width={576}
-            height={576}
-            priority
-            sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw"
-          />
+          <div className="plate-anatomy">
+            <Image
+              src="/anatomy/thoracic-preview.png"
+              alt="Front view of the partial thoracic model, showing the rib cage and central airway."
+              width={576}
+              height={576}
+              priority
+              sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw"
+            />
+          </div>
           <figcaption>
             <Link href="/atlas">
               Explore the thorax in 3D <span aria-hidden="true">↗</span>
             </Link>
             <span>Partial adult male model. Clinical review pending.</span>
+            <nav
+              className="plate-structures"
+              aria-label="Explore a structure in 3D"
+            >
+              <Link href={atlasHref({ structure: "fma-7394", view: "3d" })}>
+                Trachea
+              </Link>
+              <Link href={atlasHref({ structure: "fma-68418", view: "3d" })}>
+                Right main bronchus
+              </Link>
+              <Link href={atlasHref({ structure: "fma-13295", view: "3d" })}>
+                Diaphragm
+              </Link>
+            </nav>
             <small>
               BodyParts3D © Database Center for Life Science ·{" "}
               <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">
@@ -86,6 +104,7 @@ export default function HomePage() {
         </figure>
       </section>
       <GuestLearningDesk
+        compact
         lessons={lessons.map(({ course, slug, title }) => ({
           course,
           slug,
@@ -100,13 +119,11 @@ export default function HomePage() {
       >
         <header className="signature-section-heading">
           <div>
-            <p className="kicker">Lessons, anatomy and practice</p>
-            <h2 id="learning-title">Choose a topic.</h2>
+            <h2 id="learning-title">What are you studying?</h2>
           </div>
           <p>
-            Start with an explanation, examine the relevant anatomy or
-            calculation, then work through questions and cases on the same
-            subject.
+            Each subject brings the lesson, relevant tools and practice
+            together. Start at the beginning or go straight to an activity.
           </p>
         </header>
         <PathPreview
@@ -129,8 +146,7 @@ export default function HomePage() {
       >
         <header className="signature-section-heading">
           <div>
-            <p className="kicker">Resources for your needs</p>
-            <h2 id="audience-title">Where would you like to begin?</h2>
+            <h2 id="audience-title">Find what you need.</h2>
           </div>
         </header>
         <nav className="signature-audiences" aria-label="Resources by audience">
@@ -198,8 +214,8 @@ export default function HomePage() {
           <h2 id="standards-title">Sources and clinical review</h2>
           <p>
             Clinical resources show their sources and review status. Drafts
-            await qualified human review. All learning resources and tools are
-            free, without a paid membership.
+            await qualified human review. Read the source material and review
+            details alongside the teaching content.
           </p>
         </div>
         <div>

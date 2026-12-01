@@ -114,6 +114,8 @@ export function AtlasLoader({
   const selectionRef = useRef(highlight);
   const userChoice = useRef<AtlasView | undefined>(undefined);
   const [returnSource, setReturnSource] = useState<LessonSource | null>(null);
+  const [topic, setTopic] = useState<string | undefined>();
+  const [recordSearch, setRecordSearch] = useState("");
   const rememberSelection = useCallback(
     (mesh: string) => {
       const structure = manifest.meshes.find((item) => item.mesh === mesh)?.id;
@@ -192,6 +194,8 @@ export function AtlasLoader({
         window.location.href,
       );
       setReturnSource(lessonReturnSource(location.from, lessonSources));
+      setTopic(location.topic);
+      setRecordSearch(window.location.search);
     };
     synchronize();
     setChecked(true);
@@ -278,6 +282,17 @@ export function AtlasLoader({
       );
     }
   };
+  const recordHref = (id: string) => {
+    if (!manifest.meshes.some((item) => item.id === id)) return "/atlas";
+    const workspace = new URL(
+      atlasHref(
+        { topic, from: returnSource?.href, view: loaded ? "3d" : "text" },
+        { sources, search: recordSearch },
+      ),
+      "https://lunglearn.invalid",
+    );
+    return `/atlas/${id}${workspace.search}`;
+  };
   return (
     <div className="atlas-entry">
       {returnSource && (
@@ -319,6 +334,8 @@ export function AtlasLoader({
               mode={mode}
               tour={tour}
               onTourChange={(next) => navigate("guided", next)}
+              onModeChange={navigate}
+              recordHref={recordHref}
               onRetry={() => setAttempt((value) => value + 1)}
             />
           </AtlasBoundary>
@@ -363,6 +380,7 @@ export function AtlasLoader({
           )}
           {mode === "practice" && (
             <AnatomyPractice
+              recordHref={recordHref}
               sessionState={practiceSession}
               onSessionChange={setPracticeSession}
               selectedMesh={null}
@@ -376,6 +394,8 @@ export function AtlasLoader({
               selected={focus}
               tour={tour}
               onTourChange={(next) => navigate("guided", next)}
+              onModeChange={navigate}
+              recordHref={recordHref}
               onSelect={(mesh) => {
                 setFocus(mesh);
                 rememberSelection(mesh);

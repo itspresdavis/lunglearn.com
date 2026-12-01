@@ -454,6 +454,127 @@ describe("anatomy scene integration and accessible entry", () => {
 });
 
 describe("new-session identity and method-specific feedback", () => {
+  it("preserves workspace context in active and summary anatomy remediation links", () => {
+    const state = answer(start(["anatomy-locate-left-main"]), false);
+    const recordHref = (id: string) =>
+      `/atlas/${id}?topic=airway-anatomy&from=lesson`;
+    for (const session of [
+      state,
+      advanceAnatomyPractice(state, { type: "next", revision: 1 }),
+    ]) {
+      const markup = renderToStaticMarkup(
+        <AnatomyPractice
+          selectedMesh={null}
+          selectionRevision={1}
+          modelStatus="ready"
+          sessionState={session}
+          onSessionChange={() => undefined}
+          onPresentationChange={() => undefined}
+          recordHref={recordHref}
+        />,
+      );
+      expect(markup).toContain(
+        'href="/atlas/fma-7396?topic=airway-anatomy&amp;from=lesson"',
+      );
+      expect(markup).not.toContain('href="/atlas/fma-7396"');
+      if (session.phase === "feedback") {
+        expect(markup).toContain(
+          'href="/atlas/fma-13295?topic=airway-anatomy&amp;from=lesson"',
+        );
+        expect(markup).toContain('href="https://openstax.org/');
+      }
+    }
+  });
+  it("shows first and corrected answers while keeping missed concepts ahead of the full review", () => {
+    const missedQuestion = anatomyPracticeQuestion("anatomy-function-trachea")!;
+    const knownQuestion = anatomyPracticeQuestion(
+      "anatomy-function-diaphragm",
+    )!;
+    let state = answer(start([knownQuestion.id, missedQuestion.id], "text"));
+    state = advanceAnatomyPractice(state, { type: "next", revision: 0 });
+    state = answer(state, false);
+    const firstAnswer = state.results[missedQuestion.id].firstAnswer;
+    state = advanceAnatomyPractice(state, { type: "retry", revision: 0 });
+    state = answer(state);
+    state = advanceAnatomyPractice(state, { type: "next", revision: 0 });
+    const markup = renderToStaticMarkup(
+      <AnatomyPractice
+        selectedMesh={null}
+        selectionRevision={0}
+        modelStatus="unavailable"
+        sessionState={state}
+        onSessionChange={() => undefined}
+        onPresentationChange={() => undefined}
+      />,
+    );
+    const prompt = anatomyPracticePrompt(missedQuestion, "text");
+    const wrong = prompt.choices.find((choice) => choice.id === firstAnswer)!;
+    expect(markup).toContain("Your first answer");
+    expect(markup).toContain("Your latest answer");
+    expect(markup).toContain("Answer key");
+    expect(markup).toContain(wrong.label);
+    expect(markup).toContain(wrong.rationale);
+    expect(markup).toContain("Correct after practice");
+    expect(markup).toContain('<li value="2">');
+    expect(markup.indexOf("Review 1 missed text-mode question")).toBeLessThan(
+      markup.indexOf("Questions to revisit"),
+    );
+    expect(markup.indexOf(missedQuestion.objective)).toBeLessThan(
+      markup.indexOf(knownQuestion.objective),
+    );
+    expect(markup).toContain(
+      '<details class="anatomy-practice-correct-review">',
+    );
+  });
+  it("keeps a wrong first response in the second format visible in the review heading", () => {
+    const id = "anatomy-locate-left-main";
+    let state = answer(start([id], "text"));
+    state = advanceAnatomyPractice(state, { type: "retry", revision: 0 });
+    state = advanceAnatomyPractice(state, {
+      type: "method",
+      method: "model",
+      revision: 0,
+    });
+    state = answer(state, false);
+    state = advanceAnatomyPractice(state, { type: "next", revision: 1 });
+    const markup = renderToStaticMarkup(
+      <AnatomyPractice
+        selectedMesh={null}
+        selectionRevision={1}
+        modelStatus="ready"
+        sessionState={state}
+        onSessionChange={() => undefined}
+        onPresentationChange={() => undefined}
+      />,
+    );
+    expect(markup).toContain("Revisit this concept");
+    expect(markup).not.toContain("Correct on first response");
+    expect(markup).toContain(
+      "You had already seen feedback in another format.",
+    );
+    expect(markup).toContain("Diaphragm");
+  });
+  it("keeps setup and restart available in a disclosure without an unavailable 3D-mode button", () => {
+    const state = start(["anatomy-function-trachea"], "text");
+    const markup = renderToStaticMarkup(
+      <AnatomyPractice
+        selectedMesh={null}
+        selectionRevision={0}
+        modelStatus="unavailable"
+        sessionState={state}
+        onSessionChange={() => undefined}
+        onPresentationChange={() => undefined}
+      />,
+    );
+    expect(markup).toContain(
+      '<details class="anatomy-practice-session-options">',
+    );
+    expect(markup).toContain("Change practice setup");
+    expect(markup).toContain("Restart session");
+    expect(markup).not.toContain("Use the 3D model instead");
+    expect(state.results).toEqual({});
+    expect(state.phase).toBe("question");
+  });
   it("replays injected session identities while new identities change the fresh-mount sequence", () => {
     const firstIdentity = anatomyPracticeIdentity("session-alpha", 1000);
     const secondIdentity = anatomyPracticeIdentity("session-bravo", 2000);

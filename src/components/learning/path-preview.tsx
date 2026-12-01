@@ -44,7 +44,6 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
         role="region"
         aria-labelledby="path-preview-title"
       >
-        <p className="kicker">Study sequence</p>
         <h3 id="path-preview-title">{path.title}</h3>
         <p>{path.summary}</p>
         <div className="path-preview-actions">
@@ -71,8 +70,8 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
           ))}
         </ol>
         <p className="path-preview-note">
-          These resources are free. Clinical review is pending. You can read and
-          practice without signing in.
+          Clinical review is pending. Sources and review details are included
+          with each resource.
         </p>
       </div>
     </div>

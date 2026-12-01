@@ -260,9 +260,11 @@ const goalTitles = {
 export function GuestLearningDesk({
   lessons,
   structures = [],
+  compact = false,
 }: {
   lessons: { course: string; slug: string; title: string }[];
   structures?: { id: string; name: string }[];
+  compact?: boolean;
 }) {
   const guest = useGuestLearning();
   if (!guest) return null;
@@ -278,18 +280,61 @@ export function GuestLearningDesk({
     .map((item) => structures.find((entry) => entry.id === item.id))
     .filter((item) => item !== undefined);
   const hasPractice = Boolean(guest.data?.anatomyCheckpoint);
+  const goals = guest.enabled ? (
+    <fieldset className="guest-learning-goals">
+      <legend>What would you like to study?</legend>
+      {Object.entries(goalTitles).map(([key, title]) => (
+        <label key={key}>
+          <input
+            type="checkbox"
+            checked={
+              guest.data?.goals.includes(key as keyof typeof goalTitles) ??
+              false
+            }
+            onChange={(event) =>
+              guest.setGoals(
+                event.target.checked
+                  ? [...(guest.data?.goals ?? []), key]
+                  : (guest.data?.goals ?? []).filter((item) => item !== key),
+              )
+            }
+          />{" "}
+          {title}
+        </label>
+      ))}
+    </fieldset>
+  ) : null;
+  const preferences = (
+    <details className="guest-learning-preferences">
+      <summary>
+        {guest.enabled
+          ? "Browser saving and study goals"
+          : "Save your place in this browser"}
+      </summary>
+      <GuestLearningControls />
+      {goals}
+    </details>
+  );
+  const hasHistory = Boolean(
+    recent?.length ||
+    anatomy?.length ||
+    hasPractice ||
+    guest.data?.recentPractice.length,
+  );
+  // First-time visitors see learning first; the optional storage settings remain
+  // available without presenting an empty dashboard as another main section.
+  if (compact && !hasHistory) return preferences;
   return (
     <section
-      className="guest-learning-desk"
+      className={`guest-learning-desk${compact ? " is-compact" : ""}`}
       aria-labelledby="browser-learning-heading"
     >
       <header>
-        <p className="kicker">Your study place</p>
         <h2 id="browser-learning-heading">
           {guest.enabled ? "Continue learning" : "Pick up where you leave off"}
         </h2>
       </header>
-      <GuestLearningControls />
+      {!compact && <GuestLearningControls />}
       {guest.enabled && (
         <>
           {recent?.length ? (
@@ -334,31 +379,7 @@ export function GuestLearningDesk({
               ))}
             </p>
           ) : null}
-          <fieldset className="guest-learning-goals">
-            <legend>What would you like to study?</legend>
-            {Object.entries(goalTitles).map(([key, title]) => (
-              <label key={key}>
-                <input
-                  type="checkbox"
-                  checked={
-                    guest.data?.goals.includes(
-                      key as keyof typeof goalTitles,
-                    ) ?? false
-                  }
-                  onChange={(event) =>
-                    guest.setGoals(
-                      event.target.checked
-                        ? [...(guest.data?.goals ?? []), key]
-                        : (guest.data?.goals ?? []).filter(
-                            (item) => item !== key,
-                          ),
-                    )
-                  }
-                />{" "}
-                {title}
-              </label>
-            ))}
-          </fieldset>
+          {!compact && goals}
           {guest.data?.goals.length ? (
             <nav aria-label="Your learning goals">
               {guest.data.goals.map((goal) => (
@@ -370,6 +391,7 @@ export function GuestLearningDesk({
           ) : null}
         </>
       )}
+      {compact && preferences}
     </section>
   );
 }

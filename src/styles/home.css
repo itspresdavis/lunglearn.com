@@ -1,6 +1,6 @@
 /* Homepage uses the shared editorial tokens and a lightweight licensed model preview. */
 .signature-home {
-  padding-block: 44px 56px;
+  padding-block: 32px 48px;
 }
 .signature-home h1,
 .signature-home h2,
@@ -19,10 +19,14 @@
   border-bottom: 1px solid var(--line);
 }
 .signature-copy .kicker {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--link);
 }
 .signature-home h1 {
-  font-size: clamp(44px, 4.6vw, 70px);
+  font-size: clamp(44px, 4.6vw, 66px);
   line-height: 1.04;
   margin-bottom: 24px;
 }
@@ -83,12 +87,16 @@
   font-size: 12px;
   color: #c5d4d4;
 }
+.plate-anatomy {
+  overflow: hidden;
+  aspect-ratio: 1.15;
+}
 .signature-plate img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1.08;
+  height: 100%;
   object-fit: cover;
+  transform: scale(1.25);
 }
 .signature-plate figcaption {
   border-top: 1px solid #365052;
@@ -125,6 +133,19 @@
   display: inline-block;
   padding-block: 4px;
 }
+.plate-structures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding-top: 8px;
+}
+.plate-structures a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  color: #d5e9e8;
+}
 .signature-learning {
   scroll-margin-top: 90px;
   padding-top: 52px;
@@ -149,12 +170,14 @@
 }
 .path-preview {
   display: grid;
-  grid-template-columns: minmax(190px, 0.9fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--line);
 }
 .path-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--sidebar);
-  padding: 12px;
+  padding: 8px;
 }
 .path-choices button {
   display: flex;
@@ -162,11 +185,10 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 60px;
+  min-height: 52px;
   padding: 16px 14px;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
   font-size: 15px;
@@ -181,7 +203,7 @@
   font-weight: 600;
 }
 .path-preview-content {
-  padding: 28px;
+  padding: 28px 32px;
   min-width: 0;
 }
 .path-preview h3 {
@@ -206,7 +228,7 @@
 .path-preview ol {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
+  column-gap: 40px;
   list-style: none;
   padding: 0;
   margin: 24px 0 0;
@@ -226,6 +248,9 @@
   font-size: 12px;
   color: var(--muted);
   margin-bottom: 4px;
+}
+.signature-home .guest-learning-preferences {
+  margin-block: 12px 0;
 }
 .path-preview li a {
   font-size: 14px;
@@ -312,6 +337,9 @@
   max-width: 62ch;
 }
 @media (min-width: 761px) and (max-width: 1100px) {
+  .path-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .signature-hero {
     gap: 24px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);

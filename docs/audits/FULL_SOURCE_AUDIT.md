@@ -1,3 +1,22 @@
+# Incremental product-quality review, 2026-11-30
+
+Reviewed the current PR15 integration and changed responsibilities listed with exact current hashes/line ranges in TRANSFORMATION_SOURCE_COVERAGE.tsv. This does not complete semantic review of the whole repository.
+
+| Confirmed finding                                                        | Impact and correction                                                                        | Evidence                                                                                  |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Search discarded access to results beyond24                              | P2 discovery: addressable server-rendered pagination preserves rank/query/type               | search-page.ts; search/page.tsx; search-pagination.test.tsx; browser36-result query page2 |
+| Explicit search3D action omitted view=3d                                 | P2 expectation mismatch with saved lightweight preferences                                   | search/page.tsx; URL regression                                                           |
+| Practice/ABG labels and primary section state disagreed                  | P2 orientation: dedicated route mapping/breadcrumbs                                          | site-navigation.ts;18 focus/route tests                                                   |
+| Drawer cleanup unconditionally restored menu focus and reset inert state | P2 keyboard navigation: preserve previous state and restore focus only on dismissal          | site-navigation.ts; synthetic focus tests and actual phone-layout Escape/navigation       |
+| Active anatomy session had no reversible setup action                    | P2 repeat study: retained attempt/scene with pick suppression until Return or explicit Start | AnatomyPractice + small viewer adapter; actual model-selection→setup→return→submit        |
+| Completion review buried next steps and actual learner answers           | Design opportunity: missed-first, per-format answer/rationale review                         | anatomy tests and completed3-item browser session                                         |
+| New guided/remediation links could discard lesson context                | P2 continuity: use parent mode callbacks and validated contextual record builder             | atlas loader/viewer/tour/practice, contextual URL regressions                             |
+| Empty study-history panels competed with actual lessons                  | Design opportunity: show actual continuation or collapsed opt-in settings                    | student-course-progress and compact GuestLearningDesk; browser completion→next lesson     |
+
+No engine formulas,15 anatomy item versions, geometry, account data ownership, free-access gates or clinical review status were changed. Remaining provider/database lifecycle and qualified review requirements still apply. Native Chrome owner access to the actual Vercel project/preview recovered this pass; connector403/404 limitations do not imply a deployment outage.
+
+---
+
 # Current milestone: connected study and respiratory mechanics
 
 Source c0621c373d62e3505ed8f31d60b663f180ba7445. This is an incremental semantic review; the entire repository has not received an exhaustive independent line-by-line clinical/security review. Earlier findings below remain historical evidence.

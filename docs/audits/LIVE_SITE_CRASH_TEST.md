@@ -1,3 +1,18 @@
+# Product polish browser verification, 2026-11-30
+
+Candidate integration based on bfb0705; exact final source and CI are linked in PR15. IAB local production and actual native Mac Chrome used. Browser control used CUA; no unlisted external browser driver. Native Chrome owner Vercel access succeeded after refreshing the existing dashboard; initial IAB login state was not evidence that the owner was signed out everywhere.
+
+- Homepage: final composition inspected as full page, authentic licensed preview reframed with CSS only; named3D links; Enter changes topic; optional saving remains collapsed for empty/off state. All8 requested viewport sizes tested; client widths are15px below configured widths because of the vertical scrollbar. No page or topic-button overflow.
+- Mobile390: open menu focuses the current Students link; Escape restores Open navigation; background inert removed; choosing course library opens destination without focus returning to menu. Synthetic tests cover Tab wrapping/pre-existing inert/overflow.
+- Student/course: real first lesson opened, actual browser completion saved, next course visit shows1/3 reading marks and next terminology lesson. No fabricated learner data; test activity was created in the isolated localhost browser. Final empty history was condensed after screenshot review.
+- Search: respiratory returns36 results; Next opens page2 with25–36 and Previous. Unit tests validate rank completeness, query/type encoding, invalid/stale pages and explicit3D view.
+- Atlas: real74 structures rendered. Direct guided jump to third airway structure; its source record link preserves topic/from/view. Try anatomy practice switches mode without a new model. Actual canvas selection of Trachea persisted through editing focus→Return→Check for a left-bronchus question; selected-structure feedback matched the actual pick.3-item breathing text session completed with one wrong answer, correct remaining answers,2/3 honest summary, missed-first answers and review action. Contextual remediation links additionally covered by render regressions.
+- Final exercised local tab warning/error capture empty. Earlier graphics failure/retry evidence remains historical; no new engine rewrite or full cross-browser/device certification.
+
+Saved evidence:2026-11-30-polish-home-desktop.jpg, polish-home-mobile.jpg, polish-course-return.jpg, polish-anatomy-review.jpg and polish-home-widths.json in canonical03 Deliverables. Full-page captures used because ordinary IAB viewport captures crop the emulated desktop surface. Actual final hosted-preview/production verification is recorded in the delivery manifest after publication; do not infer it from these local screenshots.
+
+---
+
 # Current browser checkpoint: connected study and mechanics
 
 2026-11-30 Eastern; source c0621c3. IAB only, local Next production build at http://127.0.0.1:3101. No physical-device, Safari, Firefox or screen-reader certification. No production mutation or load test.

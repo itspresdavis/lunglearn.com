@@ -8,6 +8,24 @@
   font-size: clamp(1.35rem, 2.3vw, 1.8rem);
   margin: 0.25rem 0 0.75rem;
 }
+.guest-learning-desk.is-compact {
+  padding-block: 20px;
+  margin-block: 20px 0;
+}
+.guest-learning-preferences summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  font-size: 14px;
+  color: var(--link);
+}
+.guest-learning-preferences[open] {
+  padding-bottom: 16px;
+}
+.guest-learning-preferences .guest-learning-controls {
+  padding-block: 12px;
+}
 .guest-learning-controls {
   display: flex;
   flex-wrap: wrap;
