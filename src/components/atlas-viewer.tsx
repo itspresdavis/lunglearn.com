@@ -174,6 +174,7 @@ export function AtlasViewer({
         [...preset.exclude],
       );
     setSelected([highlight ?? preset.focus]);
+    setActiveView(highlight ? null : preset.id);
     tourFocus.current = highlight ?? null;
     setEnabled(revealed.enabled);
     setHidden(revealed.hidden);
@@ -1013,7 +1014,7 @@ export function AtlasViewer({
             <p>
               Drag to rotate · Pinch or scroll to zoom · Click to select ·
               Shift-click to compare. Arrow keys pan when the model is focused.
-              Colors identify structures, not blood oxygen levels.
+              Colors are teaching cues, not measurements.
             </p>
           </details>
           {!webgl ? (
