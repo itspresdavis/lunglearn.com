@@ -1,5 +1,33 @@
 # Current release manifest and production readiness
 
+Cardiopulmonary learning candidate, 2026-12-01, based on main
+`a5d7099e333df87830c6a7b8a1b9f00d6202039c`. Verify the PR head, CI,
+preview and production deployment before treating this candidate as live.
+
+- Adds five original free circulation and hemodynamics questions, a connected
+  study path and post-session explanations for the incorrect choices. The
+  existing 12-item form retains its original question IDs. The new material is
+  a draft awaiting qualified clinical review and remains noindex; citations
+  and automated checks are not clinical approval or NBRC endorsement.
+- Withholds a metabolic-alkalosis compensation estimate when its unrounded
+  upper coefficient estimate exceeds the tool's conservative teaching display
+  limit. The limit is not a diagnostic threshold. The acid-base calculator's
+  editorial version and correction history are updated; review remains pending.
+- The candidate adds no migrations, billing changes, provider configuration or
+  new storage schema. Guest education remains free. Hosted account operation,
+  correction intake and database restoration remain unverified or unavailable.
+- Local verification: clean install, formatting, lint, typecheck, 559 tests in
+  56 files, 273 generated pages, 271 public-route checks, 67 isolated account
+  HTTP checks and no production dependencies reported by the high-severity
+  audit. A browser at 390px exercised the topic path and wrong-answer review;
+  those views showed no horizontal overflow or browser warnings. This is not a
+  full accessibility, physical-device or cross-browser assessment.
+- Rollback: revert this focused release or redeploy
+  `a5d7099e333df87830c6a7b8a1b9f00d6202039c`. Exact test, preview and
+  production evidence belongs in the release receipt after verification.
+
+## Historical learning-navigation candidate
+
 Learning navigation candidate, 2026-12-01, based on main
 `7571bf751a0b78322a76f24db0ac5995a11b136b`. Confirm the exact PR head and
 deployment before treating these changes as live. No medical content, review

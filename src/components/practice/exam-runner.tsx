@@ -295,6 +295,7 @@ function ExamSession({
                         "Review the explanation above."}
                     </p>
                   ) : null}
+                  <PracticeChoiceReview item={item} selected={choice} />
                   <details>
                     <summary>Sources and question details</summary>
                     <p className="muted">
@@ -514,6 +515,44 @@ function ExamSession({
         </div>
       )}
     </section>
+  );
+}
+
+/** Show the authored distractor explanations only after the session is finished. */
+export function PracticeChoiceReview({
+  item,
+  selected,
+}: {
+  item: Question;
+  selected: number | undefined;
+}) {
+  const alternatives = item.choices
+    .map((choice, index) => ({
+      choice,
+      index,
+      feedback: questionChoiceFeedback(item, index),
+    }))
+    .filter(({ index }) => index !== item.answer);
+
+  if (!alternatives.length) return null;
+
+  return (
+    <details className="practice-choice-review">
+      <summary>Why the other choices do not fit</summary>
+      <dl>
+        {alternatives.map(({ choice, index, feedback }) => (
+          <div key={index}>
+            <dt>
+              {choice}
+              {selected === index ? " (your answer)" : ""}
+            </dt>
+            <dd>
+              {feedback ?? "A specific explanation is not yet available."}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 

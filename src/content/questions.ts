@@ -41,6 +41,40 @@ const openstax: Reference = {
   accessed: "2026-11-23",
 };
 
+const pulmonaryCirculation: Reference = {
+  title: "Circulatory Pathways: Pulmonary Circulation",
+  source: "OpenStax, Anatomy and Physiology 2e, section 20.5",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways",
+  accessed: "2026-12-01",
+};
+
+const cardiacOutput: Reference = {
+  title: "Cardiac Physiology: Resting Cardiac Output",
+  source: "OpenStax, Anatomy and Physiology 2e, section 19.4",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology",
+  accessed: "2026-12-01",
+};
+
+const oxygenDelivery: Reference = {
+  title:
+    "Impact of red blood cell transfusion on global and regional measures of oxygenation",
+  source: "Roberson and Bennett-Guerrero, Mount Sinai Journal of Medicine",
+  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3261580/",
+  published: "2012",
+  accessed: "2026-12-01",
+  note: "The paper describes oxygen delivery as cardiac output multiplied by arterial oxygen content, with a unit-conversion factor of 10.",
+};
+
+const pulmonaryResistance: Reference = {
+  title:
+    "2022 ESC/ERS Guidelines for the diagnosis and treatment of pulmonary hypertension",
+  source: "European Society of Cardiology and European Respiratory Society",
+  url: "https://www.ishlt.org/docs/default-source/standards-guidelines/2022_endorsement_esc_ers_phguidelines.pdf",
+  published: "2022",
+  accessed: "2026-12-01",
+  note: "Table 11 defines pulmonary vascular resistance from mean pulmonary arterial pressure, wedge pressure and cardiac output.",
+};
+
 export const questions: Question[] = [
   {
     id: "q1",
@@ -361,6 +395,116 @@ export const questions: Question[] = [
     references: [openstax],
     editorial,
   },
+  {
+    id: "q13",
+    stem: "In the usual adult circulation, which sequence follows blood from the right ventricle through the lungs and back to the heart?",
+    choices: [
+      "Pulmonary trunk and arteries → lung capillaries → pulmonary veins → left atrium",
+      "Pulmonary veins → lung capillaries → pulmonary arteries → left atrium",
+      "Aorta → lung capillaries → venae cavae → left atrium",
+      "Pulmonary trunk and arteries → lung capillaries → pulmonary veins → right atrium",
+    ],
+    answer: 0,
+    explanation:
+      "The right ventricle pumps blood into the pulmonary trunk and arteries. After exchange in lung capillaries, pulmonary veins carry it to the left atrium. Arteries and veins are named for their direction relative to the heart, not their oxygen content.",
+    whyWrong: [
+      "The vessel directions are reversed: pulmonary arteries lead away from the right ventricle, and pulmonary veins return blood to the heart.",
+      "The aorta and venae cavae belong to the systemic pathway. The venae cavae return blood to the right atrium, not the left atrium.",
+      "Pulmonary veins normally return blood from the lungs to the left atrium. The right atrium receives systemic venous return.",
+    ],
+    topic: "Cardiopulmonary circulation",
+    difficulty: "basic",
+    access: "free",
+    references: [pulmonaryCirculation],
+    editorial,
+  },
+  {
+    id: "q14",
+    stem: "Which statement best distinguishes the bronchial circulation from the pulmonary circulation?",
+    choices: [
+      "The bronchial arteries arise from the pulmonary trunk and return all blood to the right ventricle.",
+      "Bronchial arteries supply lung tissues from the systemic circulation; pulmonary arteries carry blood to lung capillaries for gas exchange.",
+      "The pulmonary arteries supply only the chest-wall muscles, while bronchial arteries carry all blood for gas exchange.",
+      "The bronchial and pulmonary circulations are completely separate and never share venous drainage.",
+    ],
+    answer: 1,
+    explanation:
+      "The bronchial circulation supplies oxygenated systemic blood to lung tissue. The pulmonary circulation carries blood from the right ventricle to capillaries around alveoli for gas exchange. Some bronchial venous blood drains into pulmonary veins, so the pathways are not completely isolated.",
+    whyWrong: [
+      "Bronchial arteries are systemic vessels, typically arising from the aorta or its branches. They do not originate from the pulmonary trunk.",
+      "Pulmonary arterial branches supply capillaries around the alveoli. The chest wall is supplied by systemic branches, including intercostal arteries.",
+      "Some bronchial blood enters the pulmonary venous circulation. The two circulations have distinct functions but are not completely separate.",
+    ],
+    topic: "Cardiopulmonary circulation",
+    difficulty: "intermediate",
+    access: "free",
+    references: [pulmonaryCirculation],
+    editorial,
+  },
+  {
+    id: "q15",
+    stem: "In a fictional example, heart rate is 75 beats/min and stroke volume is 64 mL/beat. What is the cardiac output?",
+    choices: ["4.8 L/min", "0.48 L/min", "48 L/min", "8.5 L/min"],
+    answer: 0,
+    explanation:
+      "Cardiac output equals heart rate × stroke volume. Multiplying 75 by 64 gives 4,800 mL/min, or 4.8 L/min. This arithmetic alone does not determine whether an individual has adequate tissue perfusion.",
+    whyWrong: [
+      "The multiplication gives 4,800 mL/min. Converting milliliters to liters requires dividing by 1,000, not 10,000.",
+      "The result is 4,800 mL/min. Dividing by 1,000 converts it to 4.8 L/min, not 48 L/min.",
+      "The relationship is multiplication, not a ratio. Seventy-five beats/min multiplied by 64 mL/beat equals 4,800 mL/min.",
+    ],
+    topic: "Cardiopulmonary circulation",
+    difficulty: "intermediate",
+    access: "free",
+    references: [cardiacOutput],
+    editorial,
+  },
+  {
+    id: "q16",
+    stem: "A fictional example has arterial oxygen content of 20 mL O2/dL and cardiac output of 3 L/min. Using oxygen delivery = cardiac output × oxygen content × 10, what is the calculated oxygen delivery?",
+    choices: [
+      "60 mL O2/min",
+      "600 mL O2/min",
+      "1,000 mL O2/min",
+      "6,000 mL O2/min",
+    ],
+    answer: 1,
+    explanation:
+      "Multiply 3 L/min × 20 mL O2/dL × 10 dL/L to obtain 600 mL O2/min. This describes calculated systemic delivery, not how much oxygen a particular tissue consumes or whether its oxygen needs are met.",
+    whyWrong: [
+      "This omits the factor of 10 needed to convert liters of blood to deciliters.",
+      "At this oxygen content, 1,000 mL O2/min would correspond to a cardiac output of 5 L/min, not 3 L/min.",
+      "The conversion is 10 dL per liter. Using 100 instead of 10 makes the result ten times too large.",
+    ],
+    topic: "Cardiopulmonary circulation",
+    difficulty: "intermediate",
+    access: "free",
+    references: [oxygenDelivery],
+    editorial,
+  },
+  {
+    id: "q17",
+    stem: "In a fictional hemodynamics exercise, mean pulmonary arterial pressure is 32 mm Hg, mean pulmonary arterial wedge pressure is 12 mm Hg, and cardiac output is 5 L/min. What is pulmonary vascular resistance in Wood units?",
+    choices: [
+      "6.4 Wood units",
+      "8.8 Wood units",
+      "4 Wood units",
+      "0.25 Wood units",
+    ],
+    answer: 2,
+    explanation:
+      "Pulmonary vascular resistance is (mean pulmonary arterial pressure − mean wedge pressure) ÷ cardiac output: (32 − 12) ÷ 5 = 4 Wood units. This example teaches the calculation; a measurement requires clinical context and a reliable technique to interpret.",
+    whyWrong: [
+      "32 ÷ 5 = 6.4 omits the downstream wedge pressure. That calculation is total pulmonary resistance, not pulmonary vascular resistance.",
+      "Adding the pressures gives 44 ÷ 5 = 8.8. The formula uses the difference between the mean pulmonary arterial and wedge pressures.",
+      "0.25 is the reciprocal of 4. Divide the 20 mm Hg pressure difference by the 5 L/min flow, not the other way around.",
+    ],
+    topic: "Cardiopulmonary circulation",
+    difficulty: "advanced",
+    access: "free",
+    references: [pulmonaryResistance],
+    editorial,
+  },
 ];
 
 export const practiceForms = [
@@ -377,7 +521,20 @@ export const practiceForms = [
     title: "12-item practice form",
     access: "free" as const,
     minutes: 18,
-    questionIds: questions.map((question) => question.id),
+    questionIds: [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7",
+      "q8",
+      "q9",
+      "q10",
+      "q11",
+      "q12",
+    ],
     note: "Still a short original form. A full-length 185-item examination is not published, because a reviewed bank of that size does not exist here yet.",
   },
 ];

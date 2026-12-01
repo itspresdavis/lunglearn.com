@@ -235,6 +235,20 @@
   color: var(--link);
   cursor: pointer;
 }
+.practice-choice-review dl {
+  margin: 0;
+}
+.practice-choice-review dl > div {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.practice-choice-review dt {
+  font-weight: 600;
+}
+.practice-choice-review dd {
+  margin: 6px 0 0;
+  max-width: 70ch;
+}
 .learning-courses {
   margin-top: 40px;
 }

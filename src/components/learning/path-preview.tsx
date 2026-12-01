@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { topicStepHref } from "@/lib/topic-navigation";
 
 type PreviewPath = {
   slug: string;
@@ -49,9 +50,13 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
         <div className="path-preview-actions">
           <Link
             className="btn"
-            href={path.steps[0]?.href ?? `/topics/${path.slug}`}
+            href={
+              path.steps[0]
+                ? topicStepHref(path.slug, path.steps[0].href)
+                : `/topics/${path.slug}`
+            }
           >
-            Start the lesson <span aria-hidden="true">→</span>
+            Start learning <span aria-hidden="true">→</span>
           </Link>
           <Link href={`/topics/${path.slug}`}>View topic overview</Link>
         </div>
@@ -63,7 +68,9 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
               </span>
               <div>
                 <span className="path-stage">{step.stage}</span>
-                <Link href={step.href}>{step.title}</Link>
+                <Link href={topicStepHref(path.slug, step.href)}>
+                  {step.title}
+                </Link>
                 <p>{step.purpose}</p>
               </div>
             </li>
