@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { ExpenseForm } from "@/components/admin-forms";
 import { ScenarioTool } from "@/components/scenario-tool";
-import { MONTHLY_TAKE_HOME_TARGET_CENTS } from "@/lib/finance";
 import { currentSession } from "@/lib/session";
 import { getFinanceSummary, getStore } from "@/server/runtime-store";
 
@@ -44,10 +43,10 @@ export default async function FinancePage() {
         Actual cash collected, refunds, provider fees and owner take-home are
         not available: a reconciled payment ledger is not implemented. Recorded
         expenses total ${(actualExpense / 100).toFixed(2)} across all dates;
-        this is not a monthly operating-profit figure. The planning goal is $
-        {(MONTHLY_TAKE_HOME_TARGET_CENTS / 100).toLocaleString("en-US")} per
-        month after costs and an estimated tax reserve. Use the hypothetical
-        planner below separately from recorded results.
+        this is not a monthly operating-profit figure. The hypothetical
+        free-access planner below is separate from recorded results. Existing
+        subscription records remain visible for reconciliation; new individual
+        educational subscriptions are not offered.
       </p>
       <h2>Recent expenses</h2>
       <p className="muted">
