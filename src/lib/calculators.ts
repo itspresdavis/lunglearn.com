@@ -336,7 +336,7 @@ export function rapidShallowBreathingIndex(
       `RSBI = ${rate} ÷ ${round(liters)} L`,
       "Yang and Tobin described this index. A single value does not decide whether a person should be extubated.",
     ],
-    `This index is ${place} 105, a historical landmark from Yang and Tobin's 1991 study. The 2024 AARC guideline suggests RSBI calculation is not needed to determine readiness for a spontaneous breathing trial (conditional recommendation; moderate certainty). A single index is not an SBT-readiness rule or an extubation decision.`,
+    `This index is ${place} 105, a historical landmark from Yang and Tobin's 1991 study. The 2024 AARC guideline suggests RSBI calculation is not needed to determine readiness for a spontaneous breathing trial (conditional recommendation; moderate certainty). A single index is not an SBT-readiness rule and is not an extubation decision.`,
   );
 }
 

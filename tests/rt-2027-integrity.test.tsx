@@ -12,6 +12,8 @@ import {
   wintersFormula,
 } from "@/lib/calculators";
 import { getCalculator } from "@/content/tools";
+import { getQuestion, practiceForms } from "@/content/questions";
+import { questionChoiceFeedback } from "@/lib/question-feedback";
 
 const sum = (items: readonly { readonly count: number }[]) =>
   items.reduce((total, item) => total + item.count, 0);
@@ -43,7 +45,33 @@ describe("NBRC January 2027 exam guide", () => {
     expect(guide).toContain('href="/practice/ventilation"');
     expect(guide).toContain('href="/simulations"');
     expect(board).toContain('href="/board-prep/2027"');
+    expect(guide).toContain('href="/board-prep/forms/clinical-guidance-2024"');
     expect(metadata.robots).toEqual({ index: false, follow: true });
+  });
+});
+
+describe("two source-grounded clinical-guidance practice items", () => {
+  it("keeps item counts honest and separates the legacy 12-question set", () => {
+    const recent = practiceForms.find((form) => form.id === "clinical-guidance-2024");
+    expect(recent?.access).toBe("free");
+    expect(recent?.questionIds).toEqual(["q13", "q14"]);
+    expect(practiceForms.find((form) => form.id === "short-form-premium")?.questionIds).toHaveLength(12);
+    expect(getQuestion("q7")?.stem).toContain("December 31, 2026");
+  });
+
+  it("provides referenced draft explanations for every incorrect answer", () => {
+    for (const id of ["q13", "q14"]) {
+      const question = getQuestion(id);
+      expect(question).toBeDefined();
+      if (!question) throw new Error("Missing reviewed-item candidate");
+      expect(question.editorial.status).toBe("clinical_review_required");
+      expect(question.choices).toHaveLength(4);
+      expect(question.references).not.toHaveLength(0);
+      for (let choice = 0; choice < question.choices.length; choice += 1) {
+        if (choice !== question.answer)
+          expect(questionChoiceFeedback(question, choice)?.length).toBeGreaterThan(15);
+      }
+    }
   });
 });
 

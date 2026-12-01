@@ -141,6 +141,23 @@ export default function Exam2027GuidePage() {
           <Link href="/calculators">Practice respiratory calculations</Link>
         </p>
       </section>
+      <section aria-labelledby="exam-guideline-practice">
+        <h2 id="exam-guideline-practice">
+          Practice current evidence, not just historical thresholds
+        </h2>
+        <p>
+          A small free two-question set compares the 2024 AARC approach to
+          spontaneous breathing trial readiness with historic RSBI teaching,
+          then asks what a P/F ratio can and cannot establish under ARDS
+          definitions. These examples are original and still await qualified
+          clinical review. They do not claim NBRC objective coverage.
+        </p>
+        <p>
+          <Link href="/board-prep/forms/clinical-guidance-2024">
+            Try the current-guidance reasoning exercise
+          </Link>
+        </p>
+      </section>
       <section aria-labelledby="exam-source">
         <h2 id="exam-source">Verify directly with the NBRC</h2>
         <p>
