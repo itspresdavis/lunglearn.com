@@ -6,6 +6,7 @@ import {
   Component,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -13,15 +14,27 @@ import {
 import type { AnatomyPracticeSession } from "@/lib/anatomy-practice";
 import { AnatomyPractice } from "@/components/anatomy-practice";
 import { AtlasTour } from "@/components/atlas-tour";
+import { useGuestLearning } from "@/components/learning/guest-learning";
 import {
   atlasHref,
+  atlasHistoryView,
   ATLAS_TOUR_START,
   parseAtlasLocation,
   shouldLoadAtlas,
+  withAtlasHistoryView,
   type AtlasMode,
   type AtlasTourId,
+  type AtlasView,
 } from "@/lib/atlas-location";
+import {
+  lessonReturnSource,
+  type LessonSource,
+  type TopicContext,
+} from "@/lib/topic-navigation";
 import manifest from "@/content/generated/anatomy-meshes.json";
+
+const NO_LESSONS: readonly LessonSource[] = [];
+const NO_TOPICS: readonly TopicContext[] = [];
 
 const Viewer = dynamic(
   () =>
@@ -42,7 +55,7 @@ const Viewer = dynamic(
   },
 );
 class AtlasBoundary extends Component<
-  { children: ReactNode; onRetry: () => void },
+  { children: ReactNode; onRetry: () => void; onLightweight: () => void },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -56,7 +69,13 @@ class AtlasBoundary extends Component<
         <button type="button" className="btn" onClick={this.props.onRetry}>
           Retry 3D
         </button>{" "}
-        <Link href="/atlas?view=text">Use lightweight anatomy</Link>
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={this.props.onLightweight}
+        >
+          Use lightweight anatomy
+        </button>
       </div>
     ) : (
       this.props.children
@@ -68,43 +87,75 @@ export function AtlasLoader({
   initialMode = "explore",
   initialTour = "airway",
   initialLightweight = false,
+  initialView,
+  lessonSources = NO_LESSONS,
+  topics = NO_TOPICS,
 }: {
   highlight?: string;
   initialMode?: AtlasMode;
   initialTour?: AtlasTourId;
   initialLightweight?: boolean;
+  initialView?: AtlasView;
+  lessonSources?: readonly LessonSource[];
+  topics?: readonly TopicContext[];
 }) {
+  const sources = useMemo(
+    () => ({ lessons: lessonSources, topics }),
+    [lessonSources, topics],
+  );
+  const guest = useGuestLearning();
+  const browserSaving = guest?.enabled ?? false;
+  const visitStructure = guest?.visitStructure;
   const [practiceSession, setPracticeSession] =
     useState<AnatomyPracticeSession | null>(null);
   const [mode, setMode] = useState<AtlasMode>(initialMode);
   const [tour, setTour] = useState<AtlasTourId>(initialTour);
   const [focus, setFocus] = useState(highlight);
   const selectionRef = useRef(highlight);
-  const rememberSelection = useCallback((mesh: string) => {
-    const structure = manifest.meshes.find((item) => item.mesh === mesh)?.id;
-    if (!structure) return;
-    selectionRef.current = mesh;
-    const current = parseAtlasLocation(
-      Object.fromEntries(new URLSearchParams(window.location.search)),
-    );
-    if (current.mode === "practice") return;
-    window.history.replaceState(
-      null,
-      "",
-      atlasHref({
-        structure,
-        mode: current.mode,
-        tour: current.tour,
-        lightweight: current.lightweight,
-      }),
-    );
-  }, []);
+  const userChoice = useRef<AtlasView | undefined>(undefined);
+  const [returnSource, setReturnSource] = useState<LessonSource | null>(null);
+  const rememberSelection = useCallback(
+    (mesh: string) => {
+      const structure = manifest.meshes.find((item) => item.mesh === mesh)?.id;
+      if (!structure) return;
+      const current = parseAtlasLocation(
+        Object.fromEntries(new URLSearchParams(window.location.search)),
+        sources,
+      );
+      if (current.mode === "practice") return;
+      if (browserSaving && visitStructure) visitStructure(structure);
+      selectionRef.current = mesh;
+      window.history.replaceState(
+        withAtlasHistoryView(
+          window.history.state,
+          current.view ?? atlasHistoryView(window.history.state) ?? "3d",
+        ),
+        "",
+        atlasHref(
+          {
+            structure,
+            mode: current.mode,
+            tour: current.tour,
+            view: current.view,
+            topic: current.topic,
+            from: current.from,
+          },
+          {
+            search: window.location.search,
+            hash: window.location.hash,
+            sources,
+          },
+        ),
+      );
+    },
+    [sources, browserSaving, visitStructure],
+  );
   const [loaded, setLoaded] = useState(false);
   const [checked, setChecked] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [preferenceError, setPreferenceError] = useState("");
   useEffect(() => {
-    const allow3D = (explicitLightweight: boolean) => {
+    const allow3D = (explicitView: AtlasView | undefined) => {
       let saved = false;
       try {
         saved = localStorage.getItem("ll-atlas-lightweight") === "1";
@@ -115,37 +166,46 @@ export function AtlasLoader({
         navigator as Navigator & { connection?: { saveData?: boolean } }
       ).connection;
       return shouldLoadAtlas({
-        explicitLightweight,
+        explicitView,
+        userChoice:
+          atlasHistoryView(window.history.state) ?? userChoice.current,
         savedLightweight: saved,
         saveData: connection?.saveData === true,
         reducedData: window.matchMedia("(prefers-reduced-data: reduce)")
           .matches,
       });
     };
-    setMode(initialMode);
-    setTour(initialTour);
-    setFocus(
-      highlight ??
-        (initialMode === "guided" ? ATLAS_TOUR_START[initialTour] : undefined),
-    );
-    selectionRef.current =
-      highlight ??
-      (initialMode === "guided" ? ATLAS_TOUR_START[initialTour] : undefined);
-    setLoaded(allow3D(initialLightweight));
-    setChecked(true);
-    const back = () => {
+    const synchronize = () => {
       const location = parseAtlasLocation(
         Object.fromEntries(new URLSearchParams(window.location.search)),
+        sources,
       );
       setMode(location.mode);
       setTour(location.tour);
       setFocus(location.highlight);
       selectionRef.current = location.highlight;
-      setLoaded(allow3D(location.lightweight));
+      const display3D = allow3D(location.view);
+      setLoaded(display3D);
+      window.history.replaceState(
+        withAtlasHistoryView(window.history.state, display3D ? "3d" : "text"),
+        "",
+        window.location.href,
+      );
+      setReturnSource(lessonReturnSource(location.from, lessonSources));
     };
-    window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
-  }, [highlight, initialMode, initialTour, initialLightweight]);
+    synchronize();
+    setChecked(true);
+    window.addEventListener("popstate", synchronize);
+    return () => window.removeEventListener("popstate", synchronize);
+  }, [
+    highlight,
+    initialMode,
+    initialTour,
+    initialLightweight,
+    initialView,
+    sources,
+    lessonSources,
+  ]);
   const navigate = useCallback(
     (nextMode: AtlasMode, nextTour: AtlasTourId = tour) => {
       setMode(nextMode);
@@ -159,21 +219,56 @@ export function AtlasLoader({
       const structure = manifest.meshes.find(
         (mesh) => mesh.mesh === nextFocus,
       )?.id;
+      const current = parseAtlasLocation(
+        Object.fromEntries(new URLSearchParams(window.location.search)),
+        sources,
+      );
       window.history.pushState(
-        null,
+        withAtlasHistoryView(
+          window.history.state,
+          current.view ?? atlasHistoryView(window.history.state) ?? "3d",
+        ),
         "",
-        atlasHref({
-          mode: nextMode,
-          tour: nextTour,
-          structure: nextMode === "practice" ? undefined : structure,
-          lightweight: !loaded,
-        }),
+        atlasHref(
+          {
+            mode: nextMode,
+            tour: nextTour,
+            structure: nextMode === "practice" ? undefined : structure,
+            view: current.view,
+            topic: current.topic,
+            from: current.from,
+          },
+          {
+            search: window.location.search,
+            hash: window.location.hash,
+            sources,
+          },
+        ),
       );
     },
-    [loaded, tour],
+    [sources, tour],
   );
   const rememberLightweight = (value: boolean) => {
+    const view = value ? "text" : "3d";
+    userChoice.current = view;
     setLoaded(!value);
+    const current = parseAtlasLocation(
+      Object.fromEntries(new URLSearchParams(window.location.search)),
+      sources,
+    );
+    window.history.pushState(
+      withAtlasHistoryView(window.history.state, view),
+      "",
+      atlasHref(
+        {
+          ...current,
+          structure:
+            current.mode === "practice" ? undefined : current.structure,
+          view,
+        },
+        { search: window.location.search, hash: window.location.hash, sources },
+      ),
+    );
     setPreferenceError("");
     try {
       localStorage.setItem("ll-atlas-lightweight", value ? "1" : "0");
@@ -185,6 +280,11 @@ export function AtlasLoader({
   };
   return (
     <div className="atlas-entry">
+      {returnSource && (
+        <p className="atlas-return">
+          <Link href={returnSource.href}>Return to {returnSource.title}</Link>
+        </p>
+      )}
       <nav className="atlas-modes" aria-label="Anatomy learning mode">
         {(["explore", "guided", "practice"] as const).map((item) => (
           <button
@@ -209,6 +309,7 @@ export function AtlasLoader({
           <AtlasBoundary
             key={attempt}
             onRetry={() => setAttempt((value) => value + 1)}
+            onLightweight={() => rememberLightweight(true)}
           >
             <Viewer
               practiceSession={practiceSession}

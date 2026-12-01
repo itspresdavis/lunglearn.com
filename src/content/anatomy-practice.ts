@@ -3,6 +3,17 @@ import type {
   AnatomyPracticeQuestion,
 } from "@/lib/anatomy-practice";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
+import { getAnatomy } from "@/content/anatomy";
+
+/** Reuse the current sourced record rather than inventing a second teaching text. */
+export function anatomySelectionDescription(mesh: string): string | null {
+  const record = getAnatomy(mesh.replace("FMA", "fma-"));
+  if (!record) return null;
+  if (record.function) return record.function;
+  return record.location.startsWith("This record is the BodyParts3D")
+    ? null
+    : record.location;
+}
 
 export const anatomyPracticeSources: Reference[] = [
   {

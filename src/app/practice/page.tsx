@@ -24,14 +24,36 @@ export default function PracticePage() {
           lesson when you need it.
         </p>
         <p className="practice-hub-guest">
-          No account is required. Guest answers stay on the activity page and
-          are cleared when you leave or reload it.
+          No account is required. Anatomy practice offers optional saving in
+          this browser. Other activities keep answers on the current page.
         </p>
       </header>
 
       <section aria-labelledby="practice-activities-heading">
         <h2 id="practice-activities-heading">Choose an activity</h2>
         <div className="practice-hub-activities">
+          <article className="practice-hub-activity">
+            <p className="practice-hub-format">Explore, compare and explain</p>
+            <div>
+              <h3>
+                <Link href="/practice/ventilation">
+                  Pressure, flow and volume
+                </Link>
+              </h3>
+              <p>
+                Change resistance, compliance and timing in a passive teaching
+                model. Compare the calculated waveforms and explain the
+                differences.
+              </p>
+              <Link
+                className="practice-hub-action"
+                href="/practice/ventilation"
+              >
+                Open the ventilation laboratory{" "}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </article>
           <article className="practice-hub-activity">
             <p className="practice-hub-format">Guided or independent</p>
             <div>

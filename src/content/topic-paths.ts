@@ -1,4 +1,5 @@
 import { abgLab } from "@/content/abg-lab";
+import { ventilationLab } from "@/content/ventilation-lab";
 import { findLesson } from "@/content/curriculum";
 import { getAnatomy } from "@/content/anatomy";
 import { getCalculator } from "@/content/tools";
@@ -149,6 +150,34 @@ const definitions: Topic[] = [
           "Review how a ventilator supports breathing and what its settings describe.",
       },
       {
+        kind: "lab",
+        id: "ventilation",
+        stage: "Experiment",
+        purpose:
+          "Compare pressure, flow and volume while holding the model's other inputs constant.",
+      },
+      {
+        kind: "anatomy",
+        id: "fma-13295",
+        stage: "Explore",
+        purpose:
+          "Locate the diaphragm and relate it to the mechanics of breathing.",
+      },
+      {
+        kind: "calculator",
+        id: "static-compliance",
+        stage: "Calculate",
+        purpose:
+          "Review the compliance equation and the measurements it requires.",
+      },
+      {
+        kind: "calculator",
+        id: "airway-resistance",
+        stage: "Compare",
+        purpose:
+          "Separate resistive pressure from zero-flow pressure under the stated assumptions.",
+      },
+      {
         kind: "calculator",
         id: "predicted-body-weight",
         stage: "Calculate",
@@ -177,7 +206,9 @@ function resolveStep(step: Step) {
     step.kind === "lab"
       ? step.id === "abg"
         ? { ...abgLab, access: "free" }
-        : undefined
+        : step.id === "ventilation"
+          ? { ...ventilationLab, access: "free" }
+          : undefined
       : step.kind === "lesson"
         ? findLesson(step.id)
         : step.kind === "anatomy"
@@ -200,7 +231,9 @@ function resolveStep(step: Step) {
         : `${item.topic} question`;
   const href =
     step.kind === "lab"
-      ? abgLab.href
+      ? step.id === "ventilation"
+        ? ventilationLab.href
+        : abgLab.href
       : step.kind === "lesson" && "course" in item
         ? `/academy/${item.course}/${step.id}`
         : step.kind === "anatomy"

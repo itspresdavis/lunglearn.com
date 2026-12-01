@@ -4,6 +4,8 @@ import { AtlasRecords } from "@/components/atlas-records";
 import { AtlasLoader } from "@/components/atlas-loader";
 import { parseAtlasLocation } from "@/lib/atlas-location";
 import { anatomyManifest, anatomyRecords } from "@/content/anatomy";
+import { lessons } from "@/content/curriculum";
+import { topicContexts } from "@/content/topic-paths";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
@@ -17,7 +19,14 @@ export default async function AtlasPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const location = parseAtlasLocation(await searchParams);
+  const lessonSources = lessons.map(({ course, slug, title }) => ({
+    href: `/academy/${course}/${slug}`,
+    title,
+  }));
+  const location = parseAtlasLocation(await searchParams, {
+    lessons: lessonSources,
+    topics: topicContexts,
+  });
   return (
     <section className="section wrap-wide atlas-page">
       <header className="atlas-page-heading">
@@ -33,7 +42,9 @@ export default async function AtlasPage({
         highlight={location.highlight}
         initialMode={location.mode}
         initialTour={location.tour}
-        initialLightweight={location.lightweight}
+        initialView={location.view}
+        lessonSources={lessonSources}
+        topics={topicContexts}
       />
       <details className="atlas-attribution">
         <summary>Model coverage, sources and license</summary>
@@ -54,6 +65,8 @@ export default async function AtlasPage({
         </p>
       </details>
       <AtlasRecords
+        lessonSources={lessonSources}
+        topics={topicContexts}
         records={anatomyRecords.map(({ id, name, synonyms, mesh, layers }) => ({
           id,
           name,

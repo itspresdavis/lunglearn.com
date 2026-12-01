@@ -1,9 +1,36 @@
 import manifest from "@/content/generated/anatomy-meshes.json";
+import {
+  findTopicPosition,
+  lessonReturnSource,
+  type LessonSource,
+  type TopicContext,
+} from "@/lib/topic-navigation";
 
 export const ATLAS_MODES = ["explore", "guided", "practice"] as const;
 export type AtlasMode = (typeof ATLAS_MODES)[number];
 export const ATLAS_TOURS = ["airway", "breathing", "landmarks"] as const;
 export type AtlasTourId = (typeof ATLAS_TOURS)[number];
+export type AtlasView = "text" | "3d";
+const HISTORY_VIEW_KEY = "lunglearnAtlasView";
+export function atlasHistoryView(state: unknown): AtlasView | undefined {
+  const value =
+    state && typeof state === "object" && !Array.isArray(state)
+      ? (state as Record<string, unknown>)[HISTORY_VIEW_KEY]
+      : undefined;
+  return value === "text" || value === "3d" ? value : undefined;
+}
+export function withAtlasHistoryView(state: unknown, view: AtlasView) {
+  return {
+    ...(state && typeof state === "object" && !Array.isArray(state)
+      ? state
+      : {}),
+    [HISTORY_VIEW_KEY]: view,
+  };
+}
+export type AtlasNavigationSources = {
+  lessons?: readonly LessonSource[];
+  topics?: readonly TopicContext[];
+};
 export const ATLAS_TOUR_START: Record<AtlasTourId, string> = {
   airway: "FMA7394",
   breathing: "FMA13295",
@@ -15,16 +42,24 @@ export type AtlasLocation = {
   structure?: string;
   highlight?: string;
   lightweight: boolean;
+  view?: AtlasView;
+  topic?: string;
+  from?: string;
 };
 const structures = new Map(manifest.meshes.map((mesh) => [mesh.id, mesh.mesh]));
 
 /** Only stable record IDs from the shipped geometry can select a mesh. */
-export function parseAtlasLocation(params: {
-  mode?: unknown;
-  tour?: unknown;
-  structure?: unknown;
-  view?: unknown;
-}): AtlasLocation {
+export function parseAtlasLocation(
+  params: {
+    mode?: unknown;
+    tour?: unknown;
+    structure?: unknown;
+    view?: unknown;
+    topic?: unknown;
+    from?: unknown;
+  },
+  sources: AtlasNavigationSources = {},
+): AtlasLocation {
   const mode = ATLAS_MODES.includes(params.mode as AtlasMode)
     ? (params.mode as AtlasMode)
     : "explore";
@@ -35,6 +70,20 @@ export function parseAtlasLocation(params: {
     typeof params.structure === "string" && structures.has(params.structure)
       ? params.structure
       : undefined;
+  const view =
+    params.view === "text" || params.view === "3d" ? params.view : undefined;
+  const from = lessonReturnSource(params.from, sources.lessons ?? [])?.href;
+  const topic =
+    typeof params.topic === "string" &&
+    (findTopicPosition(
+      sources.topics ?? [],
+      params.topic,
+      "/atlas",
+      structure ? `?structure=${structure}` : "",
+    ) ||
+      (from && findTopicPosition(sources.topics ?? [], params.topic, from)))
+      ? params.topic
+      : undefined;
   return {
     mode,
     tour,
@@ -44,7 +93,10 @@ export function parseAtlasLocation(params: {
       : mode === "guided"
         ? ATLAS_TOUR_START[tour]
         : undefined,
-    lightweight: params.view === "text",
+    lightweight: view === "text",
+    view,
+    topic,
+    from,
   };
 }
 export function atlasHref(
@@ -53,22 +105,56 @@ export function atlasHref(
     mode?: AtlasMode;
     tour?: AtlasTourId;
     lightweight?: boolean;
+    view?: AtlasView;
+    topic?: string;
+    from?: string;
+  } = {},
+  options: {
+    search?: string | URLSearchParams;
+    hash?: string;
+    sources?: AtlasNavigationSources;
   } = {},
 ) {
-  const params = new URLSearchParams();
+  const location = parseAtlasLocation(input, options.sources);
+  const params = new URLSearchParams(options.search);
+  const owned = new Set(["structure", "mode", "tour", "view", "topic", "from"]);
+  for (const [key, value] of [...params])
+    if (
+      owned.has(key) ||
+      key.length > 80 ||
+      value.length > 2000 ||
+      /[\u0000-\u001f\u007f]/.test(key + value)
+    )
+      params.delete(key);
   if (input.structure && structures.has(input.structure))
     params.set("structure", input.structure);
-  if (input.mode && input.mode !== "explore") params.set("mode", input.mode);
-  if (input.mode === "guided" && input.tour) params.set("tour", input.tour);
-  if (input.lightweight) params.set("view", "text");
+  if (location.mode !== "explore") params.set("mode", location.mode);
+  if (location.mode === "guided") params.set("tour", location.tour);
+  const view = input.view ?? (input.lightweight ? "text" : undefined);
+  if (view === "text" || view === "3d") params.set("view", view);
+  if (location.topic) params.set("topic", location.topic);
+  if (location.from) params.set("from", location.from);
   const query = params.toString();
-  return `/atlas${query ? `?${query}` : ""}`;
+  const hash =
+    options.hash?.startsWith("#") && !/[\u0000-\u001f\u007f]/.test(options.hash)
+      ? options.hash
+      : "";
+  return `/atlas${query ? `?${query}` : ""}${hash}`;
 }
 export function shouldLoadAtlas(preferences: {
-  explicitLightweight: boolean;
+  explicitLightweight?: boolean;
+  explicitView?: AtlasView;
+  userChoice?: AtlasView;
   savedLightweight: boolean;
   saveData: boolean;
   reducedData: boolean;
 }) {
-  return !Object.values(preferences).some(Boolean);
+  if (preferences.explicitView) return preferences.explicitView === "3d";
+  if (preferences.explicitLightweight) return false;
+  if (preferences.userChoice) return preferences.userChoice === "3d";
+  return (
+    !preferences.savedLightweight &&
+    !preferences.saveData &&
+    !preferences.reducedData
+  );
 }

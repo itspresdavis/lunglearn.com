@@ -594,21 +594,21 @@ export const lessons: Lesson[] = [
     access: "free",
     objectives: [
       "Describe what a ventilator is doing in volume- and pressure-targeted breaths.",
-      "Use predicted body weight as the height-based number it is, not as a prescription you invented.",
+      "Explain how predicted body weight differs from actual weight and why the calculation is not a treatment recommendation.",
     ],
     blocks: [
       {
         type: "p",
-        text: "An invasive ventilator blows gas into the lungs through a tube in the trachea. In a volume-targeted breath it aims at a tidal volume and lets the pressure be whatever the lungs and the tube require. In a pressure-targeted breath it aims at a pressure and lets the volume be whatever results. Neither mode knows the diagnosis. Both can injure a lung if the volume or the pressure is excessive, and both can fail to ventilate if they are timid in the wrong direction.",
+        text: "An invasive ventilator delivers gas through an artificial airway using positive pressure. In a simplified volume-targeted breath, pressure depends on the delivered volume, flow and respiratory mechanics. In a pressure-targeted breath, delivered volume depends on the applied pressure, mechanics and timing. These descriptions do not cover every ventilator mode. Neither approach guarantees adequate ventilation or protection from injury; assessment and individual clinical decisions remain necessary.",
       },
       {
         type: "p",
-        text: "The ARDS Network tidal-volume trial used 6 mL per kilogram of predicted body weight, not actual body weight. Predicted weight comes from height and sex: 50 + 0.91 × (height in centimeters − 152.4) for adult men, and 45.5 + 0.91 × (height in centimeters − 152.4) for adult women. That trial was about acute lung injury and ARDS. Copying 6 mL/kg into every patient on a ventilator is a slogan, not the trial. The calculator gives the weight. A clinician decides the volume.",
+        text: "The ARDS Network trial compared ventilation strategies in acute lung injury and ARDS, with the lower-volume group starting at 6 mL per kilogram of predicted body weight. The adult predicted-body-weight equations use height and sex: 50 + 0.91 × (height in centimeters − 152.4) for men, and 45.5 + 0.91 × (height in centimeters − 152.4) for women. These equations estimate a reference weight. The trial population and full protocol matter; this calculation does not establish an appropriate tidal volume for an individual patient.",
       },
       { type: "h", text: "Two pressures worth naming" },
       {
         type: "p",
-        text: "Peak inspiratory pressure is the highest pressure during the breath. Plateau pressure is the pressure when flow has stopped. Their difference, divided by flow in liters per second, estimates resistance. Plateau pressure minus PEEP, divided into the tidal volume, estimates compliance. Alarms exist because tubes kink, patients bite, secretions collect, and lungs flood. The troubleshooting simulation on this site is a fictional case with the cause written down in advance. It is practice in noticing, not a protocol.",
+        text: "Peak inspiratory pressure is the highest airway pressure during a breath. Under passive, constant-inspiratory-flow conditions, the difference between peak and plateau pressure divided by flow in liters per second estimates inspiratory resistance. Static respiratory-system compliance is tidal volume divided by the difference between plateau pressure and total PEEP, using appropriate zero-flow measurements. Patient effort, leaks and measurement technique can affect interpretation. The related fictional case asks you to compare observations before choosing an explanation.",
       },
     ],
     terms: [
@@ -658,14 +658,38 @@ export const lessons: Lesson[] = [
     anatomy: ["fma-7394", "text-lung", "text-alveolus"],
     tools: [
       {
+        href: "/practice/ventilation",
+        label: "Respiratory mechanics laboratory",
+      },
+      {
         href: "/calculators/predicted-body-weight",
         label: "Predicted body weight",
       },
       { href: "/calculators/static-compliance", label: "Static compliance" },
       { href: "/calculators/airway-resistance", label: "Airway resistance" },
     ],
-    references: [ardsnet, lungs],
-    editorial: teaching,
+    references: [
+      ardsnet,
+      lungs,
+      {
+        title:
+          "Monitoring respiratory mechanics in mechanically ventilated patients",
+        source: "Hamilton Medical",
+        url: "https://www.hamilton-medical.com/en_GB/Article-page~knowledge-base~6e39d4bb-1ab7-4c46-bc18-83f3e77897f9~Monitoring-respiratory-mechanics-in-mechanically-ventilated-patients~.html",
+        published: "2020; updated June 2026",
+        accessed: "2026-11-30",
+      },
+    ],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-11-30",
+          note: "Clarified ventilation terminology and resistance/compliance measurement assumptions, revised instructional language, and connected the mechanics laboratory. Clinical review remains pending.",
+        },
+      ],
+    },
   },
   {
     slug: "professional-ethics",

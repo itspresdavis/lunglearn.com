@@ -4,6 +4,7 @@ import { AnatomyPractice } from "@/components/anatomy-practice";
 import {
   anatomyPracticeActivity,
   anatomyPracticeQuestions,
+  anatomySelectionDescription,
 } from "@/content/anatomy-practice";
 import manifest from "@/content/generated/anatomy-meshes.json";
 import { getAnatomy } from "@/content/anatomy";
@@ -12,11 +13,17 @@ import { isIndexable, publishBlockers } from "@/lib/editorial";
 import { publicationRecords } from "@/lib/publication-records";
 import {
   advanceAnatomyPractice,
+  anatomyPracticeIdentity,
+  anatomyPracticeMethodSummary,
   anatomyPracticePresentation,
   anatomyPracticePrompt,
   anatomyPracticeQuestion,
   generateAnatomyPractice,
+  createAnatomyPracticeSession,
+  anatomyPracticeSizes,
   missedAnatomyQuestions,
+  normalizeAnatomyPracticeSize,
+  restoreAnatomyPracticeSession,
   startAnatomyPractice,
   type AnatomyPracticeAction,
   type AnatomyPracticeMethod,
@@ -443,5 +450,363 @@ describe("anatomy scene integration and accessible entry", () => {
     );
     expect(markup).toContain("Try this question again");
     expect(markup).toContain("Finish and review");
+  });
+});
+
+describe("new-session identity and method-specific feedback", () => {
+  it("replays injected session identities while new identities change the fresh-mount sequence", () => {
+    const firstIdentity = anatomyPracticeIdentity("session-alpha", 1000);
+    const secondIdentity = anatomyPracticeIdentity("session-bravo", 2000);
+    const first = createAnatomyPracticeSession({
+      identity: firstIdentity,
+      count: 10,
+    })!;
+    const replay = createAnatomyPracticeSession({
+      identity: firstIdentity,
+      count: 10,
+    })!;
+    const second = createAnatomyPracticeSession({
+      identity: secondIdentity,
+      count: 10,
+    })!;
+    expect(first).toEqual(replay);
+    expect(first.sessionId).not.toBe(second.sessionId);
+    expect(first.questionIds).not.toEqual(second.questionIds);
+    expect(first.seed).toBe(firstIdentity.seed);
+    expect(first.questionIds).toEqual(
+      generateAnatomyPractice({ count: 10, seed: first.seed }),
+    );
+    expect(Object.keys(first.questionVersions)).toEqual(first.questionIds);
+  });
+  it("records collision-avoidance seeds rather than silently rotating an unreproducible order", () => {
+    const identity = anatomyPracticeIdentity("fixed-seed-fixture", 1000);
+    const previous = createAnatomyPracticeSession({ identity, count: 5 })!;
+    const next = createAnatomyPracticeSession({
+      identity: { ...identity, sessionId: "new-session" },
+      count: 5,
+      previousQuestionIds: previous.questionIds,
+    })!;
+    expect(next.questionIds).not.toEqual(previous.questionIds);
+    expect(next.seed).not.toBe(previous.seed);
+    expect(next.questionIds).toEqual(
+      generateAnatomyPractice({ count: 5, seed: next.seed }),
+    );
+  });
+  it("restarts the same session identity and order while clearing response history", () => {
+    const original = createAnatomyPracticeSession({
+      identity: anatomyPracticeIdentity("restart-fixture", 1000),
+      count: 5,
+      topic: "airways",
+    })!;
+    const answered = answer(original);
+    const restarted = advanceAnatomyPractice(answered, {
+      type: "restart",
+      revision: answered.minimumSelectionRevision,
+    });
+    expect(restarted.sessionId).toBe(original.sessionId);
+    expect(restarted.seed).toBe(original.seed);
+    expect(restarted.startedAt).toBe(original.startedAt);
+    expect(restarted.topic).toBe("airways");
+    expect(restarted.questionIds).toEqual(original.questionIds);
+    expect(restarted.results).toEqual({});
+    expect(restarted.candidate).toBeNull();
+  });
+  it("normalizes supported sizes to the actual focused inventory", () => {
+    expect(anatomyPracticeSizes("mixed")).toEqual([5, 10]);
+    expect(anatomyPracticeSizes("airways")).toEqual([5, 10]);
+    expect(anatomyPracticeSizes("breathing")).toEqual([3]);
+    expect(normalizeAnatomyPracticeSize(10, "breathing")).toBe(3);
+    expect(normalizeAnatomyPracticeSize(3, "mixed")).toBe(5);
+    expect(
+      createAnatomyPracticeSession({
+        identity: anatomyPracticeIdentity("invalid-count", 1),
+        count: NaN,
+      }),
+    ).toBeNull();
+    expect(
+      createAnatomyPracticeSession({
+        identity: anatomyPracticeIdentity("invalid-count", 1),
+        count: -1,
+      }),
+    ).toBeNull();
+    const session = createAnatomyPracticeSession({
+      identity: anatomyPracticeIdentity("breathing-fixture", 1),
+      count: 10,
+      topic: "breathing",
+    })!;
+    expect(session.questionIds).toHaveLength(3);
+    expect(
+      session.questionIds.every(
+        (id) => anatomyPracticeQuestion(id)!.topic === "breathing",
+      ),
+    ).toBe(true);
+  });
+  it("keeps a later model miss visible when the first text response was correct", () => {
+    const id = "anatomy-locate-left-main";
+    let state = answer(start([id], "text"));
+    state = advanceAnatomyPractice(state, { type: "retry", revision: 0 });
+    state = advanceAnatomyPractice(state, {
+      type: "method",
+      method: "model",
+      revision: 0,
+    });
+    state = answer(state, false);
+    expect(state.results[id]).toMatchObject({
+      firstMethod: "text",
+      firstCorrect: true,
+      method: "model",
+      lastCorrect: false,
+    });
+    expect(anatomyPracticeMethodSummary(state, "text")).toEqual({
+      answered: 1,
+      correct: 1,
+      firstWithHint: 0,
+      afterFeedback: 0,
+    });
+    expect(anatomyPracticeMethodSummary(state, "model")).toEqual({
+      answered: 1,
+      correct: 0,
+      firstWithHint: 0,
+      afterFeedback: 1,
+    });
+    expect(missedAnatomyQuestions(state)).toEqual([]);
+    expect(missedAnatomyQuestions(state, "model")).toEqual([id]);
+    expect(missedAnatomyQuestions(state, "text")).toEqual([]);
+    const complete = advanceAnatomyPractice(state, {
+      type: "next",
+      revision: state.minimumSelectionRevision,
+    });
+    const markup = renderToStaticMarkup(
+      <AnatomyPractice
+        selectedMesh={null}
+        selectionRevision={0}
+        modelStatus="ready"
+        sessionState={complete}
+        onSessionChange={() => undefined}
+        onPresentationChange={() => undefined}
+      />,
+    );
+    expect(markup).toContain("3D-mode");
+    expect(markup).toContain("Text-mode");
+    expect(markup).toContain("followed feedback in another format");
+    expect(markup).toContain("missed 3D-mode");
+    expect(markup).toContain("New mixed practice");
+    expect(markup).toContain("Restart this session");
+  });
+  it("does not erase hint exposure when switching formats before submitting", () => {
+    const id = "anatomy-visual-trachea";
+    let state = advanceAnatomyPractice(start([id]), { type: "hint" });
+    state = advanceAnatomyPractice(state, {
+      type: "method",
+      method: "text",
+      revision: 0,
+    });
+    expect(state.hint).toBe(false);
+    expect(state.hintUsed).toBe(true);
+    state = answer(state);
+    expect(state.results[id].firstUsedHint).toBe(true);
+    expect(anatomyPracticeMethodSummary(state, "text").firstWithHint).toBe(1);
+    state = advanceAnatomyPractice(state, { type: "retry", revision: 0 });
+    state = answer(state);
+    expect(state.results[id].firstUsedHint).toBe(true);
+    expect(state.results[id].attempts).toBe(2);
+  });
+  it("reuses sourced structure descriptions without inventing notes for unsupported selections", () => {
+    expect(anatomySelectionDescription("FMA13295")).toBe(
+      getAnatomy("fma-13295")!.function,
+    );
+    expect(anatomySelectionDescription("FMA7396")).toBe(
+      getAnatomy("fma-7396")!.location,
+    );
+    expect(anatomySelectionDescription("unknown-mesh")).toBeNull();
+    const state = answer(start(["anatomy-locate-left-main"]), false);
+    const markup = renderToStaticMarkup(
+      <AnatomyPractice
+        selectedMesh={null}
+        selectionRevision={state.minimumSelectionRevision}
+        modelStatus="ready"
+        sessionState={state}
+        onSessionChange={() => undefined}
+        onPresentationChange={() => undefined}
+      />,
+    );
+    expect(markup).toContain("About your selection");
+    expect(markup).toContain('href="/atlas/fma-13295"');
+  });
+});
+
+describe("versioned anatomy checkpoint validation", () => {
+  function roundTrip(value: unknown) {
+    return JSON.parse(JSON.stringify(value));
+  }
+  it("preserves an unfinished option but never restores a stale 3D locate pick", () => {
+    let text = advanceAnatomyPractice(
+      start(["anatomy-function-trachea"], "text"),
+      { type: "choose", choice: "exchange" },
+    );
+    text = advanceAnatomyPractice(text, { type: "hint" });
+    const restoredText = restoreAnatomyPracticeSession(roundTrip(text))!;
+    expect(restoredText.candidate).toBe("exchange");
+    expect(restoredText.hint).toBe(false);
+    expect(restoredText.hintUsed).toBe(true);
+    expect(restoredText.results).toEqual({});
+    const picked = advanceAnatomyPractice(
+      start(["anatomy-locate-left-main"], "model", 10),
+      { type: "pick-mesh", mesh: "FMA7396", revision: 11 },
+    );
+    const restored = restoreAnatomyPracticeSession(roundTrip(picked))!;
+    expect(restored.candidate).toBeNull();
+    expect(restored.minimumSelectionRevision).toBe(0);
+    expect(advanceAnatomyPractice(restored, { type: "submit" })).toBe(restored);
+    expect(
+      advanceAnatomyPractice(restored, {
+        type: "pick-mesh",
+        mesh: "FMA7396",
+        revision: 0,
+      }),
+    ).toBe(restored);
+    expect(
+      advanceAnatomyPractice(restored, {
+        type: "pick-mesh",
+        mesh: "FMA7396",
+        revision: 1,
+      }).candidate,
+    ).toBe("FMA7396");
+  });
+  it("restores completed finite sessions and method-specific results without changing their score", () => {
+    for (const format of ["model", "text"] as const) {
+      let state = createAnatomyPracticeSession({
+        identity: anatomyPracticeIdentity(`round-trip-${format}`, 1000),
+        count: 10,
+        method: format,
+      })!;
+      for (const id of state.questionIds) {
+        expect(anatomyPracticeQuestion(id)).toBeDefined();
+        state = answer(state, state.position % 2 === 0);
+        state = advanceAnatomyPractice(state, {
+          type: "next",
+          revision: state.minimumSelectionRevision,
+        });
+      }
+      const restored = restoreAnatomyPracticeSession(roundTrip(state))!;
+      expect(restored).not.toBeNull();
+      expect(restored.results).toEqual(state.results);
+      expect(restored.questionIds).toEqual(state.questionIds);
+      expect(restored.sessionId).toBe(state.sessionId);
+      expect(restored.phase).toBe("summary");
+      expect(anatomyPracticeMethodSummary(restored, format)).toEqual(
+        anatomyPracticeMethodSummary(state, format),
+      );
+    }
+  });
+  it("rejects incompatible versions, unknown IDs, stale question versions and extra payload fields", () => {
+    const valid = start(["anatomy-visual-trachea"]);
+    expect(restoreAnatomyPracticeSession(null)).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, schemaVersion: 1 }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, schemaVersion: 3 }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, sessionId: "<script>" }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({
+        ...valid,
+        questionIds: ["retired-question"],
+      }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({
+        ...valid,
+        questionVersions: { "anatomy-visual-trachea": 99 },
+      }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({
+        ...valid,
+        sessionToken: "must-not-be-part-of-learning-data",
+      }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({
+        ...valid,
+        results: [],
+        candidate: "trachea",
+      }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, candidate: "unknown-option" }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession(Object.assign(new Date(), valid)),
+    ).toBeNull();
+  });
+  it("rejects impossible progress, unsubmitted completion and stale ownership-free results", () => {
+    const valid = start([
+      "anatomy-function-trachea",
+      "anatomy-function-diaphragm",
+    ]);
+    expect(restoreAnatomyPracticeSession({ ...valid, position: 1 })).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, phase: "feedback" }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({
+        ...valid,
+        position: 1,
+        phase: "summary",
+      }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, hint: true, hintUsed: false }),
+    ).toBeNull();
+    const future = answer(start(["anatomy-function-diaphragm"]));
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, results: future.results }),
+    ).toBeNull();
+    expect(
+      restoreAnatomyPracticeSession({ ...valid, topic: "breathing" }),
+    ).toBeNull();
+  });
+  it("rejects mismatched scoring, counts, methods or fabricated clean first attempts", () => {
+    const id = "anatomy-locate-left-main";
+    let state = answer(start([id]), false);
+    state = advanceAnatomyPractice(state, {
+      type: "retry",
+      revision: state.minimumSelectionRevision,
+    });
+    state = advanceAnatomyPractice(state, {
+      type: "method",
+      method: "text",
+      revision: state.minimumSelectionRevision,
+    });
+    state = answer(state);
+    expect(restoreAnatomyPracticeSession(roundTrip(state))).not.toBeNull();
+    for (const change of [
+      (value: AnatomyPracticeSession) => {
+        value.results[id].firstCorrect = true;
+      },
+      (value: AnatomyPracticeSession) => {
+        value.results[id].attempts = 100;
+      },
+      (value: AnatomyPracticeSession) => {
+        value.results[id].byMethod.text!.feedbackSeenBeforeFirst = false;
+      },
+      (value: AnatomyPracticeSession) => {
+        value.results[id].byMethod.model!.firstAnswer = "not-a-mesh";
+      },
+      (value: AnatomyPracticeSession) => {
+        value.results[id].questionVersion = 99;
+      },
+      (value: AnatomyPracticeSession) => {
+        value.method = "model";
+      },
+    ]) {
+      const altered: AnatomyPracticeSession = roundTrip(state);
+      change(altered);
+      expect(restoreAnatomyPracticeSession(altered)).toBeNull();
+    }
   });
 });

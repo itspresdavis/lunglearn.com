@@ -5,6 +5,7 @@ import { topicContexts } from "@/content/topic-paths";
 import { Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { FeatureAvailability } from "@/components/feature-availability";
+import { GuestLearningProvider } from "@/components/learning/guest-learning";
 import { accountsAvailable } from "@/server/runtime-store";
 import "./globals.css";
 
@@ -41,19 +42,21 @@ export default function RootLayout({
         <a className="skip" href="#content">
           Skip to content
         </a>
-        <FeatureAvailability accounts={accountsAvailable()}>
-          <SiteHeader />
-          <main id="content">
-            <Suspense fallback={null}>
-              <TopicTrail topics={topicContexts} />
-            </Suspense>
-            {children}
-            <Suspense fallback={null}>
-              <TopicTrail topics={topicContexts} footer />
-            </Suspense>
-          </main>
-          <SiteFooter />
-        </FeatureAvailability>
+        <GuestLearningProvider>
+          <FeatureAvailability accounts={accountsAvailable()}>
+            <SiteHeader />
+            <main id="content">
+              <Suspense fallback={null}>
+                <TopicTrail topics={topicContexts} />
+              </Suspense>
+              {children}
+              <Suspense fallback={null}>
+                <TopicTrail topics={topicContexts} footer />
+              </Suspense>
+            </main>
+            <SiteFooter />
+          </FeatureAvailability>
+        </GuestLearningProvider>
       </body>
     </html>
   );

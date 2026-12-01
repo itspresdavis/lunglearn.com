@@ -11,6 +11,7 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
 import { LessonChecks } from "@/components/lesson-check";
+import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { getAnatomy } from "@/content/anatomy";
 import {
   coursePlace,
@@ -80,6 +81,7 @@ export default async function LessonPage({
   return (
     <div className="section wrap lesson-layout">
       <article className="reading">
+        <GuestLessonTracker course={course} slug={slug} />
         <Link className="back-link" href={`/academy#${course}`}>
           <Icon name="back" size={16} />
           Back to course

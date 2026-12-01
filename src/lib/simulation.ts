@@ -8,6 +8,7 @@ export type SimAction = {
 
 export type SimStep = {
   prompt: string;
+  hint?: string;
   actions: SimAction[];
 };
 
@@ -18,11 +19,27 @@ export type SimScenario = {
   minutes: number;
   setting: string;
   stem: string;
+  objectives?: string[];
+  guidedContext?: string;
+  review?: {
+    observations: string[];
+    reasoning: string;
+    limitations: string[];
+    related: { href: string; label: string }[];
+  };
   assumptions: string[];
   simplifications: string[];
   initial: Record<string, string>;
   steps: SimStep[];
 };
+
+export type SimulationMode = "independent" | "guided";
+export function simulationContext(scenario: SimScenario, mode: SimulationMode) {
+  return {
+    stem: scenario.stem,
+    guidance: mode === "guided" ? scenario.guidedContext : undefined,
+  };
+}
 
 export type SimSnapshot = {
   scenarioId: string;

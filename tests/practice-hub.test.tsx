@@ -18,7 +18,9 @@ describe("free practice discovery", () => {
     ])
       expect(html).toContain(`href="${href}"`);
     expect(html).toContain("No account is required.");
-    expect(html).toContain("Guest answers stay on the activity page");
+    expect(html).toContain("Anatomy practice offers optional saving in");
+    expect(html).toContain("Other activities keep answers on the current page");
+    expect(html).toContain('href="/practice/ventilation"');
     expect(html).not.toContain("disabled=");
     expect(metadata.robots).toEqual({ index: false, follow: true });
   });

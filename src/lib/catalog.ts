@@ -1,5 +1,6 @@
 import type { Block } from "@/content/career";
 import { abgLab } from "@/content/abg-lab";
+import { ventilationLab } from "@/content/ventilation-lab";
 import { topicPaths } from "@/content/topic-paths";
 import { patientGuides } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
@@ -35,6 +36,22 @@ export function documents(): SearchDocument[] {
     text: `${topic.summary} ${topic.steps.map((step) => step.title).join(" ")} Educational drafts awaiting clinical review.`,
     access: "free",
   }));
+  docs.push({
+    id: "ventilation-lab",
+    type: "Learning lab",
+    title: ventilationLab.title,
+    href: ventilationLab.href,
+    text: ventilationLab.description,
+    keywords: [
+      "ventilator waveforms",
+      "pressure flow volume",
+      "compliance",
+      "resistance",
+      "PEEP",
+      "time constant",
+    ],
+    access: "free",
+  });
   docs.push({
     id: "abg-lab",
     type: "Learning lab",

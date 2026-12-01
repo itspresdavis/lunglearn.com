@@ -67,14 +67,12 @@ function KnowledgeCheck({
           <div className="answer-feedback">
             <p>
               <strong>
-                {feedback.correct
-                  ? "Your reasoning fits."
-                  : "Let’s work through it."}
+                {feedback.correct ? "Correct answer." : "Review this answer."}
               </strong>
             </p>
             {feedback.rationale && (
               <p>
-                <strong>You chose: {feedback.selected}.</strong>{" "}
+                <strong>You chose: {feedback.selected}</strong>{" "}
                 {feedback.rationale}
               </p>
             )}

@@ -66,6 +66,9 @@ export default function StudentsPage() {
         <Link href="/academy">All courses & lessons</Link>
         <Link href="/atlas?mode=guided&tour=airway">Guided airway anatomy</Link>
         <Link href="/practice/abg">ABG laboratory</Link>
+        <Link href="/practice/ventilation">
+          Ventilation mechanics laboratory
+        </Link>
         <Link href="/practice">All practice activities</Link>
         <Link href="/calculators">Calculators</Link>
         <Link href="/resources#availability-title">About saved study work</Link>

@@ -30,6 +30,23 @@ export default function PrivacyPage() {
         payment records may remain with Stripe; Lung Learn does not store card
         numbers.
       </p>
+      <h2>Optional saving in your browser</h2>
+      <p>
+        If you choose browser saving, Lung Learn stores recent lessons,
+        completion marks, selected study goals, recent anatomical structures and
+        your anatomy practice session on this device. It retains up to 40
+        lessons, 12 structures and five recent practice summaries. This is not
+        account synchronization. These records are not automatically uploaded
+        when you sign in, and arbitrary clinical calculator inputs are not saved
+        by this feature.
+      </p>
+      <p>
+        Other people using the same browser profile may see this study history.
+        You can clear it and stop saving with the browser-learning controls on
+        the homepage or anatomy practice page. Browser deletion, private
+        browsing or storage limits may also remove it. Essential education
+        remains available when saving is off or storage fails.
+      </p>
     </article>
   );
 }

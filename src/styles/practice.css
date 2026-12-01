@@ -381,3 +381,26 @@
 .simulation-value-wide {
   grid-column: 1 / -1;
 }
+.simulation-mode {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 1rem;
+  margin-block: 1rem;
+}
+.simulation-mode legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.simulation-mode label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+  margin-right: 1.5rem;
+}
+.simulation-guidance {
+  border-left: 3px solid var(--accent);
+  padding: 0.75rem 1rem;
+  background: var(--accent-soft);
+  margin-block: 1rem;
+}

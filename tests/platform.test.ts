@@ -22,7 +22,7 @@ import {
   staticCompliance,
   wintersFormula,
 } from "@/lib/calculators";
-import { queryCatalog, resourceCounts } from "@/lib/catalog";
+import { documents, queryCatalog, resourceCounts } from "@/lib/catalog";
 import { anatomyRecords, getAnatomy } from "@/content/anatomy";
 import { diseases } from "@/content/diseases";
 import { findLesson, getLesson, lessons } from "@/content/curriculum";
@@ -275,6 +275,17 @@ describe("search and catalog", () => {
         expect(findLesson(related)?.slug).toBe(related);
       for (const id of lesson.anatomy) expect(getAnatomy(id)?.id).toBe(id);
       for (const tool of lesson.tools) {
+        if (tool.href === "/practice/ventilation") {
+          expect(
+            documents().some(
+              (item) =>
+                item.type === "Learning lab" &&
+                item.href === tool.href &&
+                item.access === "free",
+            ),
+          ).toBe(true);
+          continue;
+        }
         const slug = tool.href.slice("/calculators/".length);
         expect(calculators.some((calculator) => calculator.slug === slug)).toBe(
           true,

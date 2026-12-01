@@ -6,10 +6,13 @@ import type { SimulationCase } from "@/content/simulation-cases";
 import {
   applySimulationAction,
   startSimulation,
+  simulationContext,
+  type SimulationMode,
   type SimSnapshot,
 } from "@/lib/simulation";
 
 export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
+  const [mode, setMode] = useState<SimulationMode>("independent");
   const [snapshot, setSnapshot] = useState<SimSnapshot>(() =>
     startSimulation(scenario),
   );
@@ -27,6 +30,10 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
     ? scenario.steps.length
     : snapshot.step;
   const revisit = snapshot.log.filter((entry) => !entry.appropriate);
+  const context = simulationContext(scenario, mode);
+  const offersGuidance = Boolean(
+    scenario.guidedContext || scenario.steps.some((item) => item.hint),
+  );
   useEffect(() => {
     if (focusRequested.current) {
       heading.current?.focus();
@@ -48,9 +55,58 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
       className="simulation-workspace"
       aria-label="Interactive fictional case"
     >
+      {offersGuidance && (
+        <fieldset className="simulation-mode">
+          <legend>How would you like to work through this case?</legend>
+          <label>
+            <input
+              type="radio"
+              name={`${id}-mode`}
+              checked={mode === "independent"}
+              onChange={() => {
+                setMode("independent");
+                restart();
+              }}
+            />{" "}
+            Independent reasoning
+          </label>
+          <label>
+            <input
+              type="radio"
+              name={`${id}-mode`}
+              checked={mode === "guided"}
+              onChange={() => {
+                setMode("guided");
+                restart();
+              }}
+            />{" "}
+            Guided walkthrough
+          </label>
+          <p className="muted">
+            Changing mode restarts this case. Independent mode presents the
+            available observations; guided mode adds teaching prompts.
+          </p>
+        </fieldset>
+      )}
+      {scenario.objectives?.length ? (
+        <details>
+          <summary>Learning objectives</summary>
+          <ul>
+            {scenario.objectives.map((objective) => (
+              <li key={objective}>{objective}</li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       <div className="simulation-context">
         <p className="kicker">Fictional assessment</p>
-        <p>{scenario.stem}</p>
+        <p>{context.stem}</p>
+        {context.guidance && (
+          <aside className="simulation-guidance">
+            <strong>Guided reasoning</strong>
+            <p>{context.guidance}</p>
+          </aside>
+        )}
         <dl className="simulation-values">
           {Object.entries(visible.vitals).map(([key, value]) => (
             <div
@@ -107,45 +163,79 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
               explanations below alongside the case assumptions and sources.
             </p>
           )}
+          {scenario.review && (
+            <section aria-label="Case reasoning review">
+              <h3>Which observations mattered?</h3>
+              <ul>
+                {scenario.review.observations.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <p>{scenario.review.reasoning}</p>
+              <h3>What this case cannot establish</h3>
+              <ul>
+                {scenario.review.limitations.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <nav aria-label="Related learning">
+                {scenario.review.related.map((item) => (
+                  <p key={item.href}>
+                    <Link href={item.href}>{item.label}</Link>
+                  </p>
+                ))}
+              </nav>
+            </section>
+          )}
         </>
       ) : (
         step && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!choice || pending) return;
-              const next = applySimulationAction(scenario, snapshot, choice);
-              if ("error" in next) setError(next.error);
-              else {
-                setPending(next);
-                setError("");
-              }
-            }}
-          >
-            <fieldset className="practice-options" disabled={pending !== null}>
-              <legend className="sr-only">Choose an educational action</legend>
-              {step.actions.map((action) => (
-                <label
-                  key={action.id}
-                  className={choice === action.id ? "is-selected" : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${id}-decision`}
-                    value={action.id}
-                    checked={choice === action.id}
-                    onChange={() => setChoice(action.id)}
-                  />
-                  {action.label}
-                </label>
-              ))}
-            </fieldset>
-            {!pending && (
-              <button className="btn" type="submit" disabled={!choice}>
-                Review decision
-              </button>
+          <>
+            {mode === "guided" && step.hint && (
+              <p className="simulation-guidance">{step.hint}</p>
             )}
-          </form>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!choice || pending) return;
+                const next = applySimulationAction(scenario, snapshot, choice);
+                if ("error" in next) setError(next.error);
+                else {
+                  setPending(next);
+                  setError("");
+                }
+              }}
+            >
+              <fieldset
+                className="practice-options"
+                disabled={pending !== null}
+              >
+                <legend className="sr-only">
+                  Choose an educational action
+                </legend>
+                {step.actions.map((action) => (
+                  <label
+                    key={action.id}
+                    className={choice === action.id ? "is-selected" : undefined}
+                  >
+                    <input
+                      type="radio"
+                      name={`${id}-decision`}
+                      value={action.id}
+                      checked={choice === action.id}
+                      onChange={() => setChoice(action.id)}
+                    />
+                    {action.label}
+                  </label>
+                ))}
+              </fieldset>
+              {!pending && (
+                <button className="btn" type="submit" disabled={!choice}>
+                  Review decision
+                </button>
+              )}
+            </form>
+          </>
         )
       )}
       <div role="status" aria-live="polite" aria-atomic="true">

@@ -203,9 +203,20 @@ describe("all-free learning without account or billing dependencies", () => {
     const html = renderToStaticMarkup(await SimulationPage({ params }));
     expect(html).toContain(`<h1>${simulation.title}</h1>`);
     expect(html).toContain('aria-label="Interactive fictional case"');
-    expect((html.match(/type="radio"/g) ?? []).length).toBe(
+    const decisions =
+      html.match(
+        /<fieldset class="practice-options"[^>]*>([\s\S]*?)<\/fieldset>/,
+      )?.[1] ?? "";
+    expect((decisions.match(/type="radio"/g) ?? []).length).toBe(
       simulation.steps[0].actions.length,
     );
+    if (
+      simulation.guidedContext ||
+      simulation.steps.some((item) => item.hint)
+    ) {
+      expect(html).toContain("Independent reasoning");
+      expect(html).toContain("Guided walkthrough");
+    }
     expect(html).toContain("Restart case");
     expect(html).toContain("Assumptions");
     expectNoPaywall(html);

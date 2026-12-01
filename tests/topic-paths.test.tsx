@@ -1,4 +1,5 @@
 import { abgLab } from "@/content/abg-lab";
+import { ventilationLab } from "@/content/ventilation-lab";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { topicPaths, topicContexts, getTopicPath } from "@/content/topic-paths";
@@ -23,8 +24,12 @@ describe("connected topic resources", () => {
       );
       for (const step of topic.steps) {
         const source =
-          step.kind === "lab" && step.id === "abg"
-            ? abgLab
+          step.kind === "lab"
+            ? step.id === "ventilation"
+              ? ventilationLab
+              : step.id === "abg"
+                ? abgLab
+                : undefined
             : step.kind === "lesson"
               ? findLesson(step.id)
               : step.kind === "anatomy"
@@ -110,5 +115,52 @@ describe("topic navigation context", () => {
       findTopicPosition(topicContexts, topic.slug, topic.steps.at(-1)!.href)
         ?.next,
     ).toBeUndefined();
+  });
+  it("merges an existing query and hash instead of creating a second question mark", () => {
+    const url = new URL(
+      topicStepHref("airway-anatomy", "/atlas?mode=guided&tour=airway#records"),
+      "https://lunglearn.com",
+    );
+    expect(url.searchParams.get("mode")).toBe("guided");
+    expect(url.searchParams.get("tour")).toBe("airway");
+    expect(url.searchParams.get("topic")).toBe("airway-anatomy");
+    expect(url.hash).toBe("#records");
+    expect(topicStepHref("airway-anatomy", "https://evil.test")).toBe(
+      "/topics",
+    );
+  });
+  it("carries a lesson's location into anatomy without accepting external return links", () => {
+    const source =
+      "/academy/foundations/airway-nose-to-alveolus?topic=airway-anatomy#key-concepts";
+    const url = new URL(
+      topicStepHref("airway-anatomy", "/atlas/fma-7394", source),
+      "https://lunglearn.com",
+    );
+    expect(url.searchParams.get("from")).toBe(source);
+    expect(
+      new URL(
+        topicStepHref("airway-anatomy", "/atlas", "//evil.test"),
+        "https://lunglearn.com",
+      ).searchParams.has("from"),
+    ).toBe(false);
+  });
+  it("keeps a valid anatomy path visible in the model workspace and practice mode", () => {
+    for (const search of [
+      "?structure=fma-7394",
+      "?mode=practice",
+      "?mode=guided&tour=airway",
+    ])
+      expect(
+        findTopicPosition(topicContexts, "airway-anatomy", "/atlas", search)
+          ?.topic.slug,
+      ).toBe("airway-anatomy");
+    expect(
+      findTopicPosition(
+        topicContexts,
+        "blood-gases",
+        "/atlas",
+        "?mode=practice",
+      ),
+    ).toBeNull();
   });
 });

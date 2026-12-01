@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { atlasHref } from "@/lib/atlas-location";
+import { useSearchParams } from "next/navigation";
+import { atlasHref, parseAtlasLocation } from "@/lib/atlas-location";
+import type { LessonSource, TopicContext } from "@/lib/topic-navigation";
 import { useState } from "react";
 
 type RecordSummary = {
@@ -11,7 +13,28 @@ type RecordSummary = {
   mesh: string | null;
   respiratory: boolean;
 };
-export function AtlasRecords({ records }: { records: RecordSummary[] }) {
+export function AtlasRecords({
+  records,
+  lessonSources = [],
+  topics = [],
+}: {
+  records: RecordSummary[];
+  lessonSources?: readonly LessonSource[];
+  topics?: readonly TopicContext[];
+}) {
+  const params = useSearchParams();
+  const sources = { lessons: lessonSources, topics };
+  const location = parseAtlasLocation(Object.fromEntries(params), sources);
+  const context = {
+    topic: location.topic,
+    from: location.from,
+    view: location.view,
+  };
+  const options = { search: params.toString(), sources };
+  const recordSearch = new URL(
+    atlasHref(context, options),
+    "https://lunglearn.invalid",
+  ).search;
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("respiratory");
   const matches = records.filter(
@@ -65,7 +88,9 @@ export function AtlasRecords({ records }: { records: RecordSummary[] }) {
         <ul className="anatomy-results">
           {matches.map((record) => (
             <li key={record.id}>
-              <Link href={`/atlas/${record.id}`}>
+              <Link
+                href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
+              >
                 <strong>{record.name}</strong>
                 <span>
                   {record.mesh
@@ -76,7 +101,10 @@ export function AtlasRecords({ records }: { records: RecordSummary[] }) {
               {record.mesh && (
                 <Link
                   className="anatomy-open-model"
-                  href={atlasHref({ structure: record.id })}
+                  href={atlasHref(
+                    { ...context, structure: record.id, view: "3d" },
+                    options,
+                  )}
                 >
                   Open in 3D
                 </Link>

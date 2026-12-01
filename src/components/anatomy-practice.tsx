@@ -10,25 +10,40 @@ import {
   type SetStateAction,
 } from "react";
 import manifest from "@/content/generated/anatomy-meshes.json";
-import { anatomyPracticeQuestions } from "@/content/anatomy-practice";
+import {
+  anatomyPracticeQuestions,
+  anatomySelectionDescription,
+} from "@/content/anatomy-practice";
+import {
+  GuestLearningControls,
+  readGuestAnatomy,
+  useGuestLearning,
+} from "@/components/learning/guest-learning";
 import {
   advanceAnatomyPractice,
   anatomyPracticePresentation,
   anatomyPracticePrompt,
   anatomyPracticeQuestion,
-  generateAnatomyPractice,
+  anatomyPracticeIdentity,
+  anatomyPracticeMethodSummary,
+  anatomyPracticeSizes,
+  createAnatomyPracticeSession,
   isLocateQuestion,
   missedAnatomyQuestions,
-  startAnatomyPractice,
+  normalizeAnatomyPracticeSize,
+  restoreAnatomyPracticeSession,
   type AnatomyPracticeAction,
   type AnatomyPracticeMethod,
+  type AnatomyPracticeIdentity,
   type AnatomyPracticeSession,
+  type AnatomyPracticeTopic,
   type AtlasPracticePresentation,
 } from "@/lib/anatomy-practice";
 
 export type { AtlasPracticePresentation } from "@/lib/anatomy-practice";
 
 type Props = {
+  createSessionIdentity?: () => AnatomyPracticeIdentity;
   active?: boolean;
   sessionState?: AnatomyPracticeSession | null;
   onSessionChange?: Dispatch<SetStateAction<AnatomyPracticeSession | null>>;
@@ -53,6 +68,12 @@ function meshName(mesh: string | null) {
 }
 
 export function AnatomyPractice({
+  createSessionIdentity = () =>
+    anatomyPracticeIdentity(
+      globalThis.crypto?.randomUUID?.() ??
+        `practice-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+      Date.now(),
+    ),
   active = true,
   sessionState,
   onSessionChange,
@@ -65,12 +86,25 @@ export function AnatomyPractice({
     useState<AnatomyPracticeSession | null>(null);
   const session = sessionState === undefined ? localSession : sessionState;
   const setSession = onSessionChange ?? setLocalSession;
-  const [topic, setTopic] = useState<"mixed" | "airways">("mixed");
+  const [topic, setTopic] = useState<AnatomyPracticeTopic>(
+    session?.topic ?? "mixed",
+  );
   const [count, setCount] = useState(5);
+  const [waitingToSave, setWaitingToSave] = useState(false);
   const [method, setMethod] = useState<AnatomyPracticeMethod>(
     session?.method ?? (modelStatus === "unavailable" ? "text" : "model"),
   );
-  const sequence = useRef(0);
+  const previousQuestions = useRef(session?.questionIds ?? []);
+  const lastSaved = useRef<string | null>(null);
+  const activity = useRef(0);
+  const stoppedAtActivity = useRef<number | null>(null);
+  const guest = useGuestLearning();
+  const browserSaving = guest?.enabled ?? false;
+  const saveBrowserSession = guest?.saveAnatomySession;
+  const savedSession =
+    browserSaving && guest
+      ? readGuestAnatomy(guest.data, restoreAnatomyPracticeSession)
+      : null;
   const observedPick = useRef({ questionId: "", revision: selectionRevision });
   const heading = useRef<HTMLHeadingElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
@@ -143,6 +177,7 @@ export function AnatomyPractice({
     if (selectionRevision <= observedPick.current.revision) return;
     observedPick.current.revision = selectionRevision;
     if (!active || !selectedMesh || modelStatus !== "ready") return;
+    activity.current++;
     setSession((current) =>
       current
         ? advanceAnatomyPractice(current, {
@@ -166,8 +201,47 @@ export function AnatomyPractice({
     else heading.current?.focus();
     focusRequested.current = false;
   }, [session]);
+  useEffect(() => {
+    if (!browserSaving) {
+      lastSaved.current = null;
+      stoppedAtActivity.current = activity.current;
+      setWaitingToSave(false);
+      return;
+    }
+    // Clearing in another tab must not recreate its checkpoint merely because
+    // storage becomes available again. Keep this page's work until a new action.
+    if (
+      stoppedAtActivity.current !== null &&
+      activity.current <= stoppedAtActivity.current
+    ) {
+      setWaitingToSave(true);
+      return;
+    }
+    if (!session || !saveBrowserSession) return;
+    setWaitingToSave(false);
+    const valid = restoreAnatomyPracticeSession(session);
+    if (!valid) return;
+    const signature = JSON.stringify(valid);
+    if (lastSaved.current === signature) return;
+    lastSaved.current = signature;
+    const missed = missedAnatomyQuestions(valid);
+    saveBrowserSession(
+      valid,
+      restoreAnatomyPracticeSession,
+      valid.phase === "summary"
+        ? {
+            sessionId: valid.sessionId,
+            updatedAt: Date.now(),
+            total: valid.questionIds.length,
+            correct: valid.questionIds.length - missed.length,
+            missedIds: missed,
+          }
+        : undefined,
+    );
+  }, [session, browserSaving, saveBrowserSession]);
 
   function act(action: AnatomyPracticeAction) {
+    activity.current++;
     focusRequested.current = ["submit", "next", "retry", "restart"].includes(
       action.type,
     );
@@ -175,15 +249,23 @@ export function AnatomyPractice({
       current ? advanceAnatomyPractice(current, action) : current,
     );
   }
-  function begin(ids?: string[]) {
-    const generated = generateAnatomyPractice({
-      count: ids?.length ?? count,
-      seed: sequence.current++,
-      topic: ids ? "mixed" : topic,
+  function begin(ids?: string[], nextTopic = topic, nextMethod = method) {
+    const next = createAnatomyPracticeSession({
+      identity: createSessionIdentity(),
+      count,
+      topic: nextTopic,
+      method: nextMethod,
+      selectionRevision,
       ids,
+      previousQuestionIds: session?.questionIds ?? previousQuestions.current,
     });
+    if (!next) return;
+    activity.current++;
+    previousQuestions.current = next.questionIds;
+    setTopic(nextTopic);
+    setMethod(nextMethod);
     focusRequested.current = true;
-    setSession(startAnatomyPractice(generated, method, selectionRevision));
+    setSession(next);
   }
   function changeMethod(next: AnatomyPracticeMethod) {
     setMethod(next);
@@ -199,6 +281,7 @@ export function AnatomyPractice({
   const total = anatomyPracticeQuestions.filter(
     (item) => topic === "mixed" || item.topic === topic,
   ).length;
+  const sessionSize = normalizeAnatomyPracticeSize(count, topic);
   const missed = session ? missedAnatomyQuestions(session) : [];
   const answered = session ? Object.keys(session.results).length : 0;
 
@@ -219,22 +302,28 @@ export function AnatomyPractice({
               Focus
               <select
                 value={topic}
-                onChange={(event) =>
-                  setTopic(event.target.value as "mixed" | "airways")
-                }
+                onChange={(event) => {
+                  const next = event.target.value as AnatomyPracticeTopic;
+                  setTopic(next);
+                  setCount(normalizeAnatomyPracticeSize(count, next));
+                }}
               >
                 <option value="mixed">Airways and breathing muscles</option>
                 <option value="airways">Airways</option>
+                <option value="breathing">Breathing muscles</option>
               </select>
             </label>
             <label className="field">
               Session length
               <select
-                value={count}
+                value={sessionSize}
                 onChange={(event) => setCount(Number(event.target.value))}
               >
-                <option value={5}>5 questions</option>
-                {total >= 10 && <option value={10}>10 questions</option>}
+                {anatomyPracticeSizes(topic).map((size) => (
+                  <option key={size} value={size}>
+                    {size} questions
+                  </option>
+                ))}
               </select>
             </label>
           </div>
@@ -266,8 +355,67 @@ export function AnatomyPractice({
             vision or 3D controls.
           </p>
           <button type="button" className="btn" onClick={() => begin()}>
-            Start {count}-question practice
+            Start {sessionSize}-question practice
           </button>
+          {savedSession && (
+            <p>
+              <button
+                type="button"
+                className="btn-quiet"
+                onClick={() => {
+                  activity.current++;
+                  focusRequested.current = true;
+                  setMethod(savedSession.method);
+                  setTopic(savedSession.topic);
+                  previousQuestions.current = savedSession.questionIds;
+                  setSession({
+                    ...savedSession,
+                    minimumSelectionRevision: selectionRevision,
+                  });
+                }}
+              >
+                {savedSession.phase === "summary"
+                  ? "Review saved session"
+                  : "Resume saved session"}
+              </button>
+            </p>
+          )}
+          {browserSaving && guest?.data?.anatomyCheckpoint && !savedSession ? (
+            <p role="status" className="anatomy-practice-note">
+              The saved anatomy session could not be resumed. Its content or
+              format may have changed. You can start a new session; other
+              browser learning remains available.
+            </p>
+          ) : null}
+          {browserSaving && guest?.data?.recentPractice.length ? (
+            <section aria-label="Recent anatomy practice">
+              <h3>Recent practice in this browser</h3>
+              <p className="anatomy-practice-note">
+                First responses to each question. Formats may vary. These
+                summaries do not measure mastery.
+              </p>
+              <ul>
+                {guest.data.recentPractice.map((item) => (
+                  <li key={item.sessionId}>
+                    {item.correct} of {item.total} first responses correct
+                    {item.missedIds.length ? (
+                      <>
+                        {" "}
+                        ·{" "}
+                        <button
+                          type="button"
+                          className="anatomy-practice-text-link"
+                          onClick={() => begin(item.missedIds)}
+                        >
+                          Practice missed concepts
+                        </button>
+                      </>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </>
       ) : session.phase === "summary" ? (
         <>
@@ -280,6 +428,23 @@ export function AnatomyPractice({
             {session.questionIds.length} first responses were correct. This is
             practice feedback, not a measure of clinical competence.
           </p>
+          {(["model", "text"] as const).map((format) => {
+            const summary = anatomyPracticeMethodSummary(session, format);
+            return summary.answered ? (
+              <p key={format}>
+                <strong>
+                  {format === "model" ? "3D-mode" : "Text-mode"} first
+                  responses: {summary.correct} of {summary.answered}.
+                </strong>
+                {summary.firstWithHint
+                  ? ` ${summary.firstWithHint} used a hint.`
+                  : ""}
+                {summary.afterFeedback
+                  ? ` ${summary.afterFeedback} followed feedback in another format.`
+                  : ""}
+              </p>
+            ) : null;
+          })}
           <ol className="anatomy-practice-summary">
             {session.questionIds.map((questionId) => {
               const item = anatomyPracticeQuestion(questionId)!;
@@ -295,6 +460,9 @@ export function AnatomyPractice({
                       ? ` · ${answer.attempts} attempts`
                       : ""}
                     {answer?.usedHint ? " · Hint used" : ""}
+                    {answer
+                      ? ` · First response in ${answer.firstMethod === "model" ? "3D mode" : "text mode"}`
+                      : ""}
                   </span>
                   <p>{item.explanation}</p>
                   <Link href={item.related[0].href}>
@@ -305,16 +473,27 @@ export function AnatomyPractice({
             })}
           </ol>
           <div className="anatomy-practice-actions">
-            {missed.length > 0 && (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => begin(missed)}
-              >
-                Review {missed.length} missed{" "}
-                {missed.length === 1 ? "question" : "questions"}
-              </button>
-            )}
+            {(["model", "text"] as const).map((format) => {
+              const missedInFormat = missedAnatomyQuestions(session, format);
+              return missedInFormat.length ? (
+                <button
+                  key={format}
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    begin(
+                      missedInFormat,
+                      "mixed",
+                      modelStatus === "unavailable" ? "text" : format,
+                    )
+                  }
+                >
+                  Review {missedInFormat.length} missed{" "}
+                  {format === "model" ? "3D-mode" : "text-mode"}{" "}
+                  {missedInFormat.length === 1 ? "question" : "questions"}
+                </button>
+              ) : null;
+            })}
             <button
               type="button"
               className="btn-quiet"
@@ -323,6 +502,13 @@ export function AnatomyPractice({
               }
             >
               Restart this session
+            </button>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={() => begin(undefined, "mixed")}
+            >
+              New mixed practice
             </button>
             <button
               type="button"
@@ -447,6 +633,26 @@ export function AnatomyPractice({
                     )?.rationale}
               </p>
               <p>{question.explanation}</p>
+              {locate &&
+              !result.lastCorrect &&
+              anatomySelectionDescription(result.lastAnswer) ? (
+                <p>
+                  <strong>About your selection:</strong>{" "}
+                  {anatomySelectionDescription(result.lastAnswer)}{" "}
+                  <Link
+                    href={`/atlas/${result.lastAnswer.replace("FMA", "fma-")}`}
+                  >
+                    Read its anatomy record
+                  </Link>
+                  .
+                </p>
+              ) : null}
+              {result.byMethod[session.method]?.feedbackSeenBeforeFirst ? (
+                <p className="anatomy-practice-note">
+                  You reviewed this question in another format first. This
+                  response is recorded separately.
+                </p>
+              ) : null}
               <div className="anatomy-practice-sources">
                 <Link href={question.related[0].href}>
                   {question.related[0].label}
@@ -503,9 +709,15 @@ export function AnatomyPractice({
         </>
       ) : null}
       <p className="anatomy-practice-storage">
-        Answers last on this page only. They are not saved to an account. These
-        questions are awaiting qualified clinical review.
+        {browserSaving
+          ? waitingToSave && session
+            ? "Browser saving will keep this session after your next practice action."
+            : "Submitted answers and selected options are saved in this browser only. A 3D pick must be made again after reloading."
+          : "Answers last on this page only."}{" "}
+        They are not saved to an account. These questions are awaiting qualified
+        clinical review.
       </p>
+      <GuestLearningControls compact />
     </section>
   );
 }

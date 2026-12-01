@@ -4,6 +4,9 @@ import Link from "next/link";
 import { PathPreview } from "@/components/learning/path-preview";
 import { topicPaths } from "@/content/topic-paths";
 import { topicStepHref } from "@/lib/topic-navigation";
+import { GuestLearningDesk } from "@/components/learning/guest-learning";
+import { lessons } from "@/content/curriculum";
+import { anatomyRecords } from "@/content/anatomy";
 
 export const metadata: Metadata = {
   title: "Lung Learn | Free respiratory education",
@@ -49,6 +52,7 @@ export default function HomePage() {
             aria-label="Open a learning activity"
           >
             <Link href="/practice/abg">Blood gas lab</Link>
+            <Link href="/practice/ventilation">Ventilation lab</Link>
             <Link href="/board-prep">Practice questions</Link>
             <Link href="/calculators">Calculators</Link>
           </nav>
@@ -81,6 +85,14 @@ export default function HomePage() {
           </figcaption>
         </figure>
       </section>
+      <GuestLearningDesk
+        lessons={lessons.map(({ course, slug, title }) => ({
+          course,
+          slug,
+          title,
+        }))}
+        structures={anatomyRecords.map(({ id, name }) => ({ id, name }))}
+      />
       <section
         className="signature-learning"
         id="learning-paths"
