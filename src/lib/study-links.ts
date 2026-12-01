@@ -60,6 +60,11 @@ export const topicStudyLinks: Record<
     slug: "oxygen-content-and-delivery",
     label: "Oxygen content and delivery",
   },
+  "Cardiopulmonary circulation": {
+    course: "gases-and-ventilation",
+    slug: "oxygen-content-and-delivery",
+    label: "Oxygen content and delivery",
+  },
   "Blood gas": {
     course: "gases-and-ventilation",
     slug: "arterial-blood-gas-framework",

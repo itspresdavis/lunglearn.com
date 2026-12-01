@@ -17,6 +17,8 @@ import { indexablePaths, queryCatalog } from "@/lib/catalog";
 import { publicationRecords } from "@/lib/publication-records";
 import { getTopicPath } from "@/content/topic-paths";
 import { metadata } from "@/app/practice/abg/page";
+import { getCalculator } from "@/content/tools";
+import { calculate } from "@/lib/calculator-session";
 
 function report(input: AcidBaseInput) {
   const result = interpretAcidBase(input);
@@ -137,6 +139,41 @@ describe("acid-base relationships (independent teaching examples)", () => {
     const result = report({ pH: 7.5, paCO2: 48, bicarbonate: 36 });
     expect(result.compensation[0]).toMatchObject({ low: 47.2, high: 49 });
     expect(result.details.join(" ")).toContain("55 mm Hg");
+    expect(result.details.join(" ")).toContain(
+      "not a validated prediction interval",
+    );
+  });
+  it("withholds extrapolated metabolic alkalosis estimates without treating the limit as a diagnosis", () => {
+    // Independently calculated: 40 + 0.75 × (44 − 24) = 55 mm Hg.
+    const atLimit = report({ pH: 7.53, paCO2: 55, bicarbonate: 44 });
+    expect(atLimit.compensation[0]).toMatchObject({ low: 52, high: 55 });
+    // 40 + 0.75 × (44.004 − 24) = 55.003, which rounds to 55.00.
+    const aboveLimit = report({ pH: 7.53, paCO2: 55, bicarbonate: 44.004 });
+    expect(aboveLimit.pattern).toBe("metabolic-alkalosis");
+    expect(aboveLimit.compensation).toEqual([]);
+    expect(aboveLimit.details.join(" ")).toContain("not a diagnostic cutoff");
+    const extreme = report({ pH: 7.57, paCO2: 80, bicarbonate: 70 });
+    expect(extreme.compensation).toEqual([]);
+    expect(extreme.details.join(" ")).not.toContain("67.6–74.5");
+    const mixed = report({ pH: 7.74, paCO2: 34, bicarbonate: 44.004 });
+    expect(mixed.pattern).toBe("mixed-alkalosis");
+    expect(mixed.compensation).toEqual([]);
+  });
+  it("carries the warning through to the calculator and keeps its revision under review", () => {
+    const calculator = getCalculator("acid-base");
+    expect(calculator).toBeDefined();
+    const output = calculate(calculator!, {
+      pH: "7.57",
+      paCO2: "80",
+      bicarbonate: "70",
+    });
+    expect(output.ok).toBe(true);
+    if (!output.ok) return;
+    expect(output.steps.join(" ")).toContain("No metabolic alkalosis estimate");
+    expect(output.steps.join(" ")).not.toContain("67.6–74.5");
+    expect(calculator!.editorial.version).toBe(3);
+    expect(calculator!.editorial.status).toBe("clinical_review_required");
+    expect(isIndexable(calculator!)).toBe(false);
   });
   it.each([
     { pH: NaN, paCO2: 40, bicarbonate: 24 },

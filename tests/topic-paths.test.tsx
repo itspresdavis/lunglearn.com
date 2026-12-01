@@ -13,6 +13,18 @@ import TopicPage, { generateMetadata } from "@/app/topics/[slug]/page";
 import SearchPage from "@/app/search/page";
 
 describe("connected topic resources", () => {
+  it("connects circulation anatomy, practice, hemodynamics and oxygen delivery", () => {
+    const topic = getTopicPath("cardiopulmonary-circulation")!;
+    expect(topic.patient.href).toBe("/patients/pulmonary-hypertension");
+    expect(topic.steps.map((step) => step.href)).toEqual([
+      "/academy/gases-and-ventilation/oxygen-content-and-delivery",
+      "/atlas/fma-9291",
+      "/atlas/fma-8612",
+      "/board-prep/questions/q13",
+      "/calculators/pvr",
+      "/board-prep/questions/q17",
+    ]);
+  });
   it("uses unique topics and actual free resources with canonical names", () => {
     expect(new Set(topicPaths.map((topic) => topic.slug)).size).toBe(
       topicPaths.length,
@@ -48,7 +60,7 @@ describe("connected topic resources", () => {
             : "title" in source
               ? source.title
               : `${source.topic} question`;
-        expect(step.title).toBe(title);
+        expect(step.title).toBe(step.label ?? title);
         expect(step.href.startsWith("/")).toBe(true);
       }
     }

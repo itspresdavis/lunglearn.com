@@ -40,6 +40,9 @@ export type AcidBaseReport = {
 // An explicitly chosen educational tolerance, NOT a clinical/laboratory cutoff.
 // Constants and compensation sources are recorded in the ABG review packet.
 export const EDUCATIONAL_PH_TOLERANCE = 0.03;
+// A conservative display guard based on a common teaching approximation,
+// not a diagnostic cutoff or a claim that values above it are impossible.
+const METABOLIC_ALKALOSIS_DISPLAY_LIMIT = 55;
 const LIMITS = [
   "Adult arterial teaching intervals: pH 7.35–7.45, PaCO2 35–45 mm Hg, bicarbonate 22–26 mEq/L. Use a laboratory's own intervals in clinical practice.",
   "These approximate rules do not establish cause, duration, oxygenation, anion gap, or the absence of other disorders. Electrolytes, history, temperature and sample quality matter.",
@@ -115,15 +118,20 @@ function compensationFor(
         ]
       : [];
   }
-  if (pattern === "metabolic-alkalosis" || pattern === "mixed-alkalosis")
+  if (pattern === "metabolic-alkalosis" || pattern === "mixed-alkalosis") {
+    const high = 40 + 0.75 * (bicarbonate - 24);
+    // Do not display an extrapolated range that contradicts the tool's stated
+    // limitation. Check before rounding; 55.004 must not become 55.00.
+    if (high > METABOLIC_ALKALOSIS_DISPLAY_LIMIT) return [];
     return [
       band(
-        "Metabolic alkalosis estimate for PaCO2",
+        "Metabolic alkalosis PaCO2 estimates (coefficient range)",
         40 + 0.6 * (bicarbonate - 24),
-        40 + 0.75 * (bicarbonate - 24),
+        high,
         "mm Hg",
       ),
     ];
+  }
   if (pattern === "respiratory-acidosis") {
     const delta = (paCO2 - 40) / 10;
     return [
@@ -214,7 +222,9 @@ export function interpretAcidBase(
     );
   if (pattern === "metabolic-alkalosis" || pattern === "mixed-alkalosis")
     details.push(
-      "Metabolic alkalosis estimates vary; PaCO2 above about 55 mm Hg should not be attributed to this compensation alone. Do not extrapolate the linear estimate as a physiologic prediction.",
+      compensation.length === 0
+        ? "No metabolic alkalosis estimate is displayed because the simple calculation extends beyond this tool's conservative 55 mm Hg teaching limit. This is a display policy, not a diagnostic cutoff. Respiratory responses vary; consider other processes and the clinical context."
+        : "These values use two published coefficients, not a validated prediction interval. Respiratory responses vary. PaCO2 above about 55 mm Hg warrants consideration of other processes, but no single value establishes the cause.",
     );
   if (pattern === "indeterminate")
     details.push(

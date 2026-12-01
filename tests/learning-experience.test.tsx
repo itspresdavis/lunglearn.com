@@ -5,6 +5,7 @@ import { findLesson } from "@/content/curriculum";
 import { isIndexable } from "@/lib/editorial";
 import { PathPreview } from "@/components/learning/path-preview";
 import { topicPaths } from "@/content/topic-paths";
+import { topicStepHref } from "@/lib/topic-navigation";
 
 describe("oxygen transport teaching examples", () => {
   it.each([
@@ -37,7 +38,9 @@ describe("oxygen transport teaching examples", () => {
   it("renders usable default path links without client JavaScript", () => {
     const html = renderToStaticMarkup(<PathPreview paths={topicPaths} />);
     for (const step of topicPaths[0].steps)
-      expect(html).toContain(`href="${step.href}"`);
+      expect(html).toContain(
+        `href="${topicStepHref(topicPaths[0].slug, step.href)}"`,
+      );
     expect(html).toContain('aria-pressed="true"');
     expect(renderToStaticMarkup(<PathPreview paths={[]} />)).toBe("");
   });

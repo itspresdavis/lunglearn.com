@@ -11,13 +11,20 @@ import type { TopicContext } from "@/lib/topic-navigation";
 
 type ResourceKind =
   "lesson" | "anatomy" | "calculator" | "question" | "case" | "lab";
-type Step = { kind: ResourceKind; id: string; stage: string; purpose: string };
+type Step = {
+  kind: ResourceKind;
+  id: string;
+  stage: string;
+  purpose: string;
+  label?: string;
+};
 type Topic = {
   slug: string;
   title: string;
   summary: string;
   patient: string;
   steps: Step[];
+  resources?: { title: string; href: string }[];
 };
 
 const definitions: Topic[] = [
@@ -90,6 +97,71 @@ const definitions: Topic[] = [
         stage: "Apply",
         purpose:
           "Compare oxygen-device choices in a fictional acute-asthma case.",
+      },
+    ],
+  },
+  {
+    slug: "cardiopulmonary-circulation",
+    title: "Cardiopulmonary circulation",
+    summary:
+      "Follow blood through the heart and lungs, then connect flow and pressure to oxygen delivery.",
+    patient: "pulmonary-hypertension",
+    resources: [
+      {
+        title: "Follow blood flow through the heart and lungs",
+        href: "/atlas#circulation",
+      },
+      {
+        title: "Explore pressure, flow and resistance",
+        href: "/atlas#hemodynamics",
+      },
+      {
+        title: "Practice cardiopulmonary circulation",
+        href: "/board-prep/topics/cardiopulmonary-circulation",
+      },
+    ],
+    steps: [
+      {
+        kind: "lesson",
+        id: "oxygen-content-and-delivery",
+        stage: "Understand",
+        purpose:
+          "Distinguish the oxygen carried in blood from the flow that delivers it.",
+      },
+      {
+        kind: "anatomy",
+        id: "fma-9291",
+        stage: "Explore",
+        purpose:
+          "Locate the right ventricle and follow its connection to pulmonary blood flow.",
+      },
+      {
+        kind: "anatomy",
+        id: "fma-8612",
+        stage: "Trace",
+        purpose:
+          "Find the pulmonary trunk and see where blood travels after it leaves the right ventricle.",
+      },
+      {
+        kind: "question",
+        id: "q13",
+        label: "Pulmonary blood-flow question",
+        stage: "Practice",
+        purpose: "Check the route of blood through the pulmonary circulation.",
+      },
+      {
+        kind: "calculator",
+        id: "pvr",
+        stage: "Calculate",
+        purpose:
+          "Examine the pressure difference and flow used to calculate pulmonary vascular resistance.",
+      },
+      {
+        kind: "question",
+        id: "q17",
+        label: "Pulmonary resistance question",
+        stage: "Apply",
+        purpose: "Work through a fictional pulmonary resistance example.",
       },
     ],
   },
@@ -224,11 +296,12 @@ function resolveStep(step: Step) {
   if (!item)
     throw new Error(`Topic resource must exist: ${step.kind}/${step.id}`);
   const title =
-    "name" in item
+    step.label ??
+    ("name" in item
       ? item.name
       : "title" in item
         ? item.title
-        : `${item.topic} question`;
+        : `${item.topic} question`);
   const href =
     step.kind === "lab"
       ? step.id === "ventilation"

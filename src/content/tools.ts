@@ -352,11 +352,15 @@ export const calculators: CalculatorSpec[] = [
     references: abgReferences,
     editorial: {
       ...formulaEditorial,
-      version: 2,
+      version: 3,
       corrections: [
         {
           on: "2026-11-30",
           note: "Added consistency assessment, explicit mixed-pattern handling and source-linked compensation ranges. Human review remains required.",
+        },
+        {
+          on: "2026-12-01",
+          note: "Withheld extrapolated metabolic alkalosis estimates beyond the tool's conservative teaching range and clarified that estimates are not diagnostic cutoffs. Human review remains required.",
         },
       ],
     },

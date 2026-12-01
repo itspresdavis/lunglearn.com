@@ -92,6 +92,18 @@ export default async function TopicPage({
             <Link href={topic.patient.href}>{topic.patient.title}</Link>
             <p>Plain-language education for patients and families.</p>
           </section>
+          {topic.resources?.length ? (
+            <section>
+              <h2>Explore further</h2>
+              <ul>
+                {topic.resources.map((resource) => (
+                  <li key={resource.href}>
+                    <Link href={resource.href}>{resource.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </aside>
       </div>
       <nav className="topic-related" aria-label="Continue exploring">
