@@ -1,99 +1,92 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckoutButtons } from "@/components/account/billing";
-import { stripeClient, stripePriceId } from "@/lib/stripe-billing";
 
 export const metadata: Metadata = {
-  title: "Free education, Student Plus & Professional Plus",
+  title: "Free access to Lung Learn",
   description:
-    "Patient education is free. Optional annual enhanced learning memberships: $45 Student Plus and $20 Professional Plus, both currently test-only.",
+    "Lung Learn is free for students, healthcare professionals, patients and families. Read lessons, explore anatomy and practice without a paid membership.",
   alternates: { canonical: "/pricing" },
 };
+
 export default function PricingPage() {
-  const stripeTestReady = Boolean(stripeClient());
-  const studentTestReady =
-    stripeTestReady && Boolean(stripePriceId("student_plus"));
-  const professionalTestReady =
-    stripeTestReady && Boolean(stripePriceId("professional_plus"));
   return (
     <article className="section wrap reading">
-      <p className="kicker">Access for everyone</p>
-      <h1>Essential education. Always free.</h1>
+      <p className="kicker">Free access</p>
+      <h1>Respiratory education for everyone.</h1>
       <p className="lede">
-        Patients, families, students, and healthcare professionals can use the
-        public library without a subscription.
+        All learning resources and tools available on Lung Learn are free for
+        students, healthcare professionals, educators, patients and families. No
+        paid membership or subscription is required.
       </p>
-      <h2>Included free</h2>
+      <div className="actions">
+        <Link
+          className="btn"
+          href="/academy/cardiopulmonary/airway-nose-to-alveolus?topic=airway-anatomy"
+        >
+          Start a lesson
+        </Link>
+        <Link className="btn-quiet" href="/atlas">
+          Open anatomy atlas
+        </Link>
+        <Link href="/practice">Choose a practice activity</Link>
+      </div>
+      <h2>Read, explore and practice</h2>
+      <p>You do not need an account to use the public learning library.</p>
       <ul>
-        <li>Diseases, medications, inhaler and equipment education</li>
-        <li>Respiratory anatomy, clinical references, and every calculator</li>
         <li>
-          Fundamental courses, basic questions, case simulations, and study
-          tools
+          <Link href="/academy">Courses and lessons</Link>
         </li>
-        <li>Career pathways, school resources, and educator tools</li>
+        <li>
+          <Link href="/atlas">3D anatomy and text anatomy records</Link>
+        </li>
+        <li>
+          <Link href="/practice">
+            Practice questions, anatomy practice and the ABG laboratory
+          </Link>
+        </li>
+        <li>
+          <Link href="/simulations">Fictional clinical cases</Link>
+        </li>
+        <li>
+          <Link href="/calculators">Respiratory calculators</Link>
+        </li>
+        <li>
+          <Link href="/reference">Clinical educational references</Link>
+        </li>
+        <li>
+          <Link href="/patients">Patient and family guides</Link>
+        </li>
+        <li>
+          <Link href="/pharmacology">Medication information</Link>
+        </li>
+        <li>
+          <Link href="/schools">Schools and career resources</Link>
+        </li>
       </ul>
+      <h2>Personal study work</h2>
       <p>
-        <Link className="btn" href="/patients">
-          Patient resources
-        </Link>{" "}
-        <Link href="/professionals">Professional library</Link>
-      </p>
-      <hr />
-      <h2>Student Plus · $45 per year</h2>
-      <p>
-        Optional annual membership for enhanced student learning. Foundational
-        lessons, basic practice, calculators, and patient education remain free.
+        Tools that store personal records require an available account service,
+        rather than a paid plan. Some account features are not enabled on every
+        deployment. Guest practice and the atlas also explain when activity is
+        saved only in your browser or on the current page.
       </p>
       <p>
-        Planned enhancements include personal study insights, study plans,
-        reviewed practice examinations, and advanced scenarios. These
-        enhancements are still in development and clinical review; they are not
-        being sold as finished features.
+        <Link href="/resources#availability-title">
+          Check saving and account availability
+        </Link>
       </p>
-      <p>
-        Annual renewal is handled by Stripe. Cancel future renewal through the
-        test billing portal; access continues until the paid period ends. There
-        is no automatic conversion to another plan.
-      </p>
-      {studentTestReady ? (
-        <CheckoutButtons plan="student_plus" />
-      ) : (
-        <p>Student Plus test checkout is not configured.</p>
-      )}
-      <hr />
-      <h2>Professional Plus · $20 per year</h2>
-      <p>
-        Planned enhanced professional learning tools will include a personal CEU
-        organizer, saved reference collections, learning history, curated
-        research updates, and educational case challenges. These are planned
-        features, not accredited continuing-education credits or completed
-        products.
-      </p>
-      <p>
-        Clinical references, medications, calculators, anatomy, and patient
-        education remain free for professionals whether or not they subscribe.
-        Student Plus will also include access to Professional Plus tools when
-        they are released. No student subscription is automatically converted.
-      </p>
-      {professionalTestReady ? (
-        <CheckoutButtons plan="professional_plus" />
-      ) : (
-        <p>Professional Plus test checkout is not configured.</p>
-      )}
       <aside className="editorial-note">
         <div>
-          <strong>Paid memberships are not on sale yet</strong>
+          <strong>Check each resource’s review status</strong>
           <p>
-            Both annual plans are test-only. No real charges can be created.
-            Clinical review, a useful paid experience, durable production
-            accounts, and verified billing must be completed before launch.
+            Clinical drafts still require qualified human review. Free access
+            does not mean a resource has been clinically approved. Sources and
+            review details accompany the educational material.
           </p>
         </div>
       </aside>
       <p>
-        <Link href="/students">Continue learning free</Link> ·{" "}
-        <Link href="/account/billing">Existing test billing record</Link>
+        <Link href="/editorial">Read the editorial standards</Link>
       </p>
     </article>
   );

@@ -12,13 +12,13 @@ export default function PrivacyPage() {
         sell personal information.
       </p>
       <p>
-        Student-verification files are encrypted at rest, excluded from
-        analytics, and available to a reviewer only through a link that expires
-        in 60 seconds and works once. Legacy files become eligible for deletion
-        14 days after a decision or after 30 days while pending. The production
-        retention schedule must be activated before deletion timing can be
-        guaranteed. Free access, Student Plus, and Professional Plus require no
-        enrollment documents.
+        Enrollment documents are not required for free access, and new
+        verification uploads are not accepted. Existing student-verification
+        files are encrypted at rest, excluded from analytics, and available to a
+        reviewer only through a link that expires in 60 seconds and works once.
+        Legacy files become eligible for deletion 14 days after a decision or
+        after 30 days while pending. The production retention schedule must be
+        activated before deletion timing can be guaranteed.
       </p>
       <p>
         The tutor searches LungLearn resources locally. Questions are not sent
@@ -26,8 +26,9 @@ export default function PrivacyPage() {
         into questions, notes, or correction reports.
       </p>
       <p>
-        Payments, if enabled, are processed by Stripe. Lung Learn does not store
-        card numbers.
+        Lung Learn’s learning resources do not require payment. Historical
+        payment records may remain with Stripe; Lung Learn does not store card
+        numbers.
       </p>
     </article>
   );

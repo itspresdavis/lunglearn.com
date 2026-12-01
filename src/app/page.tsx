@@ -186,8 +186,8 @@ export default function HomePage() {
           <h2 id="standards-title">Sources and clinical review</h2>
           <p>
             Clinical resources show their sources and review status. Drafts
-            await qualified human review. Essential education is free; optional
-            memberships are not on sale.
+            await qualified human review. All learning resources and tools are
+            free, without a paid membership.
           </p>
         </div>
         <div>
@@ -198,7 +198,7 @@ export default function HomePage() {
             Available features <span aria-hidden="true">↗</span>
           </Link>
           <Link href="/pricing">
-            Free access & memberships <span aria-hidden="true">↗</span>
+            Free access <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </aside>

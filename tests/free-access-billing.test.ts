@@ -10,7 +10,12 @@ import {
   transition,
   type Publishable,
 } from "@/lib/editorial";
-import { PLANS, canAccess, resolveEntitlement } from "@/lib/entitlements";
+import {
+  PLANS,
+  LEARNING_ACCESS_POLICY,
+  canAccess,
+  resolveEntitlement,
+} from "@/lib/entitlements";
 import { monthlyRecurringRevenueCents } from "@/lib/finance";
 import {
   patchFromSubscription,
@@ -52,15 +57,34 @@ const subscription = {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("free essential education", () => {
-  it("offers free access and two annual memberships, without paywalling public content", () => {
+  it("keeps historical billing identifiers while all learning is free and checkout is closed", () => {
     expect(Object.keys(PLANS)).toEqual([
       "free",
       "student_plus",
       "professional_plus",
     ]);
+    expect(LEARNING_ACCESS_POLICY).toEqual({
+      membershipRequired: false,
+      checkoutEnabled: false,
+    });
     expect(PLANS.student_plus.annualCents).toBe(4500);
     expect(PLANS.professional_plus.annualCents).toBe(2000);
     expect(documents().every((item) => item.access === "free")).toBe(true);
+  });
+  it.each([
+    "free",
+    "individual_premium",
+    "professional_premium",
+    "institutional",
+  ] as const)(
+    "gives %s all learning capabilities without a membership requirement",
+    (entitlement) => {
+      for (const access of ["free", "premium", "professional_plus"] as const)
+        expect(canAccess(entitlement, access)).toBe(true);
+    },
+  );
+  it("rejects unknown capability names instead of granting account or administrator permissions", () => {
+    expect(canAccess("free", "admin" as never)).toBe(false);
   });
   it("keeps every patient guide and unreviewed calculator out of the sitemap", () => {
     const paths = indexablePaths();
@@ -218,7 +242,7 @@ describe("professional annual access safeguards", () => {
     expect(validStudentPlusPrice(professionalPrice)).toBe(false);
   });
 
-  it("never treats a $20 professional subscription as Student Plus", () => {
+  it("preserves a professional billing classification while learning is free for everyone", () => {
     const patch = patchFromSubscription(
       professionalSubscription,
       price.id,
@@ -238,7 +262,7 @@ describe("professional annual access safeguards", () => {
     });
     expect(entitlement).toBe("professional_premium");
     expect(canAccess(entitlement, "professional_plus")).toBe(true);
-    expect(canAccess(entitlement, "premium")).toBe(false);
+    expect(canAccess(entitlement, "premium")).toBe(true);
     expect(canAccess("individual_premium", "professional_plus")).toBe(true);
   });
 

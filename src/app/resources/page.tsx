@@ -96,9 +96,9 @@ export default function ResourcesPage() {
       <aside className="availability-note">
         <strong>Free to explore. No account needed.</strong>
         <p>
-          Lessons, patient guides, anatomy, basic practice and reference tools
-          are open. Clinical material is still awaiting qualified human review;
-          “available” does not mean clinically approved.
+          All available lessons, patient guides, anatomy, practice activities
+          and reference tools are free. Clinical material is still awaiting
+          qualified human review; “available” does not mean clinically approved.
         </p>
       </aside>
       <div className="resource-guide-list">
@@ -117,7 +117,7 @@ export default function ResourcesPage() {
         className="availability-details"
         aria-labelledby="availability-title"
       >
-        <h2 id="availability-title">Accounts, saving and membership</h2>
+        <h2 id="availability-title">Accounts and saving</h2>
         <dl>
           <div>
             <dt>Notes, flashcards & saved progress</dt>
@@ -152,11 +152,10 @@ export default function ResourcesPage() {
             </dd>
           </div>
           <div>
-            <dt>Student Plus</dt>
+            <dt>Cost</dt>
             <dd>
-              Optional $45 annual membership is in test mode. Live sales and
-              advanced benefits are not launched.{" "}
-              <Link href="/pricing">See access details</Link>.
+              All available learning resources and tools are free. No paid plan
+              is required. <Link href="/pricing">Read about free access</Link>.
             </dd>
           </div>
         </dl>

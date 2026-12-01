@@ -13,11 +13,9 @@ import {
 type Records = { entries: CeEntry[]; plan: CePlan | null };
 export function ContinuingEducationOrganizer({
   initial,
-  canEdit,
   today,
 }: {
   initial: Records;
-  canEdit: boolean;
   today: string;
 }) {
   const [records, setRecords] = useState(initial);
@@ -200,12 +198,7 @@ export function ContinuingEducationOrganizer({
           {error}
         </p>
       )}
-      {!canEdit && (
-        <p className="banner">
-          Adding and editing requires Student Plus or Professional Plus. Your
-          existing records remain available to read, export and delete.
-        </p>
-      )}
+
       <section id="ce-records" aria-labelledby="ce-records-title">
         <div className="ce-section-heading">
           <div>
@@ -300,17 +293,15 @@ export function ContinuingEducationOrganizer({
                 </dl>
                 {entry.notes && <p className="ce-notes">{entry.notes}</p>}
                 <div className="ce-actions">
-                  {canEdit && (
-                    <button
-                      type="button"
-                      className="btn-quiet"
-                      disabled={pending}
-                      onClick={() => edit(entry)}
-                      aria-label={`Edit ${entry.title}`}
-                    >
-                      Edit
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="btn-quiet"
+                    disabled={pending}
+                    onClick={() => edit(entry)}
+                    aria-label={`Edit ${entry.title}`}
+                  >
+                    Edit
+                  </button>
                   {deleteId !== entry.id ? (
                     <button
                       type="button"
@@ -390,7 +381,7 @@ export function ContinuingEducationOrganizer({
             onSubmit={submitEntry}
             aria-describedby="ce-privacy"
           >
-            <fieldset disabled={!canEdit || pending} className="ce-fields">
+            <fieldset disabled={pending} className="ce-fields">
               <legend className="sr-only">Course details</legend>
               <label htmlFor="ce-title">
                 Course title
@@ -529,7 +520,7 @@ export function ContinuingEducationOrganizer({
             </div>
           )}
           <form key={records.plan?.revision ?? 0} onSubmit={submitPlan}>
-            <fieldset disabled={!canEdit || pending} className="ce-fields">
+            <fieldset disabled={pending} className="ce-fields">
               <legend className="sr-only">Personal renewal target</legend>
               <label htmlFor="ce-label">
                 Credential / jurisdiction label

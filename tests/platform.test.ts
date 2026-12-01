@@ -152,9 +152,9 @@ describe("access and billing", () => {
     expect(decision.priceCents).toBe(499);
   });
 
-  it("gives students and standard subscribers the same library", async () => {
+  it("gives free and historical paid accounts the same learning access", async () => {
     expect(canAccess("individual_premium", "premium")).toBe(true);
-    expect(canAccess("free", "premium")).toBe(false);
+    expect(canAccess("free", "premium")).toBe(true);
   });
 });
 

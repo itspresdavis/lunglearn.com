@@ -6,6 +6,7 @@ import SignInPage from "@/app/sign-in/page";
 import SignUpPage from "@/app/sign-up/page";
 import AccountPage from "@/app/account/page";
 import LearnPage from "@/app/learn/page";
+import BillingPage from "@/app/account/billing/page";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -50,7 +51,7 @@ describe("honest account entrypoints", () => {
     ).toContain('href="/sign-up"');
     const html = renderToStaticMarkup(SignUpPage());
     expect(html).toContain('href="/sign-in"');
-    expect(html).toContain("Essential education stays free");
+    expect(html).toContain("Create a free account to save study work");
     vi.mocked(accountsAvailable).mockReturnValue(false);
   });
   it("lets guests start learning without a save operation", async () => {
@@ -62,10 +63,10 @@ describe("honest account entrypoints", () => {
     expect(html).toContain("Account syncing is not available");
   });
   it.each([
-    ["professional_premium", "Professional Plus"],
-    ["individual_premium", "Student Plus"],
-    ["institutional", "Institutional"],
-    ["free", "Free"],
+    ["professional_premium", "Free access"],
+    ["individual_premium", "Free access"],
+    ["institutional", "Free access"],
+    ["free", "Free access"],
   ] as const)(
     "labels %s accurately in the learning workspace",
     async (entitlement, label) => {
@@ -78,4 +79,48 @@ describe("honest account entrypoints", () => {
       expect(html).toContain("No missed topic in your saved history");
     },
   );
+  it("does not label a new free account as a paid subscriber, while preserving real history", async () => {
+    const placeholder = {
+      id: "fixture-sub",
+      userId: "fixture",
+      plan: "student_plus",
+      billingInterval: "year",
+      status: "canceled",
+      priceCents: 0,
+      stripeCustomerId: null,
+      stripeSubscriptionId: null,
+      periodEndsAt: null,
+      standardPriceConsentAt: null,
+      verificationStatus: "none",
+    };
+    const session = {
+      user: { id: "fixture", email: "learner@example.invalid" },
+      entitlement: "free",
+      subscription: placeholder,
+    };
+    vi.mocked(currentSession).mockResolvedValue(
+      session as NonNullable<Awaited<ReturnType<typeof currentSession>>>,
+    );
+    const empty = renderToStaticMarkup(await BillingPage());
+    expect(empty).toContain("No previous billing record.");
+    expect(empty).not.toContain("Student Plus");
+    expect(empty).not.toContain("Recorded price");
+    vi.mocked(currentSession).mockResolvedValue({
+      ...session,
+      subscription: {
+        ...placeholder,
+        stripeCustomerId: "cus_previous",
+        billingMode: "test",
+      },
+    } as NonNullable<Awaited<ReturnType<typeof currentSession>>>);
+    const historical = renderToStaticMarkup(await BillingPage());
+    expect(historical).toContain("Student Plus");
+    expect(historical).toContain("Recorded price");
+    expect(historical).toContain("Manage previous test billing record");
+    expect(placeholder).toMatchObject({
+      priceCents: 0,
+      status: "canceled",
+      stripeCustomerId: null,
+    });
+  });
 });

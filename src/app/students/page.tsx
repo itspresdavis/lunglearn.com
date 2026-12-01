@@ -6,7 +6,7 @@ import { TopicIndex } from "@/components/topic-index";
 export const metadata: Metadata = {
   title: "Respiratory therapy students",
   description:
-    "Connect respiratory lessons, anatomy, calculations and practice in a focused study sequence. Essential learning is free.",
+    "Connect respiratory lessons, anatomy, calculations and practice in a focused study sequence. All learning resources are free.",
   alternates: { canonical: "/students" },
 };
 export default function StudentsPage() {
@@ -17,7 +17,7 @@ export default function StudentsPage() {
         <h1>Learn respiratory care.</h1>
         <p>
           Study the physiology, examine the anatomy, and practice applying what
-          you learn. Fundamental lessons and learning activities are free.
+          you learn. All lessons and learning activities are free.
         </p>
         <div className="actions">
           <Link className="btn" href="/practice">
@@ -74,7 +74,7 @@ export default function StudentsPage() {
         <Link href="/resources">
           What works today and what needs an account
         </Link>{" "}
-        · <Link href="/pricing">Free access & optional Student Plus</Link>
+        · <Link href="/pricing">Free access for everyone</Link>
       </p>
     </div>
   );

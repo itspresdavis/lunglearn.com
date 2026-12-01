@@ -36,8 +36,8 @@ export default async function AccountPage() {
       <p className="reference-eyebrow">Your learning account</p>
       <h1>Account & security</h1>
       <p>
-        Manage access to your account. Security changes do not delete your saved
-        learning or change your membership.
+        Manage access to your free account. Security changes do not delete your
+        saved learning.
       </p>
       <dl className="facts">
         <div>
@@ -58,8 +58,7 @@ export default async function AccountPage() {
         <Link href="/professionals/organizer">
           Continuing education organizer
         </Link>{" "}
-        · <Link href="/account/billing">Billing</Link> ·{" "}
-        <Link href="/account/verification">Student verification</Link>
+        · <Link href="/account/billing">Previous billing records</Link>
       </p>
       <SecurityControls mfaEnabled={session.user.mfaEnabled} />
       <MfaPanel />

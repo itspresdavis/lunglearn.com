@@ -79,20 +79,22 @@ describe("CE HTTP boundaries", () => {
     ).toBe(400);
     expect(mocks.change).not.toHaveBeenCalled();
   });
-  it.each(["professional_premium", "individual_premium", "institutional"])(
-    "allows %s to save using session ownership only",
-    async (entitlement) => {
-      mocks.session.mockResolvedValue({ user: { id: "u1" }, entitlement });
-      expect((await POST(request())).status).toBe(200);
-      expect(mocks.change).toHaveBeenCalledWith("u1", body);
-    },
-  );
-  it("allows expired members to read/export/delete but not add or edit", async () => {
+  it.each([
+    "free",
+    "professional_premium",
+    "individual_premium",
+    "institutional",
+  ])("allows %s to save using session ownership only", async (entitlement) => {
+    mocks.session.mockResolvedValue({ user: { id: "u1" }, entitlement });
+    expect((await POST(request())).status).toBe(200);
+    expect(mocks.change).toHaveBeenCalledWith("u1", body);
+  });
+  it("allows free accounts to add, read, export and delete their own records", async () => {
     mocks.session.mockResolvedValue({
       user: { id: "u1" },
       entitlement: "free",
     });
-    expect((await POST(request())).status).toBe(403);
+    expect((await POST(request())).status).toBe(200);
     expect(
       (
         await POST(

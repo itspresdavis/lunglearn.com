@@ -1,50 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { VerificationForms } from "@/components/account/verification-forms";
-import { currentSession } from "@/lib/session";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Student verification",
+  title: "No enrollment documents required",
   robots: { index: false, follow: false },
 };
 
-export default async function VerificationPage() {
-  const session = await currentSession();
-  if (!session)
-    return (
-      <section className="section wrap">
-        <p>
-          <Link href="/sign-in">Sign in</Link>
-        </p>
-      </section>
-    );
-  if (session.subscription?.plan !== "student")
-    return (
-      <section className="section wrap">
-        <h1>No student verification needed</h1>
-        <p>
-          Free education and Student Plus do not require proof of enrollment.
-          Please do not upload identity or school documents.
-        </p>
-        <Link href="/students">Continue learning</Link>
-      </section>
-    );
+export default function VerificationPage() {
   return (
-    <section className="section wrap">
-      <h1>Student verification</h1>
+    <section className="section wrap reading">
+      <h1>No enrollment documents required</h1>
       <p>
-        Current status: {session.subscription?.verificationStatus ?? "none"}.
+        Lung Learn’s learning resources are free for everyone. You do not need
+        to prove that you are a student or upload school or identity documents.
       </p>
       <p>
-        Upload a document that shows you are enrolled, or send an attestation
-        with term dates. Redact account numbers, full birth dates, and
-        government ID numbers. A card with no dates cannot be approved. Files
-        are encrypted, opened only by a reviewer with an authenticator, and
-        scheduled for deletion 14 days after a decision, or after 30 days while
-        pending. Actual deletion depends on the retention service being enabled.
+        Existing records are retained under the applicable privacy and retention
+        policies. This change does not delete previously submitted records.
       </p>
-      <VerificationForms />
+      <div className="actions">
+        <Link className="btn" href="/practice">
+          Continue practicing
+        </Link>
+        <Link href="/legal/privacy">Read the privacy policy</Link>
+      </div>
     </section>
   );
 }

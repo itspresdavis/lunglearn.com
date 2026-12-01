@@ -12,19 +12,18 @@ export default function TermsPage() {
         and simulations are labeled for education and use fictional numbers.
       </p>
       <p>
-        Accounts are for the person who created them. Do not upload someone
-        else’s identity document. Do not upload a document you are not willing
-        for a designated reviewer to see.
+        Accounts are for the person who created them. Enrollment documents are
+        not required or accepted for new verification requests. Previously
+        submitted verification records remain subject to our privacy and
+        retention policies.
       </p>
       <p>
-        Essential patient, student, and professional education is free. The
-        optional annual enhanced-learning plans are Student Plus at $45 and
-        Professional Plus at $20. Neither plan is on sale; test-mode checkout
-        cannot collect real money. Professional Plus does not confer accredited
-        continuing-education credits. Annual renewal and cancellation terms must
-        be disclosed before live checkout is enabled. Existing customer
-        agreements and billing records are not automatically changed or
-        repriced.
+        All learning resources and tools available on Lung Learn are free. No
+        paid membership or subscription is required. Accounts are needed for
+        features that save personal records, when those services are available.
+        Lung Learn does not award accredited continuing-education credits.
+        Existing customer agreements and billing records are not automatically
+        canceled, changed or repriced.
       </p>
       <p>
         Anatomical meshes from BodyParts3D remain under CC BY 4.0. Screenshot

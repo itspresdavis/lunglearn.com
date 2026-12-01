@@ -101,8 +101,7 @@ export default async function SearchPage({
                 <li key={hit.id}>
                   <Link href={hit.href}>
                     <span className="search-result-type">
-                      {hit.type} ·{" "}
-                      {hit.access === "free" ? "Free" : "Student Plus"}
+                      {hit.type} · Free
                     </span>
                     <h2>{hit.title}</h2>
                     {hit.excerpt && <p>{hit.excerpt}</p>}

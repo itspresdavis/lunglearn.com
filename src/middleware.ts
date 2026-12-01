@@ -7,6 +7,9 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/api/") &&
     pathname !== "/api/search" &&
     pathname !== "/api/features" &&
+    // Closed launch endpoints return their own 410 without account/database work.
+    pathname !== "/api/billing/checkout" &&
+    pathname !== "/api/verification" &&
     (process.env.VERCEL || process.env.NODE_ENV === "production") &&
     !productionAccountsConfigured()
   ) {

@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExamRunner } from "@/components/practice/exam-runner";
-import { Locked } from "@/components/prose";
 import { getQuestion, practiceForms } from "@/content/questions";
-import { canAccess } from "@/lib/entitlements";
-import { currentSession } from "@/lib/session";
 
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return practiceForms
-    .filter((form) => form.access === "free")
-    .map((form) => ({ id: form.id }));
+  return practiceForms.map((form) => ({ id: form.id }));
 }
 
 export async function generateMetadata({
@@ -33,14 +28,7 @@ export default async function FormPage({
   const { id } = await params;
   const form = practiceForms.find((item) => item.id === id);
   if (!form) notFound();
-  const session = form.access === "free" ? null : await currentSession();
-  if (!canAccess(session?.entitlement ?? "free", form.access)) {
-    return (
-      <section className="section wrap">
-        <Locked title={form.title} />
-      </section>
-    );
-  }
+
   const items = form.questionIds
     .map((questionId) => getQuestion(questionId))
     .filter((item) => item !== undefined);

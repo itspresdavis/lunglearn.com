@@ -15,8 +15,8 @@ export default function SignUpPage() {
       <h1>Create an account</h1>
       {accountsAvailable() && (
         <p>
-          Use at least 10 characters. Essential education stays free. Optional
-          memberships are separate.
+          Create a free account to save study work. Use a password of at least
+          10 characters.
         </p>
       )}
       {accountsAvailable() ? (

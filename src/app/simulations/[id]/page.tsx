@@ -2,17 +2,13 @@ import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimulationRunner } from "@/components/practice/simulation-runner";
-import { EditorialNote, Locked, References } from "@/components/prose";
+import { EditorialNote, References } from "@/components/prose";
 import { getSimulation, simulations } from "@/content/simulation-cases";
-import { canAccess } from "@/lib/entitlements";
-import { currentSession } from "@/lib/session";
 
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return simulations
-    .filter((simulation) => simulation.access === "free")
-    .map((simulation) => ({ id: simulation.id }));
+  return simulations.map((simulation) => ({ id: simulation.id }));
 }
 
 export async function generateMetadata({
@@ -38,14 +34,7 @@ export default async function SimulationPage({
   const { id } = await params;
   const simulation = getSimulation(id);
   if (!simulation) notFound();
-  const session = simulation.access === "free" ? null : await currentSession();
-  if (!canAccess(session?.entitlement ?? "free", simulation.access)) {
-    return (
-      <section className="section wrap">
-        <Locked title={simulation.title} />
-      </section>
-    );
-  }
+
   return (
     <article className="section wrap reading">
       <p className="kicker">Fictional case · {simulation.minutes} minutes</p>

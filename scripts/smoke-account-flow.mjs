@@ -278,26 +278,11 @@ try {
     originHeader: "https://attacker.test",
     status: 403,
   });
-  await check("free members cannot create CE records", cePath, {
-    body: ceBody,
-    status: 403,
+  const me = await check("CE free session owner", "/api/me", {
+    verify: (data) => data.entitlement === "free",
   });
-  // Synthetic membership in the isolated database only. Never calls Stripe or a hosted database.
-  const me = await check("CE session owner", "/api/me");
   const ceUserId = me.user.id;
-  await db.query(
-    "UPDATE lung_learn.records SET data = data || $1::jsonb WHERE collection = 'subscriptions' AND owner_id = $2",
-    [
-      JSON.stringify({
-        plan: "professional_plus",
-        status: "active",
-        billingMode: "test",
-        periodEndsAt: "2099-01-01T00:00:00Z",
-      }),
-      ceUserId,
-    ],
-  );
-  await check("professional creates CE record", cePath, { body: ceBody });
+  await check("free account creates CE record", cePath, { body: ceBody });
   await check("retried CE create cannot duplicate", cePath, {
     body: ceBody,
     status: 409,
@@ -360,22 +345,21 @@ try {
     body: { action: "delete", id: ceId, expectedRevision: 2 },
     status: 404,
   });
-  cookie = ceOwnerCookie;
-  await db.query(
-    "UPDATE lung_learn.records SET data = data || $1::jsonb WHERE collection = 'subscriptions' AND owner_id = $2",
-    [JSON.stringify({ status: "canceled", periodEndsAt: null }), ceUserId],
-  );
-  await check("expired member cannot edit CE", cePath, {
+  await check("CE cross-user edit denied", cePath, {
     body: { ...ceBody, expectedRevision: 2 },
-    status: 403,
+    status: 404,
   });
-  await check("expired member can export CE", cePath + "?format=json", {
-    verify: (data) => data.entries[0].credits === 2,
+  cookie = ceOwnerCookie;
+  await check("free owner edits CE record", cePath, {
+    body: { ...ceBody, expectedRevision: 2, entry: { ...ceEntry, credits: 3 } },
   });
-  await check("expired member can delete CE", cePath, {
-    body: { action: "delete", id: ceId, expectedRevision: 2 },
+  await check("free owner can export CE", cePath + "?format=json", {
+    verify: (data) => data.entries[0].credits === 3,
   });
-  await check("expired member can remove renewal target", cePath, {
+  await check("free owner can delete CE", cePath, {
+    body: { action: "delete", id: ceId, expectedRevision: 3 },
+  });
+  await check("free owner can remove renewal target", cePath, {
     body: { action: "deletePlan", id: ceId, expectedRevision: 1 },
   });
   await check("CE deletion persisted", cePath, {

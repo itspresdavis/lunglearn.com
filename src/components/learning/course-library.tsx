@@ -41,7 +41,7 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
           onChange={(event) => setQuery(event.target.value)}
           maxLength={160}
         />
-        <span className="muted">All foundational lessons are free</span>
+        <span className="muted">All lessons are free</span>
       </div>
       <p className="review-caption" role="status">
         {count} {count === 1 ? "lesson" : "lessons"} · Educational drafts
@@ -79,12 +79,8 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
                       {lesson.title}
                     </span>
                     <span className="row-meta">
-                      <Icon
-                        name={lesson.access === "free" ? "clock" : "lock"}
-                        size={14}
-                      />
-                      Self-paced ·{" "}
-                      {lesson.access === "free" ? "Free" : "Student Plus"}
+                      <Icon name="clock" size={14} />
+                      Self-paced · Free
                       <Icon name="chevron" size={16} />
                     </span>
                   </Link>

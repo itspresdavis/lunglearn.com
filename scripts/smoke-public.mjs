@@ -77,7 +77,10 @@ results.push({
 const securityUnavailable = await fetch(origin + "/api/account/security", {
   method: "POST",
   headers: { "content-type": "application/json", origin },
-  body: JSON.stringify({ action: "revoke", currentPassword: "unavailable-probe" }),
+  body: JSON.stringify({
+    action: "revoke",
+    currentPassword: "unavailable-probe",
+  }),
 });
 results.push({
   path: "POST /api/account/security (no production database)",
@@ -94,6 +97,34 @@ results.push({
   passed:
     ceUnavailable.status === 503 &&
     ceUnavailable.headers.get("cache-control")?.includes("no-store"),
+});
+// Public launch policy must fail closed even without database/payment credentials.
+for (const path of ["/api/billing/checkout", "/api/verification"]) {
+  const response = await fetch(origin + path, {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body: JSON.stringify({ plan: "student_plus" }),
+  });
+  results.push({
+    path: `POST ${path} (free launch)`,
+    status: response.status,
+    passed:
+      response.status === 410 &&
+      response.headers.get("cache-control")?.includes("no-store"),
+  });
+}
+const freePage = await fetch(origin + "/pricing");
+const freeHtml = await freePage.text();
+results.push({
+  path: "/pricing (no sales)",
+  status: freePage.status,
+  passed:
+    freePage.ok &&
+    freeHtml.includes("No") &&
+    freeHtml.includes("paid membership or subscription is required") &&
+    !freeHtml.includes("$45") &&
+    !freeHtml.includes("$20") &&
+    !freeHtml.includes("Try Student Plus"),
 });
 await writeFile(
   process.env.SMOKE_REPORT ||

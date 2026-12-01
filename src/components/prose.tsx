@@ -179,13 +179,12 @@ export function Locked({ title }: { title: string }) {
     <section className="card">
       <h1>{title}</h1>
       <p>
-        This optional study tool is part of Student Plus ($45 per year). Patient
-        education, professional references, and foundational learning remain
-        free.
+        This resource is currently unavailable. Lung Learn’s available learning
+        resources are free; no paid membership is required.
       </p>
       <p>
-        <Link className="btn" href="/pricing">
-          See pricing
+        <Link className="btn" href="/resources">
+          Find another resource
         </Link>
       </p>
     </section>

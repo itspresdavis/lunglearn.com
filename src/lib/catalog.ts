@@ -89,7 +89,7 @@ export function documents(): SearchDocument[] {
       title: lesson.title,
       href: `/academy/${lesson.course}/${lesson.slug}`,
       text: lesson.blocks.map(blockText).join(" "),
-      access: lesson.access,
+      access: "free",
     });
   }
   for (const guide of patientGuides)
@@ -161,7 +161,7 @@ export function documents(): SearchDocument[] {
       title: simulation.title,
       href: `/simulations/${simulation.id}`,
       text: simulation.stem,
-      access: simulation.access,
+      access: "free",
     });
   }
   for (const question of questions) {
@@ -172,7 +172,7 @@ export function documents(): SearchDocument[] {
       keywords: [question.topic],
       href: `/board-prep/questions/${question.id}`,
       text: question.topic,
-      access: question.access,
+      access: "free",
     });
   }
   for (const school of schools) {
