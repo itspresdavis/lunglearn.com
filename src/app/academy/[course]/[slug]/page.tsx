@@ -2,6 +2,7 @@ import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Blocks, EditorialNote, References } from "@/components/prose";
 import {
   AddTermsButton,
@@ -12,7 +13,9 @@ import { Icon } from "@/components/ui/icon";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
 import { LessonChecks } from "@/components/lesson-check";
 import { GuestLessonTracker } from "@/components/learning/guest-learning";
+import { TopicTrail } from "@/components/learning/topic-trail";
 import { getAnatomy } from "@/content/anatomy";
+import { topicContexts } from "@/content/topic-paths";
 import {
   coursePlace,
   findLesson,
@@ -236,10 +239,12 @@ export default async function LessonPage({
           </>
         ) : null}
         <section className="lesson-next" aria-labelledby="next-step-title">
-          <h2 id="next-step-title">Continue this course</h2>
+          <h2 id="next-step-title">Choose what to study next</h2>
+          <Suspense fallback={null}>
+            <TopicTrail topics={topicContexts} inLesson />
+          </Suspense>
           <p>
-            Review the explanation above, then continue when you’re ready. You
-            can move on without an account.
+            Continue through the course when you’re ready. No account is needed.
           </p>
           <nav className="actions lesson-actions" aria-label="Lesson order">
             {place.previous ? (
@@ -256,7 +261,7 @@ export default async function LessonPage({
                 className="btn"
                 href={`/academy/${place.next.course}/${place.next.slug}`}
               >
-                Next: {place.next.title}
+                Next course lesson: {place.next.title}
               </Link>
             ) : (
               <Link className="btn" href="/academy">

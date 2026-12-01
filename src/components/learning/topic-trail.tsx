@@ -12,9 +12,11 @@ import {
 export function TopicTrail({
   topics,
   footer = false,
+  inLesson = false,
 }: {
   topics: TopicContext[];
   footer?: boolean;
+  inLesson?: boolean;
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
@@ -38,15 +40,20 @@ export function TopicTrail({
       ? findTopicPosition(topics, params.get("topic"), params.get("from")!)
       : null;
   const context = position ?? sourcePosition;
-  if (!context) return null;
+  // Lessons put their topic continuation beside the course continuation, so
+  // learners can choose either path without a second footer duplicate.
+  if (!context || (footer && /^\/academy\/[^/]+\/[^/]+$/.test(pathname)))
+    return null;
   const { topic, index, next } = context;
   const from = pathname.startsWith("/academy/")
     ? pathname + (params.size ? `?${params}` : "") + hash
     : undefined;
   return (
     <nav
-      className="topic-trail"
-      aria-label={footer ? "Continue your topic path" : "Your topic path"}
+      className={`topic-trail${inLesson ? " topic-trail--inline" : ""}`}
+      aria-label={
+        footer || inLesson ? "Continue your topic path" : "Your topic path"
+      }
     >
       <div>
         <Link href={`/topics/${topic.slug}`}>{topic.title}</Link>
@@ -58,7 +65,7 @@ export function TopicTrail({
       </div>
       {next ? (
         <Link href={topicStepHref(topic.slug, next.href, from)}>
-          Next: {next.stage} →
+          Next in topic: {next.title} →
         </Link>
       ) : (
         <Link href={`/topics/${topic.slug}`}>Return to topic →</Link>

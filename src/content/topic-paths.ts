@@ -219,11 +219,10 @@ function resolveStep(step: Step) {
             : step.kind === "question"
               ? getQuestion(step.id)
               : getSimulation(step.id);
-  if (!item || ("access" in item && item.access !== "free")) {
-    throw new Error(
-      `Topic resource must exist and be free: ${step.kind}/${step.id}`,
-    );
-  }
+  // Historical access tags do not restrict educational resources under the
+  // current free-access policy. Missing resources still fail the build.
+  if (!item)
+    throw new Error(`Topic resource must exist: ${step.kind}/${step.id}`);
   const title =
     "name" in item
       ? item.name
@@ -255,7 +254,7 @@ function resolveStep(step: Step) {
   return { ...step, title, href, action };
 }
 
-/** Fail at build time if a curated path points to missing or paywalled material. */
+/** Fail at build time if a curated path points to a missing resource. */
 export const topicPaths = definitions.map((topic) => {
   const patient = getPatientGuide(topic.patient);
   if (!patient)

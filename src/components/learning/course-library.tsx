@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Course } from "@/content/curriculum";
 import { Icon } from "@/components/ui/icon";
+import { matchingLessonIds } from "@/lib/course-library-search";
 
 type CourseSummary = Course & {
   lessons: { slug: string; title: string; minutes: number; access: string }[];
@@ -11,16 +12,13 @@ type CourseSummary = Course & {
 
 export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
   const [query, setQuery] = useState("");
+  const matchingIds = matchingLessonIds(courses, query);
   const matching = courses
     .map((course) => ({
       ...course,
       lessons: course.lessons
         .map((lesson, index) => ({ ...lesson, number: index + 1 }))
-        .filter((lesson) =>
-          `${course.title} ${lesson.title}`
-            .toLowerCase()
-            .includes(query.trim().toLowerCase()),
-        ),
+        .filter((lesson) => matchingIds.has(`${course.slug}/${lesson.slug}`)),
     }))
     .filter((course) => course.lessons.length);
   const count = matching.reduce(
@@ -29,19 +27,24 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
   );
   return (
     <>
-      <div className="library-controls">
-        <label className="sr-only" htmlFor="course-query">
-          Find a course or lesson
-        </label>
-        <input
-          id="course-query"
-          type="search"
-          placeholder="Find a course or lesson…"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          maxLength={160}
-        />
-        <span className="muted">All lessons are free</span>
+      <div className="student-library-search">
+        <label htmlFor="course-query">Find a course or lesson</label>
+        <div className="library-controls">
+          <input
+            id="course-query"
+            type="search"
+            placeholder="Find a course or lesson…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            maxLength={160}
+          />
+          <span className="muted">All lessons are free</span>
+        </div>
+        <p>
+          Search lesson titles here, or{" "}
+          <Link href="/search">search the whole library</Link> for practice and
+          other resources.
+        </p>
       </div>
       <p className="review-caption" role="status">
         {count} {count === 1 ? "lesson" : "lessons"} · Educational drafts
@@ -92,7 +95,16 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
       ) : (
         <div className="empty-state">
           <h2>No lessons found</h2>
-          <p>Try another topic or show all lessons.</p>
+          <p>
+            Try another term, show all lessons, or search the whole library for
+            this topic.
+          </p>
+          <Link
+            className="student-library-search-all"
+            href={{ pathname: "/search", query: { q: query.trim() } }}
+          >
+            Search all resources
+          </Link>
           <button
             className="btn-quiet"
             onClick={() => {

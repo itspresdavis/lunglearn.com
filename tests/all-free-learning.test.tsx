@@ -16,6 +16,7 @@ import SimulationPage, {
 import { lessons } from "@/content/curriculum";
 import { questions, practiceForms } from "@/content/questions";
 import { simulations } from "@/content/simulation-cases";
+import { topicPaths } from "@/content/topic-paths";
 import { isIndexable } from "@/lib/editorial";
 
 const boundaries = vi.hoisted(() => ({
@@ -155,6 +156,16 @@ describe("all-free learning without account or billing dependencies", () => {
     );
     expect(metadata.robots).toMatchObject({ index: false, follow: true });
     expect(isIndexable(lesson)).toBe(false);
+  });
+
+  it("keeps topic paths usable when resources carry historical paid-access tags", () => {
+    const airway = topicPaths.find((topic) => topic.slug === "airway-anatomy");
+    expect(
+      airway?.steps.some((step) => step.href === "/board-prep/questions/q2"),
+    ).toBe(true);
+    expect(airway?.steps.some((step) => step.href.includes("/academy/"))).toBe(
+      true,
+    );
   });
 
   it("renders a legacy-premium standalone question with native answer controls for a guest", async () => {

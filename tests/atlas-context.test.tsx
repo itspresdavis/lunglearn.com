@@ -193,6 +193,23 @@ describe("anatomy learning continuity", () => {
     expect(next.pathname).toBe("/board-prep/questions/q2");
     expect(next.searchParams.get("topic")).toBe("airway-anatomy");
     expect(html).toContain("Step 2 of");
+    expect(html).toContain("Next in topic: Airway question");
+  });
+  it("shows the named next topic activity beside lesson completion without a duplicate footer", () => {
+    location.pathname = "/academy/cardiopulmonary/airway-nose-to-alveolus";
+    location.query = "topic=airway-anatomy";
+    const html = renderToStaticMarkup(
+      <TopicTrail topics={topicContexts} inLesson />,
+    );
+    expect(html).toContain("Next in topic: Trachea");
+    expect(links(html).at(-1)?.pathname).toBe("/atlas/fma-7394");
+    expect(
+      renderToStaticMarkup(<TopicTrail topics={topicContexts} footer />),
+    ).toBe("");
+    location.query = "";
+    expect(
+      renderToStaticMarkup(<TopicTrail topics={topicContexts} inLesson />),
+    ).toBe("");
   });
   it("identifies a lesson detour without inventing an atlas step in another topic", () => {
     const source = lessonSources.find((lesson) =>

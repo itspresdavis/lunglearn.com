@@ -82,6 +82,22 @@ describe("site orientation", () => {
     expect(html).toContain('aria-label="Tool guide"');
     expect(html).not.toContain('href="/sign-up"');
   });
+  it("keeps audience entry points visible and marks the current audience", () => {
+    route.pathname = "/patients/asthma";
+    const html = renderToStaticMarkup(<SiteHeader />);
+    const audience = html.match(
+      /<nav aria-label="Browse by audience">(.*?)<\/nav>/s,
+    )![1];
+    expect(audience).toContain('href="/patients"');
+    expect(audience).toContain('aria-current="location"');
+    expect(audience).toContain('href="/students"');
+    expect(audience).toContain('href="/professionals"');
+    expect(html.indexOf('aria-label="Browse by audience"')).toBeLessThan(
+      html.indexOf('aria-label="More resources"'),
+    );
+    expect(html).toContain('class="mobile-nav-search"');
+    expect(html).toContain('href="/search"');
+  });
 });
 
 function drawer() {

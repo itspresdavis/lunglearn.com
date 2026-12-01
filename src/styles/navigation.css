@@ -41,6 +41,41 @@
 .sidebar-bottom {
   gap: 2px;
 }
+.mobile-nav-search {
+  display: none;
+}
+.sidebar-audiences {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sidebar-audiences p {
+  margin: 0 12px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sidebar-audiences nav {
+  display: grid;
+}
+.sidebar-audiences a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.sidebar-audiences a:hover,
+.sidebar-audiences a[aria-current] {
+  background: var(--accent-soft);
+  color: var(--link);
+}
+.sidebar-audiences a[aria-current] {
+  font-weight: 600;
+}
 .sidebar-more {
   padding: 8px 0;
   margin: 8px 0 0;
@@ -298,6 +333,21 @@
   .app-sidebar {
     width: min(320px, calc(100vw - 40px));
     overscroll-behavior: contain;
+  }
+  .mobile-nav-search {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .mobile-nav-search:hover {
+    background: var(--accent-soft);
   }
   .toolbar-desk {
     justify-content: center;
