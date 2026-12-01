@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import manifest from "@/content/generated/anatomy-meshes.json";
 import {
+  atlasFocusDisplay,
   circulationFocusVisibility,
   circulationOxygenation,
 } from "@/lib/atlas-circulation";
@@ -10,6 +11,17 @@ import { isIndexable } from "@/lib/editorial";
 import { queryCatalog } from "@/lib/catalog";
 
 describe("cardiopulmonary atlas presentation", () => {
+  it("clears obstructing display transforms and supports the depth of every cardiac target", () => {
+    const reset = atlasFocusDisplay();
+    expect(reset.clips).toEqual({ sagittal: 0, coronal: 0, transverse: 0 });
+    expect(reset.opacity).toEqual({});
+    expect(reset.explode).toBe(0);
+    expect(reset.breathe).toBe(false);
+    for (const mesh of manifest.meshes.filter((item) =>
+      item.layers.includes("cardiovascular"),
+    ))
+      expect(mesh.depth).toBeLessThanOrEqual(reset.depth);
+  });
   it("makes circulation and hemodynamics directly discoverable", () => {
     expect(queryCatalog("hemodynamics")[0]?.href).toBe("/atlas#hemodynamics");
     expect(

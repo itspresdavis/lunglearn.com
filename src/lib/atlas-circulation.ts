@@ -1,5 +1,16 @@
 import manifest from "@/content/generated/anatomy-meshes.json";
 
+/** Clear display transforms whenever an explicit focus command is requested. */
+export function atlasFocusDisplay() {
+  return {
+    opacity: {} as Record<string, number>,
+    clips: { sagittal: 0, coronal: 0, transverse: 0 },
+    depth: 4,
+    explode: 0,
+    breathe: false,
+  };
+}
+
 /** Illustrative adult postnatal pathway colors, never measured saturation. */
 export function circulationOxygenation(
   mesh: string,

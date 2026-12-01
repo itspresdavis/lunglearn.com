@@ -114,6 +114,7 @@ export function AtlasLoader({
   const [mode, setMode] = useState<AtlasMode>(initialMode);
   const [tour, setTour] = useState<AtlasTourId>(initialTour);
   const [focus, setFocus] = useState(highlight);
+  const [focusRevision, setFocusRevision] = useState(0);
   const selectionRef = useRef(highlight);
   const userChoice = useRef<AtlasView | undefined>(undefined);
   const [returnSource, setReturnSource] = useState<LessonSource | null>(null);
@@ -215,6 +216,7 @@ export function AtlasLoader({
   ]);
   const navigate = useCallback(
     (nextMode: AtlasMode, nextTour: AtlasTourId = tour) => {
+      if (nextMode === "guided") setFocusRevision((value) => value + 1);
       setMode(nextMode);
       setTour(nextTour);
       const nextFocus =
@@ -354,6 +356,7 @@ export function AtlasLoader({
                 onPracticeSessionChange={setPracticeSession}
                 onSelectionChange={rememberSelection}
                 highlight={focus}
+                focusRevision={focusRevision}
                 mode={mode}
                 tour={tour}
                 onTourChange={(next) => navigate("guided", next)}
@@ -446,6 +449,7 @@ export function AtlasLoader({
           const mesh = manifest.meshes.find((item) => item.id === id);
           if (!mesh) return;
           selectionRef.current = mesh.mesh;
+          setFocusRevision((value) => value + 1);
           navigate("explore");
           if (browserSaving && visitStructure) visitStructure(id);
           document.getElementById("atlas-model-workspace")?.focus();

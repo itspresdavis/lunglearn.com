@@ -36,6 +36,7 @@ import {
 import { loadAtlasBytes } from "@/lib/atlas-loading";
 import { ATLAS_LAYERS, visibleMeshIds } from "@/lib/atlas-model";
 import {
+  atlasFocusDisplay,
   circulationFocusVisibility,
   circulationOxygenation,
 } from "@/lib/atlas-circulation";
@@ -83,6 +84,7 @@ function disposeModel(root: THREE.Object3D) {
 
 export function AtlasViewer({
   highlight,
+  focusRevision = 0,
   mode = "explore",
   tour = "airway",
   onTourChange,
@@ -94,6 +96,7 @@ export function AtlasViewer({
   onRetry,
 }: {
   highlight?: string;
+  focusRevision?: number;
   mode?: AtlasMode;
   tour?: AtlasTourId;
   onTourChange: (tour: AtlasTourId) => void;
@@ -174,6 +177,12 @@ export function AtlasViewer({
     tourFocus.current = highlight ?? null;
     setEnabled(revealed.enabled);
     setHidden(revealed.hidden);
+    const display = atlasFocusDisplay();
+    setOpacity(display.opacity);
+    setClips(display.clips);
+    setDepth(display.depth);
+    setExplode(display.explode);
+    setBreathe(display.breathe);
     stateRef.current.enabled = revealed.enabled;
     stateRef.current.hidden = revealed.hidden;
     try {
@@ -184,7 +193,7 @@ export function AtlasViewer({
     } catch {
       setSaved([]);
     }
-  }, [highlight]);
+  }, [highlight, focusRevision]);
 
   useEffect(() => {
     if (mode !== "practice" && selected[0]) onSelectionChange(selected[0]);
@@ -813,13 +822,22 @@ export function AtlasViewer({
           ))}
         </div>
       )}
-      {mode !== "practice" && enabled.includes("cardiovascular") && (
-        <p className="atlas-blood-legend">
-          Blood-pathway colors: blue = oxygen-poorer; red = oxygen-richer. These
-          are schematic adult circulation colors, not measured saturation.
-          Chamber shapes represent cavities, not heart walls.
-        </p>
-      )}
+      {mode !== "practice" &&
+        enabled.some((layer) =>
+          [
+            "cardiovascular",
+            "pulmonary_circulation",
+            "coronary",
+            "arteries",
+            "veins",
+          ].includes(layer),
+        ) && (
+          <p className="atlas-blood-legend">
+            Blood-pathway colors: blue = oxygen-poorer; red = oxygen-richer.
+            These are schematic adult circulation colors, not measured
+            saturation. Chamber shapes represent cavities, not heart walls.
+          </p>
+        )}
       <div className="atlas-explorer">
         <div className="atlas-stage" data-ready={ready}>
           <label className="atlas-mobile-camera">
