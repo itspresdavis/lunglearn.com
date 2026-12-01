@@ -1,3 +1,16 @@
+# Cardiopulmonary atlas milestone, 2026-11-30
+
+Based on published main c2380e9, new feature/cardiopulmonary-circulation-atlas. Source commits c403f21 and c9d1e14.
+
+- Expanded14existing cardiovascular records; added valid pulmonary-circulation/four-chamber guided modules, parallel vessel comparison, heart/coronary presets and cardiovascular directory filtering.
+- Added original8-stage blood-flow schematic with relative oxygen legend, valve transitions, actual11mesh actions and accessible lightweight teaching. Context-aware record links retained.
+- Added deterministic mean-value hemodynamics workspace with CO/PVR/SVR,3 fictional comparisons, units, input errors, limits and source/review information. No persistence, network service or patient prediction.
+- Added search discovery and editorial inventory entries; preserved free access and draft/noindex safety. No new geometry, dependencies, services, migrations or environment variables.
+- Fixed coronary layer expansion and explicit focus with prior hidden/clipped/depth settings, including same-target reselect. No renderer remount needed.
+- Regression and browser evidence recorded in LIVE_SITE_CRASH_TEST/PRODUCTION_READINESS and canonical Deliverables. Clinical review remains outstanding.
+
+## Previous milestone history
+
 # Product polish and release completion, 2026-11-30
 
 Same integrated PR15, based on bfb0705. No new PR stack, clinical content batch, geometry, service, dependency, schema, configuration or billing change.

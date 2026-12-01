@@ -12,6 +12,7 @@ type RecordSummary = {
   synonyms: string[];
   mesh: string | null;
   respiratory: boolean;
+  cardiovascular?: boolean;
 };
 export function AtlasRecords({
   records,
@@ -40,7 +41,11 @@ export function AtlasRecords({
   const matches = records.filter(
     (record) =>
       (group === "all" ||
-        (group === "text" ? !record.mesh : record.respiratory)) &&
+        (group === "text"
+          ? !record.mesh
+          : group === "cardiovascular"
+            ? record.cardiovascular
+            : record.respiratory)) &&
       [record.name, ...record.synonyms]
         .join(" ")
         .toLowerCase()
@@ -75,6 +80,7 @@ export function AtlasRecords({
             onChange={(event) => setGroup(event.target.value)}
           >
             <option value="respiratory">Respiratory anatomy</option>
+            <option value="cardiovascular">Heart & pulmonary vessels</option>
             <option value="all">All structures</option>
             <option value="text">Text & diagrams only</option>
           </select>

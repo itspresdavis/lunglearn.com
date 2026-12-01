@@ -1,4 +1,7 @@
 import { abgLab } from "@/content/abg-lab";
+import { circulationContent } from "@/content/circulation";
+import { circulationTourActivities } from "@/content/atlas-tours";
+import { hemodynamicsTeaching } from "@/content/hemodynamics";
 import { ventilationLab } from "@/content/ventilation-lab";
 import { anatomyRecords } from "@/content/anatomy";
 import { anatomyPracticeActivity } from "@/content/anatomy-practice";
@@ -20,6 +23,21 @@ export type PublicationRecord = {
 /** One inventory drives editorial review and public sitemap eligibility. */
 export function publicationRecords(): PublicationRecord[] {
   return [
+    {
+      title: circulationContent.title,
+      href: "/atlas#circulation",
+      item: circulationContent,
+    },
+    {
+      title: "Hemodynamics: pressure, flow and resistance",
+      href: "/atlas#hemodynamics",
+      item: hemodynamicsTeaching,
+    },
+    ...circulationTourActivities.map((item) => ({
+      title: item.title,
+      href: item.href,
+      item,
+    })),
     { title: abgLab.title, href: abgLab.href, item: abgLab },
     {
       title: ventilationLab.title,

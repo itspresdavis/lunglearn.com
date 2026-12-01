@@ -31,8 +31,11 @@ export default async function AtlasPage({
     <section className="section wrap-wide atlas-page">
       <header className="atlas-page-heading">
         <div>
-          <h1>Respiratory anatomy</h1>
-          <p>Explore the model, study landmarks or test your anatomy.</p>
+          <h1>Cardiopulmonary anatomy</h1>
+          <p>
+            Explore the airways, heart and pulmonary vessels. Follow blood flow
+            and compare pressure, flow and resistance.
+          </p>
         </div>
         <p className="review-caption">
           Educational draft · Clinical review pending
@@ -73,6 +76,7 @@ export default async function AtlasPage({
           synonyms,
           mesh,
           respiratory: layers.includes("respiratory"),
+          cardiovascular: layers.includes("cardiovascular"),
         }))}
       />
       <p className="actions">

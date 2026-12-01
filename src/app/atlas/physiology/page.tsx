@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BreathSchematic, GasExchangeSchematic } from "@/components/diagrams";
 
 export const metadata: Metadata = {
@@ -25,6 +26,14 @@ export default function PhysiologyPage() {
       </p>
       <h2>Gas exchange</h2>
       <GasExchangeSchematic />
+      <p className="actions">
+        <Link href="/atlas#circulation">
+          Follow blood through the heart and lungs
+        </Link>
+        <Link href="/atlas#hemodynamics">
+          Explore pressure, flow and resistance
+        </Link>
+      </p>
       <ul>
         <li>
           Inspiration: the diaphragm descends, thoracic volume rises, alveolar

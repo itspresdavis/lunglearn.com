@@ -1,27 +1,11 @@
 import Link from "next/link";
 import { getAnatomy } from "@/content/anatomy";
-import { airwayStops } from "@/lib/atlas-exploration";
+import {
+  atlasTours,
+  atlasTourPosition,
+  isCirculationTour,
+} from "@/content/atlas-tours";
 import type { AtlasMode, AtlasTourId } from "@/lib/atlas-location";
-
-const tours = {
-  airway: {
-    title: "Trachea and main bronchi",
-    objective: "Identify the trachea and the two main bronchi.",
-    meshes: ["FMA7394", "FMA68418", "FMA7396"],
-  },
-  breathing: {
-    title: "Diaphragm and airways",
-    objective:
-      "Locate the diaphragm and compare its position with the main airways.",
-    meshes: ["FMA13295", "FMA7394", "FMA68418", "FMA7396"],
-  },
-  landmarks: {
-    title: "Upper-airway landmarks",
-    objective:
-      "Identify the modeled epiglottis, laryngeal cartilages and trachea.",
-    meshes: ["FMA55130", "FMA55099", "FMA9615", "FMA7394"],
-  },
-} as const;
 export function AtlasTour({
   selected,
   onSelect,
@@ -37,13 +21,17 @@ export function AtlasTour({
   onModeChange?: (mode: AtlasMode) => void;
   recordHref?: (id: string) => string;
 }) {
-  const current = tours[tour];
-  const index = current.meshes.findIndex((mesh) => mesh === selected);
-  const stop =
-    index >= 0
-      ? airwayStops.find((item) => item.mesh === current.meshes[index])
-      : undefined;
-  const record = stop ? getAnatomy(`fma-${stop.mesh.slice(3)}`) : undefined;
+  const current = atlasTours[tour];
+  const index = atlasTourPosition(tour, selected);
+  const stop = current.stops[index];
+  const selectedChoice = stop?.choices?.find(
+    (choice) => choice.mesh === selected,
+  );
+  const record = stop
+    ? getAnatomy(`fma-${(selectedChoice?.mesh ?? stop.mesh).slice(3)}`)
+    : undefined;
+  const circulatory = isCirculationTour(tour);
+  const unit = circulatory ? "Study step" : "Structure";
   return (
     <section className="atlas-tour" aria-label="Guided anatomy study">
       <label className="field">
@@ -52,12 +40,12 @@ export function AtlasTour({
           value={tour}
           onChange={(event) => {
             const next = event.target.value as AtlasTourId;
-            if (!Object.hasOwn(tours, next)) return;
+            if (!Object.hasOwn(atlasTours, next)) return;
             onTourChange?.(next);
-            onSelect(tours[next].meshes[0]);
+            onSelect(atlasTours[next].stops[0].mesh);
           }}
         >
-          {Object.entries(tours).map(([id, item]) => (
+          {Object.entries(atlasTours).map(([id, item]) => (
             <option key={id} value={id}>
               {item.title}
             </option>
@@ -66,33 +54,37 @@ export function AtlasTour({
       </label>
       <h2>{current.title}</h2>
       <p>{current.objective}</p>
+      {current.scope && <p className="muted">{current.scope}</p>}
       <p className="atlas-tour-progress">
         {index < 0
           ? "Choose Start study to focus the first structure."
-          : `Structure ${index + 1} of ${current.meshes.length}`}
+          : `${unit} ${index + 1} of ${current.stops.length}`}
       </p>
       <progress
         className="atlas-tour-meter"
-        max={current.meshes.length}
+        max={current.stops.length}
         value={Math.max(0, index + 1)}
-        aria-label={`Current structure: ${Math.max(0, index + 1)} of ${current.meshes.length}`}
+        aria-label={`Current ${unit.toLowerCase()}: ${Math.max(0, index + 1)} of ${current.stops.length}`}
       />
       <nav
         className="atlas-tour-steps"
-        aria-label="Structures in this study module"
+        aria-label={
+          circulatory
+            ? "Steps in this circulation study"
+            : "Structures in this study module"
+        }
       >
         <ol>
-          {current.meshes.map((mesh, stepIndex) => {
-            const landmark = airwayStops.find((item) => item.mesh === mesh);
+          {current.stops.map((step, stepIndex) => {
             return (
-              <li key={mesh}>
+              <li key={step.mesh}>
                 <button
                   type="button"
                   aria-current={stepIndex === index ? "step" : undefined}
-                  onClick={() => onSelect(mesh)}
+                  onClick={() => onSelect(step.mesh)}
                 >
                   <span>{stepIndex + 1}</span>
-                  {landmark?.label}
+                  {step.label}
                 </button>
               </li>
             );
@@ -101,8 +93,34 @@ export function AtlasTour({
       </nav>
       {record && (
         <div className="atlas-tour-current">
-          <h3>{stop?.label}</h3>
-          <p>{record.function ?? record.location}</p>
+          <h3>{selectedChoice?.label ?? stop?.label}</h3>
+          <p>{stop?.explanation ?? record.function ?? record.location}</p>
+          {stop?.choices && (
+            <nav
+              className="atlas-tour-steps"
+              aria-label="Parallel vessels in this step"
+            >
+              <p>Compare the parallel vessels:</p>
+              <ol>
+                {stop.choices.map((choice) => (
+                  <li key={choice.mesh}>
+                    <button
+                      type="button"
+                      aria-pressed={selected === choice.mesh}
+                      onClick={() => onSelect(choice.mesh)}
+                    >
+                      {choice.label}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          {stop?.gapAfter && (
+            <p>
+              <strong>Connection not shown in 3D:</strong> {stop.gapAfter}
+            </p>
+          )}
           <Link href={recordHref?.(record.id) ?? `/atlas/${record.id}`}>
             Read anatomy and sources
           </Link>
@@ -113,32 +131,57 @@ export function AtlasTour({
           className="btn-quiet"
           type="button"
           disabled={index <= 0}
-          onClick={() => onSelect(current.meshes[index - 1])}
+          onClick={() => onSelect(current.stops[index - 1].mesh)}
         >
-          Previous structure
+          {circulatory ? "Previous step" : "Previous structure"}
         </button>
         <button
           className="btn"
           type="button"
           onClick={() =>
             onSelect(
-              current.meshes[
-                index === current.meshes.length - 1 ? 0 : index + 1
-              ],
+              current.stops[index === current.stops.length - 1 ? 0 : index + 1]
+                .mesh,
             )
           }
         >
-          {index === current.meshes.length - 1
+          {index === current.stops.length - 1
             ? "Restart study"
             : index < 0
               ? "Start study"
-              : "Next structure"}
+              : circulatory
+                ? "Next step"
+                : "Next structure"}
         </button>
       </div>
-      {index === current.meshes.length - 1 && (
+      {index === current.stops.length - 1 && (
         <div className="atlas-tour-next">
-          <p>This is the last structure in this module.</p>
-          {onModeChange ? (
+          <p>
+            {circulatory
+              ? "This is the last study step."
+              : "This is the last structure in this module."}
+          </p>
+          {current.takeaway && <p>{current.takeaway}</p>}
+          {circulatory ? (
+            <>
+              <a className="btn" href="#hemodynamics">
+                Explore pressure and flow
+              </a>
+              {onModeChange ? (
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  onClick={() => onModeChange("explore")}
+                >
+                  Return to Explore
+                </button>
+              ) : (
+                <Link className="btn-quiet" href="/atlas">
+                  Return to Explore
+                </Link>
+              )}
+            </>
+          ) : onModeChange ? (
             <>
               <button
                 type="button"
@@ -169,8 +212,30 @@ export function AtlasTour({
       )}
       <p className="muted">
         Uses the available reference geometry. Teaching notes await clinical
-        review; this is not a complete airway model.
+        review;{" "}
+        {circulatory
+          ? "this is not a complete cardiovascular model."
+          : "this is not a complete airway model."}
       </p>
+      {current.references && (
+        <details>
+          <summary>Sources and review status</summary>
+          <p>
+            Source links checked November 30, 2026. Clinical review of this
+            teaching is pending; no reviewer approval is recorded.
+          </p>
+          <ul>
+            {current.references.map((reference) => (
+              <li key={reference.url}>
+                <a href={reference.url}>
+                  {reference.source}: {reference.title}
+                </a>
+                {reference.published ? ` · Updated ${reference.published}` : ""}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   );
 }

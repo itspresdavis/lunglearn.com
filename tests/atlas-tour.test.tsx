@@ -9,6 +9,15 @@ import { describe, expect, it, vi } from "vitest";
 import { AtlasTour } from "@/components/atlas-tour";
 import { airwayStops } from "@/lib/atlas-exploration";
 import manifest from "@/content/generated/anatomy-meshes.json";
+import {
+  atlasTours,
+  atlasTourIds,
+  atlasTourPosition,
+  circulationTourActivities,
+  isCirculationTour,
+} from "@/content/atlas-tours";
+import { isIndexable, publishBlockers } from "@/lib/editorial";
+import { ATLAS_TOUR_START } from "@/lib/atlas-location";
 
 type ElementProps = {
   children?: ReactNode;
@@ -32,6 +41,119 @@ function label(button: ReactElement<ElementProps>) {
 }
 
 describe("guided anatomy progression", () => {
+  it("uses shipped geometry for every tour start, step and parallel choice", () => {
+    expect(Object.keys(atlasTours)).toEqual([...atlasTourIds]);
+    for (const id of atlasTourIds) {
+      expect(ATLAS_TOUR_START[id]).toBe(atlasTours[id].stops[0].mesh);
+      const targets = atlasTours[id].stops.flatMap((stop) => [
+        stop.mesh,
+        ...(stop.choices?.map((choice) => choice.mesh) ?? []),
+      ]);
+      for (const mesh of targets)
+        expect(manifest.meshes.some((item) => item.mesh === mesh)).toBe(true);
+    }
+  });
+  it("groups pulmonary arterial and venous branches in parallel study steps", () => {
+    const tour = atlasTours["pulmonary-circulation"];
+    expect(tour.stops.map((stop) => stop.mesh)).toEqual([
+      "FMA9291",
+      "FMA8612",
+      "FMA50872",
+      "FMA49914",
+      "FMA9465",
+    ]);
+    expect(tour.stops[2].choices?.map((choice) => choice.mesh)).toEqual([
+      "FMA50872",
+      "FMA50873",
+    ]);
+    expect(tour.stops[3].choices?.map((choice) => choice.mesh)).toEqual([
+      "FMA49914",
+      "FMA49911",
+      "FMA49916",
+      "FMA49913",
+    ]);
+    for (const choice of tour.stops[2].choices!)
+      expect(atlasTourPosition("pulmonary-circulation", choice.mesh)).toBe(2);
+    for (const choice of tour.stops[3].choices!)
+      expect(atlasTourPosition("pulmonary-circulation", choice.mesh)).toBe(3);
+  });
+  it("lets learners compare each pulmonary branch without advancing the flow sequence", () => {
+    const onSelect = vi.fn();
+    const tree = AtlasTour({
+      selected: "FMA50873",
+      onSelect,
+      tour: "pulmonary-circulation",
+      recordHref: (id) => `/atlas/${id}?topic=oxygenation`,
+    });
+    const markup = renderToStaticMarkup(tree);
+    expect(markup).toContain("Current study step: 3 of 5");
+    expect(markup).toContain("parallel, not one after the other");
+    expect(markup).toContain("pulmonary capillaries");
+    expect(markup).toContain('href="/atlas/fma-50873?topic=oxygenation"');
+    for (const choice of atlasTours["pulmonary-circulation"].stops[2]
+      .choices!) {
+      const button = buttons(tree).find(
+        (item) => label(item) === choice.label,
+      )!;
+      button.props.onClick?.();
+      expect(onSelect).toHaveBeenLastCalledWith(choice.mesh);
+    }
+    buttons(tree)
+      .find((item) => label(item) === "Next step")!
+      .props.onClick?.();
+    expect(onSelect).toHaveBeenLastCalledWith("FMA49914");
+  });
+  it("explains the missing heart-to-lung interval instead of connecting right ventricle directly to left atrium", () => {
+    const markup = renderToStaticMarkup(
+      <AtlasTour
+        selected="FMA9291"
+        onSelect={() => undefined}
+        tour="heart-chambers"
+      />,
+    );
+    expect(markup).toContain("no normal direct route");
+    expect(markup).toContain(
+      "pulmonary circulation between these two study steps",
+    );
+    expect(markup).toContain("not heart walls");
+    expect(markup).toContain("valves and myocardium are not modeled");
+  });
+  it("offers hemodynamic learning instead of promising unavailable circulation questions", () => {
+    const onModeChange = vi.fn();
+    const tree = AtlasTour({
+      selected: "FMA9465",
+      onSelect: vi.fn(),
+      tour: "pulmonary-circulation",
+      onModeChange,
+    });
+    const markup = renderToStaticMarkup(tree);
+    expect(markup).toContain('href="#hemodynamics"');
+    expect(markup).not.toContain("Try anatomy practice");
+    expect(markup).toContain("not a complete cardiovascular model");
+    buttons(tree)
+      .find((item) => label(item) === "Return to Explore")!
+      .props.onClick?.();
+    expect(onModeChange).toHaveBeenCalledWith("explore");
+  });
+  it("keeps new circulation teaching in clinical review with dated source evidence", () => {
+    expect(circulationTourActivities).toHaveLength(2);
+    for (const activity of circulationTourActivities) {
+      expect(activity.editorial.status).toBe("clinical_review_required");
+      expect(activity.editorial.reviewer).toBeNull();
+      expect(isIndexable(activity)).toBe(false);
+      expect(publishBlockers(activity).length).toBeGreaterThan(0);
+      expect(
+        activity.references.every(
+          (reference) =>
+            reference.accessed === "2026-11-30" &&
+            reference.url.startsWith("https://"),
+        ),
+      ).toBe(true);
+    }
+    expect(isCirculationTour("heart-chambers")).toBe(true);
+    expect(isCirculationTour("pulmonary-circulation")).toBe(true);
+    expect(isCirculationTour("airway")).toBe(false);
+  });
   it.each([
     ["airway", ["FMA7394", "FMA68418", "FMA7396"]],
     ["breathing", ["FMA13295", "FMA7394", "FMA68418", "FMA7396"]],

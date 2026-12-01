@@ -51,6 +51,26 @@ describe("atlas navigation and preferences", () => {
         structure: "fma-7394",
       }).highlight,
     ).toBe("FMA7394");
+    expect(
+      parseAtlasLocation({ mode: "guided", tour: "pulmonary-circulation" }),
+    ).toMatchObject({ tour: "pulmonary-circulation", highlight: "FMA9291" });
+    expect(
+      parseAtlasLocation({ mode: "guided", tour: "heart-chambers" }),
+    ).toMatchObject({ tour: "heart-chambers", highlight: "FMA11359" });
+    expect(
+      atlasHref({
+        mode: "guided",
+        tour: "pulmonary-circulation",
+        view: "text",
+      }),
+    ).toBe("/atlas?mode=guided&tour=pulmonary-circulation&view=text");
+    expect(
+      parseAtlasLocation({
+        mode: "guided",
+        tour: "heart-chambers",
+        structure: "fma-9466",
+      }).highlight,
+    ).toBe("FMA9466");
   });
   it("builds only safe in-app URLs and retains mode and tour", () => {
     expect(

@@ -35,6 +35,11 @@ import {
 } from "@/lib/atlas-exploration";
 import { loadAtlasBytes } from "@/lib/atlas-loading";
 import { ATLAS_LAYERS, visibleMeshIds } from "@/lib/atlas-model";
+import {
+  atlasFocusDisplay,
+  circulationFocusVisibility,
+  circulationOxygenation,
+} from "@/lib/atlas-circulation";
 
 type MeshInfo = (typeof manifest.meshes)[number];
 
@@ -44,7 +49,10 @@ const PRESENT = new Set(MESHES.flatMap((mesh) => mesh.layers));
 
 type ViewName = "anterior" | "posterior" | "left" | "right" | "superior";
 
-function colorForLayers(layers: string[]): THREE.Color {
+function colorForLayers(layers: string[], mesh?: string): THREE.Color {
+  const oxygenation = mesh ? circulationOxygenation(mesh) : null;
+  if (oxygenation)
+    return new THREE.Color(oxygenation === "poorer" ? "#527fbd" : "#d76a65");
   if (layers.includes("respiratory")) return new THREE.Color("#d9b7b0");
   if (layers.includes("coronary")) return new THREE.Color("#8d3030");
   if (layers.includes("veins")) return new THREE.Color("#3d5f8a");
@@ -76,6 +84,7 @@ function disposeModel(root: THREE.Object3D) {
 
 export function AtlasViewer({
   highlight,
+  focusRevision = 0,
   mode = "explore",
   tour = "airway",
   onTourChange,
@@ -87,6 +96,7 @@ export function AtlasViewer({
   onRetry,
 }: {
   highlight?: string;
+  focusRevision?: number;
   mode?: AtlasMode;
   tour?: AtlasTourId;
   onTourChange: (tour: AtlasTourId) => void;
@@ -156,15 +166,24 @@ export function AtlasViewer({
 
   useEffect(() => {
     const preset = atlasViews[0];
-    const revealed = revealStructure(
-      highlight ?? preset.focus,
-      [...preset.layers],
-      [...preset.exclude],
-    );
+    const revealed =
+      circulationFocusVisibility(highlight ?? "") ??
+      revealStructure(
+        highlight ?? preset.focus,
+        [...preset.layers],
+        [...preset.exclude],
+      );
     setSelected([highlight ?? preset.focus]);
+    setActiveView(highlight ? null : preset.id);
     tourFocus.current = highlight ?? null;
     setEnabled(revealed.enabled);
     setHidden(revealed.hidden);
+    const display = atlasFocusDisplay();
+    setOpacity(display.opacity);
+    setClips(display.clips);
+    setDepth(display.depth);
+    setExplode(display.explode);
+    setBreathe(display.breathe);
     stateRef.current.enabled = revealed.enabled;
     stateRef.current.hidden = revealed.hidden;
     try {
@@ -175,7 +194,7 @@ export function AtlasViewer({
     } catch {
       setSaved([]);
     }
-  }, [highlight]);
+  }, [highlight, focusRevision]);
 
   useEffect(() => {
     if (mode !== "practice" && selected[0]) onSelectionChange(selected[0]);
@@ -396,7 +415,7 @@ export function AtlasViewer({
           const mesh = object as THREE.Mesh;
           if (!mesh.isMesh) return;
           const info = BY_ID.get(mesh.name);
-          const color = colorForLayers(info?.layers ?? []);
+          const color = colorForLayers(info?.layers ?? [], info?.mesh);
           const material = new THREE.MeshStandardMaterial({
             color,
             roughness: 0.62,
@@ -749,7 +768,9 @@ export function AtlasViewer({
   }
 
   function selectStructure(id: string) {
-    const next = revealStructure(id, enabled, hidden);
+    const next =
+      (mode === "guided" ? circulationFocusVisibility(id) : null) ??
+      revealStructure(id, enabled, hidden);
     setSelected([id]);
     setEnabled(next.enabled);
     setHidden(next.hidden);
@@ -802,6 +823,22 @@ export function AtlasViewer({
           ))}
         </div>
       )}
+      {mode !== "practice" &&
+        enabled.some((layer) =>
+          [
+            "cardiovascular",
+            "pulmonary_circulation",
+            "coronary",
+            "arteries",
+            "veins",
+          ].includes(layer),
+        ) && (
+          <p className="atlas-blood-legend">
+            Blood-pathway colors: blue = oxygen-poorer; red = oxygen-richer.
+            These are schematic adult circulation colors, not measured
+            saturation. Chamber shapes represent cavities, not heart walls.
+          </p>
+        )}
       <div className="atlas-explorer">
         <div className="atlas-stage" data-ready={ready}>
           <label className="atlas-mobile-camera">
@@ -977,7 +1014,7 @@ export function AtlasViewer({
             <p>
               Drag to rotate · Pinch or scroll to zoom · Click to select ·
               Shift-click to compare. Arrow keys pan when the model is focused.
-              Colors identify structures, not blood oxygen levels.
+              Colors are teaching cues, not measurements.
             </p>
           </details>
           {!webgl ? (

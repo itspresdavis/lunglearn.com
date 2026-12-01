@@ -1,3 +1,39 @@
+# Cardiopulmonary atlas teaching and review packet, 2026-11-30 Eastern
+
+Source candidate `9cba3a1ce8c6c4193657cc390cb248277e763675`, based on published main `c2380e9938014d43307781d875ad1a3e2b6603d1`. Branch `feature/cardiopulmonary-circulation-atlas`. No asset, dependency, schema or account configuration changes.
+
+## Implemented scope
+
+The unchanged BodyParts3D subset has74 meshes, including14 cardiovascular structures:4 chamber cavities, pulmonary trunk,2 pulmonary arteries,4 pulmonary veins and3 coronary segments. All 14 records now have version2 source-linked location/function/relationships and respiratory-care teaching. Cavities are not walls or valves; the coronary subset contains2 main trunks and an anterior interventricular segment, not a complete coronary tree.
+
+New pulmonary-circulation and heart-chamber tours validate every target against the shipped manifest. Left/right arteries and4veins are parallel alternatives within study steps, not a serial path. Gaps identify missing valves/capillaries. New heart/coronary presets and directory group expose the existing geometry. Illustrative adult blood-pathway colors distinguish relative oxygenation, explicitly not measured saturation. Selection preserves an already-visible coronary layer. Explicit flow/tour focus resets clipping/depth/opacity/explode, including same-target reselection, without remounting the renderer.
+
+An8-stage original circuit schematic explains RV→pulmonary arteries→lung capillaries→pulmonary veins→LA→LV→systemic circuit→RA, naming all4 valve transitions. Only11 actual chamber/pulmonary meshes offer selection; schematic-only stages offer none. It works without3D. The drawing is a flow diagram, not anatomical position or scale.
+
+## Qualified-review checklist and evidence
+
+All expanded teaching remains clinical_review_required. Four new teaching units are registered in publicationRecords; /atlas remains noindex. No named reviewer, approval or clinical effectiveness claim exists.
+
+| Claims to review | Evidence used | Verification required from reviewer |
+|---|---|---|
+| Chamber/valve sequence; arteries/veins named by direction; coronary roles | NHLBI heart/blood-flow, updated2025-06-25; OpenStax 19.1/20.5 | Confirm flow, valve transitions and original explanations |
+| Relative oxygenation; alveolar-capillary gas exchange | NHLBI lungs/respiratory-system; OpenStax 20.1/22.2 | Confirm typical adult scope, no implication oxygen-poor means zero oxygen |
+| Regional anatomy and relationships in14 records | Source-specific references in anatomy.ts; unchanged mesh identity manifest | Check each record and mesh orientation; confirm unmodeled structures remain identified |
+| CO=HR×SV/1000 in L/min | OpenStax 19.4 | Check per-ventricle units and no summed outputs |
+| PVR=(mPAP−PAWP)/CO; SVR=(MAP−RAP)/CO | ESC/ERS 2022 Table 11 footnote b and section 5.1.12.1; ACC/AHA 2021 data standards appendix 6 | Confirm mean pressures, PAWP surrogate caveats, no diagnostic thresholds |
+| WU×80 conversion | ERS 2015 RHC best-practice Table1; dimensional conversion | Unit use only; no obsolete diagnostic thresholds reused |
+| Preload/afterload and measurement limitations | OpenStax 19.4; ESC/ERS 2022 section 5.1.12.1 | Confirm resistance/pressure not presented as complete preload/afterload measures |
+
+Hemodynamics uses fictional independent mean values, no treatment recommendations or biological response simulation. Bounds are software exercise limits, not reference intervals. Inputs are not persisted or sent to third parties. Existing calculator validation is reused; arithmetic retains unrounded precision before display. Invalid inputs hide results; very small positive outputs use <0.01 rather than zero.
+
+Independent hand calculations:80 beats/min×62.5 mL/beat=5 L/min; (20−10)/5=2 WU=160 dyn·s·cm⁻⁵; (90−5)/5=17 WU=1360 dyn·s·cm⁻⁵. Changing mPAP to30 alone gives4WU; changing mPAP/PAWP to30/20 gives2 WU. At75×60, CO=4.5 L/min and PVR=10/4.5WU. These are arithmetic examples, not patient classification.
+
+Sources are linked in the authored data. No external illustration, animation, table or protected examination item reproduced; original schematic and paraphrases only. BodyParts3D attribution unchanged. Qualified review must record credentials, version-specific decision/corrections and reassessment date through the existing workflow.
+
+Missing geometry remains a real limitation: lung surfaces/lobes, pleura, capillaries/alveoli, aorta, venae cavae, valves, myocardium and female anatomy are not added. No blood-flow animation or hemodynamic overlay on geometry is claimed. Actual cold/warm transfer timing, GPU/memory profiling and physical-device/cross-browser validation remain unmeasured this pass.
+
+## Historical workspace report
+
 # Atlas workspace and practice candidate — 2026-11-30
 
 Working branch: `release/atlas-learning-experience`, based on integrated head

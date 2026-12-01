@@ -1,5 +1,41 @@
 # Current release manifest and production readiness
 
+Cardiopulmonary atlas candidate, 2026-11-30 Eastern (2026-12-01 UTC). This is the current source-readiness record; the historical PR15 report below is retained as evidence, not current deployment identity. Post-publication identity/screenshots are recorded in the canonical Lung Learn Deliverables and RESUME.md.
+
+## Current identity
+
+- Main/production before this milestone: `c2380e9938014d43307781d875ad1a3e2b6603d1`, production deployment `6spLPpzChvVCih94YyxonUU66W4k` last verified in the preceding release.
+- Implementation candidate: `9cba3a1ce8c6c4193657cc390cb248277e763675`, branch `feature/cardiopulmonary-circulation-atlas`, based on current main. Final PR head also contains review documentation; use exact-head CI and deployment source for that SHA.
+- PR15 is merged. Its work is preserved. Prior PR11–14 remain historical contained heads; do not merge them separately. This is one new focused PR against main, not a new stack.
+- Vercel: team anlos / project lunglearn.com / project ID prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH / domain https://lunglearn.com. Native owner Chrome access previously worked; protected preview/production identity must be checked for this exact release.
+- Supabase: only dedicated ajbwbvbvuskouiftvhzc; previous connector permission denial remains unresolved, no provider-health claim or unrelated DB access this atlas milestone.
+- No migrations, new configuration, dependencies, services, billing activation, customer-record operations or geometry replacement.
+
+## Readiness matrix
+
+| Area | Implemented/local evidence | Hosted/clinical limit |
+|---|---|---|
+| Atlas anatomy |74unchanged meshes;14expanded cardiovascular v2records, heart/coronary presets and filter |Partial male thorax; no new lung/valve/capillary/female geometry |
+| Circulation teaching |2 valid URL-driven tours;8-stage original circuit schematic; parallel vessels and unmodeled gaps |Qualified clinical approval pending; noindex preserved |
+| Hemodynamics |CO/PVR/SVR,3 fictional comparisons, units, range errors, concise accessible announcements |Mean-value arithmetic only; no diagnostic thresholds, treatment or patient-response prediction |
+| State/recovery |Direct focus reveals targets and resets obstructing transforms even for same selection, without renderer remount; lightweight lesson access |No new cross-browser/GPU-memory/CWV certification; earlier recovery evidence remains historical |
+| Free access/privacy |All education remains free. New checkout and enrollment uploads closed; no clinical entries persisted |Historical billing/customer rights unchanged; accounts still separately gated |
+| Verification |495 tests / 41 files; npm ci/format/lint/types/build260 pages;67 isolated SQL-backed HTTP account checks;257 public checks; production audit0 |Local PGlite is not hosted PostgreSQL, backups or account readiness. Exact preview/production receipt required before claiming deployed |
+
+Local browser: actual74-structure render, parallel artery selection at one tour step, real vein selection from diagram, lightweight reload/chamber tour, same-RV depth0→4 recovery with one canvas, cardiovascular directory14 records, resistance2 → 4 → 2 comparisons, invalid inputs hiding outputs, mobile controls,8 viewport overflow checks. Warning/error captures empty. Physical Safari/Firefox/mobile devices/full screen reader conformance and actual user clinical effectiveness remain unverified.
+
+## Release and rollback
+
+Push this reviewed candidate, require exact-head CI plus Vercel ready, inspect the owner-authenticated preview identity and exercise its actual atlas/teaching controls. Preserve Deployment Protection. Under the existing publication authorization, merge only this focused PR, then verify the actual production source/domain and read-only interactions. Do not substitute preview build identity for the production Git build. No account, billing or DB activation is part of this release.
+
+Rollback UI/content to `c2380e9938014d43307781d875ad1a3e2b6603d1` using production configuration, or revert this PR. It retains the all-free policy. No schema rollback, customer restore or session resurrection. Do not use86b5e2f as an equivalent fallback because it restores old paid-offer code.
+
+Clinical-review packet and claim/source matrix: ATLAS_TECHNICAL_REVIEW.md. Exact changed file hashes/partial coverage: TRANSFORMATION_SOURCE_COVERAGE.tsv. Browser limitations: LIVE_SITE_CRASH_TEST.md. Canonical release receipt is the post-publication record, not a claim that blocked accounts are healthy.
+
+## Historical PR15 readiness report (superseded identity)
+
+# Current release manifest and production readiness
+
 Pre-release verification updated 2026-11-30 Eastern (2026-12-01 UTC). This document describes the reviewed candidate and release gates, not a live deployment monitor. Check [PR15](https://github.com/itspresdavis/lunglearn.com/pull/15) and the Vercel deployment source for the exact current head and deployment. Final publication evidence is retained in the canonical Lung Learn Deliverables directory and RESUME.md.
 
 ## Identity and integration

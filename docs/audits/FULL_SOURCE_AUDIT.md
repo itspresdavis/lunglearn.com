@@ -1,3 +1,16 @@
+# Cardiopulmonary atlas incremental review, 2026-11-30
+
+Based on published c2380e9; source candidate9cba3a1. This is targeted semantic review plus automated regression, not completion of the outstanding whole-repository audit. Exact hashes/coverage are in TRANSFORMATION_SOURCE_COVERAGE.tsv.
+
+- Confirmed product deficiency:14 cardiovascular meshes had limited teaching and weak discovery. Expanded records, focused presets, directory grouping,2tours and an8-stage sourced circuit explorer implement the missing teaching while retaining74mesh scope.
+- Confirmed state defect: revealStructure added every layer even when the selected mesh was already visible, expanding a coronary-only selection to the entire cardiovascular set. It now retains a sufficient existing layer; regression verifies the3-segment coronary subset.
+- Independent review reproduced obstructing display state across explicit structure/tour focus. A focus revision resets clipping/depth/opacity/explode/breath cue even for the same target, without changing the renderer mount effect. Browser retest required in release evidence.
+- Presentation correction: the modeled LAD segment is a branch, so coronary preset wording no longer calls all3-segments trunks. Relative oxygenation palette does not equate artery with red/vein with blue.
+- Numerical review: CO/PVR/SVR equations and independent examples checked; corrected ESC/ERS source locator to Table 11 and added explicit WU conversion provenance. No diagnostic cutoffs or patient-specific recommendations added.
+- Publication:4 new clinical teaching units plus14 version 2records remain review pending/noindex. Missing geometry is explicitly schematic. All-free policy, billing closure and private account boundaries unchanged.
+
+## Historical review evidence
+
 # Incremental product-quality review, 2026-11-30
 
 Reviewed the current PR15 integration and changed responsibilities listed with exact current hashes/line ranges in TRANSFORMATION_SOURCE_COVERAGE.tsv. This does not complete semantic review of the whole repository.
