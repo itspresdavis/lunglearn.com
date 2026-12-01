@@ -35,6 +35,10 @@ import {
 } from "@/lib/atlas-exploration";
 import { loadAtlasBytes } from "@/lib/atlas-loading";
 import { ATLAS_LAYERS, visibleMeshIds } from "@/lib/atlas-model";
+import {
+  circulationFocusVisibility,
+  circulationOxygenation,
+} from "@/lib/atlas-circulation";
 
 type MeshInfo = (typeof manifest.meshes)[number];
 
@@ -44,7 +48,10 @@ const PRESENT = new Set(MESHES.flatMap((mesh) => mesh.layers));
 
 type ViewName = "anterior" | "posterior" | "left" | "right" | "superior";
 
-function colorForLayers(layers: string[]): THREE.Color {
+function colorForLayers(layers: string[], mesh?: string): THREE.Color {
+  const oxygenation = mesh ? circulationOxygenation(mesh) : null;
+  if (oxygenation)
+    return new THREE.Color(oxygenation === "poorer" ? "#527fbd" : "#d76a65");
   if (layers.includes("respiratory")) return new THREE.Color("#d9b7b0");
   if (layers.includes("coronary")) return new THREE.Color("#8d3030");
   if (layers.includes("veins")) return new THREE.Color("#3d5f8a");
@@ -156,11 +163,13 @@ export function AtlasViewer({
 
   useEffect(() => {
     const preset = atlasViews[0];
-    const revealed = revealStructure(
-      highlight ?? preset.focus,
-      [...preset.layers],
-      [...preset.exclude],
-    );
+    const revealed =
+      circulationFocusVisibility(highlight ?? "") ??
+      revealStructure(
+        highlight ?? preset.focus,
+        [...preset.layers],
+        [...preset.exclude],
+      );
     setSelected([highlight ?? preset.focus]);
     tourFocus.current = highlight ?? null;
     setEnabled(revealed.enabled);
@@ -396,7 +405,7 @@ export function AtlasViewer({
           const mesh = object as THREE.Mesh;
           if (!mesh.isMesh) return;
           const info = BY_ID.get(mesh.name);
-          const color = colorForLayers(info?.layers ?? []);
+          const color = colorForLayers(info?.layers ?? [], info?.mesh);
           const material = new THREE.MeshStandardMaterial({
             color,
             roughness: 0.62,
@@ -749,7 +758,9 @@ export function AtlasViewer({
   }
 
   function selectStructure(id: string) {
-    const next = revealStructure(id, enabled, hidden);
+    const next =
+      (mode === "guided" ? circulationFocusVisibility(id) : null) ??
+      revealStructure(id, enabled, hidden);
     setSelected([id]);
     setEnabled(next.enabled);
     setHidden(next.hidden);
@@ -801,6 +812,13 @@ export function AtlasViewer({
             </button>
           ))}
         </div>
+      )}
+      {mode !== "practice" && enabled.includes("cardiovascular") && (
+        <p className="atlas-blood-legend">
+          Blood-pathway colors: blue = oxygen-poorer; red = oxygen-richer. These
+          are schematic adult circulation colors, not measured saturation.
+          Chamber shapes represent cavities, not heart walls.
+        </p>
       )}
       <div className="atlas-explorer">
         <div className="atlas-stage" data-ready={ready}>

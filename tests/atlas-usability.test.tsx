@@ -45,6 +45,27 @@ describe("respiratory exploration", () => {
       );
     }
   });
+  it("shows actual chamber and coronary coverage without adding missing anatomy", () => {
+    const chamberView = atlasViews.find((view) => view.id === "heart")!;
+    expect(
+      visibleMeshIds(
+        manifest.meshes,
+        [...chamberView.layers],
+        [...chamberView.exclude],
+      ).sort(),
+    ).toEqual(["FMA11359", "FMA9291", "FMA9465", "FMA9466"].sort());
+    const coronary = atlasViews.find((view) => view.id === "coronary")!;
+    expect(
+      visibleMeshIds(
+        manifest.meshes,
+        [...coronary.layers],
+        [...coronary.exclude],
+      ).sort(),
+    ).toEqual(["FMA3855", "FMA3802", "FMA74912"].sort());
+    expect(atlasViews.find((view) => view.id === "circulation")?.focus).toBe(
+      "FMA8612",
+    );
+  });
   it("reveals a selected structure without hiding unrelated choices", () => {
     const enabled = ["skeletal"],
       hidden = ["FMA7394", "FMA13295"];
@@ -60,6 +81,14 @@ describe("respiratory exploration", () => {
       enabled,
       hidden,
     });
+  });
+  it("keeps a coronary selection within the already visible coronary layer", () => {
+    const view = atlasViews.find((item) => item.id === "coronary")!;
+    const next = revealStructure("FMA3802", [...view.layers], []);
+    expect(next.enabled).toEqual(["coronary"]);
+    expect(
+      visibleMeshIds(manifest.meshes, next.enabled, next.hidden),
+    ).toHaveLength(3);
   });
   it("distinguishes a click from an orbit drag", () => {
     expect(isSelectionGesture({ x: 100, y: 100 }, { x: 103, y: 104 })).toBe(

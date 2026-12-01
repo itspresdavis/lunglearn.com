@@ -24,6 +24,55 @@ const openstax: Reference = {
   accessed: "2026-11-23",
 };
 
+const heartAnatomy: Reference = {
+  title: "Anatomy and Physiology 2e, Heart Anatomy",
+  source: "OpenStax",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+  accessed: "2026-11-30",
+};
+
+const cardiacCycle: Reference = {
+  title: "Anatomy and Physiology 2e, Cardiac Cycle",
+  source: "OpenStax",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle",
+  accessed: "2026-11-30",
+};
+
+const cardiacPhysiology: Reference = {
+  title: "Anatomy and Physiology 2e, Cardiac Physiology",
+  source: "OpenStax",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology",
+  accessed: "2026-11-30",
+};
+
+const bloodFlow: Reference = {
+  title:
+    "Anatomy and Physiology 2e, Blood Flow, Blood Pressure, and Resistance",
+  source: "OpenStax",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance",
+  accessed: "2026-11-30",
+};
+
+const circulatoryPathways: Reference = {
+  title: "Anatomy and Physiology 2e, Circulatory Pathways",
+  source: "OpenStax",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways",
+  accessed: "2026-11-30",
+};
+
+const nhlbiBloodFlow: Reference = {
+  title: "How the Heart Works: How Blood Flows through the Heart",
+  source: "National Heart, Lung, and Blood Institute, NIH",
+  url: "https://www.nhlbi.nih.gov/health/heart/blood-flow",
+  published: "2025-06-25",
+  accessed: "2026-11-30",
+};
+
+const pulmonaryBloodSupply: Reference = {
+  ...openstax,
+  accessed: "2026-11-30",
+};
+
 const identityEditorial: EditorialRecord = {
   status: "clinical_review_required",
   version: 1,
@@ -324,7 +373,309 @@ const textRecords: AnatomyRecord[] = [
   },
 ];
 
+type CirculationTeaching = Pick<
+  AnatomyRecord,
+  "location" | "relationships" | "function" | "respiratoryRelevance" | "related"
+> &
+  Partial<AnatomyRecord>;
+
+/** Teaching was source-checked, not clinically approved. Geometry stays unchanged. */
+function circulationTeaching(
+  details: CirculationTeaching,
+  references: Reference[],
+): Partial<AnatomyRecord> {
+  return {
+    ...details,
+    references: [source, mitsuhashi, ...references],
+    editorial: {
+      ...teachingEditorial,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-11-30",
+          note: "Added source-verified circulation teaching and clarified the modeled structure's scope. Qualified clinical review is still required.",
+        },
+      ],
+    },
+  };
+}
+
+const chamberCavity =
+  "This mesh represents the chamber's internal space, not its muscular wall. Heart valves, septa, papillary muscles and chordae tendineae are not separate meshes in this model.";
+
+const pulmonaryVesselScope =
+  "The mesh shows a named proximal vessel. Small intrapulmonary branches and the alveolar capillary network are not modeled.";
+
+const cardiovascularOverlays: Record<string, Partial<AnatomyRecord>> = {
+  "fma-11359": circulationTeaching(
+    {
+      synonyms: ["Right atrium", "RA", "Right atrial cavity"],
+      location:
+        "The internal space of the heart's right receiving chamber, above the right ventricle.",
+      composition: chamberCavity,
+      function:
+        "Receives systemic venous blood and passes it through the tricuspid valve into the right ventricle.",
+      relationships: [
+        "The superior vena cava, inferior vena cava and coronary sinus empty into the right atrium. Those vessels and the tricuspid valve are not included as separate meshes.",
+      ],
+      respiratoryRelevance:
+        "This is the start of the heart-to-lung route for blood returning from the body. Receiving blood is different from oxygenating it; gas exchange occurs in the lungs.",
+      related: ["fma-9291", "fma-9465", "fma-8612", "text-alveolus"],
+    },
+    [nhlbiBloodFlow, heartAnatomy],
+  ),
+  "fma-9291": circulationTeaching(
+    {
+      synonyms: ["Right ventricle", "RV", "Right ventricular cavity"],
+      location:
+        "The internal space of the right pumping chamber, below the right atrium.",
+      composition: chamberCavity,
+      function:
+        "Receives blood through the tricuspid valve and ejects it through the pulmonary valve into the pulmonary trunk.",
+      relationships: [
+        "Ventricular pressure must exceed pressure in the pulmonary trunk before the pulmonary valve opens for ejection.",
+        "Resistance in the pulmonary circulation contributes to the load against which the right ventricle ejects blood.",
+      ],
+      respiratoryRelevance:
+        "The right ventricle drives pulmonary blood flow. The cavity's displayed size does not measure contractility, pressure or stroke volume.",
+      related: ["fma-11359", "fma-8612", "fma-9466", "text-lung"],
+    },
+    [cardiacCycle, cardiacPhysiology, bloodFlow],
+  ),
+  "fma-9465": circulationTeaching(
+    {
+      synonyms: ["Left atrium", "LA", "Left atrial cavity"],
+      location:
+        "The internal space of the left receiving chamber, above the left ventricle.",
+      composition: chamberCavity,
+      function:
+        "Receives blood from the pulmonary veins and passes it through the mitral valve into the left ventricle.",
+      relationships: [
+        "Four pulmonary veins normally return blood from the lungs to this chamber. Their openings vary between people.",
+      ],
+      respiratoryRelevance:
+        "Follow pulmonary venous blood here after gas exchange, then into the left ventricle. The mesh cannot show oxygen saturation or filling pressure.",
+      related: ["fma-49914", "fma-49911", "fma-49916", "fma-49913", "fma-9466"],
+    },
+    [nhlbiBloodFlow, circulatoryPathways],
+  ),
+  "fma-9466": circulationTeaching(
+    {
+      synonyms: ["Left ventricle", "LV", "Left ventricular cavity"],
+      location:
+        "The internal space of the left pumping chamber, below the left atrium.",
+      composition: chamberCavity,
+      function:
+        "Ejects blood through the aortic valve into the aorta for systemic circulation. Neither the aorta nor the valve is a separate mesh here.",
+      relationships: [
+        "Cardiac output is the volume pumped by one ventricle per minute: heart rate multiplied by stroke volume. Do not add the two ventricles' outputs together.",
+      ],
+      respiratoryRelevance:
+        "Blood oxygenation and blood flow both matter for oxygen delivery. This static cavity does not measure cardiac output or ejection fraction.",
+      related: [
+        "fma-9465",
+        "fma-9291",
+        "fma-3855",
+        "fma-3802",
+        "text-alveolus",
+      ],
+    },
+    [cardiacPhysiology, nhlbiBloodFlow],
+  ),
+  "fma-8612": circulationTeaching(
+    {
+      location:
+        "The large vessel leaving the right ventricle before it divides into the right and left pulmonary arteries.",
+      composition: pulmonaryVesselScope,
+      function:
+        "Carries blood from the right ventricle toward both lungs before gas exchange.",
+      relationships: [
+        "The pulmonary valve lies between the right ventricle and pulmonary trunk; the valve is not modeled.",
+        "The trunk divides into two pulmonary arteries, rather than emptying directly into the left atrium.",
+      ],
+      respiratoryRelevance:
+        "An artery is named for carrying blood away from the heart, not for its oxygen content. Blood here normally has less oxygen than pulmonary venous blood.",
+      related: ["fma-9291", "fma-50872", "fma-50873", "text-alveolus"],
+    },
+    [circulatoryPathways, pulmonaryBloodSupply],
+  ),
+  "fma-50872": circulationTeaching(
+    {
+      synonyms: ["RPA"],
+      location:
+        "The right-sided branch of the pulmonary trunk, traveling toward the right lung.",
+      composition: pulmonaryVesselScope,
+      function:
+        "Supplies the right pulmonary circulation before blood reaches the gas-exchange capillaries.",
+      relationships: [
+        "Pulmonary arteries branch alongside the bronchi within the lungs. Air travels inside bronchi; blood travels inside vessels.",
+      ],
+      respiratoryRelevance:
+        "Ventilation brings air to alveoli; perfusion brings blood to them. Seeing an artery next to an airway does not establish that either is functioning normally.",
+      related: [
+        "fma-8612",
+        "fma-68418",
+        "fma-49914",
+        "fma-49911",
+        "text-alveolus",
+      ],
+    },
+    [pulmonaryBloodSupply, circulatoryPathways],
+  ),
+  "fma-50873": circulationTeaching(
+    {
+      synonyms: ["LPA"],
+      location:
+        "The left-sided branch of the pulmonary trunk, traveling toward the left lung.",
+      composition: pulmonaryVesselScope,
+      function:
+        "Supplies the left pulmonary circulation before blood reaches the gas-exchange capillaries.",
+      relationships: [
+        "The left pulmonary artery and left main bronchus lead toward the same lung but carry different materials: blood and air.",
+      ],
+      respiratoryRelevance:
+        "The route continues through smaller vessels to alveolar capillaries, then returns through pulmonary veins. Those microscopic connections are not visible in this model.",
+      related: [
+        "fma-8612",
+        "fma-7396",
+        "fma-49916",
+        "fma-49913",
+        "text-alveolus",
+      ],
+    },
+    [pulmonaryBloodSupply, circulatoryPathways],
+  ),
+  "fma-49914": circulationTeaching(
+    {
+      synonyms: ["RSPV"],
+      location:
+        "One of the two named right pulmonary veins in this reference, returning toward the left atrium.",
+      composition: pulmonaryVesselScope,
+      function:
+        "Returns blood from the right lung after pulmonary capillary gas exchange.",
+      relationships: [
+        "The right inferior pulmonary vein is the other modeled right-sided pulmonary vein.",
+      ],
+      respiratoryRelevance:
+        "Pulmonary veins carry blood toward the heart. Their blood normally contains more oxygen than blood in the pulmonary arteries.",
+      related: ["fma-9465", "fma-49911", "fma-50872", "text-alveolus"],
+    },
+    [circulatoryPathways, pulmonaryBloodSupply],
+  ),
+  "fma-49911": circulationTeaching(
+    {
+      synonyms: ["RIPV"],
+      location:
+        "The inferior of the two named right pulmonary veins in this reference.",
+      composition: pulmonaryVesselScope,
+      function:
+        "Returns pulmonary venous blood from the right lung to the left atrium.",
+      relationships: [
+        "Together with the right superior pulmonary vein, it forms the modeled right-sided return to the left atrium.",
+      ],
+      respiratoryRelevance:
+        "Blood reaches this vein after passing through gas-exchange capillaries. Its position is an anatomical landmark, not a measurement of regional oxygenation.",
+      related: ["fma-9465", "fma-49914", "fma-50872", "text-lung"],
+    },
+    [circulatoryPathways, pulmonaryBloodSupply],
+  ),
+  "fma-49916": circulationTeaching(
+    {
+      synonyms: ["LSPV"],
+      location:
+        "One of the two named left pulmonary veins in this reference, returning toward the left atrium.",
+      composition: pulmonaryVesselScope,
+      function:
+        "Returns blood from the left lung after pulmonary capillary gas exchange.",
+      relationships: [
+        "The left inferior pulmonary vein is the other modeled left-sided pulmonary vein.",
+      ],
+      respiratoryRelevance:
+        "Compare this returning vessel with the left pulmonary artery. The direction relative to the heart distinguishes vein from artery.",
+      related: ["fma-9465", "fma-49913", "fma-50873", "text-alveolus"],
+    },
+    [circulatoryPathways, pulmonaryBloodSupply],
+  ),
+  "fma-49913": circulationTeaching(
+    {
+      synonyms: ["LIPV"],
+      location:
+        "The inferior of the two named left pulmonary veins in this reference.",
+      composition: pulmonaryVesselScope,
+      function:
+        "Returns pulmonary venous blood from the left lung to the left atrium.",
+      relationships: [
+        "Together with the left superior pulmonary vein, it forms the modeled left-sided return to the left atrium.",
+      ],
+      respiratoryRelevance:
+        "Pulmonary venous return connects lung gas exchange with left-heart filling. This reference shows the vessel's shape, not a pressure waveform or flow measurement.",
+      related: ["fma-9465", "fma-49916", "fma-50873", "text-lung"],
+    },
+    [circulatoryPathways, pulmonaryBloodSupply],
+  ),
+  "fma-3855": circulationTeaching(
+    {
+      name: "Left coronary artery (main trunk)",
+      synonyms: [
+        "Left main coronary artery",
+        "LMCA",
+        "Trunk of left coronary artery",
+      ],
+      location:
+        "The initial left coronary segment arising from the aorta, before its major branches.",
+      function:
+        "Supplies the coronary circulation of the heart muscle, rather than carrying blood to the lungs.",
+      relationships: [
+        "Its major branches include the anterior interventricular artery (LAD) and circumflex artery. The circumflex and aorta are not modeled here.",
+      ],
+      respiratoryRelevance:
+        "The myocardium needs its own oxygen supply. Oxygenated blood inside a chamber is not a substitute for coronary blood flow to the muscle.",
+      related: ["fma-74912", "fma-3802", "fma-9466"],
+    },
+    [heartAnatomy, nhlbiBloodFlow],
+  ),
+  "fma-74912": circulationTeaching(
+    {
+      name: "Left anterior descending artery (modeled segment)",
+      synonyms: [
+        "LAD",
+        "Anterior interventricular artery",
+        "Trunk of anterior interventricular branch of left coronary artery",
+      ],
+      location:
+        "A branch of the left coronary artery following the anterior interventricular groove, between the ventricles.",
+      function:
+        "Delivers coronary blood to parts of the ventricular myocardium and interventricular septum.",
+      relationships: [
+        "The source includes the named trunk segment, not a complete map of its smaller branches or supply territories.",
+      ],
+      respiratoryRelevance:
+        "This is a coronary vessel, distinct from the pulmonary arteries. The static mesh does not identify coronary narrowing or myocardial ischemia.",
+      related: ["fma-3855", "fma-9466", "fma-9291"],
+    },
+    [heartAnatomy, nhlbiBloodFlow],
+  ),
+  "fma-3802": circulationTeaching(
+    {
+      name: "Right coronary artery (main trunk)",
+      synonyms: ["RCA", "Trunk of right coronary artery"],
+      location:
+        "The initial right coronary segment arising from the aorta and following the coronary groove.",
+      function:
+        "Supplies coronary branches to the right atrium and portions of the ventricles.",
+      relationships: [
+        "Coronary supply patterns vary. This single reference segment is not a complete coronary tree.",
+      ],
+      respiratoryRelevance:
+        "Coronary perfusion supplies the muscle that pumps pulmonary and systemic blood. Vessel size in this reference cannot establish how much blood a patient's heart receives.",
+      related: ["fma-3855", "fma-11359", "fma-9291"],
+    },
+    [heartAnatomy, nhlbiBloodFlow],
+  ),
+};
+
 const overlays: Record<string, Partial<AnatomyRecord>> = {
+  ...cardiovascularOverlays,
   "fma-7394": {
     synonyms: ["Windpipe"],
     latin: "Trachea",

@@ -1,4 +1,5 @@
 import manifest from "@/content/generated/anatomy-meshes.json";
+import { heartChamberMeshes } from "@/content/atlas-tours";
 
 /** Curated views use only structures actually present in the licensed asset. */
 export const atlasViews = [
@@ -20,11 +21,31 @@ export const atlasViews = [
   },
   {
     id: "circulation",
-    title: "Airways & vessels",
-    description: "Compare the available airway and cardiovascular structures.",
+    title: "Heart & pulmonary vessels",
+    description:
+      "Compare chamber cavities, large pulmonary vessels and airways.",
     layers: ["respiratory", "cardiovascular", "pulmonary_circulation"],
     exclude: ["FMA13295"],
-    focus: "FMA7394",
+    focus: "FMA8612",
+  },
+  {
+    id: "heart",
+    title: "Heart chambers",
+    description: "View the four chamber cavities without surrounding vessels.",
+    layers: ["cardiovascular"],
+    exclude: manifest.meshes
+      .filter((mesh) => !heartChamberMeshes.some((id) => id === mesh.mesh))
+      .map((mesh) => mesh.mesh),
+    focus: "FMA11359",
+  },
+  {
+    id: "coronary",
+    title: "Coronary arteries",
+    description:
+      "View two coronary trunks and the anterior interventricular branch. This is a partial coronary tree.",
+    layers: ["coronary"],
+    exclude: [],
+    focus: "FMA3855",
   },
   {
     id: "all",
@@ -55,7 +76,9 @@ export function revealStructure(
   const mesh = manifest.meshes.find((item) => item.mesh === id);
   if (!mesh) return { enabled, hidden };
   return {
-    enabled: [...new Set([...enabled, ...mesh.layers])],
+    enabled: mesh.layers.some((layer) => enabled.includes(layer))
+      ? enabled
+      : [...new Set([...enabled, ...mesh.layers])],
     hidden: hidden.filter((item) => item !== id),
   };
 }

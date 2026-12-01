@@ -1,6 +1,7 @@
 import type { Block } from "@/content/career";
 import { abgLab } from "@/content/abg-lab";
 import { ventilationLab } from "@/content/ventilation-lab";
+import { circulationContent } from "@/content/circulation";
 import { topicPaths } from "@/content/topic-paths";
 import { patientGuides } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
@@ -36,6 +37,38 @@ export function documents(): SearchDocument[] {
     text: `${topic.summary} ${topic.steps.map((step) => step.title).join(" ")} Educational drafts awaiting clinical review.`,
     access: "free",
   }));
+  docs.push(
+    {
+      id: "circulation-explorer",
+      type: "Learning lab",
+      title: circulationContent.title,
+      href: "/atlas#circulation",
+      text: circulationContent.description,
+      keywords: [
+        "pulmonary circulation",
+        "systemic circulation",
+        "blood flow",
+        "cardiopulmonary anatomy",
+      ],
+      access: "free",
+    },
+    {
+      id: "hemodynamics-explorer",
+      type: "Learning lab",
+      title: "Hemodynamics: pressure, flow and resistance",
+      href: "/atlas#hemodynamics",
+      text: "Compare fictional pulmonary and systemic pressure gradients, cardiac output, PVR and SVR. Educational draft awaiting qualified clinical review.",
+      keywords: [
+        "hemodynamics",
+        "haemodynamics",
+        "cardiac output",
+        "pulmonary vascular resistance",
+        "PVR",
+        "SVR",
+      ],
+      access: "free",
+    },
+  );
   docs.push({
     id: "ventilation-lab",
     type: "Learning lab",

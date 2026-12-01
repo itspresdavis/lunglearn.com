@@ -1,4 +1,40 @@
 /* Respiratory exploration: one model stage, adjacent explanation, optional detail. */
+.atlas-topic-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 8px 0 18px;
+  font-size: 13px;
+}
+.atlas-topic-links button,
+.atlas-topic-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+}
+.atlas-topic-links button {
+  color: var(--link);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.atlas-blood-legend {
+  padding: 10px 14px;
+  margin: 8px 0 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--sidebar);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+#atlas-model-workspace {
+  scroll-margin-top: 18px;
+}
 .atlas-launch {
   padding: clamp(24px, 4vw, 48px);
   background: var(--sidebar);

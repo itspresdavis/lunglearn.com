@@ -1,5 +1,12 @@
 import manifest from "@/content/generated/anatomy-meshes.json";
 import {
+  atlasTourIds,
+  atlasTours,
+  type AtlasTourId,
+} from "@/content/atlas-tours";
+export { isCirculationTour } from "@/content/atlas-tours";
+export type { AtlasTourId } from "@/content/atlas-tours";
+import {
   findTopicPosition,
   lessonReturnSource,
   type LessonSource,
@@ -8,8 +15,7 @@ import {
 
 export const ATLAS_MODES = ["explore", "guided", "practice"] as const;
 export type AtlasMode = (typeof ATLAS_MODES)[number];
-export const ATLAS_TOURS = ["airway", "breathing", "landmarks"] as const;
-export type AtlasTourId = (typeof ATLAS_TOURS)[number];
+export const ATLAS_TOURS = atlasTourIds;
 export type AtlasView = "text" | "3d";
 const HISTORY_VIEW_KEY = "lunglearnAtlasView";
 export function atlasHistoryView(state: unknown): AtlasView | undefined {
@@ -31,11 +37,9 @@ export type AtlasNavigationSources = {
   lessons?: readonly LessonSource[];
   topics?: readonly TopicContext[];
 };
-export const ATLAS_TOUR_START: Record<AtlasTourId, string> = {
-  airway: "FMA7394",
-  breathing: "FMA13295",
-  landmarks: "FMA55130",
-};
+export const ATLAS_TOUR_START = Object.fromEntries(
+  atlasTourIds.map((id) => [id, atlasTours[id].stops[0].mesh]),
+) as Record<AtlasTourId, string>;
 export type AtlasLocation = {
   mode: AtlasMode;
   tour: AtlasTourId;
