@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContinuingEducationOrganizer } from "@/components/continuing-education-organizer";
-import { canAccess } from "@/lib/entitlements";
 import { currentSession } from "@/lib/session";
 import { professionalOrganizerAvailable } from "@/server/professional-availability";
 import { getStore } from "@/server/runtime-store";
@@ -20,11 +19,7 @@ export default async function OrganizerPage() {
         learning
       </p>
       <header className="editorial-heading">
-        <h1>
-          Your learning.
-          <br />
-          Clearly recorded.
-        </h1>
+        <h1>Continuing education records</h1>
         <p>
           Keep provider-awarded credits, course references and a personal
           renewal target together.
@@ -49,9 +44,8 @@ export default async function OrganizerPage() {
         <div className="banner">
           <h2>Keep your learning records private</h2>
           <p>
-            Sign in to view your records. Adding courses and renewal targets
-            requires Student Plus or Professional Plus. Existing records can be
-            exported or deleted after membership expires.
+            Sign in to record courses, set renewal targets and export your own
+            learning records. No paid membership is required.
           </p>
           <Link className="btn" href="/sign-in?next=/professionals/organizer">
             Sign in
@@ -60,7 +54,6 @@ export default async function OrganizerPage() {
       ) : (
         <ContinuingEducationOrganizer
           initial={await getStore().continuingEducationFor(session.user.id)}
-          canEdit={canAccess(session.entitlement, "professional_plus")}
           today={new Date().toISOString().slice(0, 10)}
         />
       )}

@@ -1,0 +1,455 @@
+.ventilation-page {
+  max-width: 1240px;
+}
+.vent-hero {
+  max-width: 780px;
+  margin-bottom: 28px;
+}
+.vent-hero h1 {
+  font: 500 clamp(34px, 4vw, 54px)/1.13 var(--display);
+  letter-spacing: -0.035em;
+}
+.vent-hero > p:not(.reference-eyebrow) {
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.vent-hero > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.vent-lab {
+  margin-block: 32px 40px;
+}
+.vent-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+.vent-modes button {
+  min-height: 48px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 10px 12px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.vent-modes button[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.vent-lab h2,
+.vent-method h2,
+.vent-limits h2 {
+  font: 500 clamp(25px, 2.5vw, 34px)/1.25 var(--display);
+  letter-spacing: -0.025em;
+}
+.vent-lab h2:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+.vent-lab h2 {
+  scroll-margin-top: 120px;
+}
+.vent-lab > div > p {
+  max-width: 80ch;
+}
+.vent-explore {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+  gap: 32px;
+  margin-top: 28px;
+  align-items: start;
+}
+.vent-inputs {
+  background: var(--sidebar);
+  padding: 20px;
+  border-top: 2px solid var(--accent);
+}
+.vent-inputs fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.vent-inputs legend {
+  font-weight: 650;
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+.vent-inputs .field {
+  font-size: 13px;
+  margin: 12px 0;
+}
+.vent-inputs .field small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.vent-inputs input,
+.vent-comparison-choice select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 8px 10px;
+  font-size: 16px;
+}
+.vent-inputs input[aria-invalid="true"] {
+  border-color: var(--warn);
+}
+.vent-field-error {
+  font-size: 12px;
+  color: var(--warn);
+}
+.vent-output {
+  min-width: 0;
+}
+.vent-metrics h3 {
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+.vent-metrics dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  gap: 16px 24px;
+}
+.vent-metrics dl > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.vent-metrics dt {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.vent-metrics dd {
+  margin: 0;
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.vent-metrics dd > span {
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.vent-metrics .vent-metric-note {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+.vent-waveforms {
+  margin-top: 28px;
+}
+.vent-wave {
+  margin: 0 0 24px;
+}
+.vent-wave figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.vent-wave figcaption > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.vent-wave-plot {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.vent-y-axis {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.vent-wave svg {
+  display: block;
+  width: 100%;
+  height: 150px;
+  overflow: visible;
+}
+.vent-zero {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.vent-trace {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.vent-trace-changed {
+  stroke: var(--ink);
+  stroke-dasharray: 7 4;
+}
+.vent-time-axis {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 44px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.vent-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 13px;
+}
+.vent-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.vent-legend i {
+  display: inline-block;
+  width: 24px;
+  border-top: 3px solid var(--accent);
+}
+.vent-legend .vent-changed {
+  border-top-style: dashed;
+  border-top-color: var(--ink);
+}
+.vent-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.vent-input-error {
+  padding: 20px;
+  background: var(--warn-bg);
+  border-left: 3px solid var(--warn);
+}
+.vent-input-error h3 {
+  font-size: 19px;
+}
+.vent-data,
+.vent-method details {
+  border-block: 1px solid var(--line);
+  margin-top: 20px;
+}
+.vent-data summary,
+.vent-method summary {
+  min-height: 48px;
+  padding-block: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vent-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.vent-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+.vent-table-scroll th,
+.vent-table-scroll td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  min-width: 92px;
+}
+.vent-table-scroll th[scope="row"] {
+  min-width: 180px;
+  font-weight: 500;
+}
+.vent-table-scroll caption {
+  text-align: left;
+  padding: 12px 0;
+  color: var(--muted);
+}
+.vent-comparison-choice {
+  max-width: 400px;
+  margin-block: 24px;
+}
+.vent-prediction {
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 20px;
+  margin-block: 24px;
+  max-width: 80ch;
+}
+.vent-prediction h3 {
+  font-size: 20px;
+}
+.vent-comparison-explanation {
+  max-width: 85ch;
+  margin-bottom: 28px;
+}
+.vent-metric-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.vent-takeaway,
+.vent-limits {
+  background: var(--accent-soft);
+  padding: 20px 24px;
+  margin-block: 28px;
+}
+.vent-takeaway {
+  max-width: 85ch;
+}
+.vent-method {
+  max-width: 85ch;
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+}
+.vent-method p,
+.vent-method li {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.vent-method li + li {
+  margin-top: 10px;
+}
+.vent-equations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  border-block: 1px solid var(--line);
+  padding-block: 20px;
+  margin-block: 24px;
+}
+.vent-equations dt {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.vent-equations dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 2;
+}
+.vent-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-block: 28px 16px;
+}
+.vent-next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+.vent-lab .lesson-checks {
+  max-width: 820px;
+}
+@media (max-width: 1000px) {
+  .vent-explore {
+    grid-template-columns: 1fr;
+  }
+  .vent-inputs fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 24px;
+  }
+  .vent-metric-comparison {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+@media (max-width: 480px) {
+  .vent-hero > p:not(.reference-eyebrow) {
+    font-size: 17px;
+  }
+  .vent-modes {
+    gap: 0;
+  }
+  .vent-modes button {
+    flex: 1;
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .vent-explore {
+    gap: 24px;
+  }
+  .vent-inputs {
+    padding: 16px;
+  }
+  .vent-inputs fieldset {
+    gap: 4px 16px;
+  }
+  .vent-inputs .field > span:first-child {
+    min-height: 40px;
+  }
+  .vent-inputs .field small {
+    display: block;
+  }
+  .vent-equations {
+    grid-template-columns: 1fr;
+  }
+  .vent-inputs .field {
+    margin: 6px 0;
+  }
+  .vent-metrics dl {
+    gap: 16px;
+  }
+  .vent-metrics dd {
+    font-size: 22px;
+  }
+  .vent-metrics dd > span {
+    display: block;
+    white-space: normal;
+  }
+  .vent-wave svg {
+    height: 130px;
+  }
+  .vent-takeaway,
+  .vent-limits {
+    padding: 18px;
+  }
+}
+@media print {
+  .vent-modes,
+  .vent-inputs button,
+  .vent-lab .btn,
+  .vent-lab .btn-quiet {
+    display: none;
+  }
+  .vent-explore {
+    display: block;
+  }
+}
+
+.vent-y-axis .vent-zero-label {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+.vent-phase-times {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.vent-phase-times span {
+  display: block;
+}

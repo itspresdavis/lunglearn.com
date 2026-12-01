@@ -70,12 +70,6 @@ export default async function LearnPage() {
   const missLesson = missLink
     ? getLesson(missLink.course, missLink.slug)
     : undefined;
-  const plan =
-    session.entitlement === "individual_premium"
-      ? "Student Plus"
-      : session.entitlement === "institutional"
-        ? "Institutional"
-        : "Free";
   return (
     <section className="section wrap">
       <p className="kicker">Your learning workspace</p>
@@ -83,9 +77,7 @@ export default async function LearnPage() {
       <p className="lede">
         Pick up a lesson, revisit a concept, or review your flashcards.
       </p>
-      <p className="muted">
-        {session.user.email} · {plan}
-      </p>
+      <p className="muted">{session.user.email} · Free access</p>
       <ul className="rows">
         <li>
           {next ? (
@@ -214,6 +206,7 @@ export default async function LearnPage() {
       </section>
       <p className="muted">
         <Link href="/study">Study desk</Link> ·{" "}
+        <Link href="/account">Account & security</Link> ·{" "}
         <Link href="/account/billing">Billing</Link> ·{" "}
         <Link href="/account/verification">Verification</Link>
       </p>

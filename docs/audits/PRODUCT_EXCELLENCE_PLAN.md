@@ -1,62 +1,21 @@
-# Product priorities — 2026-11-29
+# Current product priorities
 
-Current work preserves PR #7 navigation/connected topics and PR #8 two-plan billing.
-The integration adds a complete locally tested CE-record workflow, default disabled;
-it does not make the whole platform commercially ready. Readiness and release gates
-live in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+Updated 2026-11-30. All available educational resources and personal learning tools are free. Earlier two-plan launch descriptions are historical. [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) is the release manifest; this file tracks next product work.
 
-## Next three engineering tasks
+Completed candidate: connected lesson/anatomy/atlas context; optional bounded browser learning; reproducible anatomy sessions and separate format feedback; one-compartment mechanics lab with three comparisons/four original checks; revised independent/guided pressure-alarm case. Existing ABG, patient/reference reading and account-security work remain.
 
-1. Restore access to the exact LungLearn Supabase/Vercel projects; verify durable
-   accounts, password/MFA recovery, complete data export/deletion and actual restore
-   in isolated staging. This is the dependency for hosted learning and paid launch.
-2. Finish provider-level tests and financial reconciliation for both annual plans:
-   refunds, payment failures, renewal, cancellation, portal and expiry. Build a real
-   cash/fee ledger with dated expenses. Keep live billing disabled meanwhile.
-3. Build the next student slice: versioned attempt history and transparent mastery
-   recommendations against reviewed original questions. Use the current official
-   NBRC outline; keep incomplete premium marketing disabled.
+## Next three priorities
 
-## Professional experience
+1. Owner Vercel authentication, exact-head hosted review and verified release of PR15. Restore only the dedicated Supabase project's access for separate account/recovery/backup verification; keep public education independent of it.
+2. Qualified clinical review of anatomy, ABG, calculators and new mechanics/case material. Use source-linked packets; do not expand unreviewed article/question counts faster than review can resolve them. Conduct learner, physical-device and screen-reader evaluation.
+3. Complete secure email ownership/password/MFA recovery, export/deletion/retention, then versioned server-calculated attempt history and explicit browser-data import. Browser results must never be trusted as server scores or automatically uploaded.
 
-Implemented: self-reported provider credits, editable/deletable records, one personal
-renewal target with a user-recorded source, honest tally rules, saved-course search,
-20-at-a-time display, 500-record bound and CSV/JSON export. Student Plus includes the
-same workflow; expired members retain read/export/delete. No insecure uploads.
-Next: multiple credential cycles and category requirements only with verified rules;
-private certificate storage only after file/retention review; extend existing saved
-bookmarks into collections rather than building another library store.
+## Educational development
 
-## Learning and free discovery
+The mechanics lab deliberately models one passive constant-flow breath, not a commercial ventilator or patient response. Expand pressure-targeted concepts, waveform reasoning and spontaneous mechanics only after independently verified models and human review. The seven-module review-packet map marks unsupported physiology honestly. General question inventory remains12; the proposed 25–40 draft batch is outstanding. New lab checks are original and do not establish comprehensive examination coverage.
 
-Preserve the shared navigation, four connected topic paths, abbreviation-aware search,
-mobile lesson contents, patient category jumps and professional direct references.
-No duplication of canonical content. Expand educational depth through qualified
-reviewed modules rather than volume. Prioritize complete patient → source/print,
-student → explanation → saved progress, and professional → formula → references.
+Official NBRC RT information was rechecked for 185 items (160 scored/25 pretest), four hours and the 2027 outline link. No official examination items were opened, copied or reproduced. Maintain clear source dates and no endorsement; a reviewed domain/objective mapping remains a separate task.
 
-The official [NBRC RT page](https://www.nbrc.org/rt/) and its linked
-[January 2027 outline](https://www.nbrc.org/doc/RT-DCO) were checked in this pass:
-185 total items (160 scored, 25 pretest), four hours; scored blueprint has 100 breadth
-and 60 depth items. The official FAQ lists first availability January 4, 2027 and
-separately describes the legacy CSE window. Do not conflate these pathways. This
-verification does not establish LungLearn question coverage or reviewer approval.
+## Design, privacy and lean operation
 
-## Design and clinical dependencies
-
-Continue the existing navy/teal tokens, Inter body and restrained serif entry headings.
-CE screens use flat record rows, labeled controls, quiet secondary actions, keyboard
-focus recovery and responsive columns. Verify first-time comprehension with real
-students/clinicians/patients; screenshots do not prove learning efficacy.
-
-Clinical resources require named qualified reviewers, credential evidence, verified
-source dates, review deadlines and correction histories. Preserve draft labels/noindex.
-Source control is the current editorial workflow; scheduled status transitions and
-cache expiry need implementation before approving time-sensitive clinical material.
-
-## Growth after core readiness
-
-Contextual ad eligibility/consent/suppression, real sponsors, institutional seat tools,
-privacy-preserving analytics and outreach administration remain future work. No
-publisher approval, sponsor, accreditation, earnings or capacity is assumed. Use
-measured staging workload and real bills before adding paid infrastructure.
+Keep one calm reading/interaction system, native controls, equivalent graph tables and optional 3D. Browser saving stays opt-in, bounded, resettable and labeled as device-local. Preserve canonical routes and validate return destinations against actual lessons. Do not add tracking services, runtime AI, advertising or expensive infrastructure merely to increase features. Measure usage, hosted bills and representative workload before capacity/cost claims.

@@ -26,6 +26,7 @@ function condition(
   source: string,
   content: string[],
   questions: string[],
+  version = 1,
 ): PatientGuide {
   const headings = [
     "Symptoms",
@@ -56,7 +57,7 @@ function condition(
         accessed: "2026-11-29",
       },
     ],
-    editorial: { ...patientDraft },
+    editorial: { ...patientDraft, version },
   };
 }
 export const patientGuides: PatientGuide[] = [
@@ -66,18 +67,20 @@ export const patientGuides: PatientGuide[] = [
     "Asthma can make the airways swollen and narrow. Symptoms often vary from day to day.",
     "https://medlineplus.gov/asthma.html",
     [
-      "Wheezing, coughing, chest tightness, and difficulty breathing may occur, including at night or during exercise.",
-      "Family history and environmental exposures matter. Triggers can include infections, allergens, smoke, or cold air; triggers differ between people.",
-      "A clinician reviews symptoms and may use breathing tests such as spirometry. Testing may need repeating when symptoms change.",
-      "Treatment may combine medicines that reduce airway inflammation with medicines that relieve airway narrowing. Which inhaler does which job depends on the prescribed plan.",
-      "Review inhaler technique and a written asthma action plan with the care team. Avoid smoke and discuss relevant triggers.",
-      "A severe flare can be an emergency. Follow the urgent steps in your personal action plan; do not wait for a web resource to assess severe breathing trouble.",
+      "Asthma can cause wheezing, coughing, chest tightness, and shortness of breath. Some people notice symptoms mainly at night, early in the morning, or during physical activity. Other people have symptoms more often. The pattern may change over time. Wheezing is not present in every episode, and these symptoms can have causes other than asthma.",
+      "The airways can become inflamed and narrow, making it harder for air to move in and out. Family history and environmental exposures may affect the likelihood of asthma, but no single trigger explains every person's symptoms. Respiratory infections, smoke, allergens, exercise, and cold air can worsen symptoms in some people. Your care team can help you identify patterns without assuming that every exposure is a trigger for you.",
+      "Your healthcare professional will ask about your symptoms and may use breathing tests. Spirometry measures how much air you can blow out and how quickly you can do it. Sometimes testing is repeated after an inhaled medicine, or on another day when symptoms are different. A test result is interpreted together with your history and examination. Ask your care team what the results mean for you.",
+      "Asthma care often involves medicines that reduce airway inflammation and medicines that relieve airway narrowing. Some inhalers combine more than one type of medicine, so the purpose of a particular inhaler depends on the prescription. An effective plan also includes knowing how to use the device correctly. Ask a healthcare professional to demonstrate your inhaler and check your technique. Do not start, stop, or change medicines based on this article.",
+      "A written asthma action plan explains how to recognize changes in symptoms, how to follow your prescribed medicines, and when to seek help. Review that plan with your care team. If specific triggers affect your breathing, ask how to reduce exposure where practical. Inhaler technique, follow-up visits, and discussing symptoms that interrupt sleep or activities are all useful parts of ongoing care.",
+      "Severe or rapidly worsening breathing difficulty can be an emergency. Follow your prescribed asthma action plan, including its instructions for seeking urgent help. If a severe attack is not responding to prescribed relief treatment, seek emergency care promptly. Do not wait for a website or an educational calculator to decide whether you need emergency assessment.",
     ],
     [
-      "Which inhaler is my reliever?",
-      "What should my written action plan say?",
-      "Can you watch me use my inhaler?",
+      "Which inhaler is my reliever, and which helps prevent symptoms?",
+      "What should my written asthma action plan say?",
+      "Can you watch me use my inhaler and check whether I need a spacer?",
+      "What should I do if my usual relief medicine does not help?",
     ],
+    2,
   ),
   condition(
     "copd",

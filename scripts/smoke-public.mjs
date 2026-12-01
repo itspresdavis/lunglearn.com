@@ -1,6 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 const origin = process.env.SMOKE_ORIGIN || "http://localhost:3101";
-const local = new URL(origin).hostname === "localhost";
+const local = ["localhost", "127.0.0.1", "[::1]"].includes(
+  new URL(origin).hostname,
+);
+// This suite contains write-rejection probes. Never aim it at a hosted service.
+if (!local)
+  throw new Error(
+    "Public smoke mutation probes are restricted to loopback hosts. Use a GET-only check for production.",
+  );
 const manifest = JSON.parse(
   await readFile(".next/prerender-manifest.json", "utf8"),
 );
@@ -8,6 +15,12 @@ const paths = [
   ...new Set([
     ...Object.keys(manifest.routes).filter((path) => !path.startsWith("/api/")),
     "/search?q=oxygen",
+    "/atlas",
+    "/atlas?structure=fma-7394",
+    "/atlas?mode=guided&tour=landmarks",
+    "/atlas?mode=practice",
+    "/atlas?mode=practice&view=text",
+    "/atlas?structure=unknown&mode=unknown",
     "/learn",
     "/study",
     "/resources",
@@ -61,6 +74,22 @@ results.push({
   status: rejected.status,
   passed: rejected.status === 503,
 });
+const securityUnavailable = await fetch(origin + "/api/account/security", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin },
+  body: JSON.stringify({
+    action: "revoke",
+    currentPassword: "unavailable-probe",
+  }),
+});
+results.push({
+  path: "POST /api/account/security (no production database)",
+  status: securityUnavailable.status,
+  passed:
+    securityUnavailable.status === 503 &&
+    securityUnavailable.headers.get("cache-control")?.includes("no-store") &&
+    !securityUnavailable.headers.has("set-cookie"),
+});
 const ceUnavailable = await fetch(origin + "/api/professional/education");
 results.push({
   path: "GET /api/professional/education (disabled)",
@@ -68,6 +97,34 @@ results.push({
   passed:
     ceUnavailable.status === 503 &&
     ceUnavailable.headers.get("cache-control")?.includes("no-store"),
+});
+// Public launch policy must fail closed even without database/payment credentials.
+for (const path of ["/api/billing/checkout", "/api/verification"]) {
+  const response = await fetch(origin + path, {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body: JSON.stringify({ plan: "student_plus" }),
+  });
+  results.push({
+    path: `POST ${path} (free launch)`,
+    status: response.status,
+    passed:
+      response.status === 410 &&
+      response.headers.get("cache-control")?.includes("no-store"),
+  });
+}
+const freePage = await fetch(origin + "/pricing");
+const freeHtml = await freePage.text();
+results.push({
+  path: "/pricing (no sales)",
+  status: freePage.status,
+  passed:
+    freePage.ok &&
+    freeHtml.includes("No") &&
+    freeHtml.includes("paid membership or subscription is required") &&
+    !freeHtml.includes("$45") &&
+    !freeHtml.includes("$20") &&
+    !freeHtml.includes("Try Student Plus"),
 });
 await writeFile(
   process.env.SMOKE_REPORT ||

@@ -11,14 +11,10 @@ export default function ProfessionalsPage() {
   return (
     <section className="section wrap-wide editorial-page">
       <header className="editorial-heading">
-        <h1>
-          Find the reference.
-          <br />
-          Keep the context.
-        </h1>
+        <h1>Respiratory care references and tools.</h1>
         <p>
-          Go directly to a concept or formula, or use a connected topic sequence
-          for teaching and discussion. Essential resources are free.
+          Find a concept, check a formula or prepare a teaching discussion. All
+          references and learning tools are free.
         </p>
       </header>
       <p className="path-review">
@@ -83,7 +79,7 @@ export default function ProfessionalsPage() {
           <Link href="/calculators">All calculators →</Link>
         </section>
         <section>
-          <h2>Teach the connection</h2>
+          <h2>Resources for teaching</h2>
           <p>Use existing resources in a sequence, or open a tool directly.</p>
           <ul>
             <li>
@@ -130,7 +126,7 @@ export default function ProfessionalsPage() {
       </div>
       <aside className="home-standards">
         <div>
-          <h2>Clear about qualifications.</h2>
+          <h2>Continuing education</h2>
           <p>
             Lung Learn does not currently award accredited continuing education
             credit or certificates of professional competence.

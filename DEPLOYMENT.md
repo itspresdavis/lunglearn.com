@@ -2,6 +2,7 @@
 
 The application builds with `npm run build` and starts with `npm start`.
 A successful local build is not evidence of a public deployment.
+[Production readiness](docs/audits/PRODUCTION_READINESS.md) is the current status source of truth.
 
 ## Release checks
 
@@ -22,8 +23,8 @@ All application operations are awaited. The private record repository uses index
 owner-scoped queries and writes only changed records in a transaction. Unique
 constraints and scoped locks replace the earlier global snapshot lock. Verification
 ciphertext stays in a separate table. The schema is not exposed through the public
-Data API; RLS is enabled and PUBLIC has no privileges. Use the schema owner or a
-suitably restricted server role. Never put credentials in NEXT_PUBLIC variables.
+Data API; RLS is enabled and PUBLIC has no privileges. Use a restricted server login with the privileges defined in `db/runtime-role.sql`;
+reserve schema-owner access for approved administration. Never put credentials in NEXT_PUBLIC variables.
 
 The migration imports the old snapshot once and preserves it. Stop old writers
 before migration. A code-only rollback to the snapshot adapter is unsafe after new
@@ -106,7 +107,8 @@ Default: `CEU_ORGANIZER_ENABLED=false`. With this flag off, the organizer displa
 an unavailable explanation and its API returns 503 without touching new collections.
 No production migration or configuration has been performed for this feature.
 
-1. Review the integration PR containing #7 and #8. Require exact-head CI and preview
+1. Review the proposed release diff against current main. PR #9 integrated #7/#8;
+   PR #10 and its follow-up work remain separate review milestones. Require exact-head CI and preview
    checks; no automatic merge/deploy. Obtain separate release authorization.
 2. Obtain explicit migration approval for dedicated LungLearn project
    `ajbwbvbvuskouiftvhzc`. Check actual schema version/constraint, take and restore-test

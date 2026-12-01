@@ -7,6 +7,8 @@ import { References } from "@/components/prose";
 import { useAccountAvailability } from "@/components/feature-availability";
 import { postJson } from "@/lib/client-api";
 import { topicStudyLinks } from "@/lib/study-links";
+import { createPracticeTimer } from "@/lib/practice-timer";
+import { questionChoiceFeedback } from "@/lib/question-feedback";
 
 type SaveState =
   | { state: "idle" | "saving" | "saved" }
@@ -30,17 +32,32 @@ export function ExamRunner({
   const [done, setDone] = useState(false);
   const [timed, setTimed] = useState(false);
   const [left, setLeft] = useState(minutes * 60);
+  const [expired, setExpired] = useState(false);
+  const [clock] = useState(() => createPracticeTimer(minutes * 60));
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [save, setSave] = useState<SaveState>({ state: "idle" });
   const attemptId = useRef<string | null>(null);
   const posted = useRef(false);
   const saving = useRef(false);
+  const finished = useRef(false);
   const questionTitle = useRef<HTMLLegendElement>(null);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const navigated = useRef(false);
   const current = items[index];
   const answered = items.filter((item) => picked[item.id] !== undefined).length;
   const score = items.filter((item) => picked[item.id] === item.answer).length;
+  const remainingTime = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+
+  const finishPractice = useCallback(
+    (reason: "submitted" | "expired") => {
+      if (finished.current) return;
+      finished.current = true;
+      const reading = clock.pause(Date.now());
+      setExpired(reason === "expired" || reading.expired);
+      setDone(true);
+    },
+    [clock],
+  );
 
   const saveResults = useCallback(async () => {
     if (!accounts || saving.current) return;
@@ -88,16 +105,25 @@ export function ExamRunner({
 
   useEffect(() => {
     if (!timed || done) return;
-    const timer = window.setInterval(
-      () => setLeft((value) => Math.max(0, value - 1)),
-      1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [timed, done]);
-
-  useEffect(() => {
-    if (timed && left === 0) setDone(true);
-  }, [timed, left]);
+    function update() {
+      const reading = clock.read(Date.now());
+      setLeft(reading.remainingSeconds);
+      if (reading.expired) finishPractice("expired");
+    }
+    clock.resume(Date.now());
+    update();
+    const interval = window.setInterval(update, 1000);
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("pageshow", update);
+    window.addEventListener("focus", update);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", update);
+      window.removeEventListener("pageshow", update);
+      window.removeEventListener("focus", update);
+      clock.pause(Date.now());
+    };
+  }, [timed, done, clock, finishPractice]);
 
   function goTo(next: number) {
     navigated.current = true;
@@ -111,8 +137,8 @@ export function ExamRunner({
       <header className="practice-intro">
         <p>{note}</p>
         <p className="muted">
-          Work at your own pace. Answers stay on this page until you leave or
-          reload it.
+          Choose an answer, then review the explanations when you finish.
+          Answers stay on this page until you leave or reload it.
         </p>
       </header>
       {done ? (
@@ -122,6 +148,9 @@ export function ExamRunner({
             <h2 ref={reviewTitle} tabIndex={-1}>
               Review your reasoning
             </h2>
+            {expired ? (
+              <p role="status">Time is up. Your answers are ready to review.</p>
+            ) : null}
             <p className="practice-score">
               {score}
               <span> / {items.length} matched the answer key</span>
@@ -212,7 +241,8 @@ export function ExamRunner({
                   <p>{item.explanation}</p>
                   {!correct && choice !== undefined ? (
                     <p>
-                      {item.whyWrong[choice] ?? "Review the explanation above."}
+                      {questionChoiceFeedback(item, choice) ??
+                        "Review the explanation above."}
                     </p>
                   ) : null}
                   <details>
@@ -234,8 +264,8 @@ export function ExamRunner({
               );
             })}
           <p className="actions">
-            <Link className="btn" href="/board-prep">
-              Choose another practice set
+            <Link className="btn" href="/practice">
+              Choose another activity
             </Link>
             <Link className="btn-quiet" href="/learn">
               My learning
@@ -335,7 +365,7 @@ export function ExamRunner({
                 <button
                   type="button"
                   className="btn"
-                  onClick={() => setDone(true)}
+                  onClick={() => finishPractice("submitted")}
                 >
                   Finish & review
                 </button>
@@ -378,25 +408,35 @@ export function ExamRunner({
               <input
                 type="checkbox"
                 checked={timed}
-                onChange={(event) => setTimed(event.target.checked)}
+                onChange={(event) => {
+                  if (!event.target.checked) {
+                    const reading = clock.pause(Date.now());
+                    setLeft(reading.remainingSeconds);
+                    if (reading.expired) finishPractice("expired");
+                  }
+                  setTimed(event.target.checked);
+                }}
               />{" "}
               Use a timer
             </label>
-            <p className="muted">
+            <p className="muted" role="timer" aria-live="off">
               {timed
-                ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} remaining`
-                : "Untimed practice"}
+                ? `${remainingTime} remaining`
+                : left < minutes * 60
+                  ? `Timer paused. ${remainingTime} remaining`
+                  : "Untimed practice"}
             </p>
             <button
               type="button"
               className="btn-quiet"
-              onClick={() => setDone(true)}
+              onClick={() => finishPractice("submitted")}
             >
               Finish & review now
             </button>
             <p className="muted">
               You can finish with unanswered questions. Review marks and
-              confidence are kept on this page only.
+              confidence are kept on this page only. While enabled, the timer
+              continues in other tabs. Turning it off pauses the remaining time.
             </p>
           </aside>
         </div>
@@ -408,10 +448,10 @@ export function ExamRunner({
 export function QuestionPractice({ item }: { item: Question }) {
   return (
     <ExamRunner
-      title="Single item"
+      title="Single question"
       minutes={4}
       items={[item]}
-      note="One original item. Not an NBRC question."
+      note="One original practice question. It is not an NBRC examination item."
     />
   );
 }

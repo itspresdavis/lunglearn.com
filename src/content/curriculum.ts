@@ -1,3 +1,5 @@
+import { abgLesson } from "@/content/abg-lesson";
+import type { LessonCheckItem } from "@/lib/lesson-feedback";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 import type { Block } from "@/content/career";
 
@@ -43,17 +45,15 @@ export type Lesson = {
   minutes: number;
   access: "free" | "premium";
   objectives: string[];
+  prerequisites?: string[];
+  takeaways?: string[];
+  experiment?: "oxygen-transport";
   blocks: Block[];
   terms: { term: string; definition: string }[];
   clinical: string[];
   example: { title: string; steps: string[] } | null;
   misconceptions: { myth: string; correction: string }[];
-  checks: {
-    question: string;
-    choices: string[];
-    answer: number;
-    explanation: string;
-  }[];
+  checks: LessonCheckItem[];
   related: string[];
   anatomy: string[];
   tools: { href: string; label: string }[];
@@ -430,12 +430,30 @@ export const lessons: Lesson[] = [
     title: "Oxygen content and delivery",
     level: "intermediate",
     minutes: 30,
+    prerequisites: ["cardiopulmonary-terminology", "airway-nose-to-alveolus"],
+    takeaways: [
+      "State whether you mean oxygen pressure, saturation, content or delivery; the units describe different quantities.",
+      "Content combines a hemoglobin-bound term with a dissolved term. Declare your constants and convert percent saturation to a fraction.",
+      "Delivery adds blood flow to the calculation. A saturation alone cannot supply hemoglobin or cardiac output.",
+    ],
+    experiment: "oxygen-transport",
     access: "free",
     objectives: [
       "Calculate arterial oxygen content with the constants this site declares.",
       "Explain why saturation alone misses anemia and cardiac output.",
     ],
     blocks: [
+      { type: "h", text: "Start with four different questions" },
+      {
+        type: "ul",
+        items: [
+          "Pressure: PaO2 describes dissolved oxygen tension, in mm Hg.",
+          "Saturation: SaO2 describes the fraction of hemoglobin oxygen-binding sites occupied. Enter 98% as 0.98 in this equation.",
+          "Content: CaO2 describes oxygen per volume of blood, in mL/dL.",
+          "Delivery: DO2 combines content and cardiac output, in mL/min.",
+        ],
+      },
+      { type: "h", text: "Two contributions to content" },
       {
         type: "p",
         text: "Almost all of the oxygen in blood is bound to hemoglobin. A small amount is dissolved. The teaching equation used here is CaO2 = (1.34 × hemoglobin × saturation) + (0.0031 × PaO2), with saturation as a fraction and the result in mL of oxygen per dL of blood. The constants 1.34 and 0.0031 are conventions. Other texts use 1.36 or 1.39, and 0.003. The difference matters when you compare two calculations, so this site always shows the constants it used.",
@@ -477,6 +495,53 @@ export const lessons: Lesson[] = [
     ],
     checks: [
       {
+        question:
+          "In this lesson’s equation, how should 98% saturation be entered?",
+        choices: ["98", "0.98", "0.098"],
+        version: 2,
+        objective:
+          "Convert a percentage to the fraction required by the equation.",
+        difficulty: "beginner",
+        choiceRationales: [
+          "98 is the percentage, not the fraction. Divide by 100 before substituting it into this equation.",
+          "0.98 represents 98 parts out of 100, which is the fraction the equation requires.",
+          "0.098 represents 9.8%, not 98%. Move the decimal two places when dividing by 100.",
+        ],
+        misconception:
+          "A percentage and a fraction express the same proportion using different scales.",
+        related: {
+          href: "/calculators/oxygen-content",
+          label: "Practice entering an oxygen-content calculation",
+        },
+        answer: 1,
+        explanation:
+          "Percent means per hundred: 98 ÷ 100 = 0.98. Entering 98 makes the bound term 100 times too large; 0.098 represents 9.8%.",
+      },
+      {
+        question:
+          "With content unchanged at 20.41 mL/dL, what happens when cardiac output falls from 5 to 2.5 L/min in the arithmetic model?",
+        choices: [
+          "Content halves; delivery stays the same",
+          "Delivery halves; content stays the same",
+          "Neither quantity changes",
+        ],
+        version: 2,
+        objective: "Distinguish oxygen content from flow-dependent delivery.",
+        difficulty: "intermediate",
+        choiceRationales: [
+          "This reverses the variables: flow appears in the delivery equation, while the given content stays at 20.41 mL/dL.",
+          "Halving flow halves the product of content × flow × 10 when content is fixed.",
+          "Delivery includes flow. Keeping content fixed does not keep the product fixed when flow changes.",
+        ],
+        related: {
+          href: "/calculators/oxygen-delivery",
+          label: "Work through the oxygen-delivery equation",
+        },
+        answer: 1,
+        explanation:
+          "DO2 = content × flow × 10, so delivery falls from 1,020.5 to 510.25 mL/min. Flow is absent from the content equation; the first choice reverses the relationship and the last ignores flow.",
+      },
+      {
         question: "At ordinary PaO2, most arterial oxygen is:",
         choices: [
           "Dissolved in plasma",
@@ -494,87 +559,32 @@ export const lessons: Lesson[] = [
       { href: "/calculators/oxygen-content", label: "Arterial oxygen content" },
       { href: "/calculators/oxygen-delivery", label: "Oxygen delivery" },
     ],
-    references: [openstax],
-    editorial: teaching,
-  },
-  {
-    slug: "arterial-blood-gas-framework",
-    course: "gases-and-ventilation",
-    title: "A framework for arterial blood gases",
-    level: "intermediate",
-    minutes: 35,
-    access: "free",
-    objectives: [
-      "Use pH, PaCO2, and bicarbonate in that order.",
-      "Refuse a single label when the pattern is mixed or fully compensated.",
-    ],
-    blocks: [
+    references: [
+      openstax,
       {
-        type: "p",
-        text: "Start with the pH. Below 7.35, in the adult interval this site uses, the blood is acidemic. Above 7.45 it is alkalemic. Then ask which of PaCO2 or bicarbonate is pushing in that same direction. A high PaCO2 pushes toward acid. A low bicarbonate pushes toward acid. The one that agrees with the pH is the leading process in a simple disorder. The other may be compensating.",
-      },
-      {
-        type: "p",
-        text: "These intervals — pH 7.35 to 7.45, PaCO2 35 to 45 mm Hg, bicarbonate 22 to 26 mEq/L — are teaching intervals. They are not every laboratory's reference range, and they are not adjusted for a person who lives with chronic carbon dioxide retention. Temperature changes the values. Three numbers cannot tell you the history.",
-      },
-      { type: "h", text: "Compensation is a check, not a treatment" },
-      {
-        type: "p",
-        text: "For a metabolic acidosis, Winter's formula estimates the PaCO2 you would expect if the lungs were compensating: 1.5 times the bicarbonate, plus 8, plus or minus 2. If the measured PaCO2 is far from that band, a second process is likely. For respiratory disorders, the expected bicarbonate change depends on whether the disorder is acute or chronic, and the blood gas does not contain a clock. The acid-base tool shows both expectations and stops there.",
+        title: "22.5 Transport of Gases",
+        source: "OpenStax, Anatomy and Physiology 2e",
+        url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+        accessed: "2026-11-30",
+        note: "Supports the distinction between hemoglobin-bound and dissolved oxygen and the definition of saturation. The interactive arithmetic retains the site’s declared 1.34 and 0.0031 conventions; independent clinical review remains required.",
       },
     ],
-    terms: [
-      { term: "Acidemia", definition: "A low blood pH." },
-      {
-        term: "Acidosis",
-        definition:
-          "The process pushing the pH down. The pH itself may still be inside the interval if compensation is complete.",
-      },
-    ],
-    clinical: [
-      "Do not give bicarbonate because a formula produced a number. The formula is a description of the sample.",
-    ],
-    example: {
-      title: "A simple respiratory pattern",
-      steps: [
-        "pH 7.25, PaCO2 60 mm Hg, bicarbonate 26 mEq/L.",
-        "The pH is low and the PaCO2 is high, so the leading process is respiratory acidosis.",
-        "The bicarbonate has barely moved, which fits an acute time course better than a chronic one. You still do not know the cause.",
+    editorial: {
+      ...teaching,
+      version: 3,
+      corrections: [
+        {
+          on: "2026-11-30",
+          note: "Added answer-specific arithmetic feedback and linked practice to two checks. Clinical review remains pending.",
+        },
+        {
+          on: "2026-11-30",
+          note: "Added prerequisites, explicit units, a bounded arithmetic experiment, worked reasoning and comprehension checks. No human clinical approval claimed.",
+        },
       ],
     },
-    misconceptions: [
-      {
-        myth: "A normal pH means the gas is normal.",
-        correction:
-          "Both PaCO2 and bicarbonate can be abnormal and leave the pH inside the interval. That pattern needs a second look, not a signature that says unremarkable.",
-      },
-    ],
-    checks: [
-      {
-        question:
-          "pH 7.25 and PaCO2 60 mm Hg, with bicarbonate still near 26, is first called:",
-        choices: [
-          "Metabolic alkalosis",
-          "Respiratory acidosis",
-          "A fully compensated metabolic acidosis",
-        ],
-        answer: 1,
-        explanation:
-          "The low pH and the high PaCO2 agree. The bicarbonate has not made a large chronic-style move.",
-      },
-    ],
-    related: [
-      "oxygen-content-and-delivery",
-      "introduction-to-invasive-ventilation",
-    ],
-    anatomy: ["text-alveolus"],
-    tools: [
-      { href: "/calculators/acid-base", label: "Acid-base compensation check" },
-      { href: "/calculators/winters-formula", label: "Winter's formula" },
-    ],
-    references: [openstax],
-    editorial: teaching,
   },
+  abgLesson,
   {
     slug: "introduction-to-invasive-ventilation",
     course: "gases-and-ventilation",
@@ -584,21 +594,21 @@ export const lessons: Lesson[] = [
     access: "free",
     objectives: [
       "Describe what a ventilator is doing in volume- and pressure-targeted breaths.",
-      "Use predicted body weight as the height-based number it is, not as a prescription you invented.",
+      "Explain how predicted body weight differs from actual weight and why the calculation is not a treatment recommendation.",
     ],
     blocks: [
       {
         type: "p",
-        text: "An invasive ventilator blows gas into the lungs through a tube in the trachea. In a volume-targeted breath it aims at a tidal volume and lets the pressure be whatever the lungs and the tube require. In a pressure-targeted breath it aims at a pressure and lets the volume be whatever results. Neither mode knows the diagnosis. Both can injure a lung if the volume or the pressure is excessive, and both can fail to ventilate if they are timid in the wrong direction.",
+        text: "An invasive ventilator delivers gas through an artificial airway using positive pressure. In a simplified volume-targeted breath, pressure depends on the delivered volume, flow and respiratory mechanics. In a pressure-targeted breath, delivered volume depends on the applied pressure, mechanics and timing. These descriptions do not cover every ventilator mode. Neither approach guarantees adequate ventilation or protection from injury; assessment and individual clinical decisions remain necessary.",
       },
       {
         type: "p",
-        text: "The ARDS Network tidal-volume trial used 6 mL per kilogram of predicted body weight, not actual body weight. Predicted weight comes from height and sex: 50 + 0.91 × (height in centimeters − 152.4) for adult men, and 45.5 + 0.91 × (height in centimeters − 152.4) for adult women. That trial was about acute lung injury and ARDS. Copying 6 mL/kg into every patient on a ventilator is a slogan, not the trial. The calculator gives the weight. A clinician decides the volume.",
+        text: "The ARDS Network trial compared ventilation strategies in acute lung injury and ARDS, with the lower-volume group starting at 6 mL per kilogram of predicted body weight. The adult predicted-body-weight equations use height and sex: 50 + 0.91 × (height in centimeters − 152.4) for men, and 45.5 + 0.91 × (height in centimeters − 152.4) for women. These equations estimate a reference weight. The trial population and full protocol matter; this calculation does not establish an appropriate tidal volume for an individual patient.",
       },
       { type: "h", text: "Two pressures worth naming" },
       {
         type: "p",
-        text: "Peak inspiratory pressure is the highest pressure during the breath. Plateau pressure is the pressure when flow has stopped. Their difference, divided by flow in liters per second, estimates resistance. Plateau pressure minus PEEP, divided into the tidal volume, estimates compliance. Alarms exist because tubes kink, patients bite, secretions collect, and lungs flood. The troubleshooting simulation on this site is a fictional case with the cause written down in advance. It is practice in noticing, not a protocol.",
+        text: "Peak inspiratory pressure is the highest airway pressure during a breath. Under passive, constant-inspiratory-flow conditions, the difference between peak and plateau pressure divided by flow in liters per second estimates inspiratory resistance. Static respiratory-system compliance is tidal volume divided by the difference between plateau pressure and total PEEP, using appropriate zero-flow measurements. Patient effort, leaks and measurement technique can affect interpretation. The related fictional case asks you to compare observations before choosing an explanation.",
       },
     ],
     terms: [
@@ -648,14 +658,38 @@ export const lessons: Lesson[] = [
     anatomy: ["fma-7394", "text-lung", "text-alveolus"],
     tools: [
       {
+        href: "/practice/ventilation",
+        label: "Respiratory mechanics laboratory",
+      },
+      {
         href: "/calculators/predicted-body-weight",
         label: "Predicted body weight",
       },
       { href: "/calculators/static-compliance", label: "Static compliance" },
       { href: "/calculators/airway-resistance", label: "Airway resistance" },
     ],
-    references: [ardsnet, lungs],
-    editorial: teaching,
+    references: [
+      ardsnet,
+      lungs,
+      {
+        title:
+          "Monitoring respiratory mechanics in mechanically ventilated patients",
+        source: "Hamilton Medical",
+        url: "https://www.hamilton-medical.com/en_GB/Article-page~knowledge-base~6e39d4bb-1ab7-4c46-bc18-83f3e77897f9~Monitoring-respiratory-mechanics-in-mechanically-ventilated-patients~.html",
+        published: "2020; updated June 2026",
+        accessed: "2026-11-30",
+      },
+    ],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-11-30",
+          note: "Clarified ventilation terminology and resistance/compliance measurement assumptions, revised instructional language, and connected the mechanics laboratory. Clinical review remains pending.",
+        },
+      ],
+    },
   },
   {
     slug: "professional-ethics",

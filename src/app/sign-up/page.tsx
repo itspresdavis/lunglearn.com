@@ -13,18 +13,22 @@ export default function SignUpPage() {
   return (
     <section className="section wrap schema">
       <h1>Create an account</h1>
-      <p>
-        Use at least 10 characters. A new account is free until a subscription
-        is actually paid.
-      </p>
+      {accountsAvailable() && (
+        <p>
+          Create a free account to save study work. Use a password of at least
+          10 characters.
+        </p>
+      )}
       {accountsAvailable() ? (
         <AuthForm mode="sign-up" />
       ) : (
         <AccountsUnavailable />
       )}
-      <p>
-        <Link href="/sign-in">Already have an account</Link>
-      </p>
+      {accountsAvailable() && (
+        <p>
+          <Link href="/sign-in">Already have an account</Link>
+        </p>
+      )}
     </section>
   );
 }

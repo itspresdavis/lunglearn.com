@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   rate: vi.fn(),
   checkout: vi.fn(),
   price: vi.fn(),
+  portal: vi.fn(),
+  portalConfig: vi.fn(),
 }));
 vi.mock("@/lib/session", () => ({ currentSession: mocks.session }));
 vi.mock("@/server/runtime-store", () => ({
@@ -22,11 +24,17 @@ vi.mock("@/lib/stripe-billing", async (importOriginal) => {
       subscriptions: { retrieve: mocks.retrieve },
       prices: { retrieve: mocks.price },
       checkout: { sessions: { create: mocks.checkout } },
+      billingPortal: {
+        configurations: { retrieve: mocks.portalConfig },
+        sessions: { create: mocks.portal },
+      },
     }),
   };
 });
 import { POST as webhook } from "@/app/api/stripe/webhook/route";
 import { POST as checkout } from "@/app/api/billing/checkout/route";
+import { POST as portal } from "@/app/api/billing/portal/route";
+import { POST as verification } from "@/app/api/verification/route";
 const price = {
   id: "price_annual",
   active: true,
@@ -56,6 +64,16 @@ beforeEach(() => {
   vi.stubEnv("STRIPE_PRICE_STUDENT_PLUS_ANNUAL", "price_annual");
   vi.stubEnv("STRIPE_PRICE_PROFESSIONAL_PLUS_ANNUAL", "price_professional");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://lunglearn.com");
+  vi.stubEnv("STRIPE_TEST_PORTAL_CONFIGURATION", "bpc_previous");
+  mocks.portal.mockResolvedValue({ url: "https://billing.stripe.com/test" });
+  mocks.portalConfig.mockResolvedValue({
+    active: true,
+    livemode: false,
+    features: {
+      subscription_update: { enabled: false },
+      subscription_cancel: { enabled: true, mode: "at_period_end" },
+    },
+  });
   mocks.session.mockResolvedValue({
     user: { id: "u1", email: "fixture@example.test" },
     subscription: null,
@@ -133,36 +151,41 @@ describe("billing HTTP boundaries", () => {
     ).toBe(403);
     expect(mocks.checkout).not.toHaveBeenCalled();
   });
-  it("requires authentication", async () => {
-    mocks.session.mockResolvedValue(null);
-    expect((await checkout(request({ plan: "student_plus" }))).status).toBe(
-      401,
-    );
-  });
-  it("rejects obsolete plans", async () => {
-    expect((await checkout(request({ plan: "standard" }))).status).toBe(400);
-    expect(mocks.checkout).not.toHaveBeenCalled();
-  });
-  it("creates a separate $20 professional checkout without activating access", async () => {
-    mocks.price.mockResolvedValue(professionalPrice);
-    const response = await checkout(request({ plan: "professional_plus" }));
-    expect(response.status).toBe(200);
-    expect(mocks.checkout).toHaveBeenCalledWith(
-      expect.objectContaining({
-        line_items: [{ price: "price_professional", quantity: 1 }],
-        subscription_data: {
-          metadata: { userId: "u1", plan: "professional_plus" },
+  it.each([
+    { plan: "student_plus" },
+    { plan: "professional_plus" },
+    { plan: "standard" },
+    { plan: "free" },
+    {},
+    null,
+  ])(
+    "closes checkout without provider or account work for %j",
+    async (body) => {
+      mocks.session.mockRejectedValue(new Error("Account lookup must not run"));
+      const response = await checkout(request(body));
+      expect(response.status).toBe(410);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toMatchObject({ code: "free_access" });
+      expect(mocks.session).not.toHaveBeenCalled();
+      expect(mocks.price).not.toHaveBeenCalled();
+      expect(mocks.checkout).not.toHaveBeenCalled();
+      expect(mocks.apply).not.toHaveBeenCalled();
+      expect(mocks.rate).not.toHaveBeenCalled();
+    },
+  );
+  it("does not parse malformed checkout payloads or offer sales when prices are configured", async () => {
+    const response = await checkout(
+      new Request("https://lunglearn.com/api/billing/checkout", {
+        method: "POST",
+        headers: {
+          origin: "https://lunglearn.com",
+          "content-type": "application/json",
         },
+        body: "{invalid",
       }),
-      { idempotencyKey: expect.stringMatching(/^professional-plus:u1:/) },
     );
-    expect(mocks.apply).not.toHaveBeenCalled();
-  });
-
-  it("rejects the $45 student price for a professional checkout", async () => {
-    expect(
-      (await checkout(request({ plan: "professional_plus" }))).status,
-    ).toBe(503);
+    expect(response.status).toBe(410);
+    expect(mocks.price).not.toHaveBeenCalled();
     expect(mocks.checkout).not.toHaveBeenCalled();
   });
 
@@ -190,35 +213,81 @@ describe("billing HTTP boundaries", () => {
     );
   });
 
-  it("preserves legacy customer subscriptions", async () => {
-    mocks.session.mockResolvedValue({
+  it("leaves legacy billing records untouched when checkout is requested", async () => {
+    const historical = {
       user: { id: "u1" },
       subscription: { stripeSubscriptionId: "sub_legacy", status: "active" },
+    };
+    mocks.session.mockResolvedValue(historical);
+    expect((await checkout(request({ plan: "student_plus" }))).status).toBe(
+      410,
+    );
+    expect(historical.subscription).toEqual({
+      stripeSubscriptionId: "sub_legacy",
+      status: "active",
     });
-    expect((await checkout(request({ plan: "student_plus" }))).status).toBe(
-      409,
-    );
+    expect(mocks.session).not.toHaveBeenCalled();
+    expect(mocks.checkout).not.toHaveBeenCalled();
+    expect(mocks.apply).not.toHaveBeenCalled();
+  });
+  it("keeps the historical cancellation portal bound to the authenticated customer's record", async () => {
+    mocks.session.mockResolvedValue({
+      user: { id: "u1" },
+      subscription: { stripeCustomerId: "cus_owner", billingMode: "test" },
+    });
+    expect((await portal(request({ customer: "cus_other" }))).status).toBe(200);
+    expect(mocks.portal).toHaveBeenCalledWith({
+      customer: "cus_owner",
+      return_url: "https://lunglearn.com/account/billing",
+      configuration: "bpc_previous",
+    });
     expect(mocks.checkout).not.toHaveBeenCalled();
   });
-  it("validates the annual price before creating a session", async () => {
-    mocks.price.mockResolvedValue({ ...price, unit_amount: 999 });
-    expect((await checkout(request({ plan: "student_plus" }))).status).toBe(
-      503,
+  it("does not open historical billing for guests or cross-site requests", async () => {
+    mocks.session.mockResolvedValue(null);
+    expect((await portal(request({}))).status).toBe(400);
+    expect((await portal(request({}, "https://evil.example"))).status).toBe(
+      403,
     );
-    expect(mocks.checkout).not.toHaveBeenCalled();
+    expect(mocks.portal).not.toHaveBeenCalled();
   });
-  it("creates one annual test line item with idempotency and no automatic discount", async () => {
-    expect((await checkout(request({ plan: "student_plus" }))).status).toBe(
-      200,
+  it.each([
+    { active: false },
+    { livemode: true },
+    {
+      features: {
+        subscription_update: { enabled: true },
+        subscription_cancel: { enabled: true, mode: "at_period_end" },
+      },
+    },
+    {
+      features: {
+        subscription_update: { enabled: false },
+        subscription_cancel: { enabled: false, mode: "immediately" },
+      },
+    },
+  ])("rejects unsafe historical portal configuration %j", async (patch) => {
+    mocks.session.mockResolvedValue({
+      user: { id: "u1" },
+      subscription: { stripeCustomerId: "cus_owner", billingMode: "test" },
+    });
+    const base = await mocks.portalConfig();
+    mocks.portalConfig.mockResolvedValue({ ...base, ...patch });
+    expect((await portal(request({}))).status).toBe(503);
+    expect(mocks.portal).not.toHaveBeenCalled();
+  });
+  it("rejects new enrollment uploads without reading accounts or retaining documents", async () => {
+    mocks.session.mockRejectedValue(new Error("Must not read account"));
+    const response = await verification(
+      request({ plan: "student", document: "synthetic" }),
     );
-    expect(mocks.checkout).toHaveBeenCalledWith(
-      expect.objectContaining({
-        line_items: [{ price: "price_annual", quantity: 1 }],
-        allow_promotion_codes: false,
-        subscription_data: { metadata: { userId: "u1", plan: "student_plus" } },
-      }),
-      { idempotencyKey: expect.stringMatching(/^student-plus:u1:/) },
-    );
+    expect(response.status).toBe(410);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect((await response.json()).error).toContain("not accepted or required");
+    expect(
+      (await verification(request({}, "https://evil.example"))).status,
+    ).toBe(403);
+    expect(mocks.session).not.toHaveBeenCalled();
     expect(mocks.apply).not.toHaveBeenCalled();
   });
 });

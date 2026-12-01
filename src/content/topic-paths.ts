@@ -1,3 +1,5 @@
+import { abgLab } from "@/content/abg-lab";
+import { ventilationLab } from "@/content/ventilation-lab";
 import { findLesson } from "@/content/curriculum";
 import { getAnatomy } from "@/content/anatomy";
 import { getCalculator } from "@/content/tools";
@@ -6,7 +8,8 @@ import { getSimulation } from "@/content/simulation-cases";
 import { getPatientGuide } from "@/content/patient-guides";
 import type { TopicContext } from "@/lib/topic-navigation";
 
-type ResourceKind = "lesson" | "anatomy" | "calculator" | "question" | "case";
+type ResourceKind =
+  "lesson" | "anatomy" | "calculator" | "question" | "case" | "lab";
 type Step = { kind: ResourceKind; id: string; stage: string; purpose: string };
 type Topic = {
   slug: string;
@@ -20,130 +23,179 @@ const definitions: Topic[] = [
   {
     slug: "airway-anatomy",
     title: "Airway anatomy",
-    summary: "From structure to function.",
+    summary:
+      "Study the major airways, then identify them in anatomy records and practice.",
     patient: "breathing-tests",
     steps: [
       {
         kind: "lesson",
         id: "airway-nose-to-alveolus",
         stage: "Read",
-        purpose: "Begin with the lesson and its comprehension check.",
+        purpose:
+          "Trace the route of inhaled air and review the major airway structures.",
       },
       {
         kind: "anatomy",
         id: "fma-7394",
         stage: "Explore",
         purpose:
-          "Locate the structure in the atlas and read its anatomy notes.",
+          "Find the trachea and examine its relationship to the main bronchi.",
       },
       {
         kind: "question",
         id: "q2",
         stage: "Practice",
-        purpose: "Answer, then compare your reasoning with the explanation.",
+        purpose: "Compare the right and left main bronchi.",
       },
       {
         kind: "anatomy",
         id: "text-alveolus",
         stage: "Connect",
         purpose:
-          "Use the text record to extend your anatomy study beyond the 3D model.",
+          "Read about alveoli, which are not represented in this 3D model.",
       },
     ],
   },
   {
     slug: "oxygenation",
     title: "Oxygenation",
-    summary: "Connect physiology and measurement.",
+    summary:
+      "Distinguish oxygen saturation, oxygen content and oxygen delivery.",
     patient: "home-oxygen",
     steps: [
       {
         kind: "lesson",
         id: "oxygen-content-and-delivery",
         stage: "Read",
-        purpose: "Begin with the lesson and its comprehension check.",
+        purpose: "Compare the roles of hemoglobin, saturation and blood flow.",
       },
       {
         kind: "calculator",
         id: "oxygen-content",
         stage: "Calculate",
-        purpose: "Explore the formula using example values.",
+        purpose:
+          "Change hemoglobin and saturation to see how the calculated oxygen content changes.",
       },
       {
         kind: "question",
         id: "q5",
         stage: "Practice",
-        purpose: "Answer, then compare your reasoning with the explanation.",
+        purpose:
+          "Explain why a normal saturation does not establish a normal oxygen content.",
       },
       {
         kind: "case",
         id: "oxygen-device",
         stage: "Apply",
-        purpose: "Work through the existing fictional case.",
+        purpose:
+          "Compare oxygen-device choices in a fictional acute-asthma case.",
       },
     ],
   },
   {
     slug: "blood-gases",
     title: "Blood gases",
-    summary: "Read, calculate, then reason.",
+    summary:
+      "Interpret pH, carbon dioxide and bicarbonate in fictional blood-gas samples.",
     patient: "breathing-tests",
     steps: [
       {
         kind: "lesson",
         id: "arterial-blood-gas-framework",
         stage: "Read",
-        purpose: "Begin with the lesson and its comprehension check.",
+        purpose:
+          "Learn the physiology and work through a compensation example.",
+      },
+      {
+        kind: "lab",
+        id: "abg",
+        stage: "Reason",
+        purpose:
+          "Interpret four fictional samples, then review the reasoning for each decision.",
       },
       {
         kind: "calculator",
         id: "acid-base",
         stage: "Calculate",
-        purpose: "Explore the formula using example values.",
+        purpose:
+          "Enter teaching values and inspect the calculation and its limitations.",
       },
       {
         kind: "question",
         id: "q6",
         stage: "Practice",
-        purpose: "Answer, then compare your reasoning with the explanation.",
+        purpose: "Identify the leading acid-base process from one sample.",
       },
       {
         kind: "case",
         id: "abg-ward-round",
         stage: "Apply",
-        purpose: "Work through the existing fictional case.",
+        purpose:
+          "Consider the sample and the available context in a fictional postoperative case.",
       },
     ],
   },
   {
     slug: "mechanical-ventilation",
     title: "Mechanical ventilation",
-    summary: "Build a foundation before the controls.",
+    summary:
+      "Learn basic ventilator concepts and investigate a fictional pressure alarm.",
     patient: "breathing-tests",
     steps: [
       {
         kind: "lesson",
         id: "introduction-to-invasive-ventilation",
         stage: "Read",
-        purpose: "Begin with the lesson and its comprehension check.",
+        purpose:
+          "Review how a ventilator supports breathing and what its settings describe.",
+      },
+      {
+        kind: "lab",
+        id: "ventilation",
+        stage: "Experiment",
+        purpose:
+          "Compare pressure, flow and volume while holding the model's other inputs constant.",
+      },
+      {
+        kind: "anatomy",
+        id: "fma-13295",
+        stage: "Explore",
+        purpose:
+          "Locate the diaphragm and relate it to the mechanics of breathing.",
+      },
+      {
+        kind: "calculator",
+        id: "static-compliance",
+        stage: "Calculate",
+        purpose:
+          "Review the compliance equation and the measurements it requires.",
+      },
+      {
+        kind: "calculator",
+        id: "airway-resistance",
+        stage: "Compare",
+        purpose:
+          "Separate resistive pressure from zero-flow pressure under the stated assumptions.",
       },
       {
         kind: "calculator",
         id: "predicted-body-weight",
         stage: "Calculate",
-        purpose: "Explore the formula using example values.",
+        purpose:
+          "Calculate predicted body weight from height and sex, then inspect the formula.",
       },
       {
         kind: "question",
         id: "q3",
         stage: "Practice",
-        purpose: "Answer, then compare your reasoning with the explanation.",
+        purpose: "Check which inputs the predicted-body-weight equation uses.",
       },
       {
         kind: "case",
         id: "high-pressure-alarm",
         stage: "Apply",
-        purpose: "Work through the existing fictional case.",
+        purpose:
+          "Use peak and plateau pressures to investigate a fictional ventilator alarm.",
       },
     ],
   },
@@ -151,15 +203,21 @@ const definitions: Topic[] = [
 
 function resolveStep(step: Step) {
   const item =
-    step.kind === "lesson"
-      ? findLesson(step.id)
-      : step.kind === "anatomy"
-        ? getAnatomy(step.id)
-        : step.kind === "calculator"
-          ? getCalculator(step.id)
-          : step.kind === "question"
-            ? getQuestion(step.id)
-            : getSimulation(step.id);
+    step.kind === "lab"
+      ? step.id === "abg"
+        ? { ...abgLab, access: "free" }
+        : step.id === "ventilation"
+          ? { ...ventilationLab, access: "free" }
+          : undefined
+      : step.kind === "lesson"
+        ? findLesson(step.id)
+        : step.kind === "anatomy"
+          ? getAnatomy(step.id)
+          : step.kind === "calculator"
+            ? getCalculator(step.id)
+            : step.kind === "question"
+              ? getQuestion(step.id)
+              : getSimulation(step.id);
   if (!item || ("access" in item && item.access !== "free")) {
     throw new Error(
       `Topic resource must exist and be free: ${step.kind}/${step.id}`,
@@ -172,16 +230,21 @@ function resolveStep(step: Step) {
         ? item.title
         : `${item.topic} question`;
   const href =
-    step.kind === "lesson" && "course" in item
-      ? `/academy/${item.course}/${step.id}`
-      : step.kind === "anatomy"
-        ? `/atlas/${step.id}`
-        : step.kind === "calculator"
-          ? `/calculators/${step.id}`
-          : step.kind === "question"
-            ? `/board-prep/questions/${step.id}`
-            : `/simulations/${step.id}`;
+    step.kind === "lab"
+      ? step.id === "ventilation"
+        ? ventilationLab.href
+        : abgLab.href
+      : step.kind === "lesson" && "course" in item
+        ? `/academy/${item.course}/${step.id}`
+        : step.kind === "anatomy"
+          ? `/atlas/${step.id}`
+          : step.kind === "calculator"
+            ? `/calculators/${step.id}`
+            : step.kind === "question"
+              ? `/board-prep/questions/${step.id}`
+              : `/simulations/${step.id}`;
   const action = {
+    lab: "Open laboratory",
     lesson: "Open lesson",
     anatomy: "Open anatomy",
     calculator: "Open calculator",

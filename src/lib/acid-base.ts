@@ -1,27 +1,55 @@
 import { round, wintersFormula } from "@/lib/calculators";
 
-export type AcidBaseInput = { pH: number; paCO2: number; bicarbonate: number };
-
+export type AcidBaseInput = {
+  pH: number;
+  paCO2: number;
+  bicarbonate: number;
+  bicarbonateSource?: "blood-gas" | "chemistry" | "unknown";
+};
+export type AcidBasePattern =
+  | "within-intervals"
+  | "respiratory-acidosis"
+  | "respiratory-alkalosis"
+  | "metabolic-acidosis"
+  | "metabolic-alkalosis"
+  | "mixed-acidosis"
+  | "mixed-alkalosis"
+  | "indeterminate"
+  | "reconcile-inputs";
+export type CompensationBand = {
+  label: string;
+  low: number;
+  high: number;
+  unit: "mm Hg" | "mEq/L";
+};
 export type AcidBaseReport = {
   ok: true;
+  pattern: AcidBasePattern;
   summary: string;
   details: string[];
   limits: string[];
+  consistency: {
+    calculatedBicarbonate: number;
+    impliedPH: number;
+    difference: number;
+    needsReconciliation: boolean;
+  };
+  compensation: CompensationBand[];
 };
 
+// An explicitly chosen educational tolerance, NOT a clinical/laboratory cutoff.
+// Constants and compensation sources are recorded in the ABG review packet.
+export const EDUCATIONAL_PH_TOLERANCE = 0.03;
 const LIMITS = [
-  "The intervals used here are common adult arterial teaching intervals: pH 7.35–7.45, PaCO2 35–45 mm Hg, bicarbonate 22–26 mEq/L. A laboratory's own reference interval may differ.",
-  "Temperature, chronic respiratory disease, and measurement error change the interpretation.",
+  "Adult arterial teaching intervals: pH 7.35–7.45, PaCO2 35–45 mm Hg, bicarbonate 22–26 mEq/L. Use a laboratory's own intervals in clinical practice.",
+  "These approximate rules do not establish cause, duration, oxygenation, anion gap, or the absence of other disorders. Electrolytes, history, temperature and sample quality matter.",
   "This report does not recommend a treatment.",
 ];
 
-export function interpretAcidBase(
-  input: AcidBaseInput,
-): AcidBaseReport | { ok: false; error: string } {
+export function validateAcidBase(input: AcidBaseInput): string | null {
   const { pH, paCO2, bicarbonate } = input;
-  if ([pH, paCO2, bicarbonate].some((value) => !Number.isFinite(value))) {
-    return { ok: false, error: "pH, PaCO2, and bicarbonate must be numbers." };
-  }
+  if ([pH, paCO2, bicarbonate].some((value) => !Number.isFinite(value)))
+    return "pH, PaCO2, and bicarbonate must be numbers.";
   if (
     pH < 6.5 ||
     pH > 7.9 ||
@@ -29,110 +57,176 @@ export function interpretAcidBase(
     paCO2 > 150 ||
     bicarbonate < 1 ||
     bicarbonate > 80
-  ) {
-    return {
-      ok: false,
-      error:
-        "One of these values is outside the range this teaching tool accepts.",
-    };
-  }
-  const acidemic = pH < 7.35;
-  const alkalemic = pH > 7.45;
-  const co2High = paCO2 > 45;
-  const co2Low = paCO2 < 35;
-  const hco3High = bicarbonate > 26;
-  const hco3Low = bicarbonate < 22;
-  const details: string[] = [];
+  )
+    return "One of these values is outside the range this teaching tool accepts.";
+  return null;
+}
 
-  if (!acidemic && !alkalemic && !co2High && !co2Low && !hco3High && !hco3Low) {
-    return {
-      ok: true,
-      summary:
-        "All three values sit inside the adult teaching intervals used by this tool.",
-      details: [
-        "That does not exclude disease. It only describes these three numbers.",
-      ],
-      limits: LIMITS,
-    };
-  }
+/** Call after validation. Approximate Henderson–Hasselbalch constants at 37°C. */
+export function acidBaseConsistency({ pH, paCO2, bicarbonate }: AcidBaseInput) {
+  const impliedPH = 6.1 + Math.log10(bicarbonate / (0.03 * paCO2));
+  const difference = Math.abs(pH - impliedPH);
+  return {
+    calculatedBicarbonate: round(0.03 * paCO2 * 10 ** (pH - 6.1)),
+    impliedPH: round(impliedPH, 3),
+    difference: round(difference, 3),
+    needsReconciliation: difference > EDUCATIONAL_PH_TOLERANCE,
+  };
+}
 
-  if (!acidemic && !alkalemic && (co2High || co2Low) && (hco3High || hco3Low)) {
-    return {
-      ok: true,
-      summary:
-        "pH is inside the teaching interval while both PaCO2 and bicarbonate are outside it. This pattern can represent a fully compensated process, a mixed process, or a laboratory mismatch.",
-      details: [
-        "The tool does not choose which process came first when pH is inside the interval.",
-        `PaCO2 is ${paCO2} mm Hg and bicarbonate is ${bicarbonate} mEq/L.`,
-      ],
-      limits: LIMITS,
-    };
-  }
-
-  let summary = "The pattern does not fit a single primary teaching category.";
-  if (acidemic && co2High && !hco3Low) {
-    const delta = paCO2 - 40;
-    const acute = round(24 + 0.1 * delta);
-    const chronic = round(24 + 0.4 * delta);
-    summary =
-      "Acidemia with an elevated PaCO2 fits a respiratory acidosis teaching pattern.";
-    details.push(
-      `Acute teaching expectation for bicarbonate is about ${acute} mEq/L (increase of 1 mEq/L per 10 mm Hg of PaCO2).`,
-    );
-    details.push(
-      `Chronic teaching expectation is about ${chronic} mEq/L (increase of 4 mEq/L per 10 mm Hg).`,
-    );
-    details.push(
-      "The measured bicarbonate is " +
-        bicarbonate +
-        " mEq/L. Duration is not known from these three numbers.",
-    );
-  } else if (alkalemic && co2Low && !hco3High) {
-    const delta = 40 - paCO2;
-    const acute = round(24 - 0.2 * delta);
-    const chronic = round(24 - 0.5 * delta);
-    summary =
-      "Alkalemia with a low PaCO2 fits a respiratory alkalosis teaching pattern.";
-    details.push(
-      `Acute teaching expectation for bicarbonate is about ${acute} mEq/L.`,
-    );
-    details.push(`Chronic teaching expectation is about ${chronic} mEq/L.`);
-    details.push(`Measured bicarbonate is ${bicarbonate} mEq/L.`);
-  } else if (acidemic && hco3Low) {
-    const winter = wintersFormula(bicarbonate);
-    summary =
-      "Acidemia with a low bicarbonate fits a metabolic acidosis teaching pattern.";
-    if (winter.ok) {
-      details.push(
-        `Winter's formula expects PaCO2 near ${winter.value} mm Hg, with a teaching band of ±2.`,
-      );
-      const gap = paCO2 - winter.value;
-      if (Math.abs(gap) <= 2)
-        details.push("The measured PaCO2 is inside that band.");
-      else if (paCO2 > winter.value + 2)
-        details.push(
-          "PaCO2 is higher than that band, which can mean an additional respiratory acidosis.",
-        );
-      else
-        details.push(
-          "PaCO2 is lower than that band, which can mean an additional respiratory alkalosis.",
-        );
-    }
-  } else if (alkalemic && hco3High) {
-    const expected = round(40 + 0.6 * (bicarbonate - 24));
-    summary =
-      "Alkalemia with a high bicarbonate fits a metabolic alkalosis teaching pattern.";
-    details.push(
-      `One teaching estimate expects PaCO2 near ${expected} mm Hg (about 0.6 mm Hg for each 1 mEq/L of bicarbonate above 24).`,
-    );
-    details.push(
-      `Measured PaCO2 is ${paCO2} mm Hg. Compensation rules for metabolic alkalosis vary, and the respiratory response has a limit.`,
-    );
+function classify({ pH, paCO2, bicarbonate }: AcidBaseInput): AcidBasePattern {
+  if (pH >= 7.35 && pH <= 7.45)
+    return paCO2 >= 35 && paCO2 <= 45 && bicarbonate >= 22 && bicarbonate <= 26
+      ? "within-intervals"
+      : "indeterminate";
+  if (pH < 7.35) {
+    if (paCO2 > 45 && bicarbonate < 22) return "mixed-acidosis";
+    if (bicarbonate < 22) return "metabolic-acidosis";
+    if (paCO2 > 45) return "respiratory-acidosis";
   } else {
+    if (paCO2 < 35 && bicarbonate > 26) return "mixed-alkalosis";
+    if (bicarbonate > 26) return "metabolic-alkalosis";
+    if (paCO2 < 35) return "respiratory-alkalosis";
+  }
+  return "indeterminate";
+}
+
+function compensationFor(
+  pattern: AcidBasePattern,
+  input: AcidBaseInput,
+): CompensationBand[] {
+  const { paCO2, bicarbonate } = input;
+  const band = (
+    label: string,
+    low: number,
+    high: number,
+    unit: CompensationBand["unit"],
+  ): CompensationBand => ({ label, low: round(low), high: round(high), unit });
+  if (pattern === "metabolic-acidosis" || pattern === "mixed-acidosis") {
+    const winter = wintersFormula(bicarbonate);
+    return winter.ok
+      ? [
+          band(
+            "Winter's estimate for PaCO2",
+            winter.value - 2,
+            winter.value + 2,
+            "mm Hg",
+          ),
+        ]
+      : [];
+  }
+  if (pattern === "metabolic-alkalosis" || pattern === "mixed-alkalosis")
+    return [
+      band(
+        "Metabolic alkalosis estimate for PaCO2",
+        40 + 0.6 * (bicarbonate - 24),
+        40 + 0.75 * (bicarbonate - 24),
+        "mm Hg",
+      ),
+    ];
+  if (pattern === "respiratory-acidosis") {
+    const delta = (paCO2 - 40) / 10;
+    return [
+      band("Acute bicarbonate estimate", 24 + delta, 24 + 2 * delta, "mEq/L"),
+      band(
+        "Chronic bicarbonate estimate",
+        24 + 3 * delta,
+        24 + 4 * delta,
+        "mEq/L",
+      ),
+    ];
+  }
+  if (pattern === "respiratory-alkalosis") {
+    const delta = (40 - paCO2) / 10;
+    return [
+      band("Acute bicarbonate estimate", 24 - 2 * delta, 24 - delta, "mEq/L"),
+      band(
+        "Chronic bicarbonate estimate",
+        24 - 5 * delta,
+        24 - 4 * delta,
+        "mEq/L",
+      ),
+    ];
+  }
+  return [];
+}
+
+const SUMMARIES: Record<AcidBasePattern, string> = {
+  "within-intervals":
+    "All three values sit inside the adult teaching intervals used by this tool.",
+  "respiratory-acidosis":
+    "Acidemia with elevated PaCO2 fits a respiratory acidosis teaching pattern.",
+  "respiratory-alkalosis":
+    "Alkalemia with low PaCO2 fits a respiratory alkalosis teaching pattern.",
+  "metabolic-acidosis":
+    "Acidemia with low bicarbonate fits a metabolic acidosis teaching pattern.",
+  "metabolic-alkalosis":
+    "Alkalemia with high bicarbonate fits a metabolic alkalosis teaching pattern.",
+  "mixed-acidosis":
+    "Elevated PaCO2 and low bicarbonate both favor acidemia: consider combined respiratory and metabolic acidosis.",
+  "mixed-alkalosis":
+    "Low PaCO2 and high bicarbonate both favor alkalemia: consider combined respiratory and metabolic alkalosis.",
+  indeterminate:
+    "These values need context; the tool cannot assign a single primary process from the teaching intervals alone.",
+  "reconcile-inputs":
+    "Reconcile these inputs before assigning an acid-base pattern.",
+};
+
+export function interpretAcidBase(
+  input: AcidBaseInput,
+): AcidBaseReport | { ok: false; error: string } {
+  const error = validateAcidBase(input);
+  if (error) return { ok: false, error };
+  const consistency = acidBaseConsistency(input);
+  const pattern = consistency.needsReconciliation
+    ? "reconcile-inputs"
+    : classify(input);
+  const compensation = compensationFor(pattern, input);
+  const details = [
+    `Henderson–Hasselbalch check: entered PaCO2 and bicarbonate imply pH ${consistency.impliedPH}; entered pH and PaCO2 imply bicarbonate about ${consistency.calculatedBicarbonate} mEq/L.`,
+  ];
+  if (consistency.needsReconciliation) {
     details.push(
-      "More than one primary process may be present. Compare each value with the direction of the pH instead of forcing a single label.",
+      "The pH difference exceeds this tool's 0.03 teaching tolerance. That tolerance is not a validated diagnostic threshold. Check transcription, units, sample timing and bicarbonate source; no primary classification is assigned.",
     );
   }
-
-  return { ok: true, summary, details, limits: LIMITS };
+  details.push(
+    input.bicarbonateSource === "blood-gas"
+      ? "Blood-gas bicarbonate is generally calculated from pH and PaCO2. Rounding and analyzer conventions can cause small differences."
+      : "Bicarbonate source is not confirmed as the same blood-gas calculation. Chemistry total CO2 is independently measured and is not identical to calculated blood-gas bicarbonate; values from different samples or times may differ.",
+  );
+  for (const item of compensation)
+    details.push(`${item.label}: ${item.low}–${item.high} ${item.unit}.`);
+  if (pattern === "metabolic-acidosis" || pattern === "mixed-acidosis") {
+    const band = compensation[0];
+    if (band)
+      details.push(
+        input.paCO2 > band.high
+          ? "PaCO2 is above Winter's band; consider an additional respiratory acidosis."
+          : input.paCO2 < band.low
+            ? "PaCO2 is below Winter's band; consider an additional respiratory alkalosis."
+            : "PaCO2 is inside Winter's band. This fits the expected respiratory response but does not exclude other disorders.",
+      );
+  }
+  if (pattern.includes("respiratory-"))
+    details.push(
+      `Entered bicarbonate is ${input.bicarbonate} mEq/L. Compare both time-course estimates; the sample alone cannot establish duration. A value outside an estimate can also reflect a second process.`,
+    );
+  if (pattern === "metabolic-alkalosis" || pattern === "mixed-alkalosis")
+    details.push(
+      "Metabolic alkalosis estimates vary; PaCO2 above about 55 mm Hg should not be attributed to this compensation alone. Do not extrapolate the linear estimate as a physiologic prediction.",
+    );
+  if (pattern === "indeterminate")
+    details.push(
+      "A pH within 7.35–7.45 does not exclude a compensated or mixed disturbance. Do not infer a timeline or label every value normal from pH alone.",
+    );
+  return {
+    ok: true,
+    pattern,
+    summary: SUMMARIES[pattern],
+    details,
+    limits: LIMITS,
+    consistency,
+    compensation,
+  };
 }

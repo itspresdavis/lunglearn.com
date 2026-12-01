@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtlasLoader } from "@/components/atlas-loader";
+import { atlasHref } from "@/lib/atlas-location";
+import { Suspense } from "react";
+import {
+  AtlasRecordActions,
+  AtlasRelatedRecords,
+} from "@/components/learning/atlas-record-actions";
+import { lessons } from "@/content/curriculum";
+import { topicContexts } from "@/content/topic-paths";
 import { AlveolusSchematic } from "@/components/diagrams";
 import {
   BookmarkButton,
@@ -40,6 +47,10 @@ export default async function AnatomyPage({
   const { id } = await params;
   const record = getAnatomy(id);
   if (!record) notFound();
+  const lessonSources = lessons.map((lesson) => ({
+    href: `/academy/${lesson.course}/${lesson.slug}`,
+    title: lesson.title,
+  }));
   const fields: [string, string | null][] = [
     ["Location", record.location],
     ["Composition", record.composition],
@@ -71,9 +82,39 @@ export default async function AnatomyPage({
         sourceHref={`/atlas/${record.id}`}
       />
       {record.mesh ? (
-        <AtlasLoader highlight={record.mesh} />
+        <Suspense
+          fallback={
+            <p className="actions">
+              <Link
+                className="btn"
+                href={atlasHref({ structure: record.id, view: "3d" })}
+              >
+                Open {record.name.toLowerCase()} in 3D
+              </Link>
+              <Link href="/atlas?mode=practice">Practice anatomy</Link>
+            </p>
+          }
+        >
+          <AtlasRecordActions
+            id={record.id}
+            name={record.name}
+            lessonSources={lessonSources}
+            topics={topicContexts}
+          />
+        </Suspense>
       ) : (
-        <p className="banner">{record.geometryNote}</p>
+        <>
+          <Suspense fallback={null}>
+            <AtlasRecordActions
+              id={record.id}
+              name={record.name}
+              hasMesh={false}
+              lessonSources={lessonSources}
+              topics={topicContexts}
+            />
+          </Suspense>
+          <p className="banner">{record.geometryNote}</p>
+        </>
       )}
       {record.id === "text-alveolus" ? <AlveolusSchematic /> : null}
       {record.synonyms.length ? (
@@ -100,20 +141,39 @@ export default async function AnatomyPage({
       {record.related.length ? (
         <section>
           <h2>Related structures</h2>
-          <ul>
-            {record.related.map((item) => {
-              const related = getAnatomy(item);
-              return (
-                <li key={item}>
-                  {related ? (
-                    <Link href={`/atlas/${related.id}`}>{related.name}</Link>
-                  ) : (
-                    item
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <Suspense
+            fallback={
+              <ul>
+                {record.related.map((item) => {
+                  const related = getAnatomy(item);
+                  return (
+                    <li key={item}>
+                      {related ? (
+                        <Link href={`/atlas/${related.id}`}>
+                          {related.name}
+                        </Link>
+                      ) : (
+                        item
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            }
+          >
+            <AtlasRelatedRecords
+              records={record.related.map((id) => {
+                const related = getAnatomy(id);
+                return {
+                  id,
+                  name: related?.name ?? id,
+                  available: Boolean(related),
+                };
+              })}
+              lessonSources={lessonSources}
+              topics={topicContexts}
+            />
+          </Suspense>
         </section>
       ) : null}
       {record.diseases.length ? (

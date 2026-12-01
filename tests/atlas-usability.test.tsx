@@ -125,6 +125,22 @@ it("keeps account APIs blocked while allowing the public configuration endpoint"
       new NextRequest("https://lunglearn.com/api/features"),
     );
     expect(features.headers.get("x-middleware-next")).toBe("1");
+    for (const path of ["/api/billing/checkout", "/api/verification"]) {
+      expect(
+        middleware(new NextRequest(`https://lunglearn.com${path}`)).headers.get(
+          "x-middleware-next",
+        ),
+      ).toBe("1");
+    }
+    for (const path of [
+      "/api/billing/portal",
+      "/api/verification/file",
+      "/api/account/security",
+    ]) {
+      expect(
+        middleware(new NextRequest(`https://lunglearn.com${path}`)).status,
+      ).toBe(503);
+    }
     const study = middleware(
       new NextRequest("https://lunglearn.com/api/study"),
     );

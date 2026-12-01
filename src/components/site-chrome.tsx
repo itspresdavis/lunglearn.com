@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Icon, type IconName } from "@/components/ui/icon";
-
-const navigation: { href: string; label: string; icon: IconName }[] = [
-  { href: "/topics", label: "Study by topic", icon: "book" },
-  { href: "/academy", label: "Courses & lessons", icon: "layers" },
-  { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
-  { href: "/board-prep", label: "Practice questions", icon: "practice" },
-  { href: "/calculators", label: "Calculators", icon: "calculator" },
-  { href: "/reference", label: "Clinical references", icon: "book" },
-];
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
+import { Icon } from "@/components/ui/icon";
+import {
+  isNavigationPath,
+  manageMobileNavigation,
+  primaryNavigation,
+  siteNavigationLocation,
+} from "@/lib/site-navigation";
 const audiences = [
   ["/patients", "Patients & families"],
   ["/students", "Students"],
   ["/professionals", "Healthcare professionals"],
 ] as const;
 const secondary = [
-  ["/resources", "Guide to the tools"],
+  ["/resources", "Tool guide"],
   ["/explore", "Career pathways"],
   ["/diseases", "Disease library"],
   ["/pharmacology", "Medication library"],
@@ -39,22 +42,25 @@ export function SiteHeader() {
   const [theme, setTheme] = useState("light");
   const menuButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const current = (href: string) =>
-    href === "/"
-      ? pathname === "/"
-      : pathname === href || pathname.startsWith(`${href}/`);
-  const label =
-    navigation.find((item) => current(item.href))?.label ??
-    [...audiences, ...secondary].find(([href]) => current(href))?.[1] ??
-    {
-      "/": "Home",
-      "/search": "Search",
-      "/pricing": "Free access & Student Plus",
-      "/editorial": "Editorial standards",
-      "/account": "Account",
-      "/study": "Study desk",
-    }[pathname] ??
-    "My learning";
+  const returnToTrigger = useRef(true);
+  const current = (href: string) => isNavigationPath(pathname, href);
+  const location = siteNavigationLocation(pathname);
+
+  const closeNavigation = useCallback(() => {
+    returnToTrigger.current = true;
+    setOpen(false);
+  }, []);
+  function followNavigation(
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    // Let route navigation manage destination focus, rather than pulling it
+    // back to the menu button after the user has chosen another page.
+    returnToTrigger.current = pathname === href;
+    setOpen(false);
+  }
 
   useEffect(() => {
     try {
@@ -68,6 +74,7 @@ export function SiteHeader() {
     }
   }, []);
   useEffect(() => {
+    returnToTrigger.current = false;
     setOpen(false);
   }, [pathname]);
   useEffect(() => {
@@ -79,55 +86,19 @@ export function SiteHeader() {
     return () => viewport.removeEventListener("change", resized);
   }, []);
   useEffect(() => {
-    if (!open) return;
-    const trigger = menuButton.current;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const background = document.querySelectorAll<HTMLElement>(
-      "main, .app-toolbar, .app-footer",
-    );
-    background.forEach((element) => {
-      element.inert = true;
+    if (!open || !panel.current) return;
+    return manageMobileNavigation({
+      panel: panel.current,
+      trigger: menuButton.current,
+      background: [
+        ...document.querySelectorAll<HTMLElement>(
+          "main, .app-toolbar, .app-footer, .skip",
+        ),
+      ],
+      dismiss: closeNavigation,
+      restoreFocus: () => returnToTrigger.current,
     });
-    const frame = requestAnimationFrame(() =>
-      panel.current?.querySelector<HTMLElement>("a")?.focus(),
-    );
-    const keyboard = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        trigger?.focus();
-      }
-      if (event.key !== "Tab") return;
-      const focusable = panel.current?.querySelectorAll<HTMLElement>(
-        "a, button, input, summary",
-      );
-      if (!focusable?.length) return;
-      const visible = [...focusable].filter(
-        (element) => element.getClientRects().length > 0,
-      );
-      const first = visible[0],
-        last = visible[visible.length - 1];
-      if (!first || !last) return;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      }
-      if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", keyboard);
-    return () => {
-      cancelAnimationFrame(frame);
-      background.forEach((element) => {
-        element.inert = false;
-      });
-      document.body.style.overflow = previous;
-      trigger?.focus();
-      document.removeEventListener("keydown", keyboard);
-    };
-  }, [open]);
+  }, [open, closeNavigation]);
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -145,10 +116,7 @@ export function SiteHeader() {
           className="navigation-scrim"
           tabIndex={-1}
           aria-label="Close navigation"
-          onClick={() => {
-            setOpen(false);
-            menuButton.current?.focus();
-          }}
+          onClick={closeNavigation}
         />
       )}
       <aside
@@ -159,27 +127,35 @@ export function SiteHeader() {
         role={open ? "dialog" : undefined}
         aria-modal={open ? true : undefined}
       >
-        <Link href="/" className="brand" onClick={() => setOpen(false)}>
+        <Link
+          href="/"
+          className="brand"
+          onClick={(event) => followNavigation(event, "/")}
+          aria-current={pathname === "/" ? "page" : undefined}
+        >
           <Mark />
           <strong>Lung Learn</strong>
         </Link>
         <button
           className="mobile-close icon-button"
-          onClick={() => {
-            setOpen(false);
-            menuButton.current?.focus();
-          }}
+          onClick={closeNavigation}
           aria-label="Close navigation"
         >
           <Icon name="close" />
         </button>
         <nav aria-label="Primary" className="sidebar-links">
-          {navigation.map(({ href, label: title, icon }) => (
+          {primaryNavigation.map(({ href, label: title, icon }) => (
             <Link
               key={href}
               href={href}
-              aria-current={current(href) ? "page" : undefined}
-              onClick={() => setOpen(false)}
+              aria-current={
+                pathname === href
+                  ? "page"
+                  : location.primaryHref === href
+                    ? "location"
+                    : undefined
+              }
+              onClick={(event) => followNavigation(event, href)}
             >
               <Icon name={icon} />
               <span>{title}</span>
@@ -201,8 +177,14 @@ export function SiteHeader() {
                 <Link
                   key={href}
                   href={href}
-                  aria-current={current(href) ? "page" : undefined}
-                  onClick={() => setOpen(false)}
+                  aria-current={
+                    current(href)
+                      ? pathname === href
+                        ? "page"
+                        : "location"
+                      : undefined
+                  }
+                  onClick={(event) => followNavigation(event, href)}
                 >
                   {title}
                 </Link>
@@ -211,7 +193,10 @@ export function SiteHeader() {
           </details>
         ))}
         <div className="sidebar-bottom">
-          <Link href="/report">
+          <Link
+            href="/report"
+            onClick={(event) => followNavigation(event, "/report")}
+          >
             <Icon name="help" />
             Help & feedback
           </Link>
@@ -228,7 +213,10 @@ export function SiteHeader() {
           aria-label="Open navigation"
           aria-expanded={open}
           aria-controls="site-navigation"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            returnToTrigger.current = true;
+            setOpen(true);
+          }}
         >
           <Icon name="menu" />
         </button>
@@ -236,11 +224,25 @@ export function SiteHeader() {
           <Mark />
           <strong>Lung Learn</strong>
         </Link>
-        <div className="toolbar-location">
-          <span>Learning</span>
-          <span aria-hidden="true">/</span>
-          <strong>{label}</strong>
-        </div>
+        <nav className="toolbar-location" aria-label="Breadcrumb">
+          <ol>
+            {pathname !== "/" && (
+              <li>
+                <Link href="/">Home</Link>
+              </li>
+            )}
+            {location.section && (
+              <li>
+                <Link href={location.section.href}>
+                  {location.section.label}
+                </Link>
+              </li>
+            )}
+            <li>
+              <strong aria-current="page">{location.title}</strong>
+            </li>
+          </ol>
+        </nav>
         <form
           action="/search"
           method="get"
@@ -256,16 +258,20 @@ export function SiteHeader() {
             type="search"
             name="q"
             maxLength={160}
-            placeholder="Search the library"
+            placeholder="Search a topic or tool"
             required
           />
-          <button type="submit" aria-label="Search the library">
+          <button type="submit" aria-label="Search Lung Learn">
             <Icon name="arrow" size={18} />
           </button>
         </form>
-        <Link className="toolbar-desk" href="/resources">
+        <Link
+          className="toolbar-desk"
+          href="/resources"
+          aria-label="Tool guide"
+        >
           <Icon name="help" size={18} />
-          Guide
+          <span>Guide</span>
         </Link>
       </header>
     </>

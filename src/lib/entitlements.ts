@@ -1,25 +1,31 @@
-/** Essential clinical and patient education stays free; enhanced learning tools are optional. */
+/** Current launch policy. Provider configuration cannot turn sales back on. */
+export const LEARNING_ACCESS_POLICY = {
+  membershipRequired: false,
+  checkoutEnabled: false,
+} as const;
+
+/** Historical plan definitions remain for billing reconciliation, not sales. */
 export const PLANS = {
   free: {
     id: "free",
     name: "Free",
     annualCents: 0,
     summary:
-      "Patient education, professional references, anatomy, calculators, foundational courses and basic study tools.",
+      "All available lessons, references, anatomy, calculators, practice and personal learning tools.",
   },
   student_plus: {
     id: "student_plus",
     name: "Student Plus",
     annualCents: 4500,
     summary:
-      "Optional enhanced study tools, billed once per year. Essential education remains free.",
+      "Retained annual student membership record. New memberships are not offered.",
   },
   professional_plus: {
     id: "professional_plus",
     name: "Professional Plus",
     annualCents: 2000,
     summary:
-      "Optional professional learning tools, billed once per year. Clinical references and patient information remain free.",
+      "Retained annual professional membership record. New memberships are not offered.",
   },
 } as const;
 
@@ -36,6 +42,9 @@ export function canAccess(
   access: AccessLevel,
   educator = false,
 ): boolean {
+  // Free learning does not change recorded subscriptions, account roles or ownership.
+  if (!LEARNING_ACCESS_POLICY.membershipRequired)
+    return ["free", "premium", "professional_plus"].includes(access);
   if (educator) return true;
   if (access === "free") return true;
   if (entitlement === "individual_premium" || entitlement === "institutional")

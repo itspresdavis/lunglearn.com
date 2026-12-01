@@ -1,17 +1,61 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Component, useState, type ReactNode } from "react";
+import Image from "next/image";
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import type { AnatomyPracticeSession } from "@/lib/anatomy-practice";
+import { AnatomyPractice } from "@/components/anatomy-practice";
+import { AtlasTour } from "@/components/atlas-tour";
+import { useGuestLearning } from "@/components/learning/guest-learning";
+import {
+  atlasHref,
+  atlasHistoryView,
+  ATLAS_TOUR_START,
+  parseAtlasLocation,
+  shouldLoadAtlas,
+  withAtlasHistoryView,
+  type AtlasMode,
+  type AtlasTourId,
+  type AtlasView,
+} from "@/lib/atlas-location";
+import {
+  lessonReturnSource,
+  type LessonSource,
+  type TopicContext,
+} from "@/lib/topic-navigation";
+import manifest from "@/content/generated/anatomy-meshes.json";
+
+const NO_LESSONS: readonly LessonSource[] = [];
+const NO_TOPICS: readonly TopicContext[] = [];
+
 const Viewer = dynamic(
   () =>
     import("@/components/atlas-viewer").then((module) => module.AtlasViewer),
   {
     ssr: false,
-    loading: () => <p role="status">Loading the interactive atlas…</p>,
+    loading: () => (
+      <div className="atlas-loading-preview">
+        <Image
+          src="/anatomy/thoracic-preview.png"
+          alt="Preview of the partial thoracic reference model"
+          width={576}
+          height={576}
+        />
+        <p role="status">Preparing the anatomy workspace…</p>
+      </div>
+    ),
   },
 );
 class AtlasBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; onRetry: () => void; onLightweight: () => void },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -20,42 +64,347 @@ class AtlasBoundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <p role="alert">
-        The interactive atlas could not load. Refresh to retry, or use the
-        anatomy records below.
-      </p>
+      <div className="banner" role="alert">
+        <p>The 3D display could not open. Anatomy records remain available.</p>
+        <button type="button" className="btn" onClick={this.props.onRetry}>
+          Retry 3D
+        </button>{" "}
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={this.props.onLightweight}
+        >
+          Use lightweight anatomy
+        </button>
+      </div>
     ) : (
       this.props.children
     );
   }
 }
-export function AtlasLoader(props: { highlight?: string; quiz?: boolean }) {
+export function AtlasLoader({
+  highlight,
+  initialMode = "explore",
+  initialTour = "airway",
+  initialLightweight = false,
+  initialView,
+  lessonSources = NO_LESSONS,
+  topics = NO_TOPICS,
+}: {
+  highlight?: string;
+  initialMode?: AtlasMode;
+  initialTour?: AtlasTourId;
+  initialLightweight?: boolean;
+  initialView?: AtlasView;
+  lessonSources?: readonly LessonSource[];
+  topics?: readonly TopicContext[];
+}) {
+  const sources = useMemo(
+    () => ({ lessons: lessonSources, topics }),
+    [lessonSources, topics],
+  );
+  const guest = useGuestLearning();
+  const browserSaving = guest?.enabled ?? false;
+  const visitStructure = guest?.visitStructure;
+  const [practiceSession, setPracticeSession] =
+    useState<AnatomyPracticeSession | null>(null);
+  const [mode, setMode] = useState<AtlasMode>(initialMode);
+  const [tour, setTour] = useState<AtlasTourId>(initialTour);
+  const [focus, setFocus] = useState(highlight);
+  const selectionRef = useRef(highlight);
+  const userChoice = useRef<AtlasView | undefined>(undefined);
+  const [returnSource, setReturnSource] = useState<LessonSource | null>(null);
+  const [topic, setTopic] = useState<string | undefined>();
+  const [recordSearch, setRecordSearch] = useState("");
+  const rememberSelection = useCallback(
+    (mesh: string) => {
+      const structure = manifest.meshes.find((item) => item.mesh === mesh)?.id;
+      if (!structure) return;
+      const current = parseAtlasLocation(
+        Object.fromEntries(new URLSearchParams(window.location.search)),
+        sources,
+      );
+      if (current.mode === "practice") return;
+      if (browserSaving && visitStructure) visitStructure(structure);
+      selectionRef.current = mesh;
+      window.history.replaceState(
+        withAtlasHistoryView(
+          window.history.state,
+          current.view ?? atlasHistoryView(window.history.state) ?? "3d",
+        ),
+        "",
+        atlasHref(
+          {
+            structure,
+            mode: current.mode,
+            tour: current.tour,
+            view: current.view,
+            topic: current.topic,
+            from: current.from,
+          },
+          {
+            search: window.location.search,
+            hash: window.location.hash,
+            sources,
+          },
+        ),
+      );
+    },
+    [sources, browserSaving, visitStructure],
+  );
   const [loaded, setLoaded] = useState(false);
-  return loaded ? (
-    <AtlasBoundary>
-      <Viewer {...props} />
-    </AtlasBoundary>
-  ) : (
-    <section className="atlas-launch">
-      <p className="kicker">Explore in three dimensions</p>
-      <h2>
-        {props.highlight
-          ? "Explore this structure in 3D"
-          : "Start with the airway tree"}
-      </h2>
-      <p>
-        Rotate, isolate and inspect named structures, with anatomy notes beside
-        the model. Loading the 3D view downloads approximately 8 MB and requires
-        WebGL. Text anatomy records remain available without it.
-      </p>
-      <button className="btn" type="button" onClick={() => setLoaded(true)}>
-        Open interactive atlas
-      </button>{" "}
-      <Link href="/atlas#records">Read anatomy without 3D</Link>
-      <p className="muted">
-        BodyParts3D attribution and licensing remain attached to the viewer and
-        model.
-      </p>
-    </section>
+  const [checked, setChecked] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [preferenceError, setPreferenceError] = useState("");
+  useEffect(() => {
+    const allow3D = (explicitView: AtlasView | undefined) => {
+      let saved = false;
+      try {
+        saved = localStorage.getItem("ll-atlas-lightweight") === "1";
+      } catch {
+        /* Optional preference only. */
+      }
+      const connection = (
+        navigator as Navigator & { connection?: { saveData?: boolean } }
+      ).connection;
+      return shouldLoadAtlas({
+        explicitView,
+        userChoice:
+          atlasHistoryView(window.history.state) ?? userChoice.current,
+        savedLightweight: saved,
+        saveData: connection?.saveData === true,
+        reducedData: window.matchMedia("(prefers-reduced-data: reduce)")
+          .matches,
+      });
+    };
+    const synchronize = () => {
+      const location = parseAtlasLocation(
+        Object.fromEntries(new URLSearchParams(window.location.search)),
+        sources,
+      );
+      setMode(location.mode);
+      setTour(location.tour);
+      setFocus(location.highlight);
+      selectionRef.current = location.highlight;
+      const display3D = allow3D(location.view);
+      setLoaded(display3D);
+      window.history.replaceState(
+        withAtlasHistoryView(window.history.state, display3D ? "3d" : "text"),
+        "",
+        window.location.href,
+      );
+      setReturnSource(lessonReturnSource(location.from, lessonSources));
+      setTopic(location.topic);
+      setRecordSearch(window.location.search);
+    };
+    synchronize();
+    setChecked(true);
+    window.addEventListener("popstate", synchronize);
+    return () => window.removeEventListener("popstate", synchronize);
+  }, [
+    highlight,
+    initialMode,
+    initialTour,
+    initialLightweight,
+    initialView,
+    sources,
+    lessonSources,
+  ]);
+  const navigate = useCallback(
+    (nextMode: AtlasMode, nextTour: AtlasTourId = tour) => {
+      setMode(nextMode);
+      setTour(nextTour);
+      const nextFocus =
+        nextMode === "guided"
+          ? ATLAS_TOUR_START[nextTour]
+          : selectionRef.current;
+      setFocus(nextFocus);
+      selectionRef.current = nextFocus;
+      const structure = manifest.meshes.find(
+        (mesh) => mesh.mesh === nextFocus,
+      )?.id;
+      const current = parseAtlasLocation(
+        Object.fromEntries(new URLSearchParams(window.location.search)),
+        sources,
+      );
+      window.history.pushState(
+        withAtlasHistoryView(
+          window.history.state,
+          current.view ?? atlasHistoryView(window.history.state) ?? "3d",
+        ),
+        "",
+        atlasHref(
+          {
+            mode: nextMode,
+            tour: nextTour,
+            structure: nextMode === "practice" ? undefined : structure,
+            view: current.view,
+            topic: current.topic,
+            from: current.from,
+          },
+          {
+            search: window.location.search,
+            hash: window.location.hash,
+            sources,
+          },
+        ),
+      );
+    },
+    [sources, tour],
+  );
+  const rememberLightweight = (value: boolean) => {
+    const view = value ? "text" : "3d";
+    userChoice.current = view;
+    setLoaded(!value);
+    const current = parseAtlasLocation(
+      Object.fromEntries(new URLSearchParams(window.location.search)),
+      sources,
+    );
+    window.history.pushState(
+      withAtlasHistoryView(window.history.state, view),
+      "",
+      atlasHref(
+        {
+          ...current,
+          structure:
+            current.mode === "practice" ? undefined : current.structure,
+          view,
+        },
+        { search: window.location.search, hash: window.location.hash, sources },
+      ),
+    );
+    setPreferenceError("");
+    try {
+      localStorage.setItem("ll-atlas-lightweight", value ? "1" : "0");
+    } catch {
+      setPreferenceError(
+        "Your browser could not save this preference. It applies to this visit.",
+      );
+    }
+  };
+  const recordHref = (id: string) => {
+    if (!manifest.meshes.some((item) => item.id === id)) return "/atlas";
+    const workspace = new URL(
+      atlasHref(
+        { topic, from: returnSource?.href, view: loaded ? "3d" : "text" },
+        { sources, search: recordSearch },
+      ),
+      "https://lunglearn.invalid",
+    );
+    return `/atlas/${id}${workspace.search}`;
+  };
+  return (
+    <div className="atlas-entry">
+      {returnSource && (
+        <p className="atlas-return">
+          <Link href={returnSource.href}>Return to {returnSource.title}</Link>
+        </p>
+      )}
+      <nav className="atlas-modes" aria-label="Anatomy learning mode">
+        {(["explore", "guided", "practice"] as const).map((item) => (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={mode === item}
+            onClick={() => navigate(item)}
+          >
+            {
+              {
+                explore: "Explore",
+                guided: "Guided study",
+                practice: "Practice",
+              }[item]
+            }
+          </button>
+        ))}
+        <a href="#records">Anatomy records</a>
+      </nav>
+      {loaded ? (
+        <>
+          <AtlasBoundary
+            key={attempt}
+            onRetry={() => setAttempt((value) => value + 1)}
+            onLightweight={() => rememberLightweight(true)}
+          >
+            <Viewer
+              practiceSession={practiceSession}
+              onPracticeSessionChange={setPracticeSession}
+              onSelectionChange={rememberSelection}
+              highlight={focus}
+              mode={mode}
+              tour={tour}
+              onTourChange={(next) => navigate("guided", next)}
+              onModeChange={navigate}
+              recordHref={recordHref}
+              onRetry={() => setAttempt((value) => value + 1)}
+            />
+          </AtlasBoundary>
+          <button
+            type="button"
+            className="btn-quiet atlas-lightweight-toggle"
+            onClick={() => rememberLightweight(true)}
+          >
+            Use lightweight mode
+          </button>
+        </>
+      ) : (
+        <section className="atlas-lightweight">
+          <div className="atlas-lightweight-heading">
+            <div>
+              <h2>
+                {checked
+                  ? "Lightweight anatomy"
+                  : "Opening the anatomy workspace"}
+              </h2>
+              <p>
+                {checked
+                  ? "3D is paused for this visit or your data-saving preference. Read records, study landmarks or practice without the model."
+                  : "Checking your data preference before downloading the model."}
+              </p>
+            </div>
+            <Image
+              src="/anatomy/thoracic-preview.png"
+              width={180}
+              height={180}
+              alt="Partial adult male thoracic reference preview"
+            />
+          </div>
+          {checked && (
+            <button
+              className="btn"
+              type="button"
+              onClick={() => rememberLightweight(false)}
+            >
+              Load 3D model (8 MB)
+            </button>
+          )}
+          {mode === "practice" && (
+            <AnatomyPractice
+              recordHref={recordHref}
+              sessionState={practiceSession}
+              onSessionChange={setPracticeSession}
+              selectedMesh={null}
+              selectionRevision={practiceSession?.minimumSelectionRevision ?? 0}
+              modelStatus="unavailable"
+              onPresentationChange={() => {}}
+            />
+          )}
+          {mode === "guided" && (
+            <AtlasTour
+              selected={focus}
+              tour={tour}
+              onTourChange={(next) => navigate("guided", next)}
+              onModeChange={navigate}
+              recordHref={recordHref}
+              onSelect={(mesh) => {
+                setFocus(mesh);
+                rememberSelection(mesh);
+              }}
+            />
+          )}
+        </section>
+      )}
+      {preferenceError && <p role="status">{preferenceError}</p>}
+    </div>
   );
 }

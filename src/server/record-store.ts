@@ -142,6 +142,7 @@ export async function loadOperation(
     }
     case "userForToken":
     case "logout":
+    case "secureAccount":
     case "completeMfaLogin": {
       const input = args[0] as { challenge: string; ip: string };
       const hash = hashToken(
@@ -159,6 +160,8 @@ export async function loadOperation(
       ]);
       if (ownerId && method !== "logout") await byId("users", ownerId);
       await load("sessions", "lookup_key", [hash]);
+      if (method === "secureAccount" && ownerId)
+        await rates(`security:${ownerId}`);
       if (method === "completeMfaLogin") {
         await rates(`login:${input.ip}`);
         if (ownerId) await rates(`mfa-login:${ownerId}`);

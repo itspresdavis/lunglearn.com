@@ -1,4 +1,7 @@
+import { abgLab } from "@/content/abg-lab";
+import { ventilationLab } from "@/content/ventilation-lab";
 import { anatomyRecords } from "@/content/anatomy";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { allCareerArticles, specialties } from "@/content/career";
 import { lessons } from "@/content/curriculum";
 import { diseases } from "@/content/diseases";
@@ -17,6 +20,17 @@ export type PublicationRecord = {
 /** One inventory drives editorial review and public sitemap eligibility. */
 export function publicationRecords(): PublicationRecord[] {
   return [
+    { title: abgLab.title, href: abgLab.href, item: abgLab },
+    {
+      title: ventilationLab.title,
+      href: ventilationLab.href,
+      item: ventilationLab,
+    },
+    {
+      title: anatomyPracticeActivity.title,
+      href: anatomyPracticeActivity.href,
+      item: anatomyPracticeActivity,
+    },
     ...allCareerArticles().map((item) => ({
       title: item.title,
       href: specialties.some((s) => s.slug === item.slug)

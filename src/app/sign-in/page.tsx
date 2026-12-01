@@ -12,20 +12,30 @@ export const metadata: Metadata = {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; notice?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, notice } = await searchParams;
   return (
     <section className="section wrap schema">
       <h1>Sign in</h1>
+      {accountsAvailable() &&
+        (notice === "password-changed" || notice === "sessions-ended") && (
+          <p role="status" className="banner">
+            {notice === "password-changed"
+              ? "Password changed. Sign in with your new password."
+              : "Existing sessions ended. Sign in to continue."}
+          </p>
+        )}
       {accountsAvailable() ? (
         <AuthForm mode="sign-in" next={next} />
       ) : (
         <AccountsUnavailable />
       )}
-      <p>
-        <Link href="/sign-up">Create an account</Link>
-      </p>
+      {accountsAvailable() && (
+        <p>
+          <Link href="/sign-up">Create an account</Link>
+        </p>
+      )}
     </section>
   );
 }

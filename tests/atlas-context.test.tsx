@@ -1,0 +1,215 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+  AtlasRecordActions,
+  AtlasRelatedRecords,
+} from "@/components/learning/atlas-record-actions";
+import { TopicTrail } from "@/components/learning/topic-trail";
+import { AtlasRecords } from "@/components/atlas-records";
+import { topicContexts } from "@/content/topic-paths";
+import { lessons } from "@/content/curriculum";
+
+const location = vi.hoisted(() => ({ pathname: "/atlas/fma-7394", query: "" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => location.pathname,
+  useSearchParams: () => new URLSearchParams(location.query),
+}));
+const lessonSources = lessons.map((lesson) => ({
+  href: `/academy/${lesson.course}/${lesson.slug}`,
+  title: lesson.title,
+}));
+const airwaySource = lessonSources.find((lesson) =>
+  lesson.href.endsWith("/airway-nose-to-alveolus"),
+)!;
+beforeEach(() => {
+  location.pathname = "/atlas/fma-7394";
+  location.query = "";
+});
+
+function links(html: string) {
+  return [...html.matchAll(/href="([^"]+)"/g)].map(
+    (match) =>
+      new URL(match[1].replaceAll("&amp;", "&"), "https://lunglearn.com"),
+  );
+}
+
+describe("anatomy learning continuity", () => {
+  it("retains lesson context in directory records and explicitly opens 3D", () => {
+    location.pathname = "/atlas";
+    location.query = new URLSearchParams({
+      topic: "airway-anatomy",
+      from: `${airwaySource.href}#key-concepts`,
+      view: "text",
+      panel: "anatomy",
+    }).toString();
+    const html = renderToStaticMarkup(
+      <AtlasRecords
+        records={[
+          {
+            id: "fma-7394",
+            name: "Trachea",
+            synonyms: [],
+            mesh: "FMA7394",
+            respiratory: true,
+          },
+        ]}
+        lessonSources={lessonSources}
+        topics={topicContexts}
+      />,
+    );
+    const [record, model] = links(html);
+    expect(record.pathname).toBe("/atlas/fma-7394");
+    expect(record.searchParams.get("view")).toBe("text");
+    expect(model.pathname).toBe("/atlas");
+    expect(model.searchParams.get("view")).toBe("3d");
+    expect(model.searchParams.get("structure")).toBe("fma-7394");
+    for (const url of [record, model]) {
+      expect(url.searchParams.get("topic")).toBe("airway-anatomy");
+      expect(url.searchParams.get("from")).toBe(
+        `${airwaySource.href}#key-concepts`,
+      );
+      expect(url.searchParams.get("panel")).toBe("anatomy");
+    }
+  });
+  it("keeps ordinary directory record links canonical without context", () => {
+    const html = renderToStaticMarkup(
+      <AtlasRecords
+        records={[
+          {
+            id: "text-alveolus",
+            name: "Alveolus",
+            synonyms: [],
+            mesh: null,
+            respiratory: true,
+          },
+        ]}
+      />,
+    );
+    expect(links(html).map((url) => url.pathname + url.search)).toEqual([
+      "/atlas/text-alveolus",
+    ]);
+    expect(html).not.toContain("Open in 3D");
+  });
+  it("keeps valid topic and source context from a record into 3D and practice", () => {
+    location.query = new URLSearchParams({
+      topic: "airway-anatomy",
+      from: `${airwaySource.href}?topic=airway-anatomy#key-concepts`,
+      view: "text",
+      panel: "anatomy",
+    }).toString();
+    const html = renderToStaticMarkup(
+      <AtlasRecordActions
+        id="fma-7394"
+        name="Trachea"
+        lessonSources={lessonSources}
+        topics={topicContexts}
+      />,
+    );
+    const [model, practice, source] = links(html);
+    expect(model.searchParams.get("view")).toBe("3d");
+    expect(model.searchParams.get("structure")).toBe("fma-7394");
+    expect(practice.searchParams.get("mode")).toBe("practice");
+    expect(practice.searchParams.has("structure")).toBe(false);
+    for (const url of [model, practice]) {
+      expect(url.searchParams.get("topic")).toBe("airway-anatomy");
+      expect(url.searchParams.get("panel")).toBe("anatomy");
+      expect(url.searchParams.get("from")).toContain("#key-concepts");
+    }
+    expect(source.pathname).toBe(airwaySource.href);
+    expect(source.hash).toBe("#key-concepts");
+  });
+  it("does not render a return destination for external or unknown sources", () => {
+    for (const from of [
+      "//evil.test",
+      "https://evil.test",
+      "/account",
+      "/academy/missing/lesson",
+    ]) {
+      location.query = new URLSearchParams({
+        from,
+        topic: "unknown",
+      }).toString();
+      const html = renderToStaticMarkup(
+        <AtlasRecordActions
+          id="fma-7394"
+          name="Trachea"
+          lessonSources={lessonSources}
+          topics={topicContexts}
+        />,
+      );
+      expect(html).not.toContain("Return to");
+      expect(links(html)).toHaveLength(2);
+      for (const url of links(html)) {
+        expect(url.origin).toBe("https://lunglearn.com");
+        expect(url.searchParams.has("from")).toBe(false);
+      }
+    }
+  });
+  it("keeps source return access on text records without offering missing 3D geometry", () => {
+    location.query = new URLSearchParams({
+      topic: "airway-anatomy",
+      from: airwaySource.href,
+    }).toString();
+    const html = renderToStaticMarkup(
+      <AtlasRecordActions
+        id="text-alveolus"
+        name="Alveolus"
+        hasMesh={false}
+        lessonSources={lessonSources}
+        topics={topicContexts}
+      />,
+    );
+    expect(html).not.toContain("in 3D");
+    expect(html).toContain(`Return to ${airwaySource.title}`);
+    expect(links(html)[0].searchParams.get("mode")).toBe("practice");
+  });
+  it("carries context into another real anatomy record and preserves unknown plain labels", () => {
+    location.query = new URLSearchParams({
+      topic: "airway-anatomy",
+      from: airwaySource.href,
+      view: "text",
+    }).toString();
+    const html = renderToStaticMarkup(
+      <AtlasRelatedRecords
+        records={[
+          { id: "fma-7396", name: "Left main bronchus", available: true },
+          { id: "historical-label", name: "Historical text", available: false },
+        ]}
+        lessonSources={lessonSources}
+        topics={topicContexts}
+      />,
+    );
+    expect(links(html)).toHaveLength(1);
+    expect(links(html)[0].pathname).toBe("/atlas/fma-7396");
+    expect(links(html)[0].searchParams.get("from")).toBe(airwaySource.href);
+    expect(links(html)[0].searchParams.get("topic")).toBe("airway-anatomy");
+    expect(html).toContain("Historical text");
+  });
+  it("keeps the next topic action available in the atlas workspace", () => {
+    location.pathname = "/atlas";
+    location.query = "topic=airway-anatomy&structure=fma-7394&view=3d";
+    const html = renderToStaticMarkup(<TopicTrail topics={topicContexts} />);
+    const next = links(html).at(-1)!;
+    expect(next.pathname).toBe("/board-prep/questions/q2");
+    expect(next.searchParams.get("topic")).toBe("airway-anatomy");
+    expect(html).toContain("Step 2 of");
+  });
+  it("identifies a lesson detour without inventing an atlas step in another topic", () => {
+    const source = lessonSources.find((lesson) =>
+      lesson.href.endsWith("/arterial-blood-gas-framework"),
+    )!;
+    location.pathname = "/atlas";
+    location.query = new URLSearchParams({
+      topic: "blood-gases",
+      from: source.href,
+    }).toString();
+    const html = renderToStaticMarkup(<TopicTrail topics={topicContexts} />);
+    expect(html).toContain("Anatomy linked from");
+    expect(html).not.toContain("Step 1 of");
+    expect(links(html).at(-1)?.pathname).toBe("/practice/abg");
+    location.pathname = "/account";
+    expect(renderToStaticMarkup(<TopicTrail topics={topicContexts} />)).toBe(
+      "",
+    );
+  });
+});

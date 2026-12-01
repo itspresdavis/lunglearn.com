@@ -1,0 +1,303 @@
+.abg-page {
+  max-width: 1240px;
+}
+.abg-page .reference-breadcrumb {
+  margin-bottom: 24px;
+}
+.abg-hero {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.abg-hero h1 {
+  font: 500 clamp(34px, 4.2vw, 54px)/1.08 var(--display);
+  letter-spacing: -0.04em;
+  margin: 0 0 22px;
+}
+.abg-hero > p:not(.reference-eyebrow) {
+  font-size: 18px;
+  line-height: 1.7;
+  max-width: 66ch;
+}
+.abg-hero a {
+  display: inline-block;
+  padding-block: 10px;
+}
+.abg-page > .editorial-note {
+  margin-block: 24px;
+}
+.abg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 36px;
+  align-items: end;
+}
+.abg-controls .field {
+  flex: 1 1 270px;
+  margin: 0;
+}
+.abg-mode {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.abg-mode legend {
+  font-weight: 650;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.abg-mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 12px 0;
+  cursor: pointer;
+}
+.abg-lab input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.abg-storage {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 90ch;
+  margin-block: 14px 28px;
+}
+.abg-workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.7fr);
+  border-top: 2px solid var(--ink);
+}
+.abg-sample {
+  background: var(--sidebar);
+  padding: 26px;
+}
+.abg-sample h2 {
+  font: 500 25px/1.2 var(--display);
+  margin: 0 0 22px;
+}
+.abg-sample > p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.abg-values {
+  margin: 0 0 22px;
+}
+.abg-values > div {
+  border-bottom: 1px solid var(--line);
+  padding-block: 15px;
+}
+.abg-values dt {
+  font-size: 14px;
+  font-weight: 650;
+}
+.abg-values dd {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.abg-values dd span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.abg-values .abg-interval {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.abg-objective strong {
+  display: block;
+}
+.abg-reasoning {
+  padding: 28px clamp(20px, 4vw, 48px) 40px;
+  min-width: 0;
+}
+.abg-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.abg-reasoning progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 12px 0 36px;
+  accent-color: var(--accent);
+}
+.abg-reasoning h2 {
+  font: 500 clamp(25px, 2.8vw, 34px)/1.25 var(--display);
+  letter-spacing: -0.02em;
+  margin: 0 0 24px;
+}
+.abg-reasoning h2:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.abg-reasoning p {
+  line-height: 1.75;
+}
+.abg-hint {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.abg-hint summary {
+  cursor: pointer;
+  padding-block: 12px;
+  color: var(--link);
+}
+.abg-choices {
+  border: 0;
+  padding: 0;
+  margin: 0 0 26px;
+  min-width: 0;
+}
+.abg-choices label {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 18px 10px;
+  cursor: pointer;
+  line-height: 1.55;
+}
+.abg-choices label:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.abg-choices label:has(input:checked) {
+  background: var(--accent-soft);
+}
+.abg-choices input {
+  margin-top: 3px;
+}
+.abg-takeaway {
+  border-left: 3px solid var(--accent);
+  padding: 12px 20px;
+  background: var(--accent-soft);
+}
+.abg-review {
+  padding-left: 22px;
+}
+.abg-review li {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.abg-review h3 {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.abg-review p {
+  font-size: 14px;
+}
+.abg-limits {
+  border-block: 1px solid var(--line);
+  margin: 44px 0 30px;
+  padding: 24px 0;
+  max-width: 80ch;
+}
+.abg-limits h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+.abg-limits p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.lesson-equation {
+  border-block: 1px solid var(--line);
+  padding: 24px 0;
+  margin: 30px 0;
+}
+.lesson-equation p {
+  overflow-wrap: anywhere;
+  font-size: clamp(18px, 2vw, 25px);
+  font-variant-numeric: tabular-nums;
+}
+.lesson-equation figcaption {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lesson-worked {
+  padding: 22px;
+  background: var(--accent-soft);
+  margin-block: 28px;
+}
+.lesson-worked h3 {
+  margin-top: 0;
+}
+.lesson-process {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+.lesson-process li {
+  border-top: 2px solid var(--accent);
+  padding-top: 15px;
+}
+.lesson-process strong {
+  display: block;
+}
+.lesson-process p {
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .abg-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .abg-sample {
+    padding: 22px;
+  }
+  .abg-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .abg-values dd {
+    font-size: 28px;
+  }
+  .abg-values dd span {
+    display: block;
+    font-size: 12px;
+  }
+  .abg-values .abg-interval {
+    font-size: 11px;
+  }
+  .abg-reasoning {
+    padding: 24px 0 32px;
+  }
+}
+@media (max-width: 500px) {
+  .abg-sample {
+    padding: 18px 14px;
+  }
+  .abg-values {
+    gap: 10px;
+  }
+  .abg-values dd {
+    font-size: 26px;
+  }
+  .abg-values dt {
+    font-size: 13px;
+  }
+  .lesson-process {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .abg-controls,
+  .abg-sample button,
+  .abg-reasoning form,
+  .abg-reasoning button {
+    display: none;
+  }
+  .abg-workspace {
+    display: block;
+  }
+}

@@ -1,9 +1,14 @@
 # Implementation status
 
-Updated 2026-11-29. Current review branch: `codex/professional-learning-integration`.
-This branch preserves PR #7 (navigation/connected learning) and PR #8 (two annual
-memberships) and adds a tested, disabled-by-default CE organizer. It is not deployed.
-Published baseline remains main `2db1e84`. See `docs/audits/PRODUCTION_READINESS.md`.
+Updated 2026-11-30. Current business policy: all available learning is free; paid
+plans are historical records only and new checkout is closed.
+[Production readiness](docs/audits/PRODUCTION_READINESS.md) is
+the current release source of truth. The `release/atlas-learning-experience` candidate
+preserves PRs #10–14 through c94c41a and adds a clearer homepage, direct atlas workspace,
+three atlas modes, 15 versioned anatomy questions with text alternatives, a practice hub,
+deadline-based exam timing and corrected distractor feedback. The next milestone adds validated atlas/lesson URL context, optional bounded browser-only learning continuity, format-aware anatomy practice and a source-linked respiratory mechanics laboratory with four original checks. Main was 86b5e2f at branch
+creation. Local verification and release outcome are recorded in the readiness report;
+implemented code does not establish hosted accounts, clinical approval or live sales.
 
 ## Implemented
 
@@ -11,10 +16,13 @@ Published baseline remains main `2db1e84`. See `docs/audits/PRODUCTION_READINESS
   Shared navigation, typography, themes, responsive reading and resource layouts.
 - Essential education is free: all current lessons, anatomy, calculators,
   medication/disease references, basic questions/forms, cases, and educator tools.
-- Optional individual plans: Student Plus, exactly USD $45/year, and Professional Plus, exactly USD $20/year. Student Plus includes professional enhancements; Professional Plus excludes student premium. Test-only
-  checkout, signed webhooks, current-subscription retrieval, durable deduplication,
-  delayed-event protection, and cancellation-only portal validation. Legacy data
-  is preserved; live keys are refused. Paid enhancements are not advertised as ready.
+- All available learning resources and personal tools are free. Public lessons,
+  questions/forms and simulations do not query accounts or billing. New checkout and
+  enrollment uploads are closed; CE organizer editing no longer requires membership.
+  Authentication, ownership, clinical review and service-readiness checks remain.
+  Historical plan IDs/prices, webhook reconciliation and cancellation-only test portal
+  are retained; existing billing agreements and customer records are not changed.
+
 - Thirteen patient guides with printable layouts, care-team questions and official
   sources; twelve medication drafts total. No dosing or individualized care plans.
 - Human review evidence, verified reviewer credentials, dates and future review
@@ -41,8 +49,8 @@ Published baseline remains main `2db1e84`. See `docs/audits/PRODUCTION_READINESS
 Free Supabase organization LungLearn: `xlmawzpqlwmorrmznvap`.
 Dedicated project LungLearn: `ajbwbvbvuskouiftvhzc`. Previous dashboard inspection reported Nano, us-east-2 and healthy; current Supabase connector denies access. Health, backups and current credentials are not re-certified.
 The owner completed password/project creation and approved both SQL files.
-The application schema and restricted NOLOGIN backend role are now applied.
-Read-only hosted checks confirmed four RLS tables, schema version 2, zero records,
+Historical November 29 evidence records the approved application schema and restricted NOLOGIN backend role as applied.
+Those read-only hosted checks reported four RLS tables, schema version 2, zero records,
 runtime CRUD, and denial of schema DDL/migration-table access. No backup or
 restore is certified. The empty-project advisor check preceded these migrations.
 Supabase connector cannot access this organization/project; no RWN data was accessed.

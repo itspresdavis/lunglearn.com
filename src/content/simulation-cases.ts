@@ -115,18 +115,25 @@ export const simulations: SimulationCase[] = [
     access: "free",
     minutes: 10,
     description:
-      "A fictional intubated patient. The cause is written into the case so the feedback can be honest.",
+      "Compare peak and plateau pressures, gather observations and reconsider possible sources of resistance in a fictional case.",
     setting:
       "An adult intensive care unit. The person is intubated and sedated, volume-targeted at 420 mL, rate 16, PEEP 8.",
-    stem: "The peak-pressure alarm is sounding. Peak pressure is 46 cm H2O. A pause shows plateau pressure still 22 cm H2O. Ten minutes ago the peak was 28. The case, which you would not know at a real bedside, is a kinked circuit where it is caught under the rail, plus the person biting the tube.",
+    stem: "The peak-pressure alarm is sounding. Peak pressure is 46 cm H2O, compared with 28 ten minutes earlier. An inspiratory pause shows a plateau pressure of 22 cm H2O, unchanged from the earlier measurement. The patient, airway and circuit have not yet been reassessed.",
+    objectives: [
+      "Distinguish a change in resistive pressure from a change in the zero-flow pressure.",
+      "Use new observations to compare possible explanations rather than infer a cause from one pressure.",
+    ],
+    guidedContext:
+      "For this comparison, inspiratory flow, tidal volume and PEEP are unchanged. Consider which pressure component remains during flow and disappears when flow stops. Several causes can produce a larger peak-to-plateau difference; the pressure comparison alone does not identify one.",
     assumptions: [
       "The plateau was measured correctly, with no flow.",
-      "The sudden change points to something that changed suddenly: the tube, the circuit, or a new patient effort.",
-      "Secretions are not the cause in this authored case. Suctioning is still a reasonable look. It will not fix this one.",
+      "The initial pressure measurements were obtained without active inspiratory muscle effort, using constant inspiratory flow.",
+      "Inspiratory flow, tidal volume and PEEP are unchanged for the pressure comparison.",
+      "No additional assessment findings are available until the case reveals them.",
     ],
     simplifications: [
-      "Vitals change only when an action in the script says they change.",
-      "There is no second diagnosis hiding behind the first.",
+      "The observations change only through the predefined case steps. They do not predict an actual patient's response.",
+      "The case does not represent all causes of high airway pressure or provide a treatment protocol.",
     ],
     initial: {
       PIP: "46 cm H2O",
@@ -138,26 +145,26 @@ export const simulations: SimulationCase[] = [
       {
         prompt:
           "The peak is high and the plateau is not. What do you check first?",
+        hint: "Compare the pressure during constant inspiratory flow with the pressure during the zero-flow pause. Then ask what observation could help distinguish the possible causes.",
         actions: [
           {
             id: "circuit",
             label:
-              "Look at the circuit and the mouth before you change the tidal volume",
+              "Assess the patient, tube and circuit for a change in airflow resistance",
             appropriate: true,
             explanation:
-              "The gap between peak and plateau is resistance, including the tube and the circuit. A sudden gap is often mechanical. Changing the tidal volume would treat a number you have not understood.",
-            vitals: { Finding: "Circuit caught under the rail" },
+              "With the same constant inspiratory flow, the larger peak-to-plateau difference suggests increased resistive pressure. That can involve the airway, tube or circuit; it does not identify the cause by itself. Inspection reveals a circuit section caught beneath the bed rail. In the next fictional event, the team frees it: peak pressure falls to 34 cm H2O, then rises again when the jaw clenches.",
+            vitals: {
+              Finding: "Circuit caught under the rail, then freed by the team",
+              PIP: "34 cm H2O, then rises with jaw clenching",
+            },
           },
           {
             id: "volume",
             label: "Drop the tidal volume to 250 mL to silence the alarm",
             appropriate: false,
             explanation:
-              "The alarm is not the problem. A lower volume may hide a kink and underventilate the person. The plateau never asked for a smaller breath.",
-            vitals: {
-              PIP: "40 cm H2O",
-              Note: "Still high. The kink is still there.",
-            },
+              "A lower volume changes the delivered breath without identifying why resistance increased. In this case the obstruction remains. The unchanged plateau does not explain the sudden increase in peak pressure.",
           },
         ],
       },
@@ -168,10 +175,10 @@ export const simulations: SimulationCase[] = [
           {
             id: "bite",
             label:
-              "Recognize biting, and ask for a bite block and a check of sedation rather than more volume",
+              "Recognize possible tube compression by biting and request assessment by the treating team",
             appropriate: true,
             explanation:
-              "A clenched jaw occludes the tube. The pressure is real and the lung compliance, given the plateau you already measured, is not the new problem. Sedation decisions belong to the team. The recognition belongs to whoever is standing there.",
+              "The pressure change now coincides with jaw clenching, a new observation that supports tube compression. The previous pressure comparison alone could not establish this. Airway protection and sedation decisions require the treating team's assessment; the values shown next are predefined teaching observations.",
             vitals: { PIP: "29 cm H2O", "Heart rate": "96" },
           },
           {
@@ -179,13 +186,57 @@ export const simulations: SimulationCase[] = [
             label: "Start continuous bronchodilator for bronchospasm",
             appropriate: false,
             explanation:
-              "Bronchospasm can widen the peak-to-plateau gap. It does not bite. The jaw was the new finding. A drug aimed at the wrong mechanism delays the fix.",
+              "Bronchospasm can increase resistive pressure, but the new observation is jaw clenching associated with the pressure rise. This case supports investigating tube compression. The available information does not establish bronchospasm or justify a medication order.",
           },
         ],
       },
     ],
-    references: [openstax],
-    editorial,
+    review: {
+      observations: [
+        "Peak pressure rose while plateau pressure, flow, volume and PEEP were unchanged.",
+        "Inspection revealed a circuit section caught beneath the rail.",
+        "After it was released, another rise coincided with jaw clenching.",
+      ],
+      reasoning:
+        "The pressure comparison directs attention to resistive pressure under the stated measurement assumptions. The later observations distinguish particular mechanical explanations in this case; they were not available at the start.",
+      limitations: [
+        "Pressures alone do not distinguish all airway, tube and circuit causes.",
+        "Patient effort, measurement quality, changing flow and total PEEP can alter interpretation.",
+        "No medication choice, procedural technique or real-patient outcome is established.",
+      ],
+      related: [
+        {
+          href: "/practice/ventilation",
+          label: "Compare resistance and compliance in the mechanics lab",
+        },
+        {
+          href: "/calculators/airway-resistance",
+          label: "Review the resistance equation and its assumptions",
+        },
+      ],
+    },
+    references: [
+      openstax,
+      {
+        title:
+          "Monitoring respiratory mechanics in mechanically ventilated patients",
+        source: "Hamilton Medical",
+        url: "https://www.hamilton-medical.com/en_GB/Article-page~knowledge-base~6e39d4bb-1ab7-4c46-bc18-83f3e77897f9~Monitoring-respiratory-mechanics-in-mechanically-ventilated-patients~.html",
+        published: "2020; updated June 2026",
+        accessed: "2026-11-30",
+        note: "Pressure, compliance and resistance relationships and passive/constant-flow measurement assumptions. The fictional case has not received qualified clinical approval.",
+      },
+    ],
+    editorial: {
+      ...editorial,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-11-30",
+          note: "Separated initial observations from later findings, added independent/guided reasoning and revised pressure explanations. Qualified review remains pending.",
+        },
+      ],
+    },
   },
   {
     id: "oxygen-device",

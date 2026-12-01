@@ -5,6 +5,7 @@ export type SearchDocument = {
   href: string;
   text: string;
   access: "free" | "premium";
+  keywords?: readonly string[];
 };
 
 export type SearchHit = SearchDocument & { score: number; excerpt: string };
@@ -29,21 +30,50 @@ function excerpt(text: string, terms: string[]): string {
   return `${start > 0 ? "…" : ""}${slice}${end < clean.length ? "…" : ""}`;
 }
 
-// Query aliases help learners use familiar names without broadening unrelated words.
+// Curated equivalent terms only. No inference about a visitor's health.
 const aliases: Record<string, readonly string[]> = {
-  abg: ["arterial blood gas", "blood gas"],
-  pft: ["pulmonary function", "spirometry"],
+  abg: [
+    "arterial blood gases",
+    "arterial blood gas",
+    "blood gases",
+    "blood gas",
+  ],
+  pft: ["pulmonary function tests", "pulmonary function", "spirometry"],
   co2: ["carbon dioxide"],
   o2: ["oxygen"],
-  mainstem: ["main bronchus", "main bronchi"],
+  paco2: ["arterial carbon dioxide", "paco2"],
+  hco3: ["bicarbonate"],
+  copd: ["chronic obstructive pulmonary disease"],
+  peep: ["positive end expiratory pressure"],
+  mainstem: ["mainstem bronchus", "main bronchus", "main bronchi"],
+  modes: ["ventilator modes", "ventilation modes", "modes of ventilation"],
 };
 
 function normalize(text: string) {
   return text
     .toLowerCase()
-    .replaceAll("₂", "2")
-    .replace(/[^a-z0-9+]+/g, " ")
+    .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (digit) => String("₀₁₂₃₄₅₆₇₈₉".indexOf(digit)))
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+function contains(text: string, term: string) {
+  return ` ${text} `.includes(` ${term} `);
+}
+function queryTerms(normalized: string) {
+  let canonical = ` ${normalized} `;
+  const phrases = Object.entries(aliases)
+    .flatMap(([key, terms]) => terms.map((term) => ({ key, term })))
+    .sort((a, b) => b.term.length - a.term.length);
+  for (const { key, term } of phrases)
+    canonical = canonical.replaceAll(` ${term} `, ` ${key} `);
+  return [
+    ...new Set(
+      canonical
+        .trim()
+        .split(/\s+/)
+        .filter((term) => term.length > 1),
+    ),
+  ];
 }
 
 export function searchDocuments(
@@ -52,22 +82,25 @@ export function searchDocuments(
   limit = 24,
 ): SearchHit[] {
   const normalized = normalize(query);
-  const terms = [
-    ...new Set(normalized.split(" ").filter((term) => term.length > 1)),
-  ];
+  const terms = queryTerms(normalized);
   if (terms.length === 0) return [];
   const groups = terms.map((term) => [term, ...(aliases[term] ?? [])]);
   const hits: SearchHit[] = [];
   for (const document of documents) {
     const title = normalize(document.title);
-    const haystack = `${title} ${normalize(document.text)}`;
-    let score = title === normalized ? 20 : title.includes(normalized) ? 10 : 0;
+    const body = normalize(document.text);
+    const keywords = normalize((document.keywords ?? []).join(" "));
+    let score =
+      title === normalized ? 100 : contains(title, normalized) ? 50 : 0;
     let matched = 0;
     for (const alternatives of groups) {
-      if (alternatives.some((term) => title.includes(term))) {
-        score += 5;
+      if (alternatives.some((term) => contains(title, term))) {
+        score += 20;
         matched += 1;
-      } else if (alternatives.some((term) => haystack.includes(term))) {
+      } else if (alternatives.some((term) => contains(keywords, term))) {
+        score += 10;
+        matched += 1;
+      } else if (alternatives.some((term) => contains(body, term))) {
         score += 1;
         matched += 1;
       }

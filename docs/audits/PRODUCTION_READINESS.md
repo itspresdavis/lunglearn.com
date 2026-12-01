@@ -1,74 +1,48 @@
-# Production readiness — 2026-11-29
+# Current release manifest and production readiness
 
-**Not production-complete.** Current review branch is
-`codex/professional-learning-integration`, preserving PR #7 (`83e6f16`) and PR #8
-(`86a6b03`). The published baseline remains main `2db1e84` / PR #6. Neither this
-integration nor migration 003 has been deployed/applied to production.
+Pre-release verification updated 2026-11-30 Eastern (2026-12-01 UTC). This document describes the reviewed candidate and release gates, not a live deployment monitor. Check [PR15](https://github.com/itspresdavis/lunglearn.com/pull/15) and the Vercel deployment source for the exact current head and deployment. Final publication evidence is retained in the canonical Lung Learn Deliverables directory and RESUME.md.
 
-## Verified versus blocked
+## Identity and integration
 
-| Area | Evidence | Remaining release gate |
-| --- | --- | --- |
-| Accounts | Local SQL + HTTP registration/login/logout, MFA replay/revocation and ownership tests pass. Live sign-in rechecked in browser: unavailable. | Dedicated hosted configuration, real sessions/restart test, recovery, complete account export/deletion. |
-| Database | Existing real SQL-wire tests plus new CE concurrent-edit/owner-isolation/migration tests in disposable PGlite. | Connector denies project `ajbwbvbvuskouiftvhzc`. Hosted grants, TLS, pool behavior, backups and actual restore are not certified. No substitute database. |
-| Security | Strict CE contracts at API and store boundaries, same-origin checks, membership checks, per-owner indexed queries/locks, revision + target identity guards, 500-record cap, rate limits, private no-store responses and spreadsheet-safe CSV. | Full independent penetration testing and hosted cross-instance concurrency remain unverified. PGlite serializes internally. |
-| Memberships | Preserved $45 annual Student Plus and $20 annual Professional Plus test-mode integration; student includes professional, professional excludes student exam premium. Local billing tests pass. | Real Stripe test checkout, portal, webhooks, failed payments, refunds, renewals and reconciliation; no live key or live sales. |
-| Professional organizer | Local create/read/edit/delete, personal renewal target, tally, search, bounded display and CSV/JSON export. Read/export/delete works after membership expiry. | Migration 003 approval, configured accounts, preview/provider verification. `CEU_ORGANIZER_ENABLED` defaults false. No certificate uploads, accredited credit or verified jurisdiction rules. |
-| Student education | Existing free courses, practice scoring, versioned marks, notes, cards and topic navigation preserved. | Durable hosted access, full attempt history, transparent mastery/diagnostics and substantial original human-reviewed question bank. |
-| Patient education | Free public guides, print/source links and review labels preserved. | All clinical drafts still need qualified review. No new clinical approval in this pass. |
-| Editorial | Source-controlled workflow and publication/indexing tests preserved. Documentation now accurately distinguishes index blocking from automatic status changes. | Real reviewers, credential evidence, source verification, overdue/withdrawn display and cache policy. No database CMS or automated clinical approval. |
-| Finance | Test subscriptions excluded; monthly equivalents distinguished from cash. Removed unsupported zero-cash profit calculation and stale $5,000 goal. Existing two-plan hypothetical planner targets $3,000 take-home. | Actual payment/refund/fee ledger, dated monthly expenses, actual ads/sponsors, retention/churn/CAC and tax review. |
-| Advertising/sponsors | No trackers or ads enabled. | Publisher approval, privacy/consent/placement controls, ad suppression and real sponsor administration are not implemented. |
-| Performance | Production build passes; shared first-load JS 103 kB; organizer 137 kB including shared chunks. Atlas stays optional. No new dependencies. | Real-user Core Web Vitals and representative staging load/cost measurements. No 100k-MAU claim. |
-| Accessibility | Targeted browser keyboard/form/focus and responsive checks; meaningful labels/status/error states. | No full WCAG conformance claim, screen-reader certification or external user study. |
-| Deployment | Local build and regression evidence; original PR #7/#8 checks successful before integration. | Review exact integration-head CI and preview, then separate release approval. Vercel connector returns 404 for the specified project. |
+- Repository: itspresdavis/lunglearn.com. Main before this release:86b5e2fd100e51296a70c0833082ba1b7ae5bfd4.
+- One candidate branch:release/atlas-learning-experience /PR15. This polish milestone builds on bfb0705d59a8fa10f03cddf676d7c762319ac35f, retaining all prior PR10–14 work and free-launch policy. No duplicate PR stack.
+- Native Chrome owner access recovered this pass. The actual anlos/lunglearn.com dashboard identifies production deployment FjDbGghyQST5jf9L6jmgMc1qF1oX at86b5e2f; branch preview opens in that signed-in session. Connector lookup remains unavailable; this is separate from browser access and site health.
+- Vercel project:prj_RjWu4wEkF8cT9Zr7oWtBxzRvo3uH /team anlos /domain lunglearn.com.
+- Preview alias:https://lunglearncom-git-release-atlas-learning-experience-anlos.vercel.app. Do not weaken deployment protection. Require the dashboard's exact final-head source and interactions before release.
+- Dedicated database:ajbwbvbvuskouiftvhzc. Connector permission remained denied on the last direct check; no unrelated project queried or substituted.
+- No new migrations, variables, services, dependencies, paid purchases or clinical geometry in this milestone.
 
-## Verification commands
+## Readiness matrix
 
-- `npm ci`: success; 0 vulnerabilities reported at installation. npm warns about the
-  unsupported ESLint 9 release; no framework/toolchain upgrade was forced.
-- `npm run format:check`, `npm run lint`, `npm run typecheck`: pass.
-- `npm test`: 161 tests in 17 files pass.
-- `npm run build`: pass, 255 static pages generated; private organizer is dynamic.
-- `npm run test:accounts`: 51 isolated HTTP checks pass, including 20 new CE checks.
-- `npm run test:public`: 239 checks pass, including organizer unavailable/noindex and disabled API.
-- `npm audit --omit=dev --audit-level=high`: 0 reported vulnerabilities.
+| Area               | Implemented/local evidence                                                                                                                                                           | Remaining limit                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Free access        | All education free; historical premium metadata does not gate public education. New checkout and enrollment uploads410 even without accounts                                         | Preserve historical customer agreements, reconciliation and private billing portal                                                                                         |
+| Student continuity | Actual first lesson/course outline; opt-in browser reading marks and canonical next lesson; empty controls collapsed                                                                 | Browser-local,40-lesson bound; reading marks are not mastery or cloud sync                                                                                                 |
+| Navigation/search  | Reachable result pages, preserved query/type, explicit3D actions; clear section/breadcrumb state; mobile focus/inert lifecycle                                                       | Physical devices and full screen-reader evaluation remain outstanding                                                                                                      |
+| Atlas/practice     | 74 modeled structures,15 original versioned items; mode/source/record URLs; reversible setup with retained real selection; missed-first per-format answer review and guided controls | Partial male geometry; no lung surfaces, pleura, alveolar/female meshes fabricated                                                                                         |
+| Mechanics/ABG      | Existing model/laboratory/feedback preserved. Mechanics six controls,3 curves,3 comparisons,4 checks                                                                                 | Source-linked draft/noindex; qualified clinical approval still required; not patient prediction                                                                            |
+| Accounts/data      | Existing password/session controls and67 isolated SQL-backed HTTP checks preserved                                                                                                   | Hosted accounts remain disabled. Email ownership, password/MFA recovery, export/deletion/retention, complete attempts, real TLS/schema/roles/backups/restore not certified |
+| Costs              | Static education plus existing provider architecture; no new recurring service or runtime AI call                                                                                    | Actual provider costs/CWV/capacity not established                                                                                                                         |
 
-Initial implementation verification caught a TypeScript union-return inference error
-and a duplicate fixture variable; both were fixed before the successful runs. No
-assertions were weakened. SQL/HTTP fixtures contain synthetic accounts only.
-See `docs/quality/account-http-results.json`, `local-public-results.json` and the
-canonical project's `03 Deliverables/2026-11-29-professional-*` artifacts.
+## Executed local verification
 
-## Rollout and rollback
+npm ci; format:check; lint; typecheck;452 tests/37files; production build260 pages;67 isolated account HTTP checks (PGlite loopback, not hosted PostgreSQL);252 public HTTP checks/zero failures; production dependency audit0 reported vulnerabilities; diff check. Exact-head CI and Vercel status are linked in PR15. A Ready build is not a hosted interaction test.
 
-Follow [DEPLOYMENT.md](../../DEPLOYMENT.md), especially the separately gated CE
-rollout. Required server configuration names: `DATABASE_URL`, `SESSION_SECRET`,
-`APP_ENCRYPTION_KEY`, `NEXT_PUBLIC_SITE_URL`; test billing adds
-`STRIPE_BILLING_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-`STRIPE_PRICE_STUDENT_PLUS_ANNUAL`, `STRIPE_PRICE_PROFESSIONAL_PLUS_ANNUAL`,
-`STRIPE_TEST_PORTAL_CONFIGURATION`. Never commit their values.
+Actual local production browser: phone-layout menu focus/Escape/destination; first lesson completion→real next lesson;36-result respiratory query→page2;74-structure model; guided direct steps→practice with source context; actual canvas pick→setup edit→Return→same selected structure/answer;3-question text completion with selected distractor feedback and missed-first summary; keyboard topic choice; homepage no page/button overflow across320/375/390/430/768/1024/1440/1920. See LIVE_SITE_CRASH_TEST.md and source coverage ledger for scope. No Safari/Firefox/physical device/full WCAG/CWV/scale claims.
 
-The integration PR includes both pending branches; review it as the combined
-proposal, and do not merge superseded heads independently without reconciling them.
-No existing PR is automatically closed or merged. Production approval in this latest
-assignment is required separately, including approval of migration 003.
+## Authorized rollout
 
-With `CEU_ORGANIZER_ENABLED=false`, the new feature cannot query its collections.
-After an approved migration and preview verification, enable explicitly. Rollback by
-disabling this flag and preserving records/additive schema. Do not drop collections
-or roll back authentication to code that ignores session versions. Hosted backups
-and a real restore drill are still required; an isolated fixture is not a backup.
+Publication is explicitly authorized. Owner Chrome authentication is usable, so the earlier login-only blocker is resolved for browser verification. No credentials are needed in chat and no protection should be disabled.
 
-## Business and capacity
+1. Verify exact final candidate CI/build and inspect its protected preview in the signed-in owner browser. Confirm free access, direct labs/atlas/navigation and clinical draft labels.
+2. Release this single reviewed PR through the existing main-branch Vercel Git deployment. This produces a production-environment build rather than treating a preview promotion as the same tested artifact. Production configuration is unchanged; account/CE/provider gates stay closed.
+3. Verify the resulting production deployment's source commit and domains in the actual Vercel dashboard. Run public HTTP checks and real production educational interactions, including ABG/mechanics/atlas, clinical noindex and checkout/upload410. Inspect available runtime errors. Do not infer database health from a homepage or feature flag.
+4. Do not separately merge, close or retarget the old stack as another release. Any provider-level account activation/migration/live billing remains outside this interface release.
 
-See [cost model](../cost-model.md) for assumptions, source links and exclusions.
-Earlier engineering allowances: $45–75 at 1k MAU, $75–175 at 10k, $165–440 at 50k,
-$370–920 at 100k with the assumed CDN tier; alternative 100k on-demand allowance
-$610–1,160. These are not invoices, guarantees or measured capacity. Reviewer,
-legal, support and tax costs remain additional. Actual invoices are unavailable.
+Existing configuration names only: DATABASE_URL, SESSION_SECRET, APP_ENCRYPTION_KEY, NEXT_PUBLIC_SITE_URL; CEU_ORGANIZER_ENABLED separately gated. No production secrets copied, printed or moved into preview.
 
-The existing interactive scenario shows a hypothetical $3,035.50 monthly take-home
-for 800 student + 1,200 professional members, 40k ad pageviews at $5 RPM, $300 costs,
-zero churn, stated Stripe fees and 35% tax reserve. None of those users/ad earnings
-is claimed to exist. Ad infrastructure and customer demand remain unproven.
+## Recovery
+
+For a polish regression, redeploy the tested bfb0705 candidate using the correct production environment; it retains free access, mechanics and authVersion/current credentials. An immediate rollback to the older86b5e2f production would also restore older paid-offer code, so do not use that as a free-policy-preserving fallback. Revert/redeploy interface changes; do not restore customer records, cancel agreements, undo session revocation or change database schema. No migration rollback is required. Existing browser learning schema is unchanged.
+
+Dedicated hosted schema/role/backup verification, safe account lifecycle completion and qualified clinical review remain separate release gates. The general bank is still12 questions; the four lab checks and15 anatomy items are not a comprehensive examination product.

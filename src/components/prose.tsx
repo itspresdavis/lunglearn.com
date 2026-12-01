@@ -32,6 +32,42 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
     <div className="prose">
       {blocks.map((block, index) => {
         if (block.type === "h") return <h2 key={index}>{block.text}</h2>;
+        if (block.type === "equation")
+          return (
+            <figure className="lesson-equation" key={index}>
+              <strong>{block.title}</strong>
+              <p>{block.text}</p>
+              <figcaption>{block.caption}</figcaption>
+            </figure>
+          );
+        if (block.type === "worked")
+          return (
+            <section className="lesson-worked" key={index}>
+              <h3>{block.title}</h3>
+              <ol>
+                {block.steps.map((step) => (
+                  <li key={step}>
+                    <Rich text={step} />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        if (block.type === "process")
+          return (
+            <section key={index}>
+              <h3>{block.title}</h3>
+              <ol className="lesson-process">
+                {block.items.map((item) => (
+                  <li key={item.title}>
+                    <strong>{item.title}</strong>
+                    <p>{item.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+
         if (block.type === "ul") {
           return (
             <ul key={index}>
@@ -143,13 +179,12 @@ export function Locked({ title }: { title: string }) {
     <section className="card">
       <h1>{title}</h1>
       <p>
-        This optional study tool is part of Student Plus ($45 per year). Patient
-        education, professional references, and foundational learning remain
-        free.
+        This resource is currently unavailable. Lung Learn’s available learning
+        resources are free; no paid membership is required.
       </p>
       <p>
-        <Link className="btn" href="/pricing">
-          See pricing
+        <Link className="btn" href="/resources">
+          Find another resource
         </Link>
       </p>
     </section>

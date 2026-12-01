@@ -2,14 +2,16 @@ import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Blocks, EditorialNote, Locked, References } from "@/components/prose";
+import { Blocks, EditorialNote, References } from "@/components/prose";
 import {
   AddTermsButton,
   BookmarkButton,
   CompleteLessonButton,
 } from "@/components/learning/study-actions";
 import { Icon } from "@/components/ui/icon";
+import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
 import { LessonChecks } from "@/components/lesson-check";
+import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { getAnatomy } from "@/content/anatomy";
 import {
   coursePlace,
@@ -19,15 +21,14 @@ import {
   lessons,
   lessonsIn,
 } from "@/content/curriculum";
-import { canAccess } from "@/lib/entitlements";
-import { currentSession } from "@/lib/session";
 
 type Params = { course: string; slug: string };
 
 export function generateStaticParams() {
-  return lessons
-    .filter((lesson) => lesson.access === "free")
-    .map((lesson) => ({ course: lesson.course, slug: lesson.slug }));
+  return lessons.map((lesson) => ({
+    course: lesson.course,
+    slug: lesson.slug,
+  }));
 }
 
 export async function generateMetadata({
@@ -74,19 +75,13 @@ export default async function LessonPage({
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
   if (!lesson) notFound();
-  const session = lesson.access === "free" ? null : await currentSession();
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
-  if (!canAccess(session?.entitlement ?? "free", lesson.access)) {
-    return (
-      <section className="section wrap">
-        <Locked title={lesson.title} />
-      </section>
-    );
-  }
+
   return (
     <div className="section wrap lesson-layout">
       <article className="reading">
+        <GuestLessonTracker course={course} slug={slug} />
         <Link className="back-link" href={`/academy#${course}`}>
           <Icon name="back" size={16} />
           Back to course
@@ -99,7 +94,7 @@ export default async function LessonPage({
           <span>{courseRecord?.title ?? "Academy"}</span>
           <span>{lesson.level}</span>
           <span>Self-paced</span>
-          <span>{lesson.access === "free" ? "Free" : "Student Plus"}</span>
+          <span>Free</span>
         </p>
         <details className="course-outline">
           <summary>
@@ -140,6 +135,26 @@ export default async function LessonPage({
             title={lesson.title}
           />
         </p>
+        {lesson.prerequisites?.length ? (
+          <section className="lesson-prerequisites">
+            <h2>Before you begin</h2>
+            <p>New to the terminology? Start with these foundations.</p>
+            <ul>
+              {lesson.prerequisites.map((id) => {
+                const prerequisite = findLesson(id);
+                return prerequisite ? (
+                  <li key={id}>
+                    <Link
+                      href={`/academy/${prerequisite.course}/${prerequisite.slug}`}
+                    >
+                      {prerequisite.title}
+                    </Link>
+                  </li>
+                ) : null;
+              })}
+            </ul>
+          </section>
+        ) : null}
         <h2 id="objectives">Objectives</h2>
         <ul>
           {lesson.objectives.map((item) => (
@@ -149,6 +164,7 @@ export default async function LessonPage({
         <div id="key-concepts">
           <Blocks blocks={lesson.blocks} />
         </div>
+        {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
         <h2 id="terms">Terms</h2>
         <p className="actions">
           <AddTermsButton
@@ -192,6 +208,16 @@ export default async function LessonPage({
             </li>
           ))}
         </ul>
+        {lesson.takeaways?.length ? (
+          <section className="lesson-takeaways">
+            <h2>Take it with you</h2>
+            <ul>
+              {lesson.takeaways.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <h2 id="knowledge-check">Check yourself</h2>
         <LessonChecks checks={lesson.checks} />
         {lesson.tools.length ? (

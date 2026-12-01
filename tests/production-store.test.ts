@@ -566,6 +566,50 @@ describe("durable production store", () => {
     expect(totals.actualExpenseCents).toBe(5000);
   });
 
+  it("serializes competing password changes and invalidates sessions across connections", async () => {
+    const credentials = {
+      email: "security-sql@example.test",
+      password,
+      ip: "security-sql",
+    };
+    const user = await getStore().register(credentials);
+    const first = await getStore().login(credentials),
+      second = await getStore().login(credentials);
+    if (!user.user || !first.token || !second.token)
+      throw new Error("security SQL fixture failed");
+    await getStore().addNote(user.user.id, "Persisted", "Keep learning");
+    const alternatives = ["replacement-sql-first", "replacement-sql-second"];
+    const results = await Promise.all(
+      alternatives.map((newPassword) =>
+        getStore().secureAccount(first.token!, {
+          action: "password",
+          currentPassword: password,
+          newPassword,
+        }),
+      ),
+    );
+    expect(results.filter((result) => "ok" in result)).toHaveLength(1);
+    expect(
+      results.filter((result) => "status" in result && result.status === 401),
+    ).toHaveLength(1);
+    await closeStore();
+    expect(await getStore().userForToken(first.token)).toBeNull();
+    expect(await getStore().userForToken(second.token)).toBeNull();
+    expect(await getStore().notesFor(user.user.id)).toHaveLength(1);
+    const winner = alternatives[results.findIndex((result) => "ok" in result)];
+    const login = await getStore().login({ ...credentials, password: winner });
+    if (!login.token) throw new Error("updated password did not persist");
+    expect(
+      await getStore().secureAccount(login.token, {
+        action: "revoke",
+        currentPassword: winner,
+      }),
+    ).toEqual({ ok: true });
+    await closeStore();
+    expect(await getStore().userForToken(login.token)).toBeNull();
+    expect(await getStore().notesFor(userId)).toHaveLength(6);
+  });
+
   it("fails closed on Vercel without a durable database", () => {
     vi.stubEnv("DATABASE_URL", "");
     vi.stubEnv("VERCEL", "1");

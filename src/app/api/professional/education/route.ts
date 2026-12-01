@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { canAccess } from "@/lib/entitlements";
 import { ceActionSchema, ceCsv } from "@/lib/continuing-education";
 import { currentSession } from "@/lib/session";
 import { sameOrigin } from "@/lib/http";
@@ -27,7 +26,7 @@ export const GET = apiHandler(async function GET(request: Request) {
     return error("Please wait a minute before requesting more records.", 429);
   const records = await store.continuingEducationFor(session.user.id);
   const format = new URL(request.url).searchParams.get("format");
-  // Personal records remain readable/exportable after membership expires.
+  // Read and export only the signed-in user’s records.
   if (format === "csv")
     return new Response("\uFEFF" + ceCsv(records.entries), {
       headers: {
@@ -62,15 +61,7 @@ export const POST = apiHandler(async function POST(request: Request) {
   const parsed = await readBody(request, ceActionSchema);
   if (parsed.response) return parsed.response;
   const action = parsed.data;
-  // Deletion remains available without a membership; user data is never held hostage.
-  if (
-    (action.action === "save" || action.action === "plan") &&
-    !canAccess(session.entitlement, "professional_plus")
-  )
-    return error(
-      "An active Student Plus or Professional Plus membership is required to add or edit records. You can still export or delete your saved records.",
-      403,
-    );
+  // All signed-in users can manage their own records. Payment is never required.
   const store = getStore();
   if (!(await store.consumeRate(`ceu-write:${session.user.id}`, 60, 60_000)))
     return error("Save limit reached. Please wait a minute.", 429);

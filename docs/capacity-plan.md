@@ -1,3 +1,22 @@
+# Lean free launch — November 30, 2026
+
+All available learning is free; new checkout and enrollment uploads are closed. This
+revision adds no dependency, service, background job, paid resource or migration. Keep
+public lessons, practice and calculators static/deterministic; homepage uses a lightweight
+preview, and the 8 MB model loads only in the deliberate atlas workspace with data-saving
+alternatives. Pricing is now static and public learning never queries sessions/billing.
+No runtime generative-AI request was introduced.
+
+Existing provider bills, quotas and hosted telemetry remain inaccessible, so actual monthly
+cost and capacity are unknown. Measure real consumption before buying upgrades. Account
+collection quotas/pagination and educator write limits remain work before broad account
+activation. Preserve CE's 500-record cap and request/body limits. No new paid infrastructure
+is authorized by the free-launch decision. Historical growth modeling follows; it is not a
+claim of current users, expenses or supported capacity. Current readiness is in
+`docs/audits/PRODUCTION_READINESS.md`.
+
+---
+
 # Capacity plan: 100,000 monthly active users
 
 Status: architecture improved and locally exercised; production capacity is NOT

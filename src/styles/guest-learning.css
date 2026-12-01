@@ -1,0 +1,95 @@
+.guest-learning-desk {
+  border-block: 1px solid var(--line);
+  padding-block: 1.5rem;
+  margin-block: 1.5rem 2.5rem;
+  max-width: 74rem;
+}
+.guest-learning-desk h2 {
+  font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+  margin: 0.25rem 0 0.75rem;
+}
+.guest-learning-desk.is-compact {
+  padding-block: 20px;
+  margin-block: 20px 0;
+}
+.guest-learning-preferences summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  font-size: 14px;
+  color: var(--link);
+}
+.guest-learning-preferences[open] {
+  padding-bottom: 16px;
+}
+.guest-learning-preferences .guest-learning-controls {
+  padding-block: 12px;
+}
+.guest-learning-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+.guest-learning-controls p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.guest-learning-controls .btn-quiet {
+  white-space: normal;
+  text-align: left;
+  min-height: 44px;
+}
+.guest-learning-links {
+  padding: 0;
+  list-style: none;
+  margin: 1rem 0;
+}
+.guest-learning-links li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-block: 0.5rem;
+}
+.guest-learning-links span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.guest-learning-goals {
+  margin: 1rem 0;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+.guest-learning-goals legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.guest-learning-goals label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.guest-learning-goals input {
+  accent-color: var(--accent);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.guest-learning-desk nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+@media print {
+  .guest-learning-desk,
+  .guest-learning-controls {
+    display: none;
+  }
+}

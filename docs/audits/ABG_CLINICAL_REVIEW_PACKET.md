@@ -1,0 +1,89 @@
+# ABG review packet — November 30, 2026
+
+**No qualified clinical approval has occurred.** All three resources below remain
+`clinical_review_required` and noindex. Source checking and automated arithmetic
+are not clinical review. Review the exact code revision being proposed, record
+reviewer credentials/verification, approval evidence, date and next review deadline
+through the existing `MEDICAL_REVIEW_WORKFLOW.md`; do not sign this packet for a reviewer.
+
+## Material to review together
+
+- `src/content/abg-lesson.ts`: existing canonical ABG lesson, version 2; five teaching
+  sections, physiology process diagram, two equation blocks, two worked examples,
+  terms, misconceptions and two knowledge checks.
+- `src/content/abg-lab.ts`: four version-1 fictional cases, each with four original
+  reasoning steps and a rationale for every choice. Not NBRC questions or a complete
+  acid-base curriculum. Case ID + version + step ID identify each authored question.
+- `src/lib/acid-base.ts`: validation, coherence, classification, compensation and
+  explanation functions; `src/content/tools.ts` acid-base entry version 2.
+- `tests/abg-laboratory.test.tsx`: numerical fixtures and publication/state checks.
+  Human review must evaluate the clinical assumptions, not merely the passing tests.
+
+## Source checks and limitations
+
+The exact links are centralized in `src/content/abg-sources.ts`:
+
+| Source | Checked November 30 | Review action |
+| --- | --- | --- |
+| Merck Acid-Base Regulation, displayed update September 2026 | Full page: buffering, pulmonary/renal regulation, ratio relationship | Verify coefficients and all simplified mechanism wording, including temperature conventions |
+| Merck Acid-Base Disorders, displayed update October 2026 | Full page: terminology, mixed processes, context | Check intervals against intended adult population and prevent overly categorical interpretations |
+| Merck Primary Changes and Compensations table | Full compensation table | Verify every band, assumptions, time-course caution and metabolic alkalosis extrapolation limitation |
+| Yee et al., Kidney360 2022;3(8):1458–1466, DOI 10.34067/KID.0008102021 | PubMed metadata/abstract and indexed article passages; PMC full-page retrieval blocked by browser check | Complete full-text verification of calculated bicarbonate, chemistry total CO2, rounding/analyzer differences and extreme-value limitations |
+
+No source's reviewer is represented as a LungLearn reviewer. No source text, table
+image or copyrighted question was reproduced. New teaching prose, process layout
+and synthetic arithmetic exercises are original. OpenStax was consulted during
+research but no new OpenStax figure or licensed text was imported.
+
+## Numerical and interpretation policy
+
+- Inputs retain the previous broad accepted bounds: pH 6.5–7.9; PaCO2 5–150 mm Hg;
+  HCO3 1–80 mEq/L. Bounds are tool constraints, not normal values.
+- Adult arterial teaching intervals remain pH 7.35–7.45, CO2 35–45 and HCO3 22–26.
+- Approximate relationship at 37°C: pH = 6.1 + log10(HCO3/(0.03×PaCO2)); inverse
+  HCO3 = 0.03×PaCO2×10^(pH−6.1). Compare unrounded differences, round display only.
+- **0.03 pH is an explicitly selected educational tolerance, not a sourced clinical
+  rejection threshold.** If exceeded, show calculations and request reconciliation;
+  withhold a primary label. Do not discard a sample, diagnose an error or recommend
+  treatment. Unknown/chemistry bicarbonate gets a method/sample-timing caveat.
+- Review whether a different policy is preferable before clinical approval. Constants
+  and analyzer conventions vary; this model is not a laboratory quality-control tool.
+- Metabolic acidosis: Winter 1.5×HCO3+8 ±2; above/below prompts consideration of an
+  additional respiratory process. Numerical fit never excludes all other disorders.
+- Respiratory acidosis: per 10 mm Hg CO2 above 40, HCO3 rises 1–2 acute or 3–4 chronic
+  from 24. Respiratory alkalosis: per 10 below 40, HCO3 falls 1–2 acute or 4–5 chronic.
+  Both estimates are displayed; the engine does not infer duration.
+- Metabolic alkalosis: CO2 estimate 40+(0.6 to 0.75)×(HCO3−24), with explicit warning
+  against attributing CO2 above about 55 to compensation alone. Not a target.
+- Normal-range pH with abnormal components is intentionally indeterminate. Combined
+  acidifying/alkalinizing directions get cautious mixed-process language.
+- No anion-gap/delta-gap, oxygenation, neonatal, venous, treatment or outcome inference.
+
+## Independent arithmetic worksheet
+
+Fixtures were specified separately from the implementation, with fixed expected
+results in tests. The lab does not generate its answers by calling the engine.
+
+| Fictional pH / CO2 / HCO3 | Calculation | Teaching point |
+| --- | --- | --- |
+| 7.26 / 60 / 26 | Implied pH 7.260; acute HCO3 26–28, chronic 30–32 | Respiratory direction; duration unknown |
+| 7.29 / 26 / 12 | Implied pH 7.287; Winter 24–28 | Response fits approximate band |
+| 7.10 / 40 / 12 | Implied pH 7.100; Winter 24–28 | Reference-range CO2 is above expected response |
+| 7.40 / 60 / 36 | Implied pH 7.401; hypothetical chronic band 30–32 | Ratio preserved, abnormal components; mixed possibilities |
+| 7.40 / 60 / 12 | Implied pH 6.924; calculated HCO3 35.91 | Reconcile method/timing/entry; no primary label |
+
+Further independent fixtures cover respiratory alkalosis, metabolic alkalosis,
+parallel mixed directions, inclusive interval endpoints, within/above/below Winter,
+rounding tolerance and invalid values. Clinical reviewer should challenge cases
+near boundaries and the appropriateness of every distractor/rationale.
+
+## Adjacent review queue
+
+- Professional COPD: preserve PR #12 presentation and existing content. Review
+  `src/content/diseases.ts` COPD record, its existing guideline edition, ABG/PFT
+  statements and limitations before approval. No new COPD clinical review here.
+- Patient asthma: preserve PR #12 guide v2 and `patient-airway-figure.tsx` original
+  schematic. Review every paragraph against the linked MedlinePlus source, emergency
+  wording, reading level and schematic explanation. Not an individualized action plan.
+
+These adjacent items are a queue, not completed review packets or new source verification.

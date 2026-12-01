@@ -2,17 +2,13 @@ import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { QuestionPractice } from "@/components/practice/exam-runner";
-import { EditorialNote, Locked, References } from "@/components/prose";
+import { EditorialNote, References } from "@/components/prose";
 import { getQuestion, questions } from "@/content/questions";
-import { canAccess } from "@/lib/entitlements";
-import { currentSession } from "@/lib/session";
 
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return questions
-    .filter((question) => question.access === "free")
-    .map((question) => ({ id: question.id }));
+  return questions.map((question) => ({ id: question.id }));
 }
 
 export async function generateMetadata({
@@ -38,14 +34,7 @@ export default async function QuestionPage({
   const { id } = await params;
   const question = getQuestion(id);
   if (!question) notFound();
-  const session = question.access === "free" ? null : await currentSession();
-  if (!canAccess(session?.entitlement ?? "free", question.access)) {
-    return (
-      <section className="section wrap">
-        <Locked title="Practice item" />
-      </section>
-    );
-  }
+
   return (
     <article className="section wrap reading">
       <p className="kicker">{question.topic}</p>

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AtlasRecords } from "@/components/atlas-records";
 import { AtlasLoader } from "@/components/atlas-loader";
+import { parseAtlasLocation } from "@/lib/atlas-location";
 import { anatomyManifest, anatomyRecords } from "@/content/anatomy";
+import { lessons } from "@/content/curriculum";
+import { topicContexts } from "@/content/topic-paths";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
@@ -11,40 +14,59 @@ export const metadata: Metadata = {
     "An interactive adult male thoracic atlas built from BodyParts3D meshes, with text records where a mesh is not available.",
 };
 
-export default function AtlasPage() {
+export default async function AtlasPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const lessonSources = lessons.map(({ course, slug, title }) => ({
+    href: `/academy/${course}/${slug}`,
+    title,
+  }));
+  const location = parseAtlasLocation(await searchParams, {
+    lessons: lessonSources,
+    topics: topicContexts,
+  });
   return (
-    <section className="section wrap-wide">
-      <p className="kicker">Anatomy</p>
-      <h1>Respiratory anatomy atlas</h1>
-      <p className="lede">
-        Follow the airway, explore the diaphragm, and connect each structure to
-        respiratory care. Start with a focused 3D view or browse the illustrated
-        and text records below.
-      </p>
+    <section className="section wrap-wide atlas-page">
+      <header className="atlas-page-heading">
+        <div>
+          <h1>Respiratory anatomy</h1>
+          <p>Explore the model, study landmarks or test your anatomy.</p>
+        </div>
+        <p className="review-caption">
+          Educational draft · Clinical review pending
+        </p>
+      </header>
+      <AtlasLoader
+        highlight={location.highlight}
+        initialMode={location.mode}
+        initialTour={location.tour}
+        initialView={location.view}
+        lessonSources={lessonSources}
+        topics={topicContexts}
+      />
       <details className="atlas-attribution">
-        <summary>About this model and its source</summary>
+        <summary>Model coverage, sources and license</summary>
         <p>
-          {anatomyManifest.structures} named structures from an adult male
-          thoracic model, plus{" "}
-          {anatomyRecords.filter((record) => !record.mesh).length} text-only
-          records.
+          {anatomyManifest.structures} named structures from a partial adult
+          male thoracic reference, plus{" "}
+          {anatomyRecords.filter((record) => !record.mesh).length} text records.
+          Lung surfaces, pleura and microscopic alveoli are not 3D meshes; no
+          female model is included.
         </p>
         <p>{anatomyManifest.attribution}</p>
-      </details>
-      <p className="review-caption">
-        Educational anatomy draft · Qualified human review pending.
-      </p>
-      <div className="atlas-coverage-note">
-        <strong>What you’ll see</strong>
         <p>
-          74 structures from an adult male reference. The airway tree is
-          modeled; lung surfaces, pleura and microscopic alveoli are not
-          included as 3D meshes. Read their linked records instead. This is a
-          partial anatomical reference, not a patient scan.
+          Reference anatomy, not a patient scan.{" "}
+          <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">
+            BodyParts3D license
+          </a>
+          .
         </p>
-      </div>
-      <AtlasLoader quiz />
+      </details>
       <AtlasRecords
+        lessonSources={lessonSources}
+        topics={topicContexts}
         records={anatomyRecords.map(({ id, name, synonyms, mesh, layers }) => ({
           id,
           name,

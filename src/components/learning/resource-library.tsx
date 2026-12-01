@@ -42,11 +42,9 @@ export function ResourceLibrary({ items }: { items: Resource[] }) {
             <div>
               <h2>{item.title}</h2>
               <p>{item.description}</p>
-              <span className="access-label">
-                {item.free ? "Free access" : "Student Plus"}
-              </span>
+              <span className="access-label">Free access</span>
             </div>
-            <Icon name={item.free ? "arrow" : "lock"} size={18} />
+            <Icon name="arrow" size={18} />
           </Link>
         ))}
       </div>

@@ -1,3 +1,6 @@
+import type { Block } from "@/content/career";
+import { abgLab } from "@/content/abg-lab";
+import { ventilationLab } from "@/content/ventilation-lab";
 import { topicPaths } from "@/content/topic-paths";
 import { patientGuides } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
@@ -14,6 +17,16 @@ import { calculators, referenceArticles } from "@/content/tools";
 import { isIndexable } from "@/lib/editorial";
 import { searchDocuments, type SearchDocument } from "@/lib/search";
 
+function blockText(block: Block): string {
+  if ("text" in block) return block.text;
+  if ("steps" in block) return `${block.title} ${block.steps.join(" ")}`;
+  return block.items
+    .map((item) =>
+      typeof item === "string" ? item : `${item.title} ${item.text}`,
+    )
+    .join(" ");
+}
+
 export function documents(): SearchDocument[] {
   const docs: SearchDocument[] = topicPaths.map((topic) => ({
     id: `topic-${topic.slug}`,
@@ -23,6 +36,37 @@ export function documents(): SearchDocument[] {
     text: `${topic.summary} ${topic.steps.map((step) => step.title).join(" ")} Educational drafts awaiting clinical review.`,
     access: "free",
   }));
+  docs.push({
+    id: "ventilation-lab",
+    type: "Learning lab",
+    title: ventilationLab.title,
+    href: ventilationLab.href,
+    text: ventilationLab.description,
+    keywords: [
+      "ventilator waveforms",
+      "pressure flow volume",
+      "compliance",
+      "resistance",
+      "PEEP",
+      "time constant",
+    ],
+    access: "free",
+  });
+  docs.push({
+    id: "abg-lab",
+    type: "Learning lab",
+    title: abgLab.title,
+    href: abgLab.href,
+    text: abgLab.description,
+    keywords: [
+      "blood gases",
+      "arterial blood gases",
+      "compensation",
+      "PaCO2",
+      "HCO3",
+    ],
+    access: "free",
+  });
   for (const article of allCareerArticles()) {
     docs.push({
       id: `career-${article.slug}`,
@@ -33,15 +77,7 @@ export function documents(): SearchDocument[] {
       href: specialties.some((item) => item.slug === article.slug)
         ? `/explore/specialties/${article.slug}`
         : `/explore/${article.slug}`,
-      text: article.blocks
-        .map((block) =>
-          "text" in block
-            ? block.text
-            : "items" in block
-              ? block.items.join(" ")
-              : "",
-        )
-        .join(" "),
+      text: article.blocks.map(blockText).join(" "),
       access: "free",
     });
   }
@@ -50,6 +86,7 @@ export function documents(): SearchDocument[] {
       id: `anatomy-${record.id}`,
       type: "Anatomy",
       title: record.name,
+      keywords: record.synonyms,
       href: `/atlas/${record.id}`,
       text: [
         record.location,
@@ -68,10 +105,8 @@ export function documents(): SearchDocument[] {
       type: "Lesson",
       title: lesson.title,
       href: `/academy/${lesson.course}/${lesson.slug}`,
-      text: lesson.blocks
-        .map((block) => ("text" in block ? block.text : ""))
-        .join(" "),
-      access: lesson.access,
+      text: lesson.blocks.map(blockText).join(" "),
+      access: "free",
     });
   }
   for (const guide of patientGuides)
@@ -88,6 +123,7 @@ export function documents(): SearchDocument[] {
       id: `disease-${disease.slug}`,
       type: "Disease",
       title: disease.title,
+      keywords: disease.synonyms,
       href: `/diseases/${disease.slug}`,
       text: [
         disease.definition,
@@ -142,7 +178,7 @@ export function documents(): SearchDocument[] {
       title: simulation.title,
       href: `/simulations/${simulation.id}`,
       text: simulation.stem,
-      access: simulation.access,
+      access: "free",
     });
   }
   for (const question of questions) {
@@ -150,9 +186,10 @@ export function documents(): SearchDocument[] {
       id: question.id,
       type: "Question",
       title: question.stem.slice(0, 90),
+      keywords: [question.topic],
       href: `/board-prep/questions/${question.id}`,
       text: question.topic,
-      access: question.access,
+      access: "free",
     });
   }
   for (const school of schools) {
@@ -164,6 +201,16 @@ export function documents(): SearchDocument[] {
       text: `${school.program} ${school.state} ${school.degreeLabel}`,
       access: "free",
     });
+  }
+  // Reuse authored learning relationships; incidental prose is a weaker signal.
+  for (const doc of docs) {
+    const topics = topicPaths.filter((topic) =>
+      topic.steps.some((step) => step.href === doc.href),
+    );
+    doc.keywords = [
+      ...(doc.keywords ?? []),
+      ...topics.map((topic) => topic.title),
+    ];
   }
   return docs;
 }
