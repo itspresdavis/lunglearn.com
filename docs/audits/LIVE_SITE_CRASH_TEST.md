@@ -1,3 +1,19 @@
+# Cardiopulmonary atlas browser verification, 2026-11-30 Eastern
+
+Implementation source9cba3a1, based on published c2380e9. CUA-controlled in-app Chromium against localhost production build; no external browser driver or production mutation probes.
+
+- Actual74-structure model rendered with schematic adult pathway colors. Pulmonary tour: directly chose step3 then switched R→L artery; current step remained3/5 and URL/record changed to the corresponding valid mesh. Readable valve/capillary gaps retained.
+- Eight-stage schematic: capillary stage had no stale mesh selection action. Pulmonary vein action selected actual FMA49916 and canonical URL. Last-stage restart returned to RV. Narrow stage picker worked; lightweight record summary and chamber study remained available without a canvas after reload.
+- Independent review found prior depth/clipping could obscure direct focuses. Explicit same-RV reselection tested: depth0 before,4 after, selected FMA9291, canvas count1; renderer not intentionally remounted. Coronary selection preserved its sufficient layer by tested visibility logic. Directory cardiovascular filter displayed14 actual records.
+- Hemodynamics: baseline5 L/min/PVR2 WU; larger gradient4WU; higher downstream pressure2 WU; changed HR recalculated output. Equal mPAP/wedge showed an accessible error and hid results; reset restored valid defaults. Inputs remained local/unsaved. Sources/limits visible. Tiny positive display uses<0.01, not false zero.
+- Layout overflow inspected at320,375,390,430,768,1024,1440,1920 configured widths; client widths15 px less due to scrollbar, scrollWidth matched clientWidth.375px stage selection and numeric controls exercised. These are emulated widths, not physical-device results.
+- Warning/error capture empty in the exercised local tab. One automation strict-locator ambiguity matched both application error and Next route announcer; retested with region-scoped alert successfully. No application exception inferred from that locator issue.
+- Screenshots saved in canonical Deliverables with cardio-* names. Some in-app clipped full-page captures can reposition sticky UI; native hosted screenshots are separate release evidence. Prior clinical/asset-recovery browser reports below remain historical.
+
+No live patient data, account writes, payments or production mutation probes. No complete screen-reader/WCAG/CWV/performance/cross-browser certification. Hosted exact-head preview and actual production receipts must be checked separately and recorded in the canonical delivery.
+
+## Previous browser verification
+
 # Product polish browser verification, 2026-11-30
 
 Candidate integration based on bfb0705; exact final source and CI are linked in PR15. IAB local production and actual native Mac Chrome used. Browser control used CUA; no unlisted external browser driver. Native Chrome owner Vercel access succeeded after refreshing the existing dashboard; initial IAB login state was not evidence that the owner was signed out everywhere.
