@@ -20,7 +20,7 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
       <div
         className="path-choices"
         role="group"
-        aria-label="Preview a learning path"
+        aria-label="Choose a respiratory topic"
       >
         {paths.map((item) => (
           <button
@@ -31,18 +31,31 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
             onClick={() => setSelected(item.slug)}
           >
             {item.title}
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true">→</span>
           </button>
         ))}
       </div>
+      <p className="sr-only" role="status">
+        {path.title} selected. {path.summary}
+      </p>
       <div
         id="path-preview-content"
         className="path-preview-content"
-        aria-live="polite"
+        role="region"
+        aria-labelledby="path-preview-title"
       >
-        <p className="kicker">Inside the learning path</p>
-        <h3>{path.title}</h3>
+        <p className="kicker">Study sequence</p>
+        <h3 id="path-preview-title">{path.title}</h3>
         <p>{path.summary}</p>
+        <div className="path-preview-actions">
+          <Link
+            className="btn"
+            href={path.steps[0]?.href ?? `/topics/${path.slug}`}
+          >
+            Start the lesson <span aria-hidden="true">→</span>
+          </Link>
+          <Link href={`/topics/${path.slug}`}>View topic overview</Link>
+        </div>
         <ol>
           {path.steps.map((step, index) => (
             <li key={step.href}>
@@ -57,12 +70,9 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
             </li>
           ))}
         </ol>
-        <Link className="btn" href={`/topics/${path.slug}`}>
-          Start this path →
-        </Link>
         <p className="path-preview-note">
-          Free to explore. Clinical drafts await qualified review. Progress is
-          not saved without an available account.
+          These resources are free. Clinical review is pending. You can read and
+          practice without signing in.
         </p>
       </div>
     </div>

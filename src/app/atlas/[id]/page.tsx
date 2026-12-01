@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtlasLoader } from "@/components/atlas-loader";
+import { atlasHref } from "@/lib/atlas-location";
 import { AlveolusSchematic } from "@/components/diagrams";
 import {
   BookmarkButton,
@@ -71,7 +71,12 @@ export default async function AnatomyPage({
         sourceHref={`/atlas/${record.id}`}
       />
       {record.mesh ? (
-        <AtlasLoader highlight={record.mesh} />
+        <p className="actions">
+          <Link className="btn" href={atlasHref({ structure: record.id })}>
+            Open {record.name.toLowerCase()} in 3D
+          </Link>
+          <Link href="/atlas?mode=practice">Practice anatomy</Link>
+        </p>
       ) : (
         <p className="banner">{record.geometryNote}</p>
       )}

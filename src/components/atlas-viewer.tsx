@@ -2,7 +2,25 @@
 
 import Link from "next/link";
 import { AtlasTour } from "@/components/atlas-tour";
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import type { AnatomyPracticeSession } from "@/lib/anatomy-practice";
+import Image from "next/image";
+import {
+  AnatomyPractice,
+  type AtlasPracticePresentation,
+} from "@/components/anatomy-practice";
+import { type AtlasMode, type AtlasTourId } from "@/lib/atlas-location";
+import {
+  ATLAS_SELECTION_KEY,
+  parseAtlasSelections,
+} from "@/lib/atlas-selections";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -39,28 +57,10 @@ function colorForLayers(layers: string[]): THREE.Color {
   return new THREE.Color("#d7c3b0");
 }
 
-type SavedView = { selected: string[]; enabled: string[] };
-function readSavedViews(): Record<string, SavedView> {
-  const raw: unknown = JSON.parse(
-    window.localStorage.getItem("ll-atlas-views") || "{}",
+function readSavedViews() {
+  return parseAtlasSelections(
+    JSON.parse(window.localStorage.getItem(ATLAS_SELECTION_KEY) || "{}"),
   );
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  const views: Record<string, SavedView> = Object.create(null);
-  for (const [name, value] of Object.entries(raw).slice(0, 50)) {
-    if (!value || typeof value !== "object") continue;
-    const record = value as Partial<SavedView>;
-    if (!Array.isArray(record.selected) || !Array.isArray(record.enabled))
-      continue;
-    views[name] = {
-      selected: record.selected.filter(
-        (id): id is string => typeof id === "string" && BY_ID.has(id),
-      ),
-      enabled: record.enabled.filter(
-        (id): id is string => typeof id === "string" && PRESENT.has(id),
-      ),
-    };
-  }
-  return views;
 }
 function disposeModel(root: THREE.Object3D) {
   root.traverse((object) => {
@@ -76,11 +76,23 @@ function disposeModel(root: THREE.Object3D) {
 
 export function AtlasViewer({
   highlight,
-  quiz = false,
+  mode = "explore",
+  tour = "airway",
+  onTourChange,
+  onSelectionChange,
+  practiceSession,
+  onPracticeSessionChange,
   onRetry,
 }: {
   highlight?: string;
-  quiz?: boolean;
+  mode?: AtlasMode;
+  tour?: AtlasTourId;
+  onTourChange: (tour: AtlasTourId) => void;
+  onSelectionChange: (mesh: string) => void;
+  practiceSession: AnatomyPracticeSession | null;
+  onPracticeSessionChange: Dispatch<
+    SetStateAction<AnatomyPracticeSession | null>
+  >;
   onRetry: () => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -93,6 +105,9 @@ export function AtlasViewer({
     explode: 0,
     depth: 4,
     breathe: false,
+    concealLabels: false,
+    practice: false,
+    acceptsPick: false,
   });
   const apiRef = useRef<{
     view: (name: ViewName) => void;
@@ -122,10 +137,17 @@ export function AtlasViewer({
     "Loading the adult male thoracic model.",
   );
   const labelRef = useRef<HTMLSpanElement>(null);
-  const [quizId, setQuizId] = useState<string | null>(null);
-  const [quizNote, setQuizNote] = useState("");
+  const [practicePresentation, setPracticePresentation] =
+    useState<AtlasPracticePresentation | null>(null);
+  const [practicePick, setPracticePick] = useState<{
+    mesh: string | null;
+    revision: number;
+  }>({ mesh: null, revision: practiceSession?.minimumSelectionRevision ?? 0 });
+  const [selectionName, setSelectionName] = useState("");
+  const [showSave, setShowSave] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const tourFocus = useRef<string | null>(null);
+  const fitPractice = useRef(false);
 
   useEffect(() => {
     const preset = atlasViews[0];
@@ -134,6 +156,8 @@ export function AtlasViewer({
       [...preset.layers],
       [...preset.exclude],
     );
+    setSelected([highlight ?? preset.focus]);
+    tourFocus.current = highlight ?? null;
     setEnabled(revealed.enabled);
     setHidden(revealed.hidden);
     stateRef.current.enabled = revealed.enabled;
@@ -146,12 +170,47 @@ export function AtlasViewer({
     } catch {
       setSaved([]);
     }
-    if (quiz) {
-      const pool = MESHES.filter((mesh) => mesh.layers.includes("respiratory"));
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      if (pick) setQuizId(pick.mesh);
+  }, [highlight]);
+
+  useEffect(() => {
+    if (mode !== "practice" && selected[0]) onSelectionChange(selected[0]);
+  }, [mode, selected, onSelectionChange]);
+
+  const presentPractice = useCallback(
+    (presentation: AtlasPracticePresentation) => {
+      setPracticePresentation(presentation);
+      setPracticePick((current) => ({
+        mesh: null,
+        revision: current.revision,
+      }));
+      setSelected(
+        presentation.highlightMesh ? [presentation.highlightMesh] : [],
+      );
+      const target = BY_ID.get(presentation.targetMesh ?? "");
+      setEnabled([...new Set(["respiratory", ...(target?.layers ?? [])])]);
+      setHidden(target && target.mesh !== "FMA13295" ? ["FMA13295"] : []);
+      setOpacity({});
+      setClips({ sagittal: 0, coronal: 0, transverse: 0 });
+      setDepth(4);
+      setExplode(0);
+      setBreathe(false);
+      setActiveView(null);
+      // Reset every question so prior clipping/hidden layers cannot hide its target.
+      tourFocus.current = presentation.highlightMesh;
+      fitPractice.current = !presentation.highlightMesh;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (mode !== "practice") {
+      setPracticePresentation(null);
+      setPracticePick((current) => ({
+        mesh: null,
+        revision: current.revision,
+      }));
     }
-  }, [quiz, highlight]);
+  }, [mode]);
 
   useEffect(() => {
     stateRef.current = {
@@ -163,11 +222,22 @@ export function AtlasViewer({
       explode,
       depth,
       breathe,
+      concealLabels:
+        mode === "practice" && Boolean(practicePresentation?.concealLabels),
+      practice: mode === "practice",
+      acceptsPick:
+        mode === "practice" &&
+        practicePresentation?.phase === "question" &&
+        practicePresentation.requiresSelection,
     };
     apiRef.current?.invalidate();
     if (tourFocus.current && ready) {
       apiRef.current?.focus(tourFocus.current);
       tourFocus.current = null;
+      fitPractice.current = false;
+    } else if (ready && fitPractice.current) {
+      apiRef.current?.view("anterior");
+      fitPractice.current = false;
     }
   }, [
     selected,
@@ -179,6 +249,8 @@ export function AtlasViewer({
     depth,
     breathe,
     ready,
+    mode,
+    practicePresentation,
   ]);
 
   useEffect(() => {
@@ -286,11 +358,20 @@ export function AtlasViewer({
       invalidate();
     }
 
+    const mark = (stage: string) =>
+      performance.mark(`lunglearn:atlas:${stage}`);
     const download = new AbortController();
     const loader = new GLTFLoader();
-    loadAtlasBytes(manifest.file, download.signal)
+    mark("request");
+    loadAtlasBytes(manifest.file, download.signal, 45_000, (bytes, total) => {
+      if (!stopped)
+        setStatus(
+          `Downloading model: ${(bytes / 1_000_000).toFixed(1)}${total ? ` of ${(total / 1_000_000).toFixed(1)}` : ""} MB.`,
+        );
+    })
       .then((bytes) => {
         if (stopped) return null;
+        mark("downloaded");
         setStatus("Model downloaded. Preparing the 3D display…");
         return loader.parseAsync(bytes, "");
       })
@@ -300,6 +381,7 @@ export function AtlasViewer({
           disposeModel(gltf.scene);
           return;
         }
+        mark("parsed");
         root.add(gltf.scene);
         box = new THREE.Box3().setFromObject(gltf.scene);
         gltf.scene.traverse((object) => {
@@ -332,6 +414,7 @@ export function AtlasViewer({
         // Apply visibility and render before reporting a ready display.
         cancelAnimationFrame(frame);
         tick();
+        mark("first-frame");
         setReady(true);
         setStatus(
           `${manifest.structures} structures ready. Select a structure to explore its anatomy.`,
@@ -382,6 +465,13 @@ export function AtlasViewer({
       const hit = hits[0];
       if (!hit) return;
       const id = hit.object.name;
+      if (stateRef.current.practice) {
+        if (!stateRef.current.acceptsPick) return;
+        setPracticePick((current) => ({
+          mesh: id,
+          revision: current.revision + 1,
+        }));
+      }
       const current = stateRef.current.selected;
       const next = event.shiftKey
         ? current.includes(id)
@@ -543,7 +633,7 @@ export function AtlasViewer({
         ?.getCenter(new THREE.Vector3())
         .applyMatrix4(focusedMesh.matrixWorld);
       const chip = labelRef.current;
-      if (chip && focus && center) {
+      if (chip && focus && center && !state.concealLabels) {
         const projected = center.clone().project(camera);
         const rect = renderer.domElement.getBoundingClientRect();
         chip.hidden =
@@ -604,23 +694,27 @@ export function AtlasViewer({
   }
 
   function saveView() {
-    const name = window.prompt("Name this view")?.trim().slice(0, 80);
+    const name = selectionName.trim().slice(0, 80);
     if (!name) return;
     try {
       const views = readSavedViews();
       if (Object.keys(views).length >= 50 && !views[name]) {
         setStatus(
-          "You have reached the limit of 50 saved views on this device.",
+          "You have reached the limit of 50 saved selections in this browser.",
         );
         return;
       }
       views[name] = { selected, enabled };
-      window.localStorage.setItem("ll-atlas-views", JSON.stringify(views));
+      window.localStorage.setItem(ATLAS_SELECTION_KEY, JSON.stringify(views));
       setSaved(Object.keys(views));
-      setStatus(`Saved “${name}” on this device.`);
+      setStatus(
+        `Saved selection “${name}” in this browser. Camera position is not saved.`,
+      );
+      setSelectionName("");
+      setShowSave(false);
     } catch {
       setStatus(
-        "This browser could not save the view. The atlas remains available.",
+        "This browser could not save the selection. The atlas remains available.",
       );
     }
   }
@@ -642,7 +736,7 @@ export function AtlasViewer({
         `Restored selection and layers for “${name}”. Camera and display adjustments are not saved.`,
       );
     } catch {
-      setStatus("This saved view could not be restored.");
+      setStatus("This saved selection could not be restored.");
     }
   }
 
@@ -655,7 +749,6 @@ export function AtlasViewer({
     setDepth(4);
     setOpacity({});
     setExplode(0);
-    setQuizNote("");
     setActiveView(null);
   }
   function applyView(id: AtlasViewId) {
@@ -671,7 +764,6 @@ export function AtlasViewer({
     if (id === "breathing") setOpacity({ skeletal: 0.3, muscular: 0.2 });
     setActiveView(id);
     setCameraView("anterior");
-    setQuizNote("");
     setResetSequence((sequence) => sequence + 1);
   }
   const selectedRecords = selected
@@ -682,27 +774,51 @@ export function AtlasViewer({
     : undefined;
 
   return (
-    <div className="atlas-workspace">
-      <div
-        className="atlas-presets"
-        role="group"
-        aria-label="Choose an anatomy view"
-      >
-        {atlasViews.map((view) => (
-          <button
-            key={view.id}
-            type="button"
-            aria-pressed={activeView === view.id}
-            onClick={() => applyView(view.id)}
-          >
-            <strong>{view.title}</strong>
-            <span>{view.description}</span>
-          </button>
-        ))}
-      </div>
+    <div className={`atlas-workspace atlas-mode-${mode}`}>
+      {mode === "explore" && (
+        <div
+          className="atlas-presets"
+          role="group"
+          aria-label="Choose an anatomy view"
+        >
+          {atlasViews.map((view) => (
+            <button
+              key={view.id}
+              type="button"
+              aria-pressed={activeView === view.id}
+              onClick={() => applyView(view.id)}
+            >
+              <strong>{view.title}</strong>
+              <span>{view.description}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="atlas-explorer">
-        <div className="atlas-stage">
-          <div className="atlas-camera" role="group" aria-label="Camera views">
+        <div className="atlas-stage" data-ready={ready}>
+          <label className="atlas-mobile-camera">
+            Orientation
+            <select
+              value={cameraView}
+              disabled={!ready}
+              onChange={(event) => {
+                const view = event.target.value as ViewName;
+                setCameraView(view);
+                apiRef.current?.view(view);
+              }}
+            >
+              <option value="anterior">Front</option>
+              <option value="posterior">Back</option>
+              <option value="left">Patient’s left</option>
+              <option value="right">Patient’s right</option>
+              <option value="superior">Above</option>
+            </select>
+          </label>
+          <div
+            className="atlas-camera atlas-camera-views"
+            role="group"
+            aria-label="Camera views"
+          >
             {(
               [
                 "anterior",
@@ -742,9 +858,16 @@ export function AtlasViewer({
           >
             {!ready && (
               <div className="atlas-stage-message">
+                <Image
+                  src="/anatomy/thoracic-preview.png"
+                  alt=""
+                  width={576}
+                  height={576}
+                  className="atlas-loading-image"
+                />
                 <strong>
                   {webgl
-                    ? "Preparing your anatomy view"
+                    ? "Loading the anatomy model"
                     : "Continue learning without 3D"}
                 </strong>
                 <p>
@@ -800,44 +923,11 @@ export function AtlasViewer({
             >
               Focus selected
             </button>
-            <button
-              type="button"
-              className="btn-quiet"
-              onClick={() => applyView("airways")}
-            >
-              Reset atlas
-            </button>
-          </div>
-          <p className="atlas-hint">
-            Drag to rotate · Pinch or scroll to zoom · Click to select ·
-            Shift-click to compare. Arrow keys pan when the model is focused.
-            Colors identify structures, not blood oxygen levels.
-          </p>
-          {!webgl ? (
-            <p className="banner">
-              3D is unavailable on this device. Use the structure selector and
-              anatomy records; they do not require WebGL.
-            </p>
-          ) : null}
-          <details className="atlas-more">
-            <summary>More display tools</summary>
-            <div className="toolbar">
+            {mode !== "practice" && (
               <button
                 type="button"
                 className="btn-quiet"
-                disabled={!selected.length}
-                onClick={() =>
-                  setHidden((current) => [
-                    ...new Set([...current, ...selected]),
-                  ])
-                }
-              >
-                Hide selected
-              </button>
-              <button
-                type="button"
-                className="btn-quiet"
-                disabled={!selected.length}
+                disabled={!ready || !selected.length}
                 onClick={() => {
                   setHidden(
                     MESHES.map((mesh) => mesh.mesh).filter(
@@ -851,344 +941,439 @@ export function AtlasViewer({
                   setActiveView(null);
                 }}
               >
-                Isolate selected
+                Isolate selection
               </button>
+            )}
+            {mode !== "practice" && (
               <button
                 type="button"
                 className="btn-quiet"
-                onClick={() => setHidden([])}
+                onClick={() => applyView("airways")}
               >
-                Show hidden structures
+                Reset atlas
               </button>
-              <button
-                type="button"
-                className="btn-quiet"
-                disabled={!ready}
-                onClick={() => apiRef.current?.shot()}
-              >
-                Download image
-              </button>
+            )}
+            {mode === "practice" && (
               <button
                 type="button"
                 className="btn-quiet"
                 disabled={!ready}
-                onClick={async () => {
-                  try {
-                    if (!mountRef.current?.requestFullscreen) {
-                      setStatus(
-                        "Full screen is not supported in this browser.",
-                      );
-                      return;
-                    }
-                    await mountRef.current.requestFullscreen();
-                  } catch {
-                    setStatus(
-                      "Full screen could not open. You can continue using the atlas here.",
-                    );
-                  }
-                }}
+                onClick={() => apiRef.current?.view("anterior")}
               >
-                Full screen
+                Reset camera
               </button>
-              <button type="button" className="btn-quiet" onClick={saveView}>
-                Save selection & layers
-              </button>
-              <button
-                type="button"
-                className="btn-quiet"
-                disabled={!ready}
-                onClick={() => {
-                  if (!breathe) {
-                    applyView("breathing");
-                    setBreathe(true);
-                  } else setBreathe(false);
-                }}
-                aria-pressed={breathe}
-              >
-                Schematic diaphragm motion {breathe ? "— on" : "— off"}
-              </button>
-            </div>
-            <p className="muted">
-              Saved selections stay in this browser. The optional motion only
-              deforms the diaphragm mesh; it does not model ventilation or
-              measure breathing.
-            </p>
-          </details>
-        </div>
-        <aside className="atlas-inspector" aria-label="Structure details">
-          <AtlasTour
-            selected={selected[0]}
-            onSelect={(mesh) => {
-              tourFocus.current = mesh;
-              selectStructure(mesh);
-            }}
-          />
-          <p className="kicker">Explore a structure</p>
-          <label className="field atlas-structure-picker">
-            Choose by name
-            <select
-              value={selected[0] ?? ""}
-              onChange={(event) => {
-                if (event.target.value) selectStructure(event.target.value);
-              }}
-            >
-              <option value="">Select a structure</option>
-              {MESHES.map((mesh) => (
-                <option key={mesh.mesh} value={mesh.mesh}>
-                  {getAnatomy(mesh.id)?.name ?? mesh.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {record ? (
-            <section className="atlas-detail" aria-live="polite">
-              <h2>{record.name}</h2>
-              <p className="review-caption">
-                Educational draft · Human review pending
-              </p>
-              <h3>Where it is</h3>
-              <p>{record.location}</p>
-              {record.function ? (
-                <>
-                  <h3>What it does</h3>
-                  <p>{record.function}</p>
-                </>
-              ) : null}
-              {record.respiratoryRelevance ? (
-                <>
-                  <h3>Respiratory-care connection</h3>
-                  <p>{record.respiratoryRelevance}</p>
-                </>
-              ) : (
-                <p className="muted">
-                  Detailed respiratory-care teaching notes are not yet authored
-                  for this structure.
-                </p>
-              )}
-              <Link className="atlas-record-link" href={`/atlas/${record.id}`}>
-                Read full record & sources →
-              </Link>
-              {selectedRecords.length > 1 ? (
-                <p>
-                  Also selected:{" "}
-                  {selectedRecords
-                    .slice(1)
-                    .map((mesh) => mesh.name)
-                    .join(", ")}
-                </p>
-              ) : null}
-            </section>
-          ) : (
-            <p>
-              Select a structure to read its location and available teaching
-              notes.
-            </p>
-          )}
-          <details className="atlas-more">
-            <summary>Respiratory landmarks</summary>
-            <ol className="atlas-landmarks">
-              {airwayStops.map((stop) => (
-                <li key={stop.mesh}>
-                  <button
-                    type="button"
-                    aria-pressed={selected[0] === stop.mesh}
-                    onClick={() => selectStructure(stop.mesh)}
-                  >
-                    {stop.label}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </details>
-          <div className="atlas-text-links">
-            <h3>Beyond this 3D model</h3>
-            <Link href="/atlas/text-lung">Lungs & lobes</Link>
-            <Link href="/atlas/text-pleura">Pleura</Link>
-            <Link href="/atlas/text-alveolus">Alveoli & gas exchange</Link>
-            <Link href="/atlas/text-carina">Carina</Link>
-          </div>
-        </aside>
-      </div>
-      {quiz && quizId ? (
-        <section className="atlas-quiz" aria-label="Identification practice">
-          <h2>Check your anatomy</h2>
-          <p>
-            Select <strong>{BY_ID.get(quizId)?.name}</strong> in the model or by
-            name. This is informal identification practice, not a scored exam.
-          </p>
-          <button
-            type="button"
-            className="btn-quiet"
-            onClick={() =>
-              setQuizNote(
-                selected.includes(quizId)
-                  ? "That selection matches the named structure."
-                  : "Not yet. Try another structure, or use the selector to explore its position.",
-              )
-            }
-          >
-            Check selection
-          </button>{" "}
-          <button
-            type="button"
-            className="btn-quiet"
-            onClick={() => {
-              const pool = MESHES.filter(
-                (mesh) =>
-                  mesh.layers.includes("respiratory") && mesh.mesh !== quizId,
-              );
-              setQuizId(pool[Math.floor(Math.random() * pool.length)].mesh);
-              setQuizNote("");
-            }}
-          >
-            Another structure
-          </button>
-          <p role="status">{quizNote}</p>
-        </section>
-      ) : null}
-      <div className="atlas-controls">
-        <details>
-          <summary>Customize visible layers</summary>
-          <div className="layer-grid">
-            {ATLAS_LAYERS.filter((layer) => PRESENT.has(layer.id)).map(
-              (layer) => {
-                const available = PRESENT.has(layer.id);
-                return (
-                  <label key={layer.id}>
-                    <input
-                      type="checkbox"
-                      checked={available && enabled.includes(layer.id)}
-                      disabled={!available}
-                      onChange={() => toggleLayer(layer.id)}
-                    />{" "}
-                    {layer.label}
-                    {available ? "" : " — not in this asset"}
-                  </label>
-                );
-              },
             )}
           </div>
-          <details className="atlas-opacity">
-            <summary>Adjust layer opacity</summary>
-            {enabled.map((layer) => (
-              <label key={layer} className="field">
-                {ATLAS_LAYERS.find((item) => item.id === layer)?.label ?? layer}{" "}
-                opacity
-                <input
-                  type="range"
-                  min="0.15"
-                  max="1"
-                  step="0.05"
-                  value={opacity[layer] ?? 1}
-                  onChange={(event) =>
-                    setOpacity((current) => ({
-                      ...current,
-                      [layer]: Number(event.target.value),
-                    }))
-                  }
-                />
-              </label>
-            ))}
-          </details>
-          <details>
-            <summary>Model coverage</summary>
-            <p className="muted">
-              This file contains an adult male thoracic subset. Layers absent
-              from the model:{" "}
-              {ATLAS_LAYERS.filter((layer) => !PRESENT.has(layer.id))
-                .map((layer) => layer.label.toLowerCase())
-                .join(", ")}
-              . No female model is included.
+          <details className="atlas-instructions">
+            <summary>Model controls</summary>
+            <p>
+              Drag to rotate · Pinch or scroll to zoom · Click to select ·
+              Shift-click to compare. Arrow keys pan when the model is focused.
+              Colors identify structures, not blood oxygen levels.
             </p>
           </details>
-        </details>
-        <details>
-          <summary>Section planes and depth</summary>
-          <label className="field">
-            Sagittal clip. A higher value removes the patient’s right side.
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={clips.sagittal}
-              onChange={(event) =>
-                setClips({ ...clips, sagittal: Number(event.target.value) })
-              }
-            />
-          </label>
-          <label className="field">
-            Coronal clip. A higher value removes anterior structures.
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={clips.coronal}
-              onChange={(event) =>
-                setClips({ ...clips, coronal: Number(event.target.value) })
-              }
-            />
-          </label>
-          <label className="field">
-            Transverse clip. A higher value removes inferior structures.
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={clips.transverse}
-              onChange={(event) =>
-                setClips({ ...clips, transverse: Number(event.target.value) })
-              }
-            />
-          </label>
-          <label className="field">
-            Dissection depth ({depth}). Higher values reveal deeper named
-            structures in this file.
-            <input
-              type="range"
-              min="0"
-              max="4"
-              step="1"
-              value={depth}
-              onChange={(event) => setDepth(Number(event.target.value))}
-            />
-          </label>
-          <label className="field">
-            Spacing. This separates meshes so they can be seen. It is not an
-            anatomical explosion of a real dissection.
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={explode}
-              onChange={(event) => setExplode(Number(event.target.value))}
-            />
-          </label>
-          <p className="muted">
-            Shift-click adds a structure. Click selects one. Arrow keys pan
-            while the model is focused. The schematic breath only shortens the
-            diaphragm mesh. It is not a measured tidal volume.
-          </p>
-          {saved.length ? (
-            <p>
-              Saved views:{" "}
-              {saved.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  className="btn-quiet"
-                  onClick={() => restoreView(name)}
-                >
-                  {name}
-                </button>
-              ))}
+          {!webgl ? (
+            <p className="banner">
+              The 3D model is unavailable right now. Retry or use the anatomy
+              records and text questions.
             </p>
           ) : null}
-        </details>
+          {mode === "explore" && (
+            <details className="atlas-more">
+              <summary>Display tools and saved selections</summary>
+              <div className="toolbar">
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  disabled={!selected.length}
+                  onClick={() =>
+                    setHidden((current) => [
+                      ...new Set([...current, ...selected]),
+                    ])
+                  }
+                >
+                  Hide selected
+                </button>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  disabled={!selected.length}
+                  onClick={() => {
+                    setHidden(
+                      MESHES.map((mesh) => mesh.mesh).filter(
+                        (id) => !selected.includes(id),
+                      ),
+                    );
+                    setEnabled([...PRESENT]);
+                    setDepth(4);
+                    setClips({ sagittal: 0, coronal: 0, transverse: 0 });
+                    setOpacity({});
+                    setActiveView(null);
+                  }}
+                >
+                  Isolate selected
+                </button>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  onClick={() => setHidden([])}
+                >
+                  Show hidden structures
+                </button>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  disabled={!ready}
+                  onClick={() => apiRef.current?.shot()}
+                >
+                  Download image
+                </button>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  disabled={!ready}
+                  onClick={async () => {
+                    try {
+                      if (!mountRef.current?.requestFullscreen) {
+                        setStatus(
+                          "Full screen is not supported in this browser.",
+                        );
+                        return;
+                      }
+                      await mountRef.current.requestFullscreen();
+                    } catch {
+                      setStatus(
+                        "Full screen could not open. You can continue using the atlas here.",
+                      );
+                    }
+                  }}
+                >
+                  Full screen
+                </button>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  aria-expanded={showSave}
+                  onClick={() => setShowSave((value) => !value)}
+                >
+                  Save selection & layers
+                </button>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  disabled={!ready}
+                  onClick={() => {
+                    if (!breathe) {
+                      applyView("breathing");
+                      setBreathe(true);
+                    } else setBreathe(false);
+                  }}
+                  aria-pressed={breathe}
+                >
+                  Schematic diaphragm motion {breathe ? "on" : "off"}
+                </button>
+              </div>
+              {showSave && (
+                <form
+                  className="atlas-save-form"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    saveView();
+                  }}
+                >
+                  <label className="field">
+                    Selection name
+                    <input
+                      required
+                      maxLength={80}
+                      value={selectionName}
+                      onChange={(event) => setSelectionName(event.target.value)}
+                    />
+                  </label>
+                  <p>
+                    Save selected structures and visible layers in this browser.
+                    Camera, clipping and opacity are not saved.
+                  </p>
+                  <button className="btn" type="submit">
+                    Save selection
+                  </button>{" "}
+                  <button
+                    className="btn-quiet"
+                    type="button"
+                    onClick={() => setShowSave(false)}
+                  >
+                    Cancel
+                  </button>
+                </form>
+              )}
+              <p className="muted">
+                Saved selections stay in this browser. The optional motion only
+                deforms the diaphragm mesh; it does not model ventilation or
+                measure breathing.
+              </p>
+            </details>
+          )}
+        </div>
+        <aside className="atlas-inspector" aria-label="Structure details">
+          {mode === "practice" ? (
+            <AnatomyPractice
+              sessionState={practiceSession}
+              onSessionChange={onPracticeSessionChange}
+              selectedMesh={practicePick.mesh}
+              selectionRevision={practicePick.revision}
+              modelStatus={ready ? "ready" : webgl ? "loading" : "unavailable"}
+              onPresentationChange={presentPractice}
+            />
+          ) : (
+            <>
+              {mode === "guided" && (
+                <AtlasTour
+                  tour={tour}
+                  onTourChange={onTourChange}
+                  selected={selected[0]}
+                  onSelect={(mesh) => {
+                    tourFocus.current = mesh;
+                    selectStructure(mesh);
+                  }}
+                />
+              )}
+              <p className="kicker">Explore a structure</p>
+              <label className="field atlas-structure-picker">
+                Choose by name
+                <select
+                  value={selected[0] ?? ""}
+                  onChange={(event) => {
+                    if (event.target.value) selectStructure(event.target.value);
+                  }}
+                >
+                  <option value="">Select a structure</option>
+                  {MESHES.map((mesh) => (
+                    <option key={mesh.mesh} value={mesh.mesh}>
+                      {getAnatomy(mesh.id)?.name ?? mesh.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {record ? (
+                <section className="atlas-detail" aria-live="polite">
+                  <h2>{record.name}</h2>
+                  <p className="review-caption">
+                    Educational draft · Human review pending
+                  </p>
+                  <h3>Where it is</h3>
+                  <p>{record.location}</p>
+                  {record.function ? (
+                    <>
+                      <h3>What it does</h3>
+                      <p>{record.function}</p>
+                    </>
+                  ) : null}
+                  {record.respiratoryRelevance ? (
+                    <>
+                      <h3>Respiratory-care connection</h3>
+                      <p>{record.respiratoryRelevance}</p>
+                    </>
+                  ) : (
+                    <p className="muted">
+                      This record identifies the structure. Additional teaching
+                      notes are not available.
+                    </p>
+                  )}
+                  <Link
+                    className="atlas-record-link"
+                    href={`/atlas/${record.id}`}
+                  >
+                    Read full record & sources →
+                  </Link>
+                  {selectedRecords.length > 1 ? (
+                    <p>
+                      Also selected:{" "}
+                      {selectedRecords
+                        .slice(1)
+                        .map((mesh) => mesh.name)
+                        .join(", ")}
+                    </p>
+                  ) : null}
+                </section>
+              ) : (
+                <p>
+                  Select a structure to read its location and available teaching
+                  notes.
+                </p>
+              )}
+              <details className="atlas-more">
+                <summary>Respiratory landmarks</summary>
+                <ol className="atlas-landmarks">
+                  {airwayStops.map((stop) => (
+                    <li key={stop.mesh}>
+                      <button
+                        type="button"
+                        aria-pressed={selected[0] === stop.mesh}
+                        onClick={() => selectStructure(stop.mesh)}
+                      >
+                        {stop.label}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <div className="atlas-text-links">
+                <h3>Beyond this 3D model</h3>
+                <Link href="/atlas/text-lung">Lungs & lobes</Link>
+                <Link href="/atlas/text-pleura">Pleura</Link>
+                <Link href="/atlas/text-alveolus">Alveoli & gas exchange</Link>
+                <Link href="/atlas/text-carina">Carina</Link>
+              </div>
+            </>
+          )}
+        </aside>
       </div>
+      {mode === "explore" && (
+        <div className="atlas-controls">
+          <details>
+            <summary>Customize visible layers</summary>
+            <div className="layer-grid">
+              {ATLAS_LAYERS.filter((layer) => PRESENT.has(layer.id)).map(
+                (layer) => {
+                  const available = PRESENT.has(layer.id);
+                  return (
+                    <label key={layer.id}>
+                      <input
+                        type="checkbox"
+                        checked={available && enabled.includes(layer.id)}
+                        disabled={!available}
+                        onChange={() => toggleLayer(layer.id)}
+                      />{" "}
+                      {layer.label}
+                      {available ? "" : " — not in this asset"}
+                    </label>
+                  );
+                },
+              )}
+            </div>
+            <details className="atlas-opacity">
+              <summary>Adjust layer opacity</summary>
+              {enabled.map((layer) => (
+                <label key={layer} className="field">
+                  {ATLAS_LAYERS.find((item) => item.id === layer)?.label ??
+                    layer}{" "}
+                  opacity
+                  <input
+                    type="range"
+                    min="0.15"
+                    max="1"
+                    step="0.05"
+                    value={opacity[layer] ?? 1}
+                    onChange={(event) =>
+                      setOpacity((current) => ({
+                        ...current,
+                        [layer]: Number(event.target.value),
+                      }))
+                    }
+                  />
+                </label>
+              ))}
+            </details>
+            <details>
+              <summary>Model coverage</summary>
+              <p className="muted">
+                This file contains an adult male thoracic subset. Layers absent
+                from the model:{" "}
+                {ATLAS_LAYERS.filter((layer) => !PRESENT.has(layer.id))
+                  .map((layer) => layer.label.toLowerCase())
+                  .join(", ")}
+                . No female model is included.
+              </p>
+            </details>
+          </details>
+          <details>
+            <summary>Section planes and depth</summary>
+            <label className="field">
+              Sagittal clip. A higher value removes the patient’s right side.
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={clips.sagittal}
+                onChange={(event) =>
+                  setClips({ ...clips, sagittal: Number(event.target.value) })
+                }
+              />
+            </label>
+            <label className="field">
+              Coronal clip. A higher value removes anterior structures.
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={clips.coronal}
+                onChange={(event) =>
+                  setClips({ ...clips, coronal: Number(event.target.value) })
+                }
+              />
+            </label>
+            <label className="field">
+              Transverse clip. A higher value removes inferior structures.
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={clips.transverse}
+                onChange={(event) =>
+                  setClips({ ...clips, transverse: Number(event.target.value) })
+                }
+              />
+            </label>
+            <label className="field">
+              Dissection depth ({depth}). Higher values reveal deeper named
+              structures in this file.
+              <input
+                type="range"
+                min="0"
+                max="4"
+                step="1"
+                value={depth}
+                onChange={(event) => setDepth(Number(event.target.value))}
+              />
+            </label>
+            <label className="field">
+              Spacing. This separates meshes so they can be seen. It is not an
+              anatomical explosion of a real dissection.
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={explode}
+                onChange={(event) => setExplode(Number(event.target.value))}
+              />
+            </label>
+            <p className="muted">
+              Shift-click adds a structure. Click selects one. Arrow keys pan
+              while the model is focused. The schematic breath only shortens the
+              diaphragm mesh. It is not a measured tidal volume.
+            </p>
+            {saved.length ? (
+              <p>
+                Saved selections:{" "}
+                {saved.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className="btn-quiet"
+                    onClick={() => restoreView(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </p>
+            ) : null}
+          </details>
+        </div>
+      )}
       <p className="atlas-license">
         {manifest.attribution}. Geometry is a simplified reference, not a
         patient scan.{" "}

@@ -1,5 +1,6 @@
 import { abgLab } from "@/content/abg-lab";
 import { anatomyRecords } from "@/content/anatomy";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { allCareerArticles, specialties } from "@/content/career";
 import { lessons } from "@/content/curriculum";
 import { diseases } from "@/content/diseases";
@@ -19,6 +20,11 @@ export type PublicationRecord = {
 export function publicationRecords(): PublicationRecord[] {
   return [
     { title: abgLab.title, href: abgLab.href, item: abgLab },
+    {
+      title: anatomyPracticeActivity.title,
+      href: anatomyPracticeActivity.href,
+      item: anatomyPracticeActivity,
+    },
     ...allCareerArticles().map((item) => ({
       title: item.title,
       href: specialties.some((s) => s.slug === item.slug)

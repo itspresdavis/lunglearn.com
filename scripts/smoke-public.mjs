@@ -15,6 +15,12 @@ const paths = [
   ...new Set([
     ...Object.keys(manifest.routes).filter((path) => !path.startsWith("/api/")),
     "/search?q=oxygen",
+    "/atlas",
+    "/atlas?structure=fma-7394",
+    "/atlas?mode=guided&tour=landmarks",
+    "/atlas?mode=practice",
+    "/atlas?mode=practice&view=text",
+    "/atlas?structure=unknown&mode=unknown",
     "/learn",
     "/study",
     "/resources",

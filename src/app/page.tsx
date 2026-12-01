@@ -6,62 +6,71 @@ import { topicPaths } from "@/content/topic-paths";
 import { topicStepHref } from "@/lib/topic-navigation";
 
 export const metadata: Metadata = {
-  title: "Lung Learn — Free respiratory education",
+  title: "Lung Learn | Free respiratory education",
   description:
-    "Connected respiratory education: follow a topic through lessons, anatomy, calculations and practice. Free resources for patients, students and professionals.",
+    "Study respiratory physiology, explore anatomy, use educational calculators and practice clinical reasoning. Free resources for students, professionals and patients.",
   alternates: { canonical: "/" },
 };
 
 export default function HomePage() {
+  const firstPath = topicPaths[0];
+  const firstLesson = firstPath.steps[0];
+
   return (
     <div className="signature-home section wrap-wide">
       <section className="signature-hero" aria-labelledby="home-title">
         <div className="signature-copy">
-          <p className="kicker">An open library for respiratory learning</p>
+          <p className="kicker">Free respiratory education</p>
           <h1 id="home-title">
-            Respiratory care,
+            Understand
             <br />
-            <em>connected.</em>
+            <em>respiratory care.</em>
           </h1>
           <p className="signature-intro">
-            Understand the science of breathing.
-            <br />
-            Connect what you learn to what you see.
-          </p>
-          <p className="signature-description">
-            Lessons, anatomy, calculations and practice — brought together in
-            clear learning paths. Essential education, freely available.
+            Study respiratory physiology, explore 3D anatomy and work through
+            practice questions and fictional clinical cases.
           </p>
           <div className="signature-actions">
-            <Link className="btn" href="#learning-paths">
-              Find your starting point <span aria-hidden="true">↓</span>
+            <Link
+              className="btn"
+              href={topicStepHref(firstPath.slug, firstLesson.href)}
+            >
+              Start learning <span aria-hidden="true">→</span>
             </Link>
-            <Link href="/atlas">
-              Explore the anatomy atlas <span aria-hidden="true">↗</span>
+            <Link className="btn-quiet" href="/atlas">
+              Open anatomy atlas <span aria-hidden="true">↗</span>
             </Link>
           </div>
           <p className="signature-access">
-            No account needed to explore the public library.
+            Free to read and practice. No account required.
           </p>
+          <nav
+            className="signature-shortcuts"
+            aria-label="Open a learning activity"
+          >
+            <Link href="/practice/abg">Blood gas lab</Link>
+            <Link href="/board-prep">Practice questions</Link>
+            <Link href="/calculators">Calculators</Link>
+          </nav>
         </div>
         <figure className="signature-plate">
           <div className="plate-heading">
-            <span>Inside the atlas</span>
-            <span>01 / Thorax</span>
+            <span>Anatomy atlas</span>
+            <span>Anterior view</span>
           </div>
           <Image
             src="/anatomy/thoracic-preview.png"
-            alt="Preview of the existing adult male thoracic subset: chest wall, airway and neighboring structures. A simplified model, not a complete body."
+            alt="Front view of the partial thoracic model, showing the rib cage and central airway."
             width={576}
             height={576}
             priority
-            sizes="(max-width: 760px) 100vw, (max-width: 1100px) 60vw, 40vw"
+            sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw"
           />
           <figcaption>
             <Link href="/atlas">
-              From structure to understanding <span aria-hidden="true">↗</span>
+              Explore the thorax in 3D <span aria-hidden="true">↗</span>
             </Link>
-            <span>Partial reference model · Educational draft</span>
+            <span>Partial adult male model. Clinical review pending.</span>
             <small>
               BodyParts3D © Database Center for Life Science ·{" "}
               <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">
@@ -72,29 +81,6 @@ export default function HomePage() {
           </figcaption>
         </figure>
       </section>
-      <nav
-        className="signature-audiences"
-        aria-label="Choose your learning path"
-      >
-        <Link href="/students">
-          <span className="kicker">For students</span>
-          <strong>Make the concepts click.</strong>
-          <span>Courses, guided practice and study tools.</span>
-          <b>Start learning ↗</b>
-        </Link>
-        <Link href="/professionals">
-          <span className="kicker">For professionals</span>
-          <strong>A clearer way to reference.</strong>
-          <span>Find calculations, concepts and original sources.</span>
-          <b>Browse references ↗</b>
-        </Link>
-        <Link href="/patients">
-          <span className="kicker">For patients & families</span>
-          <strong>Understand your lung health.</strong>
-          <span>Plain-language guides and questions for your care team.</span>
-          <b>Explore patient guides ↗</b>
-        </Link>
-      </nav>
       <section
         className="signature-learning"
         id="learning-paths"
@@ -102,16 +88,13 @@ export default function HomePage() {
       >
         <header className="signature-section-heading">
           <div>
-            <p className="kicker">One concept. More ways to understand it.</p>
-            <h2 id="learning-title">
-              Find the thread.
-              <br />
-              Follow it further.
-            </h2>
+            <p className="kicker">Lessons, anatomy and practice</p>
+            <h2 id="learning-title">Choose a topic.</h2>
           </div>
           <p>
-            Choose a topic to see the actual sequence. Read a lesson, explore a
-            tool, test your reasoning, then take the next step.
+            Start with an explanation, examine the relevant anatomy or
+            calculation, then work through questions and cases on the same
+            subject.
           </p>
         </header>
         <PathPreview
@@ -128,27 +111,69 @@ export default function HomePage() {
           }))}
         />
       </section>
+      <section
+        className="signature-audience-section"
+        aria-labelledby="audience-title"
+      >
+        <header className="signature-section-heading">
+          <div>
+            <p className="kicker">Resources for your needs</p>
+            <h2 id="audience-title">Where would you like to begin?</h2>
+          </div>
+        </header>
+        <nav className="signature-audiences" aria-label="Resources by audience">
+          <Link href="/students">
+            <strong>Students</strong>
+            <span>
+              Respiratory therapy lessons, anatomy, calculations and practice.
+            </span>
+            <b>
+              Browse student resources <span aria-hidden="true">↗</span>
+            </b>
+          </Link>
+          <Link href="/professionals">
+            <strong>Healthcare professionals</strong>
+            <span>
+              Clinical educational references, equations and original sources.
+            </span>
+            <b>
+              Find a reference <span aria-hidden="true">↗</span>
+            </b>
+          </Link>
+          <Link href="/patients">
+            <strong>Patients & families</strong>
+            <span>
+              Plain-language information about lung conditions, tests and
+              treatments.
+            </span>
+            <b>
+              Read patient guides <span aria-hidden="true">↗</span>
+            </b>
+          </Link>
+        </nav>
+      </section>
       <section className="signature-find" aria-labelledby="find-title">
         <div>
-          <p className="kicker">Know what you need?</p>
-          <h2 id="find-title">Go straight to it.</h2>
-          <p>Search topics, abbreviations, structures and tools.</p>
+          <h2 id="find-title">Find a specific resource.</h2>
+          <p>
+            Search a condition, anatomical structure, equation or abbreviation.
+          </p>
         </div>
         <form
           action="/search"
           className="home-search"
           role="search"
-          aria-label="Find a topic"
+          aria-label="Search learning resources"
         >
           <label className="sr-only" htmlFor="home-query">
-            What do you want to understand?
+            Topic or resource
           </label>
           <input
             id="home-query"
             name="q"
             type="search"
             maxLength={160}
-            placeholder="Try ABG, COPD or oxygen delivery"
+            placeholder="Try ABG, COPD or diaphragm"
             required
           />
           <button className="btn" type="submit">
@@ -156,19 +181,25 @@ export default function HomePage() {
           </button>
         </form>
       </section>
-      <aside className="home-standards">
+      <aside className="home-standards" aria-labelledby="standards-title">
         <div>
-          <h2>Useful education starts with honesty.</h2>
+          <h2 id="standards-title">Sources and clinical review</h2>
           <p>
-            Clinical drafts await qualified human review. We show sources,
-            review status and the limits of each resource. Paid memberships are
-            not on sale.
+            Clinical resources show their sources and review status. Drafts
+            await qualified human review. Essential education is free; optional
+            memberships are not on sale.
           </p>
         </div>
         <div>
-          <Link href="/editorial">Our editorial standards ↗</Link>
-          <Link href="/resources">What works today ↗</Link>
-          <Link href="/pricing">Free access & memberships ↗</Link>
+          <Link href="/editorial">
+            Editorial standards <span aria-hidden="true">↗</span>
+          </Link>
+          <Link href="/resources">
+            Available features <span aria-hidden="true">↗</span>
+          </Link>
+          <Link href="/pricing">
+            Free access & memberships <span aria-hidden="true">↗</span>
+          </Link>
         </div>
       </aside>
     </div>

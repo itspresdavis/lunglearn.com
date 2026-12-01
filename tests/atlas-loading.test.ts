@@ -23,6 +23,35 @@ describe("atlas download lifecycle", () => {
       loadAtlasBytes("/missing.glb", new AbortController().signal),
     ).rejects.toThrow("could not be downloaded");
   });
+  it("reports real received bytes and preserves the complete streamed model", async () => {
+    const progress = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new Uint8Array([1, 2]));
+              controller.enqueue(new Uint8Array([3]));
+              controller.close();
+            },
+          }),
+          { headers: { "content-length": "3" } },
+        ),
+      ),
+    );
+    const bytes = await loadAtlasBytes(
+      "/model.glb",
+      new AbortController().signal,
+      45000,
+      progress,
+    );
+    expect([...new Uint8Array(bytes)]).toEqual([1, 2, 3]);
+    expect(progress.mock.calls).toEqual([
+      [2, 3],
+      [3, 3],
+    ]);
+  });
   function hangingFetch() {
     vi.stubGlobal(
       "fetch",

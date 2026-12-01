@@ -14,11 +14,19 @@ export default function StudentsPage() {
   return (
     <div className="section wrap-wide editorial-page">
       <header className="editorial-heading">
-        <h1>Build clinical understanding.</h1>
+        <h1>Learn respiratory care.</h1>
         <p>
-          Pick a topic. Read the lesson, explore the concept, then test your
-          reasoning. Each step leads to the next.
+          Study the physiology, examine the anatomy, and practice applying what
+          you learn. Fundamental lessons and learning activities are free.
         </p>
+        <div className="actions">
+          <Link className="btn" href="/practice">
+            Choose a practice activity
+          </Link>
+          <Link className="btn-quiet" href="/atlas">
+            Open anatomy atlas
+          </Link>
+        </div>
       </header>
       <p className="path-review">
         Free educational drafts · Qualified clinical review pending. No account
@@ -26,8 +34,8 @@ export default function StudentsPage() {
       </p>
       <section className="home-topics" aria-labelledby="student-topics">
         <div>
-          <h2 id="student-topics">Choose a study sequence</h2>
-          <p>Related resources, in one place. Start where you are.</p>
+          <h2 id="student-topics">Study by topic</h2>
+          <p>Find the lesson, anatomy and practice for the subject you need.</p>
         </div>
         <TopicIndex />
       </section>
@@ -54,12 +62,13 @@ export default function StudentsPage() {
         </ol>
       </section>
       <nav className="topic-related" aria-label="Learning tools">
-        <h2>Choose a tool directly</h2>
+        <h2>Lessons and learning tools</h2>
         <Link href="/academy">All courses & lessons</Link>
-        <Link href="/atlas">Anatomy atlas</Link>
-        <Link href="/board-prep">Practice questions</Link>
+        <Link href="/atlas?mode=guided&tour=airway">Guided airway anatomy</Link>
+        <Link href="/practice/abg">ABG laboratory</Link>
+        <Link href="/practice">All practice activities</Link>
         <Link href="/calculators">Calculators</Link>
-        <Link href="/study">Saved study work</Link>
+        <Link href="/resources#availability-title">About saved study work</Link>
       </nav>
       <p className="path-footnote">
         <Link href="/resources">

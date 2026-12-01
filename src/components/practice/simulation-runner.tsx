@@ -87,9 +87,8 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
       {snapshot.completed ? (
         <>
           <p>
-            You worked through all {scenario.steps.length} decisions in the
-            authored sequence. This is practice, not an assessment of clinical
-            competence.
+            You completed all {scenario.steps.length} decisions. This is
+            practice, not an assessment of clinical competence.
           </p>
           <h3>Concepts to revisit</h3>
           {revisit.length ? (
@@ -104,8 +103,8 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
             </ul>
           ) : (
             <p>
-              Every submitted choice fit this case. Review the reasoning below
-              and compare it with the case assumptions and sources.
+              You completed each decision without a retry. Review the
+              explanations below alongside the case assumptions and sources.
             </p>
           )}
         </>
@@ -155,7 +154,7 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
           <div className="simulation-feedback">
             <h3 ref={feedbackHeading} tabIndex={-1}>
               {feedback.appropriate
-                ? "Fits the authored case"
+                ? "Why this choice is appropriate here"
                 : "Reconsider this choice"}
             </h3>
             <p>{feedback.explanation}</p>
@@ -194,7 +193,7 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
               <li key={`${entry.actionId}-${index}`}>
                 <p className="muted">
                   Decision {entry.step + 1} ·{" "}
-                  {entry.appropriate ? "Fits this case" : "Revisit"}
+                  {entry.appropriate ? "Appropriate choice" : "Revisit"}
                 </p>
                 <p>
                   <strong>{entry.label}</strong>

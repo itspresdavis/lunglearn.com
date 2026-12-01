@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { queryCatalog } from "@/lib/catalog";
 import { publicationRecords } from "@/lib/publication-records";
+import { getAnatomy } from "@/content/anatomy";
+import { atlasHref } from "@/lib/atlas-location";
 import { isIndexable } from "@/lib/editorial";
 
 export const metadata: Metadata = {
@@ -92,6 +94,9 @@ export default async function SearchPage({
           <ul className="search-results">
             {hits.map((hit) => {
               const publication = publications.get(hit.href);
+              const anatomy = hit.href.startsWith("/atlas/")
+                ? getAnatomy(hit.href.slice(7))
+                : undefined;
               return (
                 <li key={hit.id}>
                   <Link href={hit.href}>
@@ -109,6 +114,14 @@ export default async function SearchPage({
                       </span>
                     )}
                   </Link>
+                  {anatomy?.mesh && (
+                    <Link
+                      className="search-atlas-action"
+                      href={atlasHref({ structure: anatomy.id })}
+                    >
+                      Open in 3D atlas
+                    </Link>
+                  )}
                 </li>
               );
             })}

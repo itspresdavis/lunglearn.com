@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { atlasHref } from "@/lib/atlas-location";
 import { useState } from "react";
 
 type RecordSummary = {
@@ -68,10 +69,18 @@ export function AtlasRecords({ records }: { records: RecordSummary[] }) {
                 <strong>{record.name}</strong>
                 <span>
                   {record.mesh
-                    ? "3D model + record"
+                    ? "Read anatomy and sources"
                     : "Text / diagram · no 3D mesh"}
                 </span>
               </Link>
+              {record.mesh && (
+                <Link
+                  className="anatomy-open-model"
+                  href={atlasHref({ structure: record.id })}
+                >
+                  Open in 3D
+                </Link>
+              )}
             </li>
           ))}
         </ul>
