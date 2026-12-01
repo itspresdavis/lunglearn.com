@@ -371,7 +371,8 @@ export const questions: Question[] = [
     access: "free",
     references: [
       {
-        title: "Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
+        title:
+          "Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
         source: "AARC Clinical Practice Guideline, Respiratory Care",
         url: "https://doi.org/10.4187/respcare.11735",
         published: "2024",

@@ -52,10 +52,15 @@ describe("NBRC January 2027 exam guide", () => {
 
 describe("two source-grounded clinical-guidance practice items", () => {
   it("keeps item counts honest and separates the legacy 12-question set", () => {
-    const recent = practiceForms.find((form) => form.id === "clinical-guidance-2024");
+    const recent = practiceForms.find(
+      (form) => form.id === "clinical-guidance-2024",
+    );
     expect(recent?.access).toBe("free");
     expect(recent?.questionIds).toEqual(["q13", "q14"]);
-    expect(practiceForms.find((form) => form.id === "short-form-premium")?.questionIds).toHaveLength(12);
+    expect(
+      practiceForms.find((form) => form.id === "short-form-premium")
+        ?.questionIds,
+    ).toHaveLength(12);
     expect(getQuestion("q7")?.stem).toContain("December 31, 2026");
   });
 
@@ -69,7 +74,9 @@ describe("two source-grounded clinical-guidance practice items", () => {
       expect(question.references).not.toHaveLength(0);
       for (let choice = 0; choice < question.choices.length; choice += 1) {
         if (choice !== question.answer)
-          expect(questionChoiceFeedback(question, choice)?.length).toBeGreaterThan(15);
+          expect(
+            questionChoiceFeedback(question, choice)?.length,
+          ).toBeGreaterThan(15);
       }
     }
   });
