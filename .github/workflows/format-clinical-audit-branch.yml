@@ -1,0 +1,35 @@
+name: One-off formatting for clinical audit branch
+
+on:
+  push:
+    branches:
+      - audit/2027-nbrc-clinical-depth
+    paths:
+      - .github/workflows/format-clinical-audit-branch.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.repository == 'itspresdavis/lunglearn.com' && github.ref == 'refs/heads/audit/2027-nbrc-clinical-depth'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: ./node_modules/.bin/prettier --write src tests next.config.ts vitest.config.mts
+      - name: Commit formatting to this feature branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src tests
+          if ! git diff --cached --quiet; then
+            git commit -m 'Format 2027 clinical education and test source'
+            git push origin HEAD:refs/heads/audit/2027-nbrc-clinical-depth
+          fi
