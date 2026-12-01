@@ -17,30 +17,24 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const firstPath = topicPaths[0];
-  const firstLesson = firstPath.steps[0];
-
   return (
     <div className="signature-home section wrap-wide">
       <section className="signature-hero" aria-labelledby="home-title">
         <div className="signature-copy">
-          <p className="kicker">Respiratory therapy education</p>
+          <p className="kicker">Free respiratory education</p>
           <h1 id="home-title">
             Understand
             <br />
             <em>respiratory care.</em>
           </h1>
           <p className="signature-intro">
-            Learn the physiology behind respiratory care. Explore anatomy, work
-            through calculations and test your understanding with questions and
-            fictional cases.
+            Learn respiratory concepts with lessons, anatomy, calculators and
+            practice. Find clear lung health information for patients and
+            families, too.
           </p>
           <div className="signature-actions">
-            <Link
-              className="btn"
-              href={topicStepHref(firstPath.slug, firstLesson.href)}
-            >
-              Start learning <span aria-hidden="true">→</span>
+            <Link className="btn" href="#learning-paths">
+              Choose a topic <span aria-hidden="true">↓</span>
             </Link>
             <Link className="btn-quiet" href="/atlas">
               Open anatomy atlas <span aria-hidden="true">↗</span>
@@ -103,27 +97,60 @@ export default function HomePage() {
           </figcaption>
         </figure>
       </section>
-      <GuestLearningDesk
-        compact
-        lessons={lessons.map(({ course, slug, title }) => ({
-          course,
-          slug,
-          title,
-        }))}
-        structures={anatomyRecords.map(({ id, name }) => ({ id, name }))}
-      />
+      <section
+        className="signature-audience-section"
+        aria-labelledby="audience-title"
+      >
+        <header className="signature-section-heading">
+          <div>
+            <h2 id="audience-title">Where would you like to start?</h2>
+          </div>
+          <p>Choose the resources that fit what you need today.</p>
+        </header>
+        <nav className="signature-audiences" aria-label="Resources by audience">
+          <Link href="/students">
+            <strong>Students</strong>
+            <span>
+              Learn respiratory therapy concepts and practice what you know.
+            </span>
+            <b>
+              Student resources <span aria-hidden="true">→</span>
+            </b>
+          </Link>
+          <Link href="/professionals">
+            <strong>Healthcare professionals</strong>
+            <span>
+              Find educational references, calculations and original sources.
+            </span>
+            <b>
+              Professional resources <span aria-hidden="true">→</span>
+            </b>
+          </Link>
+          <Link href="/patients">
+            <strong>Patients & families</strong>
+            <span>
+              Understand lung conditions, tests and treatments in plain
+              language.
+            </span>
+            <b>
+              Patient guides <span aria-hidden="true">→</span>
+            </b>
+          </Link>
+        </nav>
+      </section>
       <section
         className="signature-learning"
         id="learning-paths"
+        tabIndex={-1}
         aria-labelledby="learning-title"
       >
         <header className="signature-section-heading">
           <div>
-            <h2 id="learning-title">What are you studying?</h2>
+            <h2 id="learning-title">Choose a subject to study</h2>
           </div>
           <p>
-            Each subject brings the lesson, relevant tools and practice
-            together. Start at the beginning or go straight to an activity.
+            Select a subject to see its lesson, related tools and practice. You
+            can follow the steps in order or open any activity.
           </p>
         </header>
         <PathPreview
@@ -140,46 +167,15 @@ export default function HomePage() {
           }))}
         />
       </section>
-      <section
-        className="signature-audience-section"
-        aria-labelledby="audience-title"
-      >
-        <header className="signature-section-heading">
-          <div>
-            <h2 id="audience-title">Find what you need.</h2>
-          </div>
-        </header>
-        <nav className="signature-audiences" aria-label="Resources by audience">
-          <Link href="/students">
-            <strong>Students</strong>
-            <span>
-              Respiratory therapy lessons, anatomy, calculations and practice.
-            </span>
-            <b>
-              Browse student resources <span aria-hidden="true">↗</span>
-            </b>
-          </Link>
-          <Link href="/professionals">
-            <strong>Healthcare professionals</strong>
-            <span>
-              Clinical educational references, equations and original sources.
-            </span>
-            <b>
-              Find a reference <span aria-hidden="true">↗</span>
-            </b>
-          </Link>
-          <Link href="/patients">
-            <strong>Patients & families</strong>
-            <span>
-              Plain-language information about lung conditions, tests and
-              treatments.
-            </span>
-            <b>
-              Read patient guides <span aria-hidden="true">↗</span>
-            </b>
-          </Link>
-        </nav>
-      </section>
+      <GuestLearningDesk
+        compact
+        lessons={lessons.map(({ course, slug, title }) => ({
+          course,
+          slug,
+          title,
+        }))}
+        structures={anatomyRecords.map(({ id, name }) => ({ id, name }))}
+      />
       <section className="signature-find" aria-labelledby="find-title">
         <div>
           <h2 id="find-title">Find a specific resource.</h2>

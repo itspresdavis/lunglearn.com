@@ -162,36 +162,60 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        {[
-          { title: "Browse by audience", links: audiences },
-          { title: "More resources", links: secondary },
-        ].map((group) => (
-          <details
-            className="sidebar-more"
-            key={`${group.title}-${pathname}`}
-            open={group.links.some(([href]) => current(href))}
-          >
-            <summary>{group.title}</summary>
-            <nav aria-label={group.title}>
-              {group.links.map(([href, title]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={
-                    current(href)
-                      ? pathname === href
-                        ? "page"
-                        : "location"
-                      : undefined
-                  }
-                  onClick={(event) => followNavigation(event, href)}
-                >
-                  {title}
-                </Link>
-              ))}
-            </nav>
-          </details>
-        ))}
+        <Link
+          href="/search"
+          className="mobile-nav-search"
+          onClick={(event) => followNavigation(event, "/search")}
+        >
+          <Icon name="search" />
+          Search Lung Learn
+        </Link>
+        <div className="sidebar-audiences">
+          <p>Find resources for</p>
+          <nav aria-label="Browse by audience">
+            {audiences.map(([href, title]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={
+                  current(href)
+                    ? pathname === href
+                      ? "page"
+                      : "location"
+                    : undefined
+                }
+                onClick={(event) => followNavigation(event, href)}
+              >
+                {title}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <details
+          className="sidebar-more"
+          key={`more-${pathname}`}
+          open={secondary.some(([href]) => current(href))}
+        >
+          <summary>More resources</summary>
+          <nav aria-label="More resources">
+            {secondary.map(([href, title]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={
+                  current(href)
+                    ? pathname === href
+                      ? "page"
+                      : "location"
+                    : undefined
+                }
+                onClick={(event) => followNavigation(event, href)}
+              >
+                {title}
+              </Link>
+            ))}
+          </nav>
+        </details>
         <div className="sidebar-bottom">
           <Link
             href="/report"

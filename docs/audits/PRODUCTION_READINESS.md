@@ -1,5 +1,32 @@
 # Current release manifest and production readiness
 
+Learning navigation candidate, 2026-12-01, based on main
+`7571bf751a0b78322a76f24db0ac5995a11b136b`. Confirm the exact PR head and
+deployment before treating these changes as live. No medical content, review
+status, billing, schema or provider configuration was changed.
+
+- The homepage now leads to a choice of study topics, gives audience paths
+  greater prominence, and keeps the anatomy atlas and free practice accessible.
+  The mobile drawer exposes search and audience destinations directly.
+- The lesson directory accepts ABG and other existing search aliases and offers
+  a whole-library search when a lesson is not found. Lesson completion shows
+  the named next topic activity separately from the next course lesson. Legacy
+  paid-access tags no longer cause a free topic path to fail.
+- Local production build: formatting, lint, typecheck, 549 tests in 54 files,
+  266 generated pages, 264 public-route checks, 67 isolated account checks and
+  the high-severity production dependency audit passed. On a 390px browser view,
+  the topic selector, drawer-to-search, ABG filter, no-result fallback and
+  lesson-to-trachea navigation worked; no overflow was observed at 320, 390 or
+  1440px on tested views. Physical devices, full assistive-technology review and
+  cross-browser testing remain outstanding. See the release receipt for hosted
+  verification and screenshots.
+- Clinical drafts still require qualified review. Accounts and correction
+  submission remain unavailable in production; local account checks do not
+  establish hosted database health or backup recovery. Roll back by reverting
+  this release or redeploying `7571bf751a0b78322a76f24db0ac5995a11b136b`.
+
+## Historical exam-practice candidate
+
 Exam-practice candidate, 2026-12-01. This is a local candidate based on main
 `ff49383ccb1bfda9b6e5ab3bfa67ad17d448fa26`; verify the exact PR, CI, preview,
 and deployment before treating it as live. The free-learning entry below is

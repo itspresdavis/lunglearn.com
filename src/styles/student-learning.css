@@ -360,3 +360,26 @@
     gap: 0 16px;
   }
 }
+.student-library-search {
+  margin-block: 24px;
+}
+.student-library-search label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.student-library-search .library-controls {
+  margin: 8px 0;
+}
+.student-library-search > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.student-library-search-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-right: 16px;
+}
