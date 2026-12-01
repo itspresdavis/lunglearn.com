@@ -4,7 +4,7 @@ Source of truth: src/styles/tokens.css, base.css, navigation.css; homepage compo
 
 - Navy text, restrained teal actions, neutral surfaces; both light and dark tokens retained.
 - Georgia display typography for editorial headings; existing sans for controls and reading. Body copy remains bounded and high contrast.
-- Homepage uses a real BodyParts3D preview with explicit partial-model/draft caption, attribution and license. No synthetic patient imagery, endorsements or metrics. Static image with reserved dimensions; Three.js remains opt-in on the atlas route.
+- Homepage uses a real BodyParts3D preview with explicit partial-model/draft caption, attribution and license. No synthetic patient imagery, endorsements or metrics. The static image has reserved dimensions; the full model loads only after atlas navigation and data-preference checks.
 - Three audience links lead to existing free entrypoints. Topic preview uses native pressed buttons; each step remains a link. No carousel, hover-only navigation or animation.
 - Native labeled ranges support keyboard input in the oxygen experiment. Values, units, formula and text explanation remain available without relying on color or a chart.
 - Atlas loading/failure messages occupy the model stage, keep text records reachable and provide a retry. Named selection and guided previous/next controls complement pointer interactions.
@@ -33,3 +33,28 @@ explicitly reset temporary work. Native disclosure hints appear only in guided m
 No animations, generated anatomical images or new design dependency. The lab header
 uses its actual name, and the acid-base calculator leads with the interpretation
 instead of styling the entered pH as a newly calculated answer.
+
+## Integrated anatomy and practice workspace
+
+The homepage leads with concrete lesson, atlas and practice actions. Topic descriptions
+explain what users will study instead of abstract slogans. The existing licensed
+image remains the scientific centerpiece; no automatic full-model download on home.
+
+`atlas.css` keeps the anatomy viewport central, with compact essential camera controls,
+three explicit learning modes and a secondary disclosure for advanced display tools.
+Structure records link into the shared workspace. Loading retains an actual anatomical
+preview and text access. Saved-state forms say exactly what is retained: selection and
+layers in this browser, rather than a complete camera/display view.
+
+`anatomy-practice.css` and `practice-hub.css` reuse the existing typography, neutral
+surfaces, teal actions, rules and focus styles. Native radio groups have full-label
+targets; progress, hints, choice-specific feedback and review use text and structure
+as well as color. On phones, practice choices remain full-width and session controls
+stack. Scene labels and inspector answers are concealed during visual/locate questions.
+Conceptual text alternatives remain available without dragging or rendering 3D.
+
+Practice feedback preserves first-response results through retries, explains the
+actual choice and exposes related sources after submission. Page-local work is never
+labeled cloud-saved. Readable draft/review notices remain visible without repeating
+long warnings in every control. These decisions support accessibility; IAB checks and
+automated tests do not establish full WCAG conformance or physical-device coverage.

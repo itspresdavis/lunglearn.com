@@ -1,4 +1,76 @@
-# Account security browser verification — November 30
+# Integrated release verification checkpoint — November 30
+
+Candidate branch `release/atlas-learning-experience`, starting at integrated head
+`c94c41a`; published main remains `86b5e2f` at this checkpoint. The earlier browser
+reports below describe their own revisions and are retained as historical evidence.
+They are not automatic proof that the complete new candidate passed the same tests.
+
+Verified source commit `131b02330072cd156a74c21d98b085c9566b7be8`.
+Executed `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`,
+`npm test` (**322 / 28 files**), `npm run build` (**258 generated pages**),
+`npm run test:accounts` (**67 isolated SQL-backed HTTP checks**),
+`SMOKE_ORIGIN=http://127.0.0.1:3101 npm run test:public` (**247 checks, 0 failures**),
+and `npm audit --omit=dev --audit-level=high` (**0 reported vulnerabilities**).
+Exact-source GitHub CI run [103](https://github.com/itspresdavis/lunglearn.com/actions/runs/46546276874)
+passed. A temporary local type-check/build overlap caused missing generated `.next/types`;
+the sequential rerun passed. No assertions were removed. Install retains the existing
+unsupported-ESLint-9 warning. Final evidence-only head is recorded in PR #15.
+
+Executed against the local production build on loopback, with no production writes:
+
+- Homepage direct lesson/atlas/practice links and practice hub lead to real activities.
+  Atlas initializes automatically and renders 74 structures; saved lightweight mode is
+  respected and explicit loading works. The homepage uses only the static preview.
+- Guided module switching begins at the first structure. Next updates the canonical
+  structure query; Back restores practice and Forward restores the selected guided step.
+  Phone orientation, zoom, isolation and Reset work. Named structure records remain separate.
+- Completed five anatomy questions: visual distractor feedback, retry, genuine incorrect
+  canvas pick, relationship/function/care concepts, first-response summary and missed review.
+  Default selection cannot submit locate questions. Text switch and lightweight mode retain
+  feedback/session state. Visual practice does not reveal names through inspector or labels.
+- Final phone practice: Space/Enter submits the selected distractor, feedback receives focus.
+  Compact model and question controls work without the rejected sticky overlay. Text/restart
+  actions are separate touch targets. Eight final width checks show scroll width = client
+  width at 320/375/390/430/768/1024/1440/1920 (15px scrollbar allowance).
+- Isolated local proxy: first GLB 503 -> useful fallback -> Retry -> 74 ready; no-WebGL ->
+  conceptual text question -> correct feedback; actual WEBGL_lose_context after ready ->
+  interrupted display -> Retry -> 74 ready. Storage write failure explains that selection
+  and preference could not be saved, without crashing. No production failure injection.
+- Public exam timer visibly runs 12:00 -> 11:45; pause/submission works. Selected inspiratory
+  pressure distractor gets its specific rationale. Delayed-callback/background-expiration
+  rules are unit-tested; actual prolonged OS/browser suspension is not certified.
+- Existing ABG lab: incorrect guided answer -> feedback -> Restart clears choices and disables
+  unanswered submit. Patient asthma page shows diagram, review status and source navigation;
+  Questions anchor works. COPD reference sections and sources remain readable. Print button
+  exists; an actual printer/PDF export was not exercised in this pass.
+- Mobile menu opens; Escape closes it and restores Open navigation focus. Local application
+  console warnings/errors: none in exercised flows. Visiting protected Vercel preview produced
+  Google One Tap/FedCM provider warnings; those are not LungLearn runtime exceptions.
+
+Preview: https://lunglearncom-git-release-atlas-learning-experience-anlos.vercel.app
+reported Ready by Vercel for source 131b023. Browser access redirects to Vercel login;
+**preview interaction and production release are unverified/blocked**. Exact project
+connector returns404 and CLI is signed out. Dedicated Supabase remains permission-blocked.
+No RWN access, schema mutation, customer write, live payment or production load test.
+
+Evidence in canonical `03 Deliverables/`: `2026-11-30-release-home-desktop-final.png`,
+`2026-11-30-home-mobile-viewport-final.png`, `2026-11-30-atlas-practice-desktop-full.png`,
+`2026-11-30-atlas-practice-mobile-final.png`, `2026-11-30-atlas-{webgl-fallback,context-loss}.png`,
+`2026-11-30-atlas-widths-final.json` and build log. Viewport-only desktop images may crop
+at the native side-panel width; full-page captures show the complete responsive layout.
+Some viewport overrides initially affected a different tab; those stale-width readings were
+rejected and all eight final widths were remeasured on the active tab. Exact-label UI queries
+that matched both menu dismissers or included select option text were scoped and retested.
+
+Scope: IAB desktop engine with synthetic viewport sizes, not physical phones or native
+Safari/Firefox/Android. No full screen-reader/WCAG, CWV, GPU-memory, load/capacity or hosted
+backup/recovery claim. CUA's read-only evaluation does not expose the Performance API;
+request/download/parse/first-frame marks are implemented, but no invented timing results.
+All new clinical content remains source-verified draft material awaiting human review.
+
+---
+
+# Historical account security browser verification — November 30
 
 Code `73ebd68`, local production build only. SQL-backed disposable accounts at
 127.0.0.1:3102; logout-failure proxy 127.0.0.1:3104. Public unavailable environment
@@ -7,6 +79,7 @@ Read-only production GET /api/features: HTTP 200, accounts=false, no-store.
 Provider access was not retried; no production writes occurred.
 
 Executed:
+
 - Existing synthetic account sign-in → Account & security. Blank password-change
   submission triggers native required-field validation. Password replacement itself
   was exercised by the HTTP/SQL suites, not browser entry of a new credential.
@@ -43,6 +116,7 @@ from integrated 553fff6. Live read-only GET /api/features again returned account
 No production account creation, form submission, database mutation or load test.
 
 Executed local interactions:
+
 - Guided: unanswered disabled; Space/Enter selects and submits Alkalemia against
   acidemic sample; feedback explains that exact choice, shows best answer and reasoning.
   Heading receives focus. Continue through all four decisions; complete review retains
@@ -83,6 +157,7 @@ Live read-only reproduction: male 180 cm → 75.12 kg; edit 170 cm → unchanged
 75.12 kg. No account creation or production mutation. Public accounts flag is false.
 
 Local repaired behavior:
+
 - PBW Enter submits 180 cm → 75.12 kg; editing 170 clears output and announces
   recalculation; recalculate → 66.02 kg; changing sex clears output. Empty, abc,
   100 and 251 produce readable status errors. Existing formulas/limitations visible.
@@ -120,6 +195,7 @@ Production baseline: 86b5e2f at https://lunglearn.com. New code tested only at h
 Production: 26 GET-only checks across home, all audiences, academy/lesson, atlas/record, board prep/question, calculators, simulations/case, disease and medication indexes, search, pricing, sign-in/up, editorial, feature flag, and four nonexistent identifiers/routes. Expected 200/404 responses throughout. No stress load, account creation or customer writes. Production atlas opened and displayed the model with 74 structures ready and no captured console errors. Earlier alleged rendering failure was not reproduced.
 
 Local new-code interaction evidence:
+
 - Home: Oxygenation selection changes the four real resource links; direct lesson link retains topic=oxygenation. Default sequence renders server-side without JS.
 - Lesson: keyboard Home changes Hb to 5, then cardiac output to 2; output 7.01 mL/dL and 140.2 mL/min. Explanation expands, reset restores 15/5 and 20.41/1020.5; answer 0.98 returns the expected explanation.
 - Atlas: model renders; Next landmark selects Right main bronchus, details update, Patient’s left changes orientation. An isolated proxy rejects the first GLB GET with 503; fallback offers retry and text records. Retry reached 74 structures ready and removed the fallback.

@@ -1,13 +1,12 @@
 # Implementation status
 
 Updated 2026-11-30. [Production readiness](docs/audits/PRODUCTION_READINESS.md) is
-the current release source of truth. Main is 86b5e2f. PRs #10–13 remain open
-(#12 draft); `codex/account-security-controls` starts at #13 head 119bc7f.
-Code 73ebd68 adds authenticated password change, fresh-MFA confirmation, all-session
-revocation and truthful logout failure handling. Prior homepage/reading/ABG work is
-preserved. 274 tests, 67 local account HTTP and 241 public checks pass. None of this
-follow-up is deployed; hosted accounts remain unavailable and recovery incomplete.
-Local checks are not hosted reliability or qualified clinical approval.
+the current release source of truth. The `release/atlas-learning-experience` candidate
+preserves PRs #10–14 through c94c41a and adds a clearer homepage, direct atlas workspace,
+three atlas modes, 15 versioned anatomy questions with text alternatives, a practice hub,
+deadline-based exam timing and corrected distractor feedback. Main was 86b5e2f at branch
+creation. Local verification and release outcome are recorded in the readiness report;
+implemented code does not establish hosted accounts, clinical approval or live sales.
 
 ## Implemented
 

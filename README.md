@@ -2,7 +2,7 @@
 
 The home of respiratory education. Learn anatomy. Understand disease. Master respiratory care.
 
-This repository is the application: free patient and professional education, a student learning workspace, an adult male thoracic atlas, calculators, original practice questions, and accounts. Clinical lessons are visible as drafts and are not described as reviewed. Counts on the home page come from the content files.
+This repository is the application: free patient and professional education, a student learning workspace, an adult male thoracic atlas, calculators, original practice questions, and account functionality that remains unavailable on the last verified public deployment. Clinical lessons are visible as drafts and are not described as reviewed. Practice inventory counts come from the content files.
 
 ## Scripts
 

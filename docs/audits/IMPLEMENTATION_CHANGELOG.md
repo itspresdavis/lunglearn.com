@@ -1,3 +1,54 @@
+# Release evidence update — November 30, 2026
+
+Source commit 131b023: 322 tests/28 files, 67 SQL-backed account checks, 247 public checks,
+258 generated pages, format/lint/types/build and production audit 0 passed; CI 103 passed.
+Local IAB verified complete anatomy practice, real mesh selection, text fallback,
+guided history, camera controls and network/WebGL/context/storage failure recovery.
+Phone sticky controls were rejected in rendered QA and removed. Final eight widths
+have no practice overflow. See current readiness/crash-test records for boundaries.
+PR #15 consolidates PRs #10–14 history. Protected preview sign-in blocks final hosted review
+and publication despite the user's publication authorization. Nothing merged/deployed.
+
+# November 30 — integrated atlas and practice release candidate
+
+Branch `release/atlas-learning-experience`, preserving the complete PR #10–14
+integration at `c94c41a97329e423115f2dab420ad3c2775b00a5`. Main remains `86b5e2f`.
+The existing PRs are still open and retain their history. This entry records local
+implementation, not a merged or published release.
+
+- Replace vague home/topic instructions with direct learning actions and concrete
+  descriptions. Keep the licensed static anatomy preview lightweight and expose
+  atlas, lessons, practice and the existing ABG laboratory directly.
+- Make `/atlas` the interactive workspace. Initialize on intentional navigation
+  after checking data-saving/lightweight preferences; validate stable structure,
+  mode and tour URLs. Individual anatomy records link to the same workspace instead
+  of mounting another embedded renderer. Keep Explore, Guided study and Practice
+  distinct, with essential viewport controls accessible and advanced settings secondary.
+- Add 15 original versioned anatomy questions using seven genuine modeled structures.
+  Five activity types, deterministic 5/10-question ordering without duplicates, explicit
+  picks and submission, hints, selected-choice explanations, retry, first-response
+  review and missed-item sessions. Preserve session state outside graphics remounts.
+  Conceptual text alternatives keep education available without WebGL. Work is
+  page-local and never described as cloud-saved.
+- Replace the native saved-view prompt with an in-app form. Accurately call these
+  saved selections and layers; validate and bound existing browser records instead
+  of claiming camera/display state is stored. Preserve storage-error feedback.
+- Add a public practice hub and fix timer drift with an elapsed deadline refreshed
+  after background/visibility changes. Correct legacy distractor-rationale mapping
+  when the stored rationale list omits the correct choice.
+- Register anatomy practice in the editorial inventory and prepare its source-linked
+  review packet. Every new question remains `clinical_review_required`, with no
+  invented reviewer, approval, geometry or claim of comprehensive exam preparation.
+
+Prior successful checkpoint: 322 tests / 28 files, 67 isolated SQL-backed account HTTP checks, passing
+install/format/lint/types/build and a production dependency audit reporting zero
+vulnerabilities. Final sequential reruns after renderer refinements, public-route and
+final browser results are pending at this checkpoint.
+See current readiness and browser records for updated release evidence and limitations.
+No production database mutation, new dependency, paid infrastructure or live billing.
+
+---
+
 # November 30 — account security controls (not deployed)
 
 Code `73ebd68`, branch `codex/account-security-controls`, based on PR #13 119bc7f.
