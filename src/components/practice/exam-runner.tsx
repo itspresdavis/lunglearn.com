@@ -9,6 +9,7 @@ import { postJson } from "@/lib/client-api";
 import { topicStudyLinks } from "@/lib/study-links";
 import { createPracticeTimer } from "@/lib/practice-timer";
 import { questionChoiceFeedback } from "@/lib/question-feedback";
+import { practiceRetrySelection } from "@/lib/practice-retry";
 
 type SaveState =
   | { state: "idle" | "saving" | "saved" }
@@ -24,6 +25,44 @@ export function ExamRunner({
   minutes: number;
   items: Question[];
   note: string;
+}) {
+  const [session, setSession] = useState({ items, number: 0 });
+
+  return (
+    <ExamSession
+      key={session.number}
+      title={title}
+      minutes={minutes}
+      items={session.items}
+      note={note}
+      isRetry={session.number > 0}
+      retry={(nextItems) =>
+        setSession((previous) => ({
+          items: nextItems,
+          number: previous.number + 1,
+        }))
+      }
+      allItems={items}
+    />
+  );
+}
+
+function ExamSession({
+  title,
+  minutes,
+  items,
+  note,
+  isRetry,
+  retry,
+  allItems,
+}: {
+  title: string;
+  minutes: number;
+  items: Question[];
+  note: string;
+  isRetry: boolean;
+  retry: (items: Question[]) => void;
+  allItems: Question[];
 }) {
   const accounts = useAccountAvailability();
   const [index, setIndex] = useState(0);
@@ -47,6 +86,9 @@ export function ExamRunner({
   const answered = items.filter((item) => picked[item.id] !== undefined).length;
   const score = items.filter((item) => picked[item.id] === item.answer).length;
   const remainingTime = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const retrySelection = practiceRetrySelection(items, picked);
+  const savePending =
+    accounts && (save.state === "idle" || save.state === "saving");
 
   const finishPractice = useCallback(
     (reason: "submitted" | "expired") => {
@@ -104,6 +146,10 @@ export function ExamRunner({
   }, [index]);
 
   useEffect(() => {
+    if (isRetry) questionTitle.current?.focus();
+  }, [isRetry]);
+
+  useEffect(() => {
     if (!timed || done) return;
     function update() {
       const reading = clock.read(Date.now());
@@ -157,6 +203,10 @@ export function ExamRunner({
             </p>
             <p>
               {answered} answered · {items.length - answered} left unanswered
+            </p>
+            <p>
+              {retrySelection.incorrect.length} did not match the key ·{" "}
+              {retrySelection.unanswered.length} unanswered
             </p>
             <p className="muted">
               This is a learning exercise, not an examination score or a
@@ -264,12 +314,34 @@ export function ExamRunner({
               );
             })}
           <p className="actions">
+            {retrySelection.retry.length ? (
+              <button
+                type="button"
+                className="btn"
+                disabled={savePending}
+                onClick={() => retry(retrySelection.retry)}
+              >
+                Retry {retrySelection.retry.length} missed or unanswered
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="btn-quiet"
+              disabled={savePending}
+              onClick={() => retry(allItems)}
+            >
+              Try the full set again
+            </button>
             <Link className="btn" href="/practice">
               Choose another activity
             </Link>
             <Link className="btn-quiet" href="/learn">
               My learning
             </Link>
+          </p>
+          <p className="muted">
+            A new session clears this review and starts with a fresh optional
+            timer. Save or copy anything you want to keep before continuing.
           </p>
         </div>
       ) : (
