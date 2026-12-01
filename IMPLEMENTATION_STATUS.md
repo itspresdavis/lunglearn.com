@@ -6,7 +6,7 @@ plans are historical records only and new checkout is closed.
 the current release source of truth. The `release/atlas-learning-experience` candidate
 preserves PRs #10–14 through c94c41a and adds a clearer homepage, direct atlas workspace,
 three atlas modes, 15 versioned anatomy questions with text alternatives, a practice hub,
-deadline-based exam timing and corrected distractor feedback. Main was 86b5e2f at branch
+deadline-based exam timing and corrected distractor feedback. The next milestone adds validated atlas/lesson URL context, optional bounded browser-only learning continuity, format-aware anatomy practice and a source-linked respiratory mechanics laboratory with four original checks. Main was 86b5e2f at branch
 creation. Local verification and release outcome are recorded in the readiness report;
 implemented code does not establish hosted accounts, clinical approval or live sales.
 

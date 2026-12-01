@@ -17,15 +17,15 @@ Question wording and distractor explanations are original paraphrases, not copie
 
 Inspect each stem, correct option, all distractor rationales, hint, text alternative and feedback explanation in the content file. The following table groups the claims requiring review; question IDs are stable and each question has version 1.
 
-| Question IDs | Claims and assumptions to verify |
-| --- | --- |
-| `anatomy-visual-trachea`, `anatomy-function-trachea`, `anatomy-relationship-airway-order` | Trachea joins larynx and main bronchi, conducts air, and is not the principal gas-exchange site. |
-| `anatomy-visual-right-main`, `anatomy-locate-left-main`, `anatomy-relationship-main-branches` | Anatomical laterality belongs to the modeled person; main bronchi branch toward their corresponding lungs. Inspect orientation markers and selection in the actual model. |
+| Question IDs                                                                                   | Claims and assumptions to verify                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anatomy-visual-trachea`, `anatomy-function-trachea`, `anatomy-relationship-airway-order`      | Trachea joins larynx and main bronchi, conducts air, and is not the principal gas-exchange site.                                                                                                    |
+| `anatomy-visual-right-main`, `anatomy-locate-left-main`, `anatomy-relationship-main-branches`  | Anatomical laterality belongs to the modeled person; main bronchi branch toward their corresponding lungs. Inspect orientation markers and selection in the actual model.                           |
 | `anatomy-visual-diaphragm`, `anatomy-function-diaphragm`, `anatomy-care-ventilation-diffusion` | Diaphragm location; contraction increases thoracic volume during quiet inspiration; ventilation and gas exchange are distinct. The static mesh does not simulate pressure or measured tidal volume. |
-| `anatomy-locate-cricoid`, `anatomy-relationship-laryngeal-cartilage` | Relative positions and identities of thyroid cartilage, cricoid and trachea. |
-| `anatomy-locate-epiglottis` | Position at the laryngeal inlet and contribution to swallowing-related airway protection. No claim that it alone seals the airway. |
-| `anatomy-function-tracheal-support` | Cartilage provides structural support, not a route for pulmonary blood flow or the main diffusion surface. |
-| `anatomy-care-conduction-exchange`, `anatomy-care-airway-clearance` | Conducting airway versus alveolar-capillary function, ciliary transport toward the throat and honest absence of microscopic geometry. |
+| `anatomy-locate-cricoid`, `anatomy-relationship-laryngeal-cartilage`                           | Relative positions and identities of thyroid cartilage, cricoid and trachea.                                                                                                                        |
+| `anatomy-locate-epiglottis`                                                                    | Position at the laryngeal inlet and contribution to swallowing-related airway protection. No claim that it alone seals the airway.                                                                  |
+| `anatomy-function-tracheal-support`                                                            | Cartilage provides structural support, not a route for pulmonary blood flow or the main diffusion surface.                                                                                          |
+| `anatomy-care-conduction-exchange`, `anatomy-care-airway-clearance`                            | Conducting airway versus alveolar-capillary function, ciliary transport toward the throat and honest absence of microscopic geometry.                                                               |
 
 There are no procedural instructions, treatment recommendations, numeric patient predictions, examination-readiness estimates or claims of competence. Review should assess reading level, distractor ambiguity, accessibility and whether simplifications are appropriate for introductory respiratory education.
 
@@ -41,6 +41,8 @@ Scene integration receives a target mesh and a separate highlight mesh. Before s
 
 Text alternatives ask about location, relationships or function. They do not ask the learner to select a matching anatomical name from a dropdown. Unsupported or failed 3D rendering retains educational access. Loading alone does not force a switch; the learner can choose text while waiting.
 
-Guest answers last only in the current page. They are not cloud-saved. Retries preserve the first-response result so the summary does not inflate initial performance. No permanent study history is added by this milestone.
+Guest saving is optional and off by default. With explicit opt-in, schema-v2 sessions are stored through the bounded versioned browser adapter, with one active checkpoint and five recent completion summaries. Resume is explicit; valid unfinished options survive, but a 3D locate pick must be made again after reload. Corrupt, unsupported or changed-question versions cannot be restored. Clearing in another tab stops saving and does not silently recreate idle work. Nothing is uploaded or automatically imported into an account.
+
+First responses remain separately attributable to model/text formats, with hints and feedback already seen in another format recorded. Text success does not erase a visual miss. Same-session restart preserves identity/order; new practice has a new reproducible seed. Mixed/airway sessions offer only supported5/10 lengths; breathing focus uses its actual3-item inventory. Browser-local results are editable learning aids, not authoritative scores or competence evidence.
 
 Focused automated tests: `npx vitest run tests/anatomy-practice.test.tsx`. They verify genuine mesh IDs, record links, answer keys, source/review gates, revealability, deterministic finite sessions, explicit selection revisions, invalid actions, answer-specific feedback, retry history, text alternatives, restart and pre-submission reveal policy. Full browser verification and actual renderer behavior belong to the release evidence; pure-state and server-render tests do not prove WebGL behavior or accessibility conformance.

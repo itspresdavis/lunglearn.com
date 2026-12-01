@@ -1,3 +1,31 @@
+# Current browser checkpoint: connected study and mechanics
+
+2026-11-30 Eastern; source c0621c3. IAB only, local Next production build at http://127.0.0.1:3101. No physical-device, Safari, Firefox or screen-reader certification. No production mutation or load test.
+
+| Flow                 | Actual result                                                                                                                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Guest continuity     | Explicitly enabled saving; chose Blood gases goal, read airway lesson and marked it complete. Fresh homepage tab displayed that actual completed lesson, goal, recent trachea and anatomy summary. No invented progress                                                                                |
+| Anatomy navigation   | Lesson topic trail→trachea record→Open trachea in 3D retained topic/from.74 structures rendered. Lightweight choice wrote view=text; explicit load wrote view=3d; Back returned text and Forward 3D. Guided/practice switches preserved source return link                                             |
+| Practice inventory   | Selected10 then breathing focus; control normalized to actual 3 questions. Started a 3-item session                                                                                                                                                                                                    |
+| Resume and reporting | Selected an incorrect visual answer, reloaded and explicitly resumed; the radio choice remained selected. Submitted wrong answer received the matching trachea-versus-diaphragm explanation. Retried as text, completed3 items: overall 2/3 first responses;3D 0/1; text 3/3 with1 prior-feedback flag |
+| Cross-tab deletion   | Cleared browser learning in second homepage tab. Practice tab changed to page-only saving; re-enabling in other tab did not recreate its idle session/history. This was synthetic opt-in test data, not account deletion                                                                               |
+| Mechanics Explore    | R10→20 gave peak20→25, calculated zero-flow15unchanged, tau0.5→1. Empty resistance removed all curves/results and announced range error. Reset restored example. Mobile C50→25 gave peak30, zero-flow25, tau0.25                                                                                       |
+| Guided comparison    | Revealed resistance comparison; baseline and comparison calculations/curves agreed with20/15 and25/15. No measured plateau or patient outcome claim                                                                                                                                                    |
+| Keyboard practice    | Space selected a distractor and Enter submitted it. Explanation addressed the selected zero-flow misconception. Restart cleared all 4 checks                                                                                                                                                           |
+| Responsive           | Six number inputs and three labeled SVG graphs remained present, no document overflow at 320/375/390/430/768/1024/1440/1920. Mobile 390readability inspected; widths are CSS viewport tests                                                                                                            |
+| Pressure case        | Initial stem did not disclose cause. Wrong first choice/retry/correct transition displayed34thenjaw-relatedrise, matching Decision2. Completion showed decisive findings/limitations. Guided selection reset decisions and displayed teaching prompts                                                  |
+| Final build          | Reloaded lab after Mini optimization; real controls/render and console verified. No warning/error messages in exercised lab/case tabs                                                                                                                                                                  |
+
+Screenshots saved in canonical project03Deliverables: 2026-11-30-learning-atlas-context.jpg, anatomy-method-review.jpg, browser-learning-return.jpg, ventilation-desktop-full.jpg and ventilation-mobile-full.jpg; width matrix ventilation-widths.json. Screenshot bytes were JPEG and filenames corrected without changing bytes. Full-page captures preserve full layout; some IAB viewport captures cropped the emulated desktop surface despite correct DOM width, so those are not used to claim page overflow.
+
+During local rebuild, an earlier navigation reused an old cached lesson payload; fresh document reload showed the current completion control, and subsequent final-build checks used fresh documents. This is not reported as a hosted defect. A selector initially assumed tab semantics for mode buttons and an incorrect chart CSS class; actual button semantics/DOM were inspected and final controls/charts asserted.
+
+Public read-only recheck: /api/features: 200, accounts=false; /practice/abg: 404; /pricing: 200, retained old Student Plus. Vercel protected preview remained a sign-in page; normal GitHub login also needed owner authentication. Exact connector project404; dedicated Supabase permission denied. No protected-preview interaction or publication claim.
+
+Earlier atlas GLB503/context-loss/no-WebGL/storage-failure browser evidence remains below; those graphics mechanics were not rewritten. This pass adds pure adapter/codec storage-failure/corrupt/version tests and real cross-tab/reload checks, but does not newly certify every browser's WebGL or memory behavior.
+
+---
+
 # Free-launch browser verification — November 30, 2026
 
 Source 85cf171, local production build, Codex IAB only. Desktop free-access page and

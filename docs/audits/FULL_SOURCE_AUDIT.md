@@ -1,3 +1,24 @@
+# Current milestone: connected study and respiratory mechanics
+
+Source c0621c373d62e3505ed8f31d60b663f180ba7445. This is an incremental semantic review; the entire repository has not received an exhaustive independent line-by-line clinical/security review. Earlier findings below remain historical evidence.
+
+| ID           | Classification                              | Exact source                                     | Correction / limitation                                                                                                                                                                                          |
+| ------------ | ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ATLAS-001    | Confirmed defect                            | `src/components/atlas-loader.tsx:251`            | Display choice did not update URL; explicit text/3D state and history-entry display now agree. URL 3D overrides saved/data-saving choice; unsupported graphics retain fallback.                                  |
+| NAV-001      | Confirmed defect                            | `src/lib/topic-navigation.ts:43`                 | String query concatenation and atlas serialization lost learning context. URL-based internal links preserve queries/anchors, validate topic/geometry and whitelist actual lesson return paths.                   |
+| PRACTICE-001 | Confirmed product defect                    | `src/lib/anatomy-practice.ts:122`                | Fresh mounts reused initial ordering; new attempt identity/seed is separate from reproducible generation. Same-session restart and new mixed practice are distinct.                                              |
+| PRACTICE-002 | Confirmed reporting defect                  | `src/lib/anatomy-practice.ts:490`                | Mixed-format retries obscured what the first answer assessed. Separate format/hint/prior-feedback results and missed review preserve the original visual miss.                                                   |
+| GUEST-001    | Implemented design opportunity              | `src/lib/guest-learning.ts:72`                   | Opt-in bounded versioned storage with strict envelope and feature codecs; malformed/unknown versions are preserved until explicitly reset, failures leave free education available.                              |
+| GUEST-002    | Defect caught during review                 | `src/components/learning/guest-learning.tsx:204` | Ordinary completion could have replaced unknown-version browser data. Enable now only creates an absent document; labeled Start fresh is separate. Regression preserves old bytes.                               |
+| CASE-001     | Confirmed educational defect                | `src/content/simulation-cases.ts:113`            | Opening revealed the cause. Learner observations now precede revealed findings; passive/constant-flow assumptions explicit. Wrong/retry observation mismatch caught and fixed without invented patient outcomes. |
+| MODEL-001    | New implementation, clinical review pending | `src/lib/respiratory-mechanics.ts:134`           | Pure single-compartment equation/units/sampling separate from UI. Independently worked arithmetic, directionality, phase switches and invalid inputs tested; no clinical approval.                               |
+
+Verification: 404 tests/33 files; 260 generated pages; 67 isolated SQL-backed account checks; 252 public checks; format/lint/types/audit pass. Review also found the initial browser-saving bundle pulled in classic Zod; the installed Mini API preserved strict validation while reducing measured homepage first-load JS from 142 to 134 kB in this implementation. This is a build metric, not real-user CWV.
+
+Hosted Vercel/Supabase access remains blocked. No production, billing, auth-system or schema change. Anatomy geometry/content approval unchanged. Updated hashes/ranges in TRANSFORMATION_SOURCE_COVERAGE.tsv distinguish full, changed-responsibility and outstanding review.
+
+---
+
 # Free-launch follow-up — November 30, 2026
 
 At source 85cf171, all shipped public content was already free; the real remaining

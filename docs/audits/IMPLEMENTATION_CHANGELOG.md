@@ -1,3 +1,18 @@
+# Connected learning and respiratory mechanics, 2026-11-30
+
+Source `c0621c3`, same PR15 release branch. Free access and closed checkout/uploads preserved.
+
+- Atlas text/3D URL precedence, history and validated topic/lesson return context now agree across workspace, records and directory. No graphics rewrite or new geometry.
+- Anatomy session identity/seed, same-session restart, supported topic sizes and per-format/hint/feedback reporting. Optional explicit browser Resume restores validated checkpoints; no cloud import.
+- Shared opt-in browser adapter and return panel keep actual recent lessons/marks/goals/structures and bounded practice. Unknown/corrupt/newer versions cannot be replaced by ordinary save actions. Cross-tab reset does not resurrect idle checkpoints.
+- New passive one-compartment ventilation lab: six inputs, three generated waveforms plus numerical table, three guided comparisons and four original versioned checks. Invalid inputs clear results. Clinical review/noindex preserved; equations/assumptions and review packet included.
+- High-pressure case separates independent observations from guided prompts and post-action findings. Updated values now agree after incorrect decisions/retry. Clinical content version2, qualified review pending. Lesson language and feedback punctuation clarified.
+- Same static public architecture, no service/dependency/schema/config purchase. Existing Zod Mini subpath reduces measured new saving overhead (homepage142→134 kB build figure). No scale/CWV certification.
+
+Executed: npm ci; format/lint/types;404 tests/33 files; build260 pages; 67 isolated account checks; 252 public checks; production audit 0. Browser and release scope are in LIVE_SITE_CRASH_TEST.md and PRODUCTION_READINESS.md. New content is not human-approved and publication remains blocked by owner Vercel authentication.
+
+---
+
 # Free launch update — November 30, 2026
 
 - Made all learning access free without upgrading recorded subscription entitlements.
