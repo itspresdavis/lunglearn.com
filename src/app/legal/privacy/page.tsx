@@ -14,16 +14,25 @@ export default function PrivacyPage() {
       <p>
         Enrollment documents are not required for free access, and new
         verification uploads are not accepted. Existing student-verification
-        files are encrypted at rest, excluded from analytics, and available to a
-        reviewer only through a link that expires in 60 seconds and works once.
-        Legacy files become eligible for deletion 14 days after a decision or
-        after 30 days while pending. The production retention schedule must be
-        activated before deletion timing can be guaranteed.
+        files are encrypted at rest and excluded from application analytics. An
+        authorized reviewer can create a link that works once and expires in 60
+        seconds. Anyone holding that link can use it until it expires or is
+        used. Legacy files become eligible for deletion 14 days after a decision
+        or after 30 days while pending. The production retention schedule must
+        be activated before deletion timing can be guaranteed.
       </p>
       <p>
-        The tutor searches LungLearn resources locally. Questions are not sent
-        to a generative AI provider. Do not enter personal medical information
-        into questions, notes, or correction reports.
+        The tutor sends your question to LungLearn’s server, which searches its
+        resource catalog. Questions are not sent to a generative AI provider. Do
+        not enter personal medical information into questions, notes, or
+        correction reports.
+      </p>
+      <p>
+        Library searches appear in the page address and may be kept in your
+        browser history or received by the site’s hosting provider. Avoid
+        entering names, medical histories or other personal information in a
+        search. Search API responses are marked not to be stored in shared
+        caches.
       </p>
       <p>
         Lung Learn’s learning resources do not require payment. Historical
@@ -42,10 +51,24 @@ export default function PrivacyPage() {
       </p>
       <p>
         Other people using the same browser profile may see this study history.
-        You can clear it and stop saving with the browser-learning controls on
-        the homepage or anatomy practice page. Browser deletion, private
-        browsing or storage limits may also remove it. Essential education
-        remains available when saving is off or storage fails.
+        You can clear this learning history and stop saving with the
+        browser-learning controls on the homepage or anatomy practice page.
+        Browser deletion, private browsing or storage limits may also remove it.
+        Essential education remains available when saving is off or storage
+        fails.
+      </p>
+      <p>
+        The site also stores separate preferences in your browser, including
+        theme, atlas lightweight mode, saved atlas selections and, where the
+        study desk is available, a study goal and exam date. The
+        learning-history controls do not clear those separate preferences. You
+        can remove them through your browser’s site-data settings.
+      </p>
+      <h2>Advertising</h2>
+      <p>
+        The application does not currently load an advertising network. Any
+        future advertising requires a separate privacy and consent review before
+        it is enabled.
       </p>
     </article>
   );

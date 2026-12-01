@@ -18,7 +18,9 @@ export default async function ReportPage({
 }) {
   const { href } = await searchParams;
   const source = internalLearningUrl(href);
-  const safe = source ? source.pathname + source.search + source.hash : "/";
+  // Query strings can contain search terms or learner-entered values. The
+  // correction queue only needs the resource path; users can name a section.
+  const safe = source && source.pathname.length <= 300 ? source.pathname : "/";
   const available = accountsAvailable();
   return (
     <section className="section wrap schema">
@@ -26,6 +28,11 @@ export default async function ReportPage({
       <p>
         Use this for a wrong fact, a broken interaction, or a citation that does
         not say what the page claims.
+      </p>
+      <p>
+        Describe the page or section, but do not include a patient’s name,
+        medical history, or other personal information. Page query parameters
+        are not included in a report.
       </p>
       {available ? (
         <>

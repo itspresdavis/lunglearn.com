@@ -33,6 +33,7 @@ const server = spawn(
       ...process.env,
       NODE_ENV: "production",
       VERCEL: "",
+      ACCOUNTS_ENABLED: "true",
       DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:55440/postgres",
       ADMIN_EMAILS: "",
       CEU_ORGANIZER_ENABLED: "true",

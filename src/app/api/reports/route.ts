@@ -3,6 +3,7 @@ import { readBody } from "@/server/request-body";
 import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { clientIp, sameOrigin } from "@/lib/http";
+import { internalLearningUrl } from "@/lib/topic-navigation";
 import { currentSession } from "@/lib/session";
 import { getStore } from "@/server/runtime-store";
 
@@ -15,8 +16,10 @@ export const POST = apiHandler(async function POST(request: Request) {
   const parsed = await readBody(request, schemas.reports);
   if (parsed.response) return parsed.response;
   const body = parsed.data;
+  const source = internalLearningUrl(body.href);
   if (
-    !body?.href?.startsWith("/") ||
+    !source ||
+    source.pathname.length > 300 ||
     !body.message ||
     body.message.trim().length < 12
   ) {
@@ -36,7 +39,8 @@ export const POST = apiHandler(async function POST(request: Request) {
     );
   }
   await store.addReport({
-    href: body.href.slice(0, 300),
+    // Strip query strings and fragments even for requests that bypass the UI.
+    href: source.pathname,
     message: body.message.slice(0, 4000),
     userId: session?.user.id ?? null,
   });

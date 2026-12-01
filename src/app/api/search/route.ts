@@ -8,7 +8,7 @@ export const GET = apiHandler(async function GET(request: Request) {
     { results: queryCatalog(query).slice(0, 20) },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        "Cache-Control": "private, no-store",
       },
     },
   );

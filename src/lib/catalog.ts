@@ -10,12 +10,12 @@ import { allCareerArticles, specialties } from "@/content/career";
 import { courses, lessons } from "@/content/curriculum";
 import { diseases } from "@/content/diseases";
 import { medications } from "@/content/medications";
-import { publicQuestions, questions } from "@/content/questions";
+import { questions } from "@/content/questions";
 import { schools } from "@/content/schools";
 import { simulations } from "@/content/simulation-cases";
 import { statisticReleases } from "@/content/statistics";
 import { calculators, referenceArticles } from "@/content/tools";
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadable } from "@/lib/editorial";
 import { searchDocuments, type SearchDocument } from "@/lib/search";
 
 function blockText(block: Block): string {
@@ -28,7 +28,7 @@ function blockText(block: Block): string {
     .join(" ");
 }
 
-export function documents(): SearchDocument[] {
+function buildDocuments(): SearchDocument[] {
   const docs: SearchDocument[] = topicPaths.map((topic) => ({
     id: `topic-${topic.slug}`,
     type: "Study path",
@@ -214,7 +214,7 @@ export function documents(): SearchDocument[] {
       access: "free",
     });
   }
-  for (const question of publicQuestions(questions)) {
+  for (const question of questions) {
     docs.push({
       id: question.id,
       type: "Question",
@@ -248,10 +248,30 @@ export function documents(): SearchDocument[] {
   return docs;
 }
 
-const catalogDocuments = documents();
+// Search retains review-required resources with their existing disclosure, but
+// must never surface a draft or archived record. Resolve status at query time:
+// a prebuilt search index must not preserve a record that has been withdrawn.
+function readableDocuments(docs: SearchDocument[]): SearchDocument[] {
+  const unavailable = new Set(
+    publicationRecords()
+      .filter(({ item }) => !isPubliclyReadable(item.editorial.status))
+      .map(({ href }) => href),
+  );
+  return docs.filter(({ href }) => !unavailable.has(href));
+}
+
+export function documents(): SearchDocument[] {
+  return readableDocuments(buildDocuments());
+}
+
+const catalogDocuments = buildDocuments();
 
 export function queryCatalog(query: string, limit = 24) {
-  return searchDocuments(catalogDocuments, query.slice(0, 160), limit);
+  return searchDocuments(
+    readableDocuments(catalogDocuments),
+    query.slice(0, 160),
+    limit,
+  );
 }
 
 export function resourceCounts() {

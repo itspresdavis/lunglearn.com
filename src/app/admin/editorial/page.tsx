@@ -32,7 +32,12 @@ export default async function EditorialPage() {
                 <td>
                   <Link href={href}>{title}</Link>
                 </td>
-                <td>{item.editorial.status.replaceAll("_", " ")}</td>
+                <td>
+                  {item.editorial.status.replaceAll("_", " ")}
+                  <br />
+                  Version {item.editorial.version} · reviewed version{" "}
+                  {item.editorial.reviewedVersion ?? "not recorded"}
+                </td>
                 <td>
                   {item.editorial.reviewer?.name ?? "Unassigned"}
                   <br />

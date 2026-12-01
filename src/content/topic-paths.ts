@@ -7,6 +7,8 @@ import { getQuestion } from "@/content/questions";
 import { isPubliclyReadable } from "@/lib/editorial";
 import { getSimulation } from "@/content/simulation-cases";
 import { getPatientGuide } from "@/content/patient-guides";
+import { publicationRecords } from "@/lib/publication-records";
+import { getPracticeTopic } from "@/lib/practice-topics";
 import type { TopicContext } from "@/lib/topic-navigation";
 
 type ResourceKind =
@@ -295,6 +297,7 @@ function resolveStep(step: Step) {
   // current free-access policy. Missing resources still fail the build.
   if (!item)
     throw new Error(`Topic resource must exist: ${step.kind}/${step.id}`);
+  if (!isPubliclyReadable(item.editorial.status)) return null;
   const title =
     step.label ??
     ("name" in item
@@ -328,24 +331,43 @@ function resolveStep(step: Step) {
 }
 
 /** Fail at build time if a curated path points to a missing resource. */
-export const topicPaths = definitions.map((topic) => {
-  const patient = getPatientGuide(topic.patient);
-  if (!patient)
-    throw new Error(`Missing patient perspective: ${topic.patient}`);
-  return {
-    ...topic,
-    patient: { title: patient.title, href: `/patients/${patient.slug}` },
-    // A withdrawn question stays in the editorial inventory, but must not leave
-    // a dead link in a learner's path. Missing IDs still fail in resolveStep.
-    steps: topic.steps
-      .filter((step) => {
-        if (step.kind !== "question") return true;
-        const question = getQuestion(step.id);
-        return !question || isPubliclyReadable(question.editorial.status);
+export function buildTopicPaths() {
+  const unavailable = new Set(
+    publicationRecords()
+      .filter(({ item }) => !isPubliclyReadable(item.editorial.status))
+      .map(({ href }) => href),
+  );
+  return (
+    definitions
+      .map((topic) => {
+        const patient = getPatientGuide(topic.patient);
+        if (!patient)
+          throw new Error(`Missing patient perspective: ${topic.patient}`);
+        const steps = topic.steps
+          .map(resolveStep)
+          .filter((step): step is NonNullable<typeof step> => step !== null);
+        return {
+          ...topic,
+          patient: isPubliclyReadable(patient.editorial.status)
+            ? { title: patient.title, href: `/patients/${patient.slug}` }
+            : null,
+          resources: topic.resources?.filter(({ href }) => {
+            if (unavailable.has(href)) return false;
+            const prefix = "/board-prep/topics/";
+            return (
+              !href.startsWith(prefix) ||
+              !!getPracticeTopic(href.slice(prefix.length))
+            );
+          }),
+          steps,
+        };
       })
-      .map(resolveStep),
-  };
-});
+      // Do not send learners to an empty sequence when all its steps are withdrawn.
+      .filter((topic) => topic.steps.length > 0)
+  );
+}
+
+export const topicPaths = buildTopicPaths();
 
 export const topicContexts: TopicContext[] = topicPaths.map(
   ({ slug, title, steps }) => ({
