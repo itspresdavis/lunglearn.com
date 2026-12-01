@@ -349,6 +349,77 @@ export const questions: Question[] = [
     references: [openstax],
     editorial,
   },
+  {
+    id: "q13",
+    stem: "An adult patient is being assessed for a spontaneous breathing trial. Which statement best reflects the 2024 AARC guideline?",
+    choices: [
+      "RSBI must be calculated and fall below 105 before every trial.",
+      "RSBI calculation is not required to determine readiness for a spontaneous breathing trial.",
+      "RSBI alone reliably determines whether extubation is safe.",
+      "The guideline recommends replacing spontaneous breathing trials with an RSBI-only assessment.",
+    ],
+    answer: 1,
+    explanation:
+      "The AARC's 2024 adult SBT guideline suggests that calculating the rapid shallow breathing index is not required to decide readiness for an SBT (conditional recommendation, moderate certainty). A historical association at a threshold of 105 is not a mandatory trial-entry rule and does not determine extubation on its own. This is a teaching interpretation, not a patient-care protocol.",
+    whyWrong: [
+      "The 105 threshold comes from historical research; the 2024 AARC guideline does not require it as a gate to an SBT.",
+      "Extubation requires clinical evaluation beyond a single rate-to-volume index. The guideline's SBT-readiness question is not identical to an extubation decision.",
+      "The guideline concerns how to conduct SBT readiness assessment, not replacing the trial with an RSBI-only rule.",
+    ],
+    topic: "Ventilator liberation",
+    difficulty: "intermediate",
+    access: "free",
+    references: [
+      {
+        title:
+          "Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
+        source: "AARC Clinical Practice Guideline, Respiratory Care",
+        url: "https://doi.org/10.4187/respcare.11735",
+        published: "2024",
+        accessed: "2026-12-01",
+        note: "Original guideline; study interpretation remains a clinical-review draft.",
+      },
+    ],
+    editorial,
+  },
+  {
+    id: "q14",
+    stem: "In a fictional adult sample, PaO2 is 80 mm Hg and FiO2 is 0.80. No imaging, timing or respiratory-support details are supplied. What can you conclude?",
+    choices: [
+      "A P/F ratio of 100 alone confirms severe ARDS.",
+      "The P/F ratio is 100 mm Hg, but ARDS classification needs additional clinical criteria.",
+      "The P/F ratio must be calculated by dividing 80 by 80, giving 1.",
+      "The oxygenation ratio makes imaging and clinical history irrelevant.",
+    ],
+    answer: 1,
+    explanation:
+      "P/F is PaO2 divided by FiO2 as a fraction: 80 ÷ 0.80 = 100 mm Hg. In the 2012 Berlin framework that number falls in a severe oxygenation band only if other ARDS criteria, including support and context, are met. The 2024 Global Definition extends the framework to additional support and oxygenation measurements; neither definition allows this isolated ratio to establish ARDS.",
+    whyWrong: [
+      "A severe-range ratio does not independently establish ARDS without the syndrome's required clinical features.",
+      "FiO2 is 0.80 as a fraction, not 80 as a percent number in the denominator.",
+      "Timing, imaging, edema origin and respiratory-support context matter when interpreting the ratio.",
+    ],
+    topic: "ARDS and oxygenation",
+    difficulty: "intermediate",
+    access: "free",
+    references: [
+      {
+        title: "The Berlin Definition of Acute Respiratory Distress Syndrome",
+        source: "ARDS Definition Task Force, JAMA",
+        url: "https://doi.org/10.1001/jama.2012.5669",
+        published: "2012",
+        accessed: "2026-12-01",
+      },
+      {
+        title: "A New Global Definition of Acute Respiratory Distress Syndrome",
+        source: "Matthay and colleagues, AJRCCM",
+        url: "https://doi.org/10.1164/rccm.202303-0558WS",
+        published: "2024",
+        accessed: "2026-12-01",
+      },
+    ],
+    editorial,
+  },
 ];
 
 export const practiceForms = [
@@ -365,8 +436,16 @@ export const practiceForms = [
     title: "12-item practice form",
     access: "free" as const,
     minutes: 18,
-    questionIds: questions.map((question) => question.id),
+    questionIds: questions.slice(0, 12).map((question) => question.id),
     note: "Still a short original form. A full-length 185-item examination is not published, because a reviewed bank of that size does not exist here yet.",
+  },
+  {
+    id: "clinical-guidance-2024",
+    title: "Current-guidance reasoning: 2 draft questions",
+    access: "free" as const,
+    minutes: 6,
+    questionIds: ["q13", "q14"],
+    note: "Two original educational interpretations of 2024 AARC and global ARDS sources. Clinical review pending; not an NBRC examination or a patient-care recommendation.",
   },
 ];
 

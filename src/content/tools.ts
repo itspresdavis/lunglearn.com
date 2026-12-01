@@ -41,6 +41,22 @@ const yang: Reference = {
   published: "1991",
 };
 
+const globalArds: Reference = {
+  title: "A New Global Definition of Acute Respiratory Distress Syndrome",
+  source:
+    "Matthay and colleagues, American Journal of Respiratory and Critical Care Medicine",
+  url: "https://doi.org/10.1164/rccm.202303-0558WS",
+  published: "2024",
+};
+
+const aarcSbt: Reference = {
+  title:
+    "Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
+  source: "AARC Clinical Practice Guideline, Respiratory Care",
+  url: "https://doi.org/10.4187/respcare.11735",
+  published: "2024",
+};
+
 const devine: Reference = {
   title: "Gentamicin therapy",
   source: "Devine BJ. Drug Intelligence and Clinical Pharmacy",
@@ -133,7 +149,8 @@ export const calculators: CalculatorSpec[] = [
       { name: "fiO2", label: "FiO2", unit: "fraction" },
     ],
     limitations: [
-      "The Berlin definition also requires a context and a minimum PEEP. A ratio alone is not ARDS.",
+      "The Berlin categories require clinical context and at least 5 cm H2O of PEEP or CPAP. A ratio alone cannot diagnose ARDS.",
+      "The 2024 Global Definition expands ARDS assessment to some nonintubated patients and additional oxygenation measurements. This calculator does not apply those criteria.",
     ],
     example: "PaO2 80 at FiO2 0.80 is 100.",
     references: [
@@ -143,6 +160,7 @@ export const calculators: CalculatorSpec[] = [
         url: "https://doi.org/10.1001/jama.2012.5669",
         published: "2012",
       },
+      globalArds,
     ],
     editorial: formulaEditorial,
   },
@@ -294,10 +312,11 @@ export const calculators: CalculatorSpec[] = [
       { name: "tidalVolumeMl", label: "Tidal volume", unit: "mL" },
     ],
     limitations: [
-      "Yang and Tobin's index. A cutoff is not an extubation order.",
+      "Yang and Tobin's index describes a historical risk association, not a treatment rule.",
+      "The 2024 AARC guideline suggests RSBI is not required to determine readiness for an adult spontaneous breathing trial.",
     ],
     example: "Rate 30 and tidal volume 300 mL: 100.",
-    references: [yang],
+    references: [yang, aarcSbt],
     editorial: formulaEditorial,
   },
   {

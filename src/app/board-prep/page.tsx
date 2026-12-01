@@ -28,6 +28,20 @@ export default function BoardPage() {
         full-length examinations or a prediction of your board score. Lung Learn
         is not affiliated with the NBRC.
       </aside>
+      <section aria-labelledby="exam-guide-heading">
+        <h2 id="exam-guide-heading">Understand the January 2027 RT exam</h2>
+        <p>
+          The NBRC specifies 100 scored breadth-of-knowledge items and 60 scored
+          clinical-judgment items, with 25 additional unscored pretest items.
+          These small practice sets are not a full-length or validated exam
+          simulation.
+        </p>
+        <p>
+          <Link href="/board-prep/2027">
+            Read the official exam structure and study coverage guide
+          </Link>
+        </p>
+      </section>
       <h2>Choose a practice set</h2>
       <ul className="rows">
         {practiceForms.map((form) => (

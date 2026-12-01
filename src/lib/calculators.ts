@@ -23,7 +23,7 @@ function ok(
 
 function berlinReading(ratio: number): string {
   const limit =
-    "The Berlin definition uses this ratio only together with timing, imaging, and the origin of the edema, and it expects PEEP or CPAP of at least 5 cm H2O. The ratio alone does not establish ARDS.";
+    "The 2012 Berlin definition uses this ratio together with timing, imaging, the origin of edema, and PEEP or CPAP of at least 5 cm H2O. The 2024 Global Definition additionally covers certain nonintubated patients, SpO2/FiO2 measures, and resource-limited settings. A P/F ratio alone does not establish ARDS.";
   if (ratio <= 100)
     return `This ratio is in the severe oxygenation band of the Berlin definition, 100 mm Hg or below. ${limit}`;
   if (ratio <= 200)
@@ -175,10 +175,17 @@ export function aaGradient(input: {
   if (!Number.isFinite(input.paO2) || input.paO2 <= 0 || input.paO2 > 800) {
     return fail("Enter a PaO2 from just above 0 through 800 mm Hg.");
   }
-  const value = alveolar.value - input.paO2;
+  // Avoid rounding the alveolar PO2 before subtracting arterial PO2.
+  // Rounding an intermediate can change the final hundredth near boundaries.
+  const rawAlveolarPo2 =
+    input.fiO2Fraction *
+      ((input.barometricPressure ?? 760) - (input.waterVaporPressure ?? 47)) -
+    input.paCO2 / (input.respiratoryQuotient ?? 0.8);
+  const value = rawAlveolarPo2 - input.paO2;
   return ok(value, "mm Hg", [
     ...alveolar.steps,
-    `A–a gradient = ${alveolar.value} − ${input.paO2}`,
+    `A–a gradient = ${round(rawAlveolarPo2, 4)} − ${input.paO2}`,
+    "The unrounded alveolar PO2 was used for the subtraction. The final displayed answer is rounded to two decimals.",
   ]);
 }
 
@@ -329,7 +336,7 @@ export function rapidShallowBreathingIndex(
       `RSBI = ${rate} ÷ ${round(liters)} L`,
       "Yang and Tobin described this index. A single value does not decide whether a person should be extubated.",
     ],
-    `This index is ${place} 105, the landmark Yang and Tobin associated with weaning failure in their 1991 study. A single index is not an extubation decision.`,
+    `This index is ${place} 105, a historical landmark from Yang and Tobin's 1991 study. The 2024 AARC guideline suggests RSBI calculation is not needed to determine readiness for a spontaneous breathing trial (conditional recommendation; moderate certainty). A single index is not an SBT-readiness rule and is not an extubation decision.`,
   );
 }
 
