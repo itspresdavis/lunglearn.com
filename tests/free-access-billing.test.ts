@@ -312,6 +312,7 @@ describe("human clinical publication gate", () => {
         verifiedOn: "2026-01-01",
       },
       reviewedOn: "2026-01-01",
+      reviewedVersion: 1,
       reviewDueOn: "2099-01-01",
       reviewEvidenceUrl: "https://example.org/test-only-review",
       publishedOn: null,
@@ -338,6 +339,31 @@ describe("human clinical publication gate", () => {
     item.editorial.reviewDueOn = "2020-01-01";
     expect(isIndexable(item)).toBe(false);
   });
+  it("blocks publication and indexing when human approval does not match the current version", () => {
+    const item = reviewed();
+    item.editorial.status = "published";
+    expect(isIndexable(item)).toBe(true);
+    item.editorial.version = 2;
+    expect(isIndexable(item)).toBe(false);
+    item.editorial.status = "approved";
+    expect(transition(item, "published", "2026-11-29").ok).toBe(false);
+    expect(publishBlockers(item).join(" ")).toContain(
+      "current positive integer content version",
+    );
+    item.editorial.reviewedVersion = 2;
+    expect(transition(item, "published", "2026-11-29").ok).toBe(true);
+  });
+  it.each([undefined, 0, -1, 1.5, NaN])(
+    "rejects an invalid or missing reviewed version %s",
+    (value) => {
+      const item = reviewed();
+      item.editorial.version = value ?? 1;
+      item.editorial.reviewedVersion = value;
+      expect(publishBlockers(item).join(" ")).toContain(
+        "current positive integer content version",
+      );
+    },
+  );
   it("requires verified credentials and does not invent a review date", () => {
     const item = reviewed();
     delete item.editorial.reviewer!.verifiedOn;

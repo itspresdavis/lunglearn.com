@@ -1,5 +1,5 @@
 import path from "node:path";
-import { productionAccountsConfigured } from "@/lib/account-configuration";
+import { productionAccountsEnabled } from "@/lib/account-configuration";
 import postgres from "postgres";
 import { Store } from "@/server/store";
 import { loadOperation } from "@/server/record-store";
@@ -80,10 +80,9 @@ export function getStore(): AsyncStore {
 }
 
 export function accountsAvailable() {
-  return (
-    productionAccountsConfigured() ||
-    (!process.env.VERCEL && process.env.NODE_ENV !== "production")
-  );
+  return !process.env.VERCEL && process.env.NODE_ENV !== "production"
+    ? true
+    : productionAccountsEnabled();
 }
 
 /** Close pooled connections during orderly shutdown or isolated integration tests. */

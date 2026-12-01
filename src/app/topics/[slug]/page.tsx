@@ -87,11 +87,13 @@ export default async function TopicPage({
               record.
             </p>
           </section>
-          <section>
-            <h2>Patient perspective</h2>
-            <Link href={topic.patient.href}>{topic.patient.title}</Link>
-            <p>Plain-language education for patients and families.</p>
-          </section>
+          {topic.patient && (
+            <section>
+              <h2>Patient perspective</h2>
+              <Link href={topic.patient.href}>{topic.patient.title}</Link>
+              <p>Plain-language education for patients and families.</p>
+            </section>
+          )}
           {topic.resources?.length ? (
             <section>
               <h2>Explore further</h2>

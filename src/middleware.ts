@@ -1,8 +1,17 @@
-import { productionAccountsConfigured } from "@/lib/account-configuration";
+import {
+  productionAccountsConfigured,
+  productionAccountsEnabled,
+} from "@/lib/account-configuration";
 import { NextResponse, type NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  // Existing operational endpoints have their own signature/secret and feature
+  // checks. Keep them independent of the public account release gate so a
+  // future account pause does not silently stop configured reconciliation or
+  // an explicitly approved retention job.
+  const operationalEndpoint =
+    pathname === "/api/stripe/webhook" || pathname === "/api/cron/retention";
   if (
     pathname.startsWith("/api/") &&
     pathname !== "/api/search" &&
@@ -11,7 +20,9 @@ export function middleware(request: NextRequest) {
     pathname !== "/api/billing/checkout" &&
     pathname !== "/api/verification" &&
     (process.env.VERCEL || process.env.NODE_ENV === "production") &&
-    !productionAccountsConfigured()
+    !(operationalEndpoint
+      ? productionAccountsConfigured()
+      : productionAccountsEnabled())
   ) {
     return NextResponse.json(
       {

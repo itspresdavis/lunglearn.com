@@ -47,11 +47,30 @@ describe("correction report availability", () => {
     expect(html).toContain("You do not need to sign in");
     expect(html).toContain("<form");
     expect(html).toContain("Send report");
-    expect(html).toContain(
-      'value="/atlas?mode=guided&amp;tour=heart-chambers#hemodynamics"',
-    );
+    expect(html).toContain('value="/atlas"');
+    expect(html).not.toContain("heart-chambers");
     expect(html).not.toContain('href="/sign-in');
     expect(store).not.toHaveBeenCalled();
+  });
+  it("does not include query or fragment data that may contain personal details", async () => {
+    vi.mocked(accountsAvailable).mockReturnValue(true);
+    const html = renderToStaticMarkup(
+      await ReportPage({
+        searchParams: Promise.resolve({ href: "/search?q=private#detail" }),
+      }),
+    );
+    expect(html).toContain('value="/search"');
+    expect(html).not.toContain("private#detail");
+    expect(html).toContain("do not include a patient");
+  });
+  it("falls back safely when a page path exceeds the report limit", async () => {
+    vi.mocked(accountsAvailable).mockReturnValue(true);
+    const html = renderToStaticMarkup(
+      await ReportPage({
+        searchParams: Promise.resolve({ href: `/${"a".repeat(300)}` }),
+      }),
+    );
+    expect(html).toContain('value="/"');
   });
   it.each([
     undefined,

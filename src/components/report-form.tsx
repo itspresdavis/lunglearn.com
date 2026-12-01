@@ -1,20 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { postJson } from "@/lib/client-api";
+import { useRef, useState } from "react";
+import { submitCorrection } from "@/lib/report-submission";
 
 export function ReportForm({ href }: { href: string }) {
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const submitting = useRef(false);
   return (
     <form
       className="card"
       onSubmit={async (event) => {
         event.preventDefault();
-        const result = await postJson("/api/reports", { href, message });
-        if (!result.ok) setError(result.error || "The report was not saved.");
-        else setDone(true);
+        if (submitting.current || done) return;
+        submitting.current = true;
+        setPending(true);
+        setError("");
+        try {
+          const result = await submitCorrection(href, message);
+          if (!result.ok) setError(result.error);
+          else setDone(true);
+        } finally {
+          submitting.current = false;
+          setPending(false);
+        }
       }}
     >
       <label className="field">
@@ -28,14 +39,26 @@ export function ReportForm({ href }: { href: string }) {
           onChange={(event) => setMessage(event.target.value)}
           required
           minLength={12}
+          maxLength={4000}
           rows={5}
+          aria-describedby="report-privacy"
         />
       </label>
-      {error ? <p className="banner">{error}</p> : null}
+      <p id="report-privacy">
+        Include the section or figure and what should be checked. Do not include
+        patient or other personal information.
+      </p>
+      {error ? (
+        <p className="banner" role="alert">
+          {error}
+        </p>
+      ) : null}
       {done ? (
-        <p>The report is in the correction queue.</p>
+        <p role="status">The report is in the correction queue.</p>
       ) : (
-        <button className="btn">Send report</button>
+        <button className="btn" disabled={pending}>
+          {pending ? "Sending report…" : "Send report"}
+        </button>
       )}
     </form>
   );

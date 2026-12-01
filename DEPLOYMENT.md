@@ -40,6 +40,8 @@ only outside Vercel for isolated local fixtures; remote SQL always requires TLS.
 - `DATABASE_URL`: required for production accounts and saved work.
 - `SESSION_SECRET`: strong random secret for session-token hashes.
 - `APP_ENCRYPTION_KEY`: 32 random bytes encoded as base64 for files and MFA.
+- `ACCOUNTS_ENABLED`: defaults to disabled; set to `true` only after the dedicated hosted database, complete account lifecycle, two-user isolation, recovery and monitoring have been independently verified. Presence of this flag and configuration is not evidence of backend health.
+- The separately protected test Stripe webhook and retention cron are not controlled by `ACCOUNTS_ENABLED`; they still require the production database configuration and their own signature or secret and feature settings. Pausing public accounts must not silently stop an approved retention task or existing test-mode reconciliation.
 - `ADMIN_EMAILS`: development only. Public production registration always creates
   a learner. Verify the owner's identity before provisioning an administrator
   through an authenticated database administration workflow.
@@ -47,7 +49,7 @@ only outside Vercel for isolated local fixtures; remote SQL always requires TLS.
   Access pages state that memberships are unavailable and offer the free library.
 - Tutor: local resource retrieval only; no external AI endpoint is called.
 
-Without a production database, account forms explain that saving is unavailable,
+With the account gate disabled or the required configuration missing, account forms explain that saving is unavailable,
 and write APIs return 503. This is a fail-closed deployment state, not a complete
 account service. Secrets must be supplied in Vercel's protected environment.
 
@@ -77,9 +79,9 @@ The anatomy model license and provenance are recorded under `public/anatomy` and
 `docs/design`. Platform design concepts and comparison notes are in
 `docs/design/platform-v2`.
 
-## Student Plus and Professional Plus test billing
+## Historical test billing
 
-Do not change live products, subscriptions, customer records, or billing keys.
+All educational access is free and new checkout is closed. The following describes historical test integration only; it is not an instruction to resume sales. Do not change live products, subscriptions, customer records, or billing keys.
 Set STRIPE_BILLING_MODE=test, a sk_test_ key, a test webhook secret, and
 STRIPE_PRICE_STUDENT_PLUS_ANNUAL for exactly USD 4500 / year / interval_count=1,
 and STRIPE_PRICE_PROFESSIONAL_PLUS_ANNUAL for exactly USD 2000 / year / interval_count=1.

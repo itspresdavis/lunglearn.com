@@ -15,7 +15,7 @@ import SearchPage from "@/app/search/page";
 describe("connected topic resources", () => {
   it("connects circulation anatomy, practice, hemodynamics and oxygen delivery", () => {
     const topic = getTopicPath("cardiopulmonary-circulation")!;
-    expect(topic.patient.href).toBe("/patients/pulmonary-hypertension");
+    expect(topic.patient?.href).toBe("/patients/pulmonary-hypertension");
     expect(topic.steps.map((step) => step.href)).toEqual([
       "/academy/gases-and-ventilation/oxygen-content-and-delivery",
       "/atlas/fma-9291",
@@ -73,7 +73,7 @@ describe("connected topic resources", () => {
         expect(html).toContain(
           `href="${topicStepHref(topic.slug, step.href)}"`,
         );
-      expect(html).toContain(`href="${topic.patient.href}"`);
+      if (topic.patient) expect(html).toContain(`href="${topic.patient.href}"`);
       expect(html).toContain("Clinical review pending");
       expect((await generateMetadata({ params })).robots).toEqual({
         index: false,

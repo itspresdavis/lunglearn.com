@@ -40,6 +40,8 @@ export type EditorialRecord = {
   author: string;
   reviewer: Reviewer | null;
   reviewedOn: string | null;
+  /** The exact content version covered by the recorded human approval. */
+  reviewedVersion?: number;
   publishedOn: string | null;
   formulaVerified?: boolean;
   reviewDueOn?: string;
@@ -92,6 +94,15 @@ export function publishBlockers(item: Publishable, now = new Date()): string[] {
     }
   }
   if (item.editorial.contentClass !== "career_fact") {
+    if (
+      !Number.isSafeInteger(item.editorial.version) ||
+      item.editorial.version < 1 ||
+      item.editorial.reviewedVersion !== item.editorial.version
+    ) {
+      reasons.push(
+        "Human approval must identify the current positive integer content version.",
+      );
+    }
     if (!item.editorial.reviewer) {
       reasons.push(
         "Clinical content cannot be published until a named reviewer approves it.",

@@ -1,5 +1,67 @@
 # Current release manifest and production readiness
 
+## Public launch trust candidate
+
+2026-12-01. Baseline main `dafce89fb7943f22022870626a06ba0c09dd40e1`.
+Verify the PR head, CI and actual deployment before treating this candidate as
+live. No hosted database, environment variable, ad setting or billing record was
+changed by this work.
+
+- **Public education: partial; launch blocked for correction intake.** Free
+  resources remain available without an account. The correction form now
+  validates internal paths, strips query and fragment data, avoids duplicate
+  submissions and requires an explicit acknowledgement. Production reporting
+  is still disabled; no monitored fallback address or operational review
+  service has been verified. Search and curated paths suppress archived or
+  draft records on rebuilding, but direct URLs, other recommendations and CDN
+  caches are not yet a complete emergency withdrawal mechanism.
+- **Clinical review: awaiting human approval.** The approval gate now requires
+  `reviewedVersion` to match the content `version`. A manual version increment
+  remains necessary; this is not an automatic or cryptographic content-change
+  detector. An inventory of publication records found 122 clinical education,
+  35 anatomy identity and 26 formula records in `clinical_review_required`,
+  with zero of those records indexable. Eighteen published career-fact records
+  were indexable. These are inventory records, not a count of pages proven
+  publication-ready or reviewed.
+- **Accounts: disabled, hosted health unverified.** `ACCOUNTS_ENABLED` must be
+  exactly `true` as well as having valid configuration before production
+  accounts appear available. This is a release switch, not a health check.
+  Signed test Stripe webhook and authorized retention endpoints remain governed
+  by their own existing controls and require database configuration. Before
+  enabling accounts, verify the dedicated project, complete account lifecycle,
+  cross-user isolation, actual hosted persistence, monitoring and backup restore.
+  On this pass the Supabase connector denied permission for dedicated project
+  `ajbwbvbvuskouiftvhzc`; the Vercel connector returned project-not-found for
+  `anlos/lunglearn.com`. These are access limitations, not proof of an outage.
+  The owner must grant the appropriate read access to those exact projects, or
+  provide the relevant non-secret configuration and recovery evidence through
+  an authorized review. Do not use another organization's database.
+- **AdSense: not ready; ads disabled.** The new policy module is not connected
+  to a script or ad loader and has no approved paths. It is not a CMP, runtime
+  kill switch, network-isolation proof or evidence of Google approval. Obtain an
+  actual publisher ID and ownership-verification instructions from the owner's
+  dashboard, then independently complete privacy/consent, route-isolation,
+  manual placement and network testing before any approved ad delivery. No
+  fabricated ads.txt or publisher identifier was added.
+- **Privacy:** search API responses are `private, no-store`, and the privacy
+  page now describes URL search terms, server-side tutor requests, separate
+  browser preferences and the one-use bearer nature of legacy file links.
+  Provider-side logging and compliance have not been certified.
+- **Verification:** clean install, formatting, lint, typecheck, 615 tests in
+  63 files, 273 generated pages, 67 isolated account HTTP checks, 271 local
+  public-route checks and a production dependency audit reporting no known
+  vulnerabilities. At 390px the reporting-unavailable and privacy views had no
+  observed horizontal overflow or browser warnings. Physical devices, other
+  browsers, assistive technologies and field Core Web Vitals were not tested.
+- **Release and rollback:** The new account switch must remain disabled in
+  production until readiness is established. Confirm the real deployment and
+  environment metadata before release; reverting this change removes the extra
+  switch, so ensure account configuration remains disabled if rolling back.
+  Rollback target is `dafce89fb7943f22022870626a06ba0c09dd40e1`; no schema
+  rollback is required.
+
+## Historical cardiopulmonary learning candidate
+
 Cardiopulmonary learning candidate, 2026-12-01, based on main
 `a5d7099e333df87830c6a7b8a1b9f00d6202039c`. Verify the PR head, CI,
 preview and production deployment before treating this candidate as live.

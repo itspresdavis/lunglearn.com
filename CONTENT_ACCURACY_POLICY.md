@@ -7,7 +7,7 @@ Lung Learn does not invent citations, reviewers, credentials, wages, pass rates,
 Career facts whose sources were opened and recorded, with the date and geography.
 Clinical education, formula tools, and anatomical identity records additionally need
 human review by an appropriately qualified person. An editor must verify credentials,
-record the verification date, review date, approval evidence URL, and next review date.
+record the verification date, review date, approved content version, approval evidence URL, and next review date.
 Automated arithmetic tests do not replace clinical review. No current calculator
 is marked clinically published solely because its formula tests pass.
 
@@ -30,7 +30,7 @@ AI-written prose in this repository is a draft. Nothing in the editorial helper 
 
 ## Corrections
 
-Anyone can file `/report`. Reports land in the admin queue. Resolving a report records the action. It does not by itself rewrite a lesson. Taking a wrong clinical page down means changing its editorial state in source and redeploying. That limitation is stated on the editorial screen.
+The `/report` page explains when public submission is unavailable. When the account-backed reporting service is disabled, visitors cannot currently submit a report through the site; this is an operational blocker, not an active correction channel. When operational, reports land in the admin queue. Resolving a report records the action. It does not by itself rewrite a lesson. Taking a wrong clinical page down means changing its editorial state in source and redeploying. That limitation is stated on the editorial screen.
 
 ## Statistics
 
