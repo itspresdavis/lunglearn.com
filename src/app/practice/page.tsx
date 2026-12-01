@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { abgCases } from "@/content/abg-lab";
-import { questions, practiceForms } from "@/content/questions";
+import {
+  questions,
+  practiceForms,
+  publicQuestions,
+  publicPracticeForms,
+} from "@/content/questions";
 import { simulations } from "@/content/simulation-cases";
 
 export const metadata: Metadata = {
@@ -13,6 +18,8 @@ export const metadata: Metadata = {
 };
 
 export default function PracticePage() {
+  const availableQuestions = publicQuestions(questions);
+  const availableForms = publicPracticeForms(questions, practiceForms);
   return (
     <section className="section wrap-wide practice-hub">
       <header className="practice-hub-header">
@@ -94,12 +101,12 @@ export default function PracticePage() {
                 <Link href="/board-prep">Respiratory concepts</Link>
               </h3>
               <p>
-                {questions.length} original questions on mechanics, airways,
-                oxygenation and related concepts. Review the answer key,
-                distractor explanations and sources after submitting.
+                {availableQuestions.length} original questions on mechanics,
+                airways, oxygenation and related concepts. Review the answer
+                key, distractor explanations and sources after submitting.
               </p>
               <ul className="practice-hub-sets">
-                {practiceForms.map((form) => (
+                {availableForms.map((form) => (
                   <li key={form.id}>
                     <Link href={`/board-prep/forms/${form.id}`}>
                       {form.questionIds.length} questions

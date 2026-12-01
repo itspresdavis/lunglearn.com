@@ -10,7 +10,7 @@ import { allCareerArticles, specialties } from "@/content/career";
 import { courses, lessons } from "@/content/curriculum";
 import { diseases } from "@/content/diseases";
 import { medications } from "@/content/medications";
-import { questions } from "@/content/questions";
+import { publicQuestions, questions } from "@/content/questions";
 import { schools } from "@/content/schools";
 import { simulations } from "@/content/simulation-cases";
 import { statisticReleases } from "@/content/statistics";
@@ -214,7 +214,7 @@ export function documents(): SearchDocument[] {
       access: "free",
     });
   }
-  for (const question of questions) {
+  for (const question of publicQuestions(questions)) {
     docs.push({
       id: question.id,
       type: "Question",

@@ -1,5 +1,40 @@
 # Current release manifest and production readiness
 
+Exam-practice candidate, 2026-12-01. This is a local candidate based on main
+`ff49383ccb1bfda9b6e5ab3bfa67ad17d448fa26`; verify the exact PR, CI, preview,
+and deployment before treating it as live. The free-learning entry below is
+historical. No migration, live billing, account activation, or provider change is
+part of this candidate.
+
+- Adds an NBRC-sourced 2027 exam-format guide, guest retry for missed or
+  unanswered items, and structural question-authoring checks. It does not claim
+  that LungLearn offers a complete or clinically reviewed examination.
+- Excludes withdrawn questions from public routes, search, topic practice, named
+  forms and new scoring. Existing historical records remain untouched. This
+  safeguard has not been extended to every other clinical resource type.
+- Corrects an asthma-question distractor, records a version and source, and keeps
+  qualified clinical review pending and the question noindex. The guide also
+  stays noindex. Neither automated checks nor cited sources constitute approval.
+- Scope of source review: the exam guide, authored question paths, practice
+  runner, topic/search connections, scoring boundary and associated tests were
+  examined for this milestone. Whole-repository line-by-line review is not
+  complete. PR #17 remains separate and its clinical changes are not merged.
+- Local checks: `npm ci`, formatting, lint, typecheck, 542 tests in 52 files
+  (`npm test -- --maxWorkers=2`), 266-page production build, 264 public-route
+  checks, 67 isolated PGlite account HTTP checks and a production-dependency
+  audit with no known vulnerabilities.
+  A first test run was interrupted after timeouts under concurrent build and
+  lint load; the subsequent complete, lower-concurrency run passed. A real
+  390px browser check exercised the guide and missed/unanswered retry, with no
+  observed horizontal overflow or console warnings in those views.
+- Accounts and hosted recovery remain independently unverified; the dedicated
+  Supabase connector previously denied access. Local PGlite tests are not a
+  hosted database or backup-restoration test. See the canonical release receipt
+  for actual test and deployment evidence.
+- Safe rollback: revert this focused release or redeploy
+  `ff49383ccb1bfda9b6e5ab3bfa67ad17d448fa26`. It retains free educational access;
+  no database rollback is expected.
+
 Free-learning usability candidate, 2026-12-01. This entry describes a local candidate; check the exact PR head and Vercel production deployment before claiming publication. The earlier atlas and PR15 entries below are historical records.
 
 - Baseline: `main` at `b2e810b62386d15a7a2b2a3ad5df446ad443ee0d`; last verified Vercel production deployment `DCKRWGDwsnggNmzq9NbHsYEiuHus` on lunglearn.com. Candidate branch: `feature/free-learning-planning`.

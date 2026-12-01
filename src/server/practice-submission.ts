@@ -1,4 +1,5 @@
 import { questions, type Question } from "@/content/questions";
+import { isPubliclyReadable } from "@/lib/editorial";
 
 export type PracticeAnswer = {
   questionId: string;
@@ -14,7 +15,7 @@ export function scorePractice(
   const items = [];
   for (const answer of answers) {
     const question = library.find((item) => item.id === answer.questionId);
-    if (!question)
+    if (!question || !isPubliclyReadable(question.editorial.status))
       return {
         error:
           "A question is no longer available. Your answers remain on this page.",

@@ -4,6 +4,7 @@ import { findLesson } from "@/content/curriculum";
 import { getAnatomy } from "@/content/anatomy";
 import { getCalculator } from "@/content/tools";
 import { getQuestion } from "@/content/questions";
+import { isPubliclyReadable } from "@/lib/editorial";
 import { getSimulation } from "@/content/simulation-cases";
 import { getPatientGuide } from "@/content/patient-guides";
 import type { TopicContext } from "@/lib/topic-navigation";
@@ -262,7 +263,15 @@ export const topicPaths = definitions.map((topic) => {
   return {
     ...topic,
     patient: { title: patient.title, href: `/patients/${patient.slug}` },
-    steps: topic.steps.map(resolveStep),
+    // A withdrawn question stays in the editorial inventory, but must not leave
+    // a dead link in a learner's path. Missing IDs still fail in resolveStep.
+    steps: topic.steps
+      .filter((step) => {
+        if (step.kind !== "question") return true;
+        const question = getQuestion(step.id);
+        return !question || isPubliclyReadable(question.editorial.status);
+      })
+      .map(resolveStep),
   };
 });
 

@@ -3,12 +3,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { QuestionPractice } from "@/components/practice/exam-runner";
 import { EditorialNote, References } from "@/components/prose";
-import { getQuestion, questions } from "@/content/questions";
+import {
+  getPublicQuestion,
+  publicQuestions,
+  questions,
+} from "@/content/questions";
 
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return questions.map((question) => ({ id: question.id }));
+  return publicQuestions(questions).map((question) => ({ id: question.id }));
 }
 
 export async function generateMetadata({
@@ -17,7 +21,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const question = getQuestion(id);
+  const question = getPublicQuestion(id, questions);
   if (!question) return {};
   return {
     title: question.topic,
@@ -32,7 +36,7 @@ export default async function QuestionPage({
   params: Promise<Params>;
 }) {
   const { id } = await params;
-  const question = getQuestion(id);
+  const question = getPublicQuestion(id, questions);
   if (!question) notFound();
 
   return (

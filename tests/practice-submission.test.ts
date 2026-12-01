@@ -36,6 +36,18 @@ describe("versioned practice submissions", () => {
       status: 409,
     });
   });
+  it.each(["draft", "archived"] as const)(
+    "does not record an attempt containing a %s question",
+    (status) => {
+      const withdrawn = {
+        ...question,
+        editorial: { ...question.editorial, status },
+      };
+      expect(scorePractice([answer], [withdrawn])).toMatchObject({
+        status: 409,
+      });
+    },
+  );
   it("rejects choices outside the actual question", () => {
     for (const selectedIndex of [-1, 0.5, question.choices.length]) {
       expect(scorePractice([{ ...answer, selectedIndex }])).toMatchObject({

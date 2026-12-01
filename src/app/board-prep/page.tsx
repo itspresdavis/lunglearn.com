@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { practiceForms, questions } from "@/content/questions";
+import { publicPracticeForms, publicQuestions } from "@/content/questions";
 import { practiceTopics } from "@/lib/practice-topics";
 
 export const metadata: Metadata = {
@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 
 export default function BoardPage() {
   const topics = practiceTopics();
+  const questions = publicQuestions();
+  const practiceForms = publicPracticeForms();
   const examInformation = questions.filter(
     (question) => question.topic === "Credential",
   );
@@ -32,6 +34,16 @@ export default function BoardPage() {
         full-length examinations or a prediction of your board score. Lung Learn
         is not affiliated with the NBRC.
       </aside>
+      <section aria-labelledby="exam-guide-heading">
+        <h2 id="exam-guide-heading">The January 2027 RT examination</h2>
+        <p>
+          Learn how the NBRC describes the examination and its content outline.
+          Our short practice sets do not cover the whole blueprint.
+        </p>
+        <p>
+          <Link href="/board-prep/2027">Explore the 2027 exam guide</Link>
+        </p>
+      </section>
       <h2>Choose a practice set</h2>
       <ul className="rows">
         {practiceForms.map((form) => (

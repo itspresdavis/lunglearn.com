@@ -1,4 +1,5 @@
 import type { EditorialRecord, Reference } from "@/lib/editorial";
+import { isPubliclyReadable } from "@/lib/editorial";
 
 const editorial: EditorialRecord = {
   status: "clinical_review_required",
@@ -310,7 +311,7 @@ export const questions: Question[] = [
       "Wheeze requires enough flow to make a sound. A silent chest with exhaustion can mean flow has nearly stopped.",
     whyWrong: [
       "A loud wheeze is not reassuring by itself, but it at least means air is moving.",
-      "Tachycardia is an expected effect of a beta agonist and of the work of breathing.",
+      "A single heart-rate value needs to be assessed alongside the person's other observations. In this comparison, an exhausted person with a silent chest is more concerning.",
       "Cough is common and not the warning in the list.",
     ],
     topic: "Obstructive disease",
@@ -318,13 +319,24 @@ export const questions: Question[] = [
     access: "free",
     references: [
       {
-        title: "Global Strategy for Asthma Management and Prevention",
+        title: "2026 Summary Guide for Asthma Management and Prevention",
         source: "Global Initiative for Asthma",
-        url: "https://ginasthma.org/",
-        accessed: "2026-11-23",
+        url: "https://ginasthma.org/wp-content/uploads/2026/07/GINA-Summary-Guide-2026-WEB-WMS.pdf#page=35",
+        published: "2026-07",
+        accessed: "2026-12-01",
+        note: "Pages 35–36 discuss assessment and signs of a severe exacerbation in adults, adolescents and children aged 6–11 years.",
       },
     ],
-    editorial,
+    editorial: {
+      ...editorial,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-01",
+          note: "Clarified the heart-rate distractor and linked the 2026 GINA summary guide.",
+        },
+      ],
+    },
   },
   {
     id: "q12",
@@ -372,4 +384,35 @@ export const practiceForms = [
 
 export function getQuestion(id: string) {
   return questions.find((question) => question.id === id);
+}
+
+/** Editorial staff can still inspect withdrawn items through the full inventory. */
+export function publicQuestions(
+  items: readonly Question[] = questions,
+): Question[] {
+  return items.filter((question) =>
+    isPubliclyReadable(question.editorial.status),
+  );
+}
+
+export function getPublicQuestion(
+  id: string,
+  items: readonly Question[] = questions,
+): Question | undefined {
+  return publicQuestions(items).find((question) => question.id === id);
+}
+
+/** Do not silently change a named form when an item is withdrawn or missing. */
+export function publicPracticeForms(
+  items: readonly Question[] = questions,
+  forms: readonly (typeof practiceForms)[number][] = practiceForms,
+) {
+  const available = new Set(
+    publicQuestions(items).map((question) => question.id),
+  );
+  return forms.filter(
+    (form) =>
+      form.questionIds.length > 0 &&
+      form.questionIds.every((id) => available.has(id)),
+  );
 }
