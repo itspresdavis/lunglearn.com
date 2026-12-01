@@ -117,6 +117,8 @@ Implemented in `audit/2027-nbrc-clinical-depth` (review, not production):
 - `src/content/tools.ts` 2024 sources and limitations.
 - `tests/rt-2027-integrity.test.tsx` blueprint arithmetic, original route, source and gold formula regression.
 
+- Two additional **source-checked but clinically unapproved** questions (q13 AARC 2024 SBT readiness, q14 2012 Berlin vs 2024 Global ARDS interpretation) and the free `/board-prep/forms/clinical-guidance-2024` mini-set, with a separate answer explanation for each distractor. The older 8- and 12-item exercises retain their original question selections and historical CRT/TMC question; the new 2027 orientation makes the distinction explicit.
+
 **No live site deployment, no production DB/Stripe changes, no human clinical review and no endorsement.** Exact-head CI results and any failures must be linked in PR, never claimed before execution.
 
 ## Proposed acceptance gates, in order
