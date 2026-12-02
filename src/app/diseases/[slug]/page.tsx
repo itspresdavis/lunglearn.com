@@ -8,14 +8,14 @@ import {
 } from "@/components/learning/study-actions";
 import { EditorialNote, References } from "@/components/prose";
 import { findLesson } from "@/content/curriculum";
-import { diseases, getDisease } from "@/content/diseases";
+import { publicDiseases, getDisease } from "@/content/diseases";
 import { getAnatomy } from "@/content/anatomy";
 import { getMedication } from "@/content/medications";
 
 type Params = { slug: string };
 
 export function generateStaticParams() {
-  return diseases.map((disease) => ({ slug: disease.slug }));
+  return publicDiseases().map((disease) => ({ slug: disease.slug }));
 }
 
 export async function generateMetadata({

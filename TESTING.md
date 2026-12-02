@@ -2,6 +2,18 @@
 
 `npm test` runs Vitest. `npm run lint` runs ESLint. `npm run build` runs the Next.js production build, which typechecks and prerenders the public pages.
 
+`node scripts/verify-local-recovery.mjs` restores a synthetic PGlite backup
+into a fresh instance. It checks account and learning records, schema versions,
+row-level security configuration, and transaction rollback when a uniqueness
+constraint rejects a second write. CI runs it without any hosted credentials.
+
+For browser smoke tests, install Chromium with `npx playwright-core install chromium`
+and start the production build on port 3101. Run `npm run test:browser`.
+`SMOKE_ORIGIN` can point to a different loopback port. Set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use a local Chromium executable.
+The suite covers long queries at 320 px, timed practice and saved-results
+feedback with a simulated API response.
+
 ## What the unit tests cover
 
 - Calculator examples, including predicted body weight for a 180 cm man, oxygen content, static compliance, RSBI, Winter’s formula, oxygenation index, and E-cylinder duration.

@@ -140,6 +140,15 @@ describe("acid-base relationships (independent teaching examples)", () => {
     const result = report({ pH: 7.32, paCO2: 20, bicarbonate: 10 });
     expect(result.details.join(" ")).toContain("below Winter's band");
   });
+  it("compares fractional PaCO2 with Winter's original limits before rounding for display", () => {
+    // 1.5 × 12.004 + 8 ± 2 gives 24.006–28.006 mm Hg, not 24.01–28.01.
+    const nearLower = report({ pH: 7.32, paCO2: 24.008, bicarbonate: 12.004 });
+    expect(nearLower.details.join(" ")).toContain("inside Winter's band");
+    const nearUpper = report({ pH: 7.25, paCO2: 28.008, bicarbonate: 12.004 });
+    expect(nearUpper.details.join(" ")).toContain("above Winter's band");
+    expect(nearUpper.details.join(" ")).toContain("24.01–28.01 mm Hg");
+    expect(nearUpper.details.join(" ")).toContain("uses unrounded limits");
+  });
   it("keeps metabolic alkalosis estimates and their extrapolation limit together", () => {
     const result = report({ pH: 7.5, paCO2: 48, bicarbonate: 36 });
     expect(result.compensation[0]).toMatchObject({ low: 47.2, high: 49 });
@@ -176,7 +185,7 @@ describe("acid-base relationships (independent teaching examples)", () => {
     if (!output.ok) return;
     expect(output.steps.join(" ")).toContain("No metabolic alkalosis estimate");
     expect(output.steps.join(" ")).not.toContain("67.6–74.5");
-    expect(calculator!.editorial.version).toBe(3);
+    expect(calculator!.editorial.version).toBe(4);
     expect(calculator!.editorial.status).toBe("clinical_review_required");
     expect(isIndexable(calculator!)).toBe(false);
   });

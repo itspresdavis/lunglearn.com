@@ -63,6 +63,8 @@ describe("complete, addressable library search", () => {
     );
     expect(html).toContain(`href="${all[24].href}"`);
     expect(html).toContain('rel="prev"');
+    expect(html).toContain('href="/search?q=respiratory#search-results"');
+    expect(html).toContain('id="search-results" role="status" tabindex="-1"');
     expect(html).toContain('aria-label="Search result pages"');
     expect(html).toContain("Showing 25–");
     expect(html).not.toContain("Showing the best 24");
@@ -75,6 +77,7 @@ describe("complete, addressable library search", () => {
       ...html.matchAll(/href="([^\"]+)"[^>]*>Open in 3D atlas/g),
     ];
     expect(modelLinks.length).toBeGreaterThan(0);
+    expect(html).toContain('aria-label="Open in 3D atlas: Trachea"');
     for (const match of modelLinks) {
       const url = new URL(
         match[1].replaceAll("&amp;", "&"),

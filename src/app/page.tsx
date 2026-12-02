@@ -5,6 +5,7 @@ import { PathPreview } from "@/components/learning/path-preview";
 import { topicPaths } from "@/content/topic-paths";
 import { topicStepHref } from "@/lib/topic-navigation";
 import { GuestLearningDesk } from "@/components/learning/guest-learning";
+import { Icon } from "@/components/ui/icon";
 import { lessons } from "@/content/curriculum";
 import { anatomyRecords } from "@/content/anatomy";
 import { atlasHref } from "@/lib/atlas-location";
@@ -34,10 +35,11 @@ export default function HomePage() {
           </p>
           <div className="signature-actions">
             <Link className="btn" href="#learning-paths">
-              Choose a topic <span aria-hidden="true">↓</span>
+              Choose a topic
+              <Icon name="arrow" size={16} className="home-jump-icon" />
             </Link>
             <Link className="btn-quiet" href="/atlas">
-              Open anatomy atlas <span aria-hidden="true">↗</span>
+              Open anatomy atlas <Icon name="arrow" size={16} />
             </Link>
           </div>
           <p className="signature-access">
@@ -48,6 +50,7 @@ export default function HomePage() {
             <Link href="/students">I’m studying respiratory therapy</Link>
             <Link href="/professionals">I’m a healthcare professional</Link>
             <Link href="/patients">I want to understand lung health</Link>
+            <Link href="/educators">I teach respiratory care</Link>
           </nav>
           <nav
             className="signature-shortcuts"
@@ -57,6 +60,7 @@ export default function HomePage() {
             <Link href="/practice/ventilation">Ventilation lab</Link>
             <Link href="/board-prep">Practice questions</Link>
             <Link href="/calculators">Calculators</Link>
+            <Link href="/professionals/ce-finder">CEU Finder</Link>
           </nav>
           <GuestLearningDesk
             compact
@@ -85,7 +89,7 @@ export default function HomePage() {
           </div>
           <figcaption>
             <Link href="/atlas">
-              Explore the thorax in 3D <span aria-hidden="true">↗</span>
+              Explore the thorax in 3D <Icon name="arrow" size={16} />
             </Link>
             <span>Partial adult male model. Clinical review pending.</span>
             <nav
@@ -151,15 +155,9 @@ export default function HomePage() {
           </p>
         </div>
         <div>
-          <Link href="/editorial">
-            Editorial standards <span aria-hidden="true">↗</span>
-          </Link>
-          <Link href="/resources">
-            Available features <span aria-hidden="true">↗</span>
-          </Link>
-          <Link href="/pricing">
-            Free access <span aria-hidden="true">↗</span>
-          </Link>
+          <Link href="/editorial">Editorial standards</Link>
+          <Link href="/resources">Available features</Link>
+          <Link href="/pricing">Free access</Link>
         </div>
       </aside>
     </div>

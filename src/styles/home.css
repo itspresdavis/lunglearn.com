@@ -51,6 +51,9 @@
   min-height: 46px;
   font-size: 14px;
 }
+.home-jump-icon {
+  transform: rotate(90deg);
+}
 .signature-access {
   font-size: 13px;
   color: var(--muted);
@@ -71,7 +74,7 @@
 .home-audience-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 14px;
   font-weight: 600;
   text-underline-offset: 0.2em;
@@ -125,6 +128,7 @@
 .signature-plate figcaption > a {
   color: #fff;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   text-decoration: none;

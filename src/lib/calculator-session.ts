@@ -15,12 +15,14 @@ export const initialCalculatorState: CalculatorState = {
 };
 export type CalculatorAction =
   | { type: "edit"; name: string; value: string }
+  | { type: "reset" }
   | { type: "calculate"; spec: CalculatorSpec };
 
 export function calculatorReducer(
   state: CalculatorState,
   action: CalculatorAction,
 ): CalculatorState {
+  if (action.type === "reset") return initialCalculatorState;
   if (action.type === "edit")
     return {
       values: { ...state.values, [action.name]: action.value },
@@ -46,147 +48,151 @@ export function calculate(
         ok: false,
         error: `Enter ${input.label.toLowerCase()}${input.unit ? ` in ${input.unit}` : ""}.`,
       };
-    if (!Number.isFinite(Number(value)))
+    const parsed = Number(value);
+    const decimal = /^[+-]?(\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.exec(value);
+    if (!decimal || !Number.isFinite(parsed))
       return {
         ok: false,
-        error: `${input.label} must be a number${input.unit ? ` in ${input.unit}` : ""}.`,
+        error: `${input.label} must be a number${input.unit ? ` in ${input.unit}` : ""}. Use a decimal point for fractional values.`,
       };
+    if (parsed === 0 && /[1-9]/.test(decimal[1]))
+      return { ok: false, error: `${input.label} is too small to represent.` };
   }
-  const sex = values.sex === "female" ? "female" : "male";
-  const cylinder = values.cylinder === "H" ? "H" : "E";
-  const table: Record<string, () => CalcResult | { ok: false; error: string }> =
-    {
-      "predicted-body-weight": () =>
-        formulas.predictedBodyWeight(sex, numberFrom(values, "heightCm")),
-      "ideal-body-weight": () =>
-        formulas.idealBodyWeightDevine(sex, numberFrom(values, "heightCm")),
-      "minute-ventilation": () =>
-        formulas.minuteVentilation(
-          numberFrom(values, "tidalVolumeMl"),
-          numberFrom(values, "rate"),
-        ),
-      "pf-ratio": () =>
-        formulas.pfRatio(
-          numberFrom(values, "paO2"),
-          numberFrom(values, "fiO2"),
-        ),
-      "alveolar-gas": () =>
-        formulas.alveolarPo2({
-          fiO2Fraction: numberFrom(values, "fiO2"),
-          paCO2: numberFrom(values, "paCO2"),
-          barometricPressure: values.pb ? numberFrom(values, "pb") : undefined,
-          respiratoryQuotient: values.r ? numberFrom(values, "r") : undefined,
-        }),
-      "aa-gradient": () =>
-        formulas.aaGradient({
-          paO2: numberFrom(values, "paO2"),
-          fiO2Fraction: numberFrom(values, "fiO2"),
-          paCO2: numberFrom(values, "paCO2"),
-        }),
-      "oxygen-content": () =>
-        formulas.oxygenContent(
-          numberFrom(values, "hemoglobin"),
-          numberFrom(values, "saturation"),
-          numberFrom(values, "paO2"),
-        ),
-      "oxygen-delivery": () =>
-        formulas.oxygenDelivery(
-          numberFrom(values, "caO2"),
-          numberFrom(values, "cardiacOutput"),
-        ),
-      "oxygen-consumption": () =>
-        formulas.oxygenConsumption(
-          numberFrom(values, "caO2"),
-          numberFrom(values, "cvO2"),
-          numberFrom(values, "cardiacOutput"),
-        ),
-      "static-compliance": () =>
-        formulas.staticCompliance(
-          numberFrom(values, "tidalVolumeMl"),
-          numberFrom(values, "plateau"),
-          numberFrom(values, "peep"),
-        ),
-      "dynamic-compliance": () =>
-        formulas.dynamicCompliance(
-          numberFrom(values, "tidalVolumeMl"),
-          numberFrom(values, "pip"),
-          numberFrom(values, "peep"),
-        ),
-      "airway-resistance": () =>
-        formulas.airwayResistance(
-          numberFrom(values, "pip"),
-          numberFrom(values, "plateau"),
-          numberFrom(values, "flowLpm"),
-        ),
-      rsbi: () =>
-        formulas.rapidShallowBreathingIndex(
-          numberFrom(values, "rate"),
-          numberFrom(values, "tidalVolumeMl"),
-        ),
-      "anion-gap": () =>
-        formulas.anionGap(
-          numberFrom(values, "sodium"),
-          numberFrom(values, "chloride"),
-          numberFrom(values, "bicarbonate"),
-        ),
-      "winters-formula": () =>
-        formulas.wintersFormula(numberFrom(values, "bicarbonate")),
-      "oxygenation-index": () =>
-        formulas.oxygenationIndex(
-          numberFrom(values, "map"),
-          numberFrom(values, "fiO2"),
-          numberFrom(values, "paO2"),
-        ),
-      "mean-airway-pressure": () =>
-        formulas.approximateMeanAirwayPressure(
-          numberFrom(values, "peep"),
-          numberFrom(values, "pip"),
-          numberFrom(values, "fraction"),
-        ),
-      "cylinder-duration": () =>
-        formulas.cylinderDuration(
-          numberFrom(values, "psi"),
-          numberFrom(values, "flow"),
-          cylinder,
-        ),
-      "time-constant": () =>
-        formulas.timeConstant(
-          numberFrom(values, "resistance"),
-          numberFrom(values, "complianceMl"),
-        ),
-      "corrected-minute-ventilation": () =>
-        formulas.correctedMinuteVentilation(
-          numberFrom(values, "minuteVentilation"),
-          numberFrom(values, "paCO2"),
-        ),
-      "dead-space": () =>
-        formulas.deadSpaceFraction(
-          numberFrom(values, "paCO2"),
-          numberFrom(values, "peCO2"),
-        ),
-      "mean-arterial-pressure": () =>
-        formulas.meanArterialPressure(
-          numberFrom(values, "systolic"),
-          numberFrom(values, "diastolic"),
-        ),
-      svr: () =>
-        formulas.systemicVascularResistance(
-          numberFrom(values, "map"),
-          numberFrom(values, "cvp"),
-          numberFrom(values, "cardiacOutput"),
-        ),
-      pvr: () =>
-        formulas.pulmonaryVascularResistance(
-          numberFrom(values, "mpap"),
-          numberFrom(values, "pawp"),
-          numberFrom(values, "cardiacOutput"),
-        ),
-      "stroke-volume": () =>
-        formulas.strokeVolume(
-          numberFrom(values, "cardiacOutput"),
-          numberFrom(values, "heartRate"),
-        ),
-    };
+  const table: Record<string, () => CalcResult> = {
+    "predicted-body-weight": () =>
+      formulas.predictedBodyWeight(values.sex, numberFrom(values, "heightCm")),
+    "ideal-body-weight": () =>
+      formulas.idealBodyWeightDevine(
+        values.sex,
+        numberFrom(values, "heightCm"),
+      ),
+    "minute-ventilation": () =>
+      formulas.minuteVentilation(
+        numberFrom(values, "tidalVolumeMl"),
+        numberFrom(values, "rate"),
+      ),
+    "pf-ratio": () =>
+      formulas.pfRatio(numberFrom(values, "paO2"), numberFrom(values, "fiO2")),
+    "alveolar-gas": () =>
+      formulas.alveolarPo2({
+        fiO2Fraction: numberFrom(values, "fiO2"),
+        paCO2: numberFrom(values, "paCO2"),
+        barometricPressure: values.pb ? numberFrom(values, "pb") : undefined,
+        respiratoryQuotient: values.r ? numberFrom(values, "r") : undefined,
+      }),
+    "aa-gradient": () =>
+      formulas.aaGradient({
+        paO2: numberFrom(values, "paO2"),
+        fiO2Fraction: numberFrom(values, "fiO2"),
+        paCO2: numberFrom(values, "paCO2"),
+        barometricPressure: values.pb ? numberFrom(values, "pb") : undefined,
+        respiratoryQuotient: values.r ? numberFrom(values, "r") : undefined,
+      }),
+    "oxygen-content": () =>
+      formulas.oxygenContent(
+        numberFrom(values, "hemoglobin"),
+        numberFrom(values, "saturation"),
+        numberFrom(values, "paO2"),
+      ),
+    "oxygen-delivery": () =>
+      formulas.oxygenDelivery(
+        numberFrom(values, "caO2"),
+        numberFrom(values, "cardiacOutput"),
+      ),
+    "oxygen-consumption": () =>
+      formulas.oxygenConsumption(
+        numberFrom(values, "caO2"),
+        numberFrom(values, "cvO2"),
+        numberFrom(values, "cardiacOutput"),
+      ),
+    "static-compliance": () =>
+      formulas.staticCompliance(
+        numberFrom(values, "tidalVolumeMl"),
+        numberFrom(values, "plateau"),
+        numberFrom(values, "peep"),
+      ),
+    "dynamic-compliance": () =>
+      formulas.dynamicCompliance(
+        numberFrom(values, "tidalVolumeMl"),
+        numberFrom(values, "pip"),
+        numberFrom(values, "peep"),
+      ),
+    "airway-resistance": () =>
+      formulas.airwayResistance(
+        numberFrom(values, "pip"),
+        numberFrom(values, "plateau"),
+        numberFrom(values, "flowLpm"),
+      ),
+    rsbi: () =>
+      formulas.rapidShallowBreathingIndex(
+        numberFrom(values, "rate"),
+        numberFrom(values, "tidalVolumeMl"),
+      ),
+    "anion-gap": () =>
+      formulas.anionGap(
+        numberFrom(values, "sodium"),
+        numberFrom(values, "chloride"),
+        numberFrom(values, "bicarbonate"),
+      ),
+    "winters-formula": () =>
+      formulas.wintersFormula(numberFrom(values, "bicarbonate")),
+    "oxygenation-index": () =>
+      formulas.oxygenationIndex(
+        numberFrom(values, "map"),
+        numberFrom(values, "fiO2"),
+        numberFrom(values, "paO2"),
+      ),
+    "mean-airway-pressure": () =>
+      formulas.approximateMeanAirwayPressure(
+        numberFrom(values, "peep"),
+        numberFrom(values, "pip"),
+        numberFrom(values, "fraction"),
+      ),
+    "cylinder-duration": () =>
+      formulas.cylinderDuration(
+        numberFrom(values, "psi"),
+        numberFrom(values, "flow"),
+        values.cylinder,
+        numberFrom(values, "reservePsi"),
+      ),
+    "time-constant": () =>
+      formulas.timeConstant(
+        numberFrom(values, "resistance"),
+        numberFrom(values, "complianceMl"),
+      ),
+    "corrected-minute-ventilation": () =>
+      formulas.correctedMinuteVentilation(
+        numberFrom(values, "minuteVentilation"),
+        numberFrom(values, "paCO2"),
+      ),
+    "dead-space": () =>
+      formulas.deadSpaceFraction(
+        numberFrom(values, "paCO2"),
+        numberFrom(values, "peCO2"),
+      ),
+    "mean-arterial-pressure": () =>
+      formulas.meanArterialPressure(
+        numberFrom(values, "systolic"),
+        numberFrom(values, "diastolic"),
+      ),
+    svr: () =>
+      formulas.systemicVascularResistance(
+        numberFrom(values, "map"),
+        numberFrom(values, "cvp"),
+        numberFrom(values, "cardiacOutput"),
+      ),
+    pvr: () =>
+      formulas.pulmonaryVascularResistance(
+        numberFrom(values, "mpap"),
+        numberFrom(values, "pawp"),
+        numberFrom(values, "cardiacOutput"),
+      ),
+    "stroke-volume": () =>
+      formulas.strokeVolume(
+        numberFrom(values, "cardiacOutput"),
+        numberFrom(values, "heartRate"),
+      ),
+  };
   if (spec.slug === "acid-base") {
     const report = interpretAcidBase({
       pH: numberFrom(values, "pH"),
@@ -203,8 +209,9 @@ export function calculate(
         reading: [report.summary, ...report.limits].join(" "),
       };
   }
-  const fn = table[spec.slug];
-  return fn ? fn() : { ok: false, error: "This calculator is unavailable." };
+  if (!Object.hasOwn(table, spec.slug))
+    return { ok: false, error: "This calculator is unavailable." };
+  return table[spec.slug]();
 }
 
 function numberFrom(values: Record<string, string>, name: string) {

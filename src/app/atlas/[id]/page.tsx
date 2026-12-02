@@ -8,6 +8,7 @@ import {
   AtlasRelatedRecords,
 } from "@/components/learning/atlas-record-actions";
 import { lessons } from "@/content/curriculum";
+import { getDisease } from "@/content/diseases";
 import { topicContexts } from "@/content/topic-paths";
 import { AlveolusSchematic } from "@/components/diagrams";
 import {
@@ -47,6 +48,9 @@ export default async function AnatomyPage({
   const { id } = await params;
   const record = getAnatomy(id);
   if (!record) notFound();
+  const relatedDiseases = record.diseases
+    .map(getDisease)
+    .filter((disease) => disease !== undefined);
   const lessonSources = lessons.map((lesson) => ({
     href: `/academy/${lesson.course}/${lesson.slug}`,
     title: lesson.title,
@@ -176,13 +180,13 @@ export default async function AnatomyPage({
           </Suspense>
         </section>
       ) : null}
-      {record.diseases.length ? (
+      {relatedDiseases.length ? (
         <section>
           <h2>Related diseases</h2>
           <ul>
-            {record.diseases.map((item) => (
-              <li key={item}>
-                <Link href={`/diseases/${item}`}>{item}</Link>
+            {relatedDiseases.map((disease) => (
+              <li key={disease.slug}>
+                <Link href={`/diseases/${disease.slug}`}>{disease.title}</Link>
               </li>
             ))}
           </ul>

@@ -1,4 +1,4 @@
-import { round, wintersFormula } from "@/lib/calculators";
+import { round, winterCompensation } from "@/lib/calculators";
 
 export type AcidBaseInput = {
   pH: number;
@@ -104,19 +104,10 @@ function compensationFor(
     low: number,
     high: number,
     unit: CompensationBand["unit"],
-  ): CompensationBand => ({ label, low: round(low), high: round(high), unit });
+  ): CompensationBand => ({ label, low, high, unit });
   if (pattern === "metabolic-acidosis" || pattern === "mixed-acidosis") {
-    const winter = wintersFormula(bicarbonate);
-    return winter.ok
-      ? [
-          band(
-            "Winter's estimate for PaCO2",
-            winter.value - 2,
-            winter.value + 2,
-            "mm Hg",
-          ),
-        ]
-      : [];
+    const { low, high } = winterCompensation(bicarbonate);
+    return [band("Winter's estimate for PaCO2", low, high, "mm Hg")];
   }
   if (pattern === "metabolic-alkalosis" || pattern === "mixed-alkalosis") {
     const high = 40 + 0.75 * (bicarbonate - 24);
@@ -204,7 +195,9 @@ export function interpretAcidBase(
       : "Bicarbonate source is not confirmed as the same blood-gas calculation. Chemistry total CO2 is independently measured and is not identical to calculated blood-gas bicarbonate; values from different samples or times may differ.",
   );
   for (const item of compensation)
-    details.push(`${item.label}: ${item.low}–${item.high} ${item.unit}.`);
+    details.push(
+      `${item.label}: ${round(item.low)}–${round(item.high)} ${item.unit}.`,
+    );
   if (pattern === "metabolic-acidosis" || pattern === "mixed-acidosis") {
     const band = compensation[0];
     if (band)
@@ -214,6 +207,7 @@ export function interpretAcidBase(
           : input.paCO2 < band.low
             ? "PaCO2 is below Winter's band; consider an additional respiratory alkalosis."
             : "PaCO2 is inside Winter's band. This fits the expected respiratory response but does not exclude other disorders.",
+        "The comparison uses unrounded limits. Small differences near a limit can reflect rounding or measurement variation.",
       );
   }
   if (pattern.includes("respiratory-"))

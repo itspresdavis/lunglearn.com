@@ -260,6 +260,10 @@ export function AtlasLoader({
     },
     [sources, tour],
   );
+  const retry3D = () => {
+    setFocus(selectionRef.current);
+    setAttempt((value) => value + 1);
+  };
   const rememberLightweight = (value: boolean) => {
     const view = value ? "text" : "3d";
     userChoice.current = view;
@@ -268,6 +272,7 @@ export function AtlasLoader({
       Object.fromEntries(new URLSearchParams(window.location.search)),
       sources,
     );
+    setFocus(selectionRef.current);
     window.history.pushState(
       withAtlasHistoryView(window.history.state, view),
       "",
@@ -354,7 +359,7 @@ export function AtlasLoader({
           <>
             <AtlasBoundary
               key={attempt}
-              onRetry={() => setAttempt((value) => value + 1)}
+              onRetry={retry3D}
               onLightweight={() => rememberLightweight(true)}
             >
               <Viewer
@@ -368,7 +373,7 @@ export function AtlasLoader({
                 onTourChange={(next) => navigate("guided", next)}
                 onModeChange={navigate}
                 recordHref={recordHref}
-                onRetry={() => setAttempt((value) => value + 1)}
+                onRetry={retry3D}
               />
             </AtlasBoundary>
             <button

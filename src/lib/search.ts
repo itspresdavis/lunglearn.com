@@ -55,7 +55,14 @@ const aliases: Record<string, readonly string[]> = {
   peep: ["positive end expiratory pressure"],
   mainstem: ["mainstem bronchus", "main bronchus", "main bronchi"],
   modes: ["ventilator modes", "ventilation modes", "modes of ventilation"],
+  hemodynamics: ["haemodynamics"],
+  nebulizer: ["nebuliser"],
+  pediatric: ["paediatric"],
 };
+
+const aliasPhrases = Object.entries(aliases)
+  .flatMap(([key, terms]) => terms.map((term) => ({ key, term })))
+  .sort((a, b) => b.term.length - a.term.length);
 
 function normalize(text: string) {
   return text
@@ -69,10 +76,7 @@ function contains(text: string, term: string) {
 }
 function queryTerms(normalized: string) {
   let canonical = ` ${normalized} `;
-  const phrases = Object.entries(aliases)
-    .flatMap(([key, terms]) => terms.map((term) => ({ key, term })))
-    .sort((a, b) => b.term.length - a.term.length);
-  for (const { key, term } of phrases)
+  for (const { key, term } of aliasPhrases)
     canonical = canonical.replaceAll(` ${term} `, ` ${key} `);
   return [
     ...new Set(
@@ -92,7 +96,9 @@ export function searchDocuments(
   const normalized = normalize(query);
   const terms = queryTerms(normalized);
   if (terms.length === 0) return [];
-  const groups = terms.map((term) => [term, ...(aliases[term] ?? [])]);
+  const groups = terms.map((term) =>
+    Object.hasOwn(aliases, term) ? [term, ...aliases[term]] : [term],
+  );
   const hits: SearchHit[] = [];
   for (const document of documents) {
     const title = normalize(document.title);

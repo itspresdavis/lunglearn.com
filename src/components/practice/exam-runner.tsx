@@ -117,7 +117,7 @@ function ExamSession({
     });
     saving.current = false;
     setSave(
-      result.ok
+      result.ok && result.confirmed
         ? { state: "saved" }
         : {
             state: "error",
@@ -172,8 +172,19 @@ function ExamSession({
   }, [timed, done, clock, finishPractice]);
 
   function goTo(next: number) {
+    if (!canEditAttempt()) return;
     navigated.current = true;
     setIndex(next);
+  }
+
+  function canEditAttempt() {
+    if (finished.current) return false;
+    // A click can arrive before a throttled interval or focus event runs.
+    if (timed && clock.read(Date.now()).expired) {
+      finishPractice("expired");
+      return false;
+    }
+    return true;
   }
 
   if (!current) return <p>This form has no questions.</p>;
@@ -371,12 +382,13 @@ function ExamSession({
                     type="radio"
                     name={current.id}
                     checked={picked[current.id] === choiceIndex}
-                    onChange={() =>
+                    onChange={() => {
+                      if (!canEditAttempt()) return;
                       setPicked((value) => ({
                         ...value,
                         [current.id]: choiceIndex,
-                      }))
-                    }
+                      }));
+                    }}
                   />
                   <span>{choice}</span>
                 </label>
@@ -387,12 +399,14 @@ function ExamSession({
                 How confident are you?
                 <select
                   value={confidence[current.id] ?? ""}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    if (!canEditAttempt()) return;
+                    const level = event.target.value;
                     setConfidence((value) => ({
                       ...value,
-                      [current.id]: event.target.value,
-                    }))
-                  }
+                      [current.id]: level,
+                    }));
+                  }}
                 >
                   <option value="">Not marked</option>
                   <option value="low">Low</option>
@@ -404,13 +418,14 @@ function ExamSession({
                 type="button"
                 className="btn-quiet"
                 aria-pressed={bookmarks.includes(current.id)}
-                onClick={() =>
+                onClick={() => {
+                  if (!canEditAttempt()) return;
                   setBookmarks((marks) =>
                     marks.includes(current.id)
                       ? marks.filter((id) => id !== current.id)
                       : [...marks, current.id],
-                  )
-                }
+                  );
+                }}
               >
                 {bookmarks.includes(current.id)
                   ? "Marked for review"

@@ -1,5 +1,77 @@
 # Current release manifest and production readiness
 
+## Production-readiness candidate — 2026-12-02
+
+The starting point was `1379d254dc2566bbf7f544ca7cba5e196829edf3` on `itspresdavis/lunglearn.com`. The candidate is on `codex/production-readiness-2026-12-02`. **Disposition: ready for isolated testing and qualified clinical review.** Production release remains gated on clinical approval, hosted dependency and rollback verification, and remaining audit work.
+
+### Changes and evidence
+
+| Area | Finding and change | Verification and outstanding work |
+| --- | --- | --- |
+| Calculators | The A–a gradient rounded its intermediate PAO₂. Several calculators accepted incomplete selections or could report misleading results at numerical limits. The candidate validates raw input, makes required selections and cylinder reserve explicit, and rounds after final arithmetic. Editing or resetting clears prior results. | [Calculator verification](CALCULATOR_VERIFICATION.md) records examples, exact arithmetic, source scope and results. Qualified clinical review is pending. |
+| ABG and respiratory mechanics | The Winter’s formula comparison could use a rounded boundary. It now compares against full-precision limits. Guided and independent ABG practice show a completion summary and let learners revisit missed samples. | [ABG review packet](ABG_CLINICAL_REVIEW_PACKET.md) records the source check and browser flows. The current ventilation lab still models one passive breath from equilibrium. Its default 500 mL case yields 20 cm H₂O peak pressure, 0.5 s time constant and about 0.168 mL above equilibrium at end expiration under its stated assumptions. The proposed consecutive-breath model remains outside this candidate. |
+| Practice and review | A delayed timer allowed an answer after the deadline. The runner now checks the deadline during interaction. Account save feedback requires an explicit server acknowledgement. | Real Chromium timing and simulated-response regressions compare baseline and candidate. Guest retries retain free access. The question bank and its clinical answer key still need independent claim-by-claim review. |
+| Homepage, navigation and search | Long uninterrupted queries could widen a 320 px screen to 2,457 px. The candidate wraps these queries, improves keyboard navigation around the drawer and search results, and adds direct homepage links to educators and continuing education. | Multi-width Chromium and automated accessibility checks are scoped to tested views. Full assistive technology and physical-device testing remain outstanding. |
+| Atlas | Context or model-load failures could retain a canvas and GPU allocations. Retrying reset the structure selection. Failure now tears down rendering resources, retry keeps the selected structure, and circulation controls expose the names shown on screen. | Chromium exercises working 3D, context loss, failed model download, retry and text fallback. Clinical review of anatomical identities and relationships remains open. |
+| Patient and disease resources | Archived or otherwise non-readable records could still be found via direct URLs and some public listings. Those views now respect the editorial status while preserving the editorial inventory. Clinical publication also requires a valid source URL and a consistent, effective publication date. | Editorial regression suite covers direct links, metadata, public listings and private inventory. A new build is required for prerendered data. Provider cache invalidation and platform-wide withdrawal remain open. |
+| Accounts | Registration could create an account and then fail to start its session if the separate sign-in throttle was exhausted. Registration and the initial session now complete in a single persistence operation. Auth forms provide pending feedback and navigate with the confirmed session. Repeated sign-in destinations fall back to the learning workspace. | Isolated SQL/API regression covers registration with the ordinary sign-in throttle active. Supabase project access was denied, so hosted account operation and database recovery remain unverified. |
+| Other public and professional routes | Free lessons, topic paths, school and career information, references, pharmacology, simulated cases, educator resources, guest learning and the CEU finder were covered by existing regression tests or public-route checks. | Route availability and automated checks are the current evidence for these areas. Detailed functional, clinical, mobile and accessibility review remains open. The continuing education organizer, correction intake, and hosted accounts are unavailable in the tested configuration. The video catalog remains empty. |
+
+### Existing PR reconciliation
+
+| PR | Decision |
+| --- | --- |
+| [#11](https://github.com/itspresdavis/lunglearn.com/pull/11), [#12](https://github.com/itspresdavis/lunglearn.com/pull/12), [#13](https://github.com/itspresdavis/lunglearn.com/pull/13), [#14](https://github.com/itspresdavis/lunglearn.com/pull/14) | All four heads are ancestors of the baseline. Their open, stacked PRs contain no changes to integrate relative to this baseline. |
+| [#17](https://github.com/itspresdavis/lunglearn.com/pull/17) | Current main already includes the 2027 guide and outline counts. The official NBRC PDF resolved successfully. The branch conflicts with main and still contains separate authored clinical questions and calculator changes. Those require independent reconciliation and review. |
+| [#31](https://github.com/itspresdavis/lunglearn.com/pull/31) | The proposed gated embed infrastructure ships zero reviewed video records. [Video source register](VIDEO_SOURCE_REGISTER.md) records the outstanding source and activation checks. |
+| [#32](https://github.com/itspresdavis/lunglearn.com/pull/32) | Reconciled selected calculator changes against the current implementation and added independent regressions. Consecutive-breath simulation and associated curriculum edits remain separate. |
+
+### Verification
+
+Cloud Linux x64, Node 22.23.5, npm 11.19.1, Next.js 15.5.29, React 19.3.1,
+TypeScript 6.0.3 and Chromium 156.0.8078.79. The baseline install used the
+environment’s initial Node 24.22.3. Baseline execution and the candidate clean
+install and checks used Node 22 as in CI.
+
+| Command or check | Baseline | Candidate |
+| --- | --- | --- |
+| `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck` | All pass | All pass |
+| `npm test` (candidate used `--maxWorkers=2`) | 662 tests in 73 files | 716 tests in 74 files |
+| `npm run build` | Pass, 277 generated pages | Pass, 277 generated pages |
+| `npm run test:public` against local production build | 275 pass | 275 pass |
+| `npm run test:accounts` with isolated PGlite | 67 pass | 67 pass |
+| `npm audit --omit=dev --audit-level=high` | Zero reported vulnerabilities | Zero reported vulnerabilities |
+| `node scripts/verify-local-recovery.mjs` | No dedicated drill | Pass, synthetic export and restore |
+| `npm run test:browser` | Chromium reproduced late-answer and incomplete save feedback issues. | Three loopback workflows pass. |
+
+An intermediate run overlapped ongoing edits and hit an outdated sign-in helper
+in one test. An initial formatting check caught calculator source formatting.
+The completed candidate was checked again after both issues were resolved.
+
+Broad Chromium sampling exercised 11 public views each at 320, 390, 768 and
+1440 px. The baseline had two axe accessible-name violations in atlas text mode,
+both corrected on the candidate. The initial search revision also introduced a
+label mismatch for result cards. Removing the override restored the visible card
+text to their accessible names. Coverage includes selected axe checks and keyboard
+testing. It does not establish WCAG conformance or cover physical devices,
+Safari, Firefox or a screen reader.
+
+Baseline and integrated candidate build output report 103 kB of shared first-load
+JavaScript and 135 kB for the homepage. The ABG route rose from 109 to 110 kB
+with the new review workflow. In a three-load on-box Chromium sample, the
+homepage transferred a median 141,337 and 141,383 encoded script bytes,
+respectively. Loopback load times varied with concurrent work. These
+samples do not establish real-user Core Web Vitals, sustained GPU memory
+behavior, hosting capacity or production cost.
+
+### Deployment and remaining gates
+
+Read-only production probes returned HTTP 200 on 12 routes and reported `accounts: false`. Chromium confirmed the current homepage title and canonical URL and captured a 390 px reference image. GitHub recorded successful baseline CI and a successful Vercel deployment status for the baseline commit. The authenticated Vercel connector returned project-not-found for the team/project named in that status, and Supabase denied access to the dedicated project. Production environment configuration, runtime monitoring, deployment promotion and an isolated hosted restore test remain unverified. An independent PGlite drill created and restored a 4,465,053-byte synthetic backup, recovered all three fixture records and schema versions 2 and 3, checked the row-level security setting and verified transaction rollback after a duplicate write. The observed export and restore times were 0.9 s and 1.3 s in the last run on this machine. Hosted recovery-time and recovery-point objectives remain unmeasured. The candidate introduces no migrations or runtime dependencies. Playwright Core 1.65.2 is pinned as a development dependency for the browser smoke tests. Public education remains free, checkout remains closed, and ads are disabled. No clinical approval is recorded for the changed clinical material.
+
+[Source inventory](SOURCE_INVENTORY.tsv) lists 401 candidate files with digests, excluding the inventory itself. The ledger records 56 files with targeted changes or verification, plus four current audit evidence files. The other entries carry earlier matching-digest evidence or inventory-only coverage. This milestone does not classify any remaining files as newly audited line by line. A complete line-by-line audit, whole-platform clinical claim counts and qualified review are still pending. The existing branch and deployment remain the rollback reference. After any future approved rollout, revert the candidate changes or redeploy a provider-verified prior release. There is no schema rollback for this candidate.
+
+---
+
 ## Public launch trust candidate
 
 2026-12-01. Baseline main `dafce89fb7943f22022870626a06ba0c09dd40e1`.

@@ -45,6 +45,12 @@ describe("site orientation", () => {
     expect(siteNavigationLocation("/patients/asthma")).toMatchObject({
       title: "Patient guide",
       primaryHref: undefined,
+      section: { href: "/patients", label: "Patients & families" },
+    });
+    expect(siteNavigationLocation("/educators/resources")).toMatchObject({
+      title: "Printable teaching resources",
+      primaryHref: undefined,
+      section: { href: "/educators", label: "Educators" },
     });
     expect(siteNavigationLocation("/missing-resource")).toMatchObject({
       title: "Lung Learn",
@@ -77,6 +83,7 @@ describe("site orientation", () => {
     expect(primaryNavigation).toHaveLength(7);
     expect(html.match(/role="search"/g)).toHaveLength(1);
     expect(html).toContain('action="/search" method="get"');
+    expect(html).toContain('role="search" aria-label="Site search"');
     expect(html).toContain('for="site-search">Search Lung Learn</label>');
     expect(html).toContain('aria-controls="site-navigation"');
     expect(html).toContain('aria-label="Tool guide"');
@@ -105,6 +112,7 @@ describe("site orientation", () => {
     expect(audience).toContain('aria-current="location"');
     expect(audience).toContain('href="/students"');
     expect(audience).toContain('href="/professionals"');
+    expect(audience).toContain('href="/educators"');
     expect(html.indexOf('aria-label="Browse by audience"')).toBeLessThan(
       html.indexOf('aria-label="More resources"'),
     );

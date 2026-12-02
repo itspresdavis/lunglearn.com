@@ -66,7 +66,7 @@ export default async function CalculatorPage({
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <CalculatorForm spec={calculator} />
+      <CalculatorForm key={calculator.slug} spec={calculator} />
       {slug === "acid-base" || slug === "winters-formula" ? (
         <p>
           <Link href="/practice/abg">

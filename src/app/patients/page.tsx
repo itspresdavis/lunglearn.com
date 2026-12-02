@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { patientGuides } from "@/content/patient-guides";
+import { publicPatientGuides } from "@/content/patient-guides";
 
 export const metadata: Metadata = {
   title: "Patients & families",
@@ -16,6 +16,14 @@ const categories = [
 ] as const;
 
 export default function PatientsPage() {
+  const guides = publicPatientGuides();
+  const sections = categories
+    .map((category) => ({
+      ...category,
+      guides: guides.filter((guide) => guide.category === category.title),
+    }))
+    .filter((section) => section.guides.length > 0);
+
   return (
     <section className="section wrap-wide reference-library">
       <header className="reference-hero reference-library-hero">
@@ -31,9 +39,9 @@ export default function PatientsPage() {
         className="reference-library-jumps"
         aria-label="Browse patient guides"
       >
-        {categories.map((category) => (
-          <a key={category.id} href={"#" + category.id}>
-            {category.title}
+        {sections.map((section) => (
+          <a key={section.id} href={"#" + section.id}>
+            {section.title}
           </a>
         ))}
         <a href="#more-patient-resources">Medicines and anatomy</a>
@@ -46,45 +54,36 @@ export default function PatientsPage() {
         <Link href="/editorial">How we review content</Link>
       </aside>
 
-      {categories.map((category) => (
+      {sections.map((section) => (
         <section
-          id={category.id}
-          key={category.id}
+          id={section.id}
+          key={section.id}
           className="reference-library-section"
         >
           <div className="reference-library-heading">
-            <h2>{category.title}</h2>
+            <h2>{section.title}</h2>
             <span>
-              {
-                patientGuides.filter(
-                  (guide) => guide.category === category.title,
-                ).length
-              }{" "}
-              guides
+              {section.guides.length}{" "}
+              {section.guides.length === 1 ? "guide" : "guides"}
             </span>
           </div>
           <ol className="reference-library-list" role="list">
-            {patientGuides
-              .filter((guide) => guide.category === category.title)
-              .map((guide, index) => (
-                <li key={guide.slug}>
-                  <Link href={"/patients/" + guide.slug}>
-                    <span
-                      className="reference-library-number"
-                      aria-hidden="true"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="reference-library-description">
-                      <strong>{guide.title}</strong>
-                      <span>{guide.summary}</span>
-                    </span>
-                    <span className="reference-library-open" aria-hidden="true">
-                      Read guide
-                    </span>
-                  </Link>
-                </li>
-              ))}
+            {section.guides.map((guide, index) => (
+              <li key={guide.slug}>
+                <Link href={"/patients/" + guide.slug}>
+                  <span className="reference-library-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="reference-library-description">
+                    <strong>{guide.title}</strong>
+                    <span>{guide.summary}</span>
+                  </span>
+                  <span className="reference-library-open" aria-hidden="true">
+                    Read guide
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ol>
         </section>
       ))}

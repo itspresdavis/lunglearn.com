@@ -11,16 +11,12 @@ import {
 } from "react";
 import { Icon } from "@/components/ui/icon";
 import {
+  audienceNavigation,
   isNavigationPath,
   manageMobileNavigation,
   primaryNavigation,
   siteNavigationLocation,
 } from "@/lib/site-navigation";
-const audiences = [
-  ["/patients", "Patients & families"],
-  ["/students", "Students"],
-  ["/professionals", "Healthcare professionals"],
-] as const;
 const secondary = [
   ["/resources", "Tool guide"],
   ["/explore", "Career pathways"],
@@ -28,7 +24,6 @@ const secondary = [
   ["/pharmacology", "Medication library"],
   ["/simulations", "Case simulations"],
   ["/schools", "Find a school"],
-  ["/educators", "For educators"],
   ["/shift", "Quick reference"],
 ] as const;
 
@@ -165,6 +160,7 @@ export function SiteHeader() {
         <Link
           href="/search"
           className="mobile-nav-search"
+          aria-current={pathname === "/search" ? "page" : undefined}
           onClick={(event) => followNavigation(event, "/search")}
         >
           <Icon name="search" />
@@ -173,7 +169,7 @@ export function SiteHeader() {
         <div className="sidebar-audiences">
           <p>Find resources for</p>
           <nav aria-label="Browse by audience">
-            {audiences.map(([href, title]) => (
+            {audienceNavigation.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
@@ -186,7 +182,7 @@ export function SiteHeader() {
                 }
                 onClick={(event) => followNavigation(event, href)}
               >
-                {title}
+                {label}
               </Link>
             ))}
           </nav>
@@ -271,6 +267,7 @@ export function SiteHeader() {
           action="/search"
           method="get"
           role="search"
+          aria-label="Site search"
           className="global-search"
         >
           <Icon name="search" size={18} />
