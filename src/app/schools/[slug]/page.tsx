@@ -19,6 +19,7 @@ export async function generateMetadata({
   return {
     title: `${school.institution} respiratory therapy`,
     description: school.program,
+    alternates: { canonical: `/schools/${school.slug}` },
   };
 }
 

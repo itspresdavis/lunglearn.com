@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Respiratory therapy schools",
   description:
     "A short directory of respiratory therapy programs checked on each school's own website.",
+  alternates: { canonical: "/schools" },
 };
 
 export default function SchoolsPage() {

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Respiratory therapy calculators",
   description:
     "Educational respiratory and hemodynamic calculators with formulas, units, limits, and references.",
+  alternates: { canonical: "/calculators" },
 };
 
 export default function CalculatorsPage() {

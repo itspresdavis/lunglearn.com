@@ -1,13 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ceProviders, filterCeProviders, type CeFilter } from "@/lib/ce-finder";
+import {
+  ceProviders,
+  filterCeProviders,
+  type CeFilter,
+  type CeListingFilter,
+} from "@/lib/ce-finder";
 
 export function CeFinder() {
   const queryRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<CeFilter>("all");
-  const matches = filterCeProviders(ceProviders, query, filter);
+  const [listingType, setListingType] = useState<CeListingFilter>("all");
+  const matches = filterCeProviders(ceProviders, query, filter, listingType);
   const webQuery = [
     "respiratory therapist continuing education CRCE",
     filter === "all" ? "" : filter,
@@ -22,7 +28,7 @@ export function CeFinder() {
       <div className="ce-finder-controls">
         <div>
           <label htmlFor="ce-finder-query">
-            Search listed providers and topics
+            Search listed courses, providers and topics
           </label>
           <input
             id="ce-finder-query"
@@ -33,6 +39,20 @@ export function CeFinder() {
             placeholder="Try ventilation or asthma"
             maxLength={160}
           />
+        </div>
+        <div>
+          <label htmlFor="ce-finder-type">Listing type</label>
+          <select
+            id="ce-finder-type"
+            value={listingType}
+            onChange={(event) =>
+              setListingType(event.target.value as CeListingFilter)
+            }
+          >
+            <option value="all">All listings</option>
+            <option value="course">Individual courses</option>
+            <option value="catalog">Provider catalogs</option>
+          </select>
         </div>
         <div>
           <label htmlFor="ce-finder-access">Filter options</label>
@@ -72,7 +92,10 @@ export function CeFinder() {
                 <div className="ce-finder-result-heading">
                   <div>
                     <p className="ce-finder-provider">
-                      {item.provider} · {item.providerType}
+                      {item.provider} · {item.providerType} ·{" "}
+                      {item.kind === "course"
+                        ? "Individual course"
+                        : "Provider catalog"}
                     </p>
                     <h3>{item.name}</h3>
                   </div>
@@ -99,9 +122,10 @@ export function CeFinder() {
                 <div className="ce-finder-result-footer">
                   <a
                     href={item.url}
-                    aria-label={`View ${item.name} provider details`}
+                    aria-label={`View ${item.name} ${item.kind === "course" ? "course" : "provider"} details`}
                   >
-                    View provider details <span aria-hidden="true">↗</span>
+                    View {item.kind === "course" ? "course" : "provider"}{" "}
+                    details <span aria-hidden="true">↗</span>
                   </a>
                   <span>
                     Source checked{" "}
@@ -124,6 +148,7 @@ export function CeFinder() {
             onClick={() => {
               setQuery("");
               setFilter("all");
+              setListingType("all");
               queryRef.current?.focus();
             }}
           >

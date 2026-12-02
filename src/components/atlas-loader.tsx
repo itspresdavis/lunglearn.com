@@ -15,6 +15,7 @@ import type { AnatomyPracticeSession } from "@/lib/anatomy-practice";
 import { AnatomyPractice } from "@/components/anatomy-practice";
 import { AtlasTour } from "@/components/atlas-tour";
 import { CirculationExplorer } from "@/components/learning/circulation-explorer";
+import { AlveolarExchange } from "@/components/learning/alveolar-exchange";
 import { HemodynamicsExplorer } from "@/components/learning/hemodynamics-explorer";
 import { useGuestLearning } from "@/components/learning/guest-learning";
 import {
@@ -35,6 +36,8 @@ import {
 } from "@/lib/topic-navigation";
 import manifest from "@/content/generated/anatomy-meshes.json";
 import { getAnatomy } from "@/content/anatomy";
+import { alveolarExchange } from "@/content/alveolar-exchange";
+import { isPubliclyReadable } from "@/lib/editorial";
 
 const NO_LESSONS: readonly LessonSource[] = [];
 const NO_TOPICS: readonly TopicContext[] = [];
@@ -341,6 +344,9 @@ export function AtlasLoader({
           Study the four heart chambers
         </button>
         <a href="#circulation">Blood-flow diagram</a>
+        {isPubliclyReadable(alveolarExchange.editorial.status) && (
+          <a href="#gas-exchange">Alveolar gas exchange</a>
+        )}
         <a href="#hemodynamics">Pressure, flow & resistance</a>
       </nav>
       <div id="atlas-model-workspace" tabIndex={-1}>
@@ -443,6 +449,7 @@ export function AtlasLoader({
         )}
       </div>
       {preferenceError && <p role="status">{preferenceError}</p>}
+      <AlveolarExchange />
       <CirculationExplorer
         recordHref={recordHref}
         onSelect={(id) => {

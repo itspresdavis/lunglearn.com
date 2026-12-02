@@ -346,3 +346,83 @@
     display: none;
   }
 }
+
+.alveolar-exchange {
+  margin-block: 3rem;
+  padding-block: 2rem;
+  border-block: 1px solid var(--line, #cbd6d6);
+}
+.alveolar-exchange > header {
+  max-width: 48rem;
+}
+.alveolar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: center;
+}
+.alveolar-figure {
+  margin: 0;
+}
+.alveolar-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f4f8f8;
+  border-radius: 0.5rem;
+  color: #18363c;
+}
+.alveolar-figure text {
+  fill: #18363c;
+  font-size: 16px;
+}
+.alveolar-figure text.alveolar-small {
+  font-size: 12px;
+}
+.alveolar-air {
+  fill: #f7e9df;
+  stroke: #915f48;
+  stroke-width: 2;
+}
+.alveolar-blood {
+  fill: #e7eef6;
+  stroke: #3a5f85;
+  stroke-width: 2;
+}
+.alveolar-line,
+.alveolar-oxygen,
+.alveolar-carbon {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.alveolar-line {
+  stroke: #18363c;
+}
+.alveolar-oxygen {
+  stroke: #006c70;
+}
+.alveolar-carbon {
+  stroke: #9b4b29;
+}
+.alveolar-figure [data-current="true"] {
+  stroke-width: 5;
+}
+.alveolar-figure figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+.alveolar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.alveolar-exchange > details {
+  margin-block: 1rem;
+}
+@media (max-width: 700px) {
+  .alveolar-layout {
+    grid-template-columns: 1fr;
+  }
+}

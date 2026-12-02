@@ -30,6 +30,18 @@ describe("public CE finder", () => {
     expect(html).toContain("Passy-Muir recorded education");
     expect(html).toContain("Free and paid options");
     expect(html).toContain("Paid options");
+    expect(html).toContain("Individual courses");
+    expect(html).toContain("Provider catalogs");
+    expect(html).toContain(
+      "HYPERACT: Hypercapnia, A Randomized Controlled Trial",
+    );
+    expect(html).toContain("eligibility conditions");
+    expect(html).toContain(
+      'href="https://academy.vapotherm.com/p/hyperact-a-randomized-controlled-trial"',
+    );
+    expect(html).toContain(
+      'aria-label="View HYPERACT: Hypercapnia, A Randomized Controlled Trial course details"',
+    );
     expect(html).toContain("not cover every course");
     expect(html).toContain("not updated in");
     expect(html).toContain('href="https://courses.cebroker.com/search"');
