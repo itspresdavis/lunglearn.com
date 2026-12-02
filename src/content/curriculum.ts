@@ -97,62 +97,117 @@ export const lessons: Lesson[] = [
     course: "foundations",
     title: "What respiratory therapy studies",
     level: "beginner",
-    minutes: 20,
+    minutes: 8,
     access: "free",
     objectives: [
-      "Describe the scope of respiratory therapy without confusing it with nursing or medicine.",
-      "Separate a national description of the job from a promise about your own career.",
+      "Describe the work of a respiratory therapist and how it connects to the care team.",
+      "Distinguish a professional credential from a state license.",
+      "Find the current NBRC examination and state licensing requirements.",
     ],
     blocks: [
       {
         type: "p",
-        text: "Respiratory therapy is the clinical discipline concerned with breathing: the assessment of it, the devices and medications that support it, and the tests that measure it. A therapist does not become a physician by learning to read a ventilator, and a nurse does not become a therapist by working in the same room. The licenses are different because the education and the examinations are different.",
+        text: "Respiratory therapists care for people who have breathing or other cardiopulmonary problems. Their work can include assessing patients, performing breathing tests, giving prescribed therapies, monitoring responses and teaching people how to use respiratory equipment. Many work in hospitals; others work in settings such as physicians’ offices or home care.",
+      },
+      { type: "h", text: "Working as part of a care team" },
+      {
+        type: "p",
+        text: "Respiratory therapists bring specialized knowledge of breathing, gas exchange and respiratory equipment to a team that may also include nurses, physicians and other professionals. Team members share observations and coordinate care. Responsibilities depend on the setting, the clinician’s qualifications, and applicable law and institutional policy.",
+      },
+      { type: "h", text: "Education, credentials and licensure" },
+      {
+        type: "p",
+        text: "Respiratory therapy programs combine academic study with supervised clinical education. The National Board for Respiratory Care (NBRC) awards credentials to people who meet its examination and eligibility requirements. A credential is separate from a state license: check the licensing board for the jurisdiction where you plan to practice.",
       },
       {
         type: "p",
-        text: "The Bureau of Labor Statistics describes the work as interviewing and examining people with cardiopulmonary disorders, consulting with physicians, performing diagnostic tests, giving treatment, recording the response, and teaching people to use equipment. Hospitals employ most therapists. The work includes nights and the risk of infection and injury. Those are features of the job, not footnotes.",
-      },
-      { type: "h", text: "How this academy uses that fact" },
-      {
-        type: "p",
-        text: "Later lessons go into the airway, the blood gas, and the ventilator. They are educational drafts. A named clinical reviewer has not signed them. They will not tell you what to do for a person in a bed you can see. They will try to make the public, standard ideas precise enough that a later reviewer, and you, can argue with them.",
+        text: "The NBRC is changing its entry examinations. The Therapist Multiple-Choice Examination ends December 31, 2026. Eligible candidates may take the Clinical Simulation Examination through December 31, 2027. The new Respiratory Therapy Examination begins January 4, 2027, with separate cut scores for the CRT and RRT credentials. Confirm your eligibility and current transition rules directly with the NBRC.",
       },
     ],
     terms: [
       {
         term: "CRT",
         definition:
-          "Certified Respiratory Therapist, the NBRC credential earned at the lower cut score of the entry examination.",
+          "Certified Respiratory Therapist, a credential awarded by the NBRC to candidates who meet its requirements.",
       },
       {
         term: "RRT",
         definition:
-          "Registered Respiratory Therapist, the NBRC credential earned at the higher cut score under the current rules, and by the Clinical Simulation Examination under the rules in effect through 2026.",
+          "Registered Respiratory Therapist, a credential awarded by the NBRC to candidates who meet its requirements.",
+      },
+      {
+        term: "Licensure",
+        definition:
+          "Permission to practice issued by a licensing authority. Requirements vary by jurisdiction.",
       },
     ],
     clinical: [
-      "A credential is not a license. The state still has to grant permission to practice.",
+      "This lesson describes the profession for learners; it does not define an individual therapist’s legal scope of practice.",
     ],
-    example: null,
+    example: {
+      title: "Example: sharing an observation",
+      steps: [
+        "A respiratory therapist assesses a patient and notices a change in breathing during a scheduled visit.",
+        "The therapist communicates the observation to the appropriate members of the care team and documents it according to local policy.",
+        "The team considers the observation alongside the rest of the assessment. Individual responsibilities and next steps depend on the situation and applicable policies.",
+      ],
+    },
     misconceptions: [
       {
-        myth: "Respiratory therapy is nursing with a different badge.",
+        myth: "A national credential automatically gives permission to practice everywhere.",
         correction:
-          "The education, the examination, and the legal scope are different. The professions collaborate.",
+          "A credential and a license serve different purposes. Check the requirements of the jurisdiction where you intend to work.",
+      },
+      {
+        myth: "A high score on the former Therapist Multiple-Choice Examination alone awarded the RRT credential.",
+        correction:
+          "Under the previous pathway, the higher TMC cut score established eligibility to attempt the Clinical Simulation Examination. Consult the NBRC for transition rules.",
       },
     ],
     checks: [
       {
         question:
-          "Which statement matches the Bureau of Labor Statistics description?",
+          "What is the difference between an NBRC credential and a state license?",
         choices: [
-          "Respiratory therapists are licensed in every state, including Alaska.",
-          "The usual entry education is an associate degree, and licensure is required in every state except Alaska.",
-          "A bachelor's degree is required in every state before the NBRC examination.",
+          "A credential and a license are the same document.",
+          "The NBRC awards credentials; a licensing authority grants permission to practice where required.",
+          "A credential automatically replaces the requirements of every state licensing board.",
         ],
         answer: 1,
         explanation:
-          "BLS describes an associate degree as typical and says licensure is required except in Alaska, where national certification is recommended.",
+          "A credential recognizes that a candidate met the NBRC’s requirements. Licensure is a separate legal requirement determined by the relevant jurisdiction.",
+        choiceRationales: [
+          "They are issued through different processes and serve different purposes.",
+          "This separates national credentialing from jurisdiction-specific licensure.",
+          "Licensing requirements depend on the jurisdiction and are not automatically replaced by a credential.",
+        ],
+        reference: {
+          href: "https://www.bls.gov/ooh/healthcare/respiratory-therapists.htm",
+          label: "Bureau of Labor Statistics: respiratory therapists",
+        },
+        version: 2,
+      },
+      {
+        question:
+          "How does the new Respiratory Therapy Examination award CRT and RRT credentials?",
+        choices: [
+          "It uses separate cut scores for the CRT and RRT credentials.",
+          "It awards the RRT credential only after the former TMC examination.",
+          "It replaces all state licensing requirements.",
+        ],
+        answer: 0,
+        explanation:
+          "For the RT examination beginning January 4, 2027, the NBRC describes a lower cut score for the CRT credential and a higher cut score for the RRT credential. Eligibility requirements also apply.",
+        choiceRationales: [
+          "The new examination has two credential cut scores.",
+          "The RT examination is a new pathway; the former TMC ends December 31, 2026.",
+          "A national examination and jurisdiction-specific licensure are separate requirements.",
+        ],
+        reference: {
+          href: "https://www.nbrc.org/rt/",
+          label: "NBRC Respiratory Therapy Examination",
+        },
+        version: 2,
       },
     ],
     related: ["cardiopulmonary-terminology", "professional-ethics"],
@@ -164,10 +219,22 @@ export const lessons: Lesson[] = [
         source:
           "U.S. Bureau of Labor Statistics, Occupational Outlook Handbook",
         url: "https://www.bls.gov/ooh/healthcare/respiratory-therapists.htm",
-        accessed: "2026-11-23",
+        accessed: "2026-12-01",
+      },
+      {
+        title: "Examinations",
+        source: "National Board for Respiratory Care",
+        url: "https://www.nbrc.org/nbrcexaminations/",
+        accessed: "2026-12-01",
+      },
+      {
+        title: "Respiratory Therapy Examination",
+        source: "National Board for Respiratory Care",
+        url: "https://www.nbrc.org/rt/",
+        accessed: "2026-12-01",
       },
     ],
-    editorial: teaching,
+    editorial: { ...teaching, version: 2 },
   },
   {
     slug: "cardiopulmonary-terminology",

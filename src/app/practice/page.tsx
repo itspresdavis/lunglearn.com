@@ -23,12 +23,10 @@ export default function PracticePage() {
   return (
     <section className="section wrap-wide practice-hub">
       <header className="practice-hub-header">
-        <p className="kicker">Free learning activities</p>
-        <h1>Respiratory care practice.</h1>
+        <h1>Practice</h1>
         <p className="lede">
-          Interpret a blood gas, identify an airway, or work through a clinical
-          case. Review the explanation after each activity and return to the
-          lesson when you need it.
+          Choose a subject, work through a question or case, and review the
+          reasoning behind your answer.
         </p>
         <p className="practice-hub-guest">
           No account is required. Anatomy practice offers optional saving in
@@ -40,13 +38,23 @@ export default function PracticePage() {
         <h2 id="practice-activities-heading">Choose an activity</h2>
         <div className="practice-hub-activities">
           <article className="practice-hub-activity">
+            <p className="practice-hub-format">Guided or independent</p>
+            <div>
+              <h3>Blood-gas interpretation</h3>
+              <p>
+                Work from pH to compensation using {abgCases.length} fictional
+                samples. Compare your reasoning with an explanation for each
+                choice.
+              </p>
+              <Link className="practice-hub-action" href="/practice/abg">
+                Open the ABG laboratory <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </article>
+          <article className="practice-hub-activity">
             <p className="practice-hub-format">Explore, compare and explain</p>
             <div>
-              <h3>
-                <Link href="/practice/ventilation">
-                  Pressure, flow and volume
-                </Link>
-              </h3>
+              <h3>Pressure, flow and volume</h3>
               <p>
                 Change resistance, compliance and timing in a passive teaching
                 model. Compare the calculated waveforms and explain the
@@ -62,27 +70,9 @@ export default function PracticePage() {
             </div>
           </article>
           <article className="practice-hub-activity">
-            <p className="practice-hub-format">Guided or independent</p>
-            <div>
-              <h3>
-                <Link href="/practice/abg">Blood-gas interpretation</Link>
-              </h3>
-              <p>
-                Work from pH to compensation using {abgCases.length} fictional
-                samples. Compare your reasoning with an explanation for each
-                choice.
-              </p>
-              <Link className="practice-hub-action" href="/practice/abg">
-                Open the ABG laboratory <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </article>
-          <article className="practice-hub-activity">
             <p className="practice-hub-format">Anatomy</p>
             <div>
-              <h3>
-                <Link href="/atlas?mode=practice">Respiratory structures</Link>
-              </h3>
+              <h3>Respiratory structures</h3>
               <p>
                 Practice identifying structures and explaining their function.
                 Use the available 3D model or the text-based activities.
@@ -97,9 +87,7 @@ export default function PracticePage() {
               Questions, with an optional timer
             </p>
             <div>
-              <h3>
-                <Link href="/board-prep">Respiratory concepts</Link>
-              </h3>
+              <h3>Respiratory concepts</h3>
               <p>
                 {availableQuestions.length} original questions on mechanics,
                 airways, oxygenation and related concepts. Review the answer
@@ -125,9 +113,7 @@ export default function PracticePage() {
           <article className="practice-hub-activity">
             <p className="practice-hub-format">Case decisions</p>
             <div>
-              <h3>
-                <Link href="/simulations">Clinical reasoning</Link>
-              </h3>
+              <h3>Clinical reasoning</h3>
               <p>
                 {simulations.length} fictional cases with defined assumptions.
                 Choose an action, read the reasoning, and reconsider a decision

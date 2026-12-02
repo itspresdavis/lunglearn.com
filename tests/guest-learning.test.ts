@@ -6,6 +6,7 @@ import {
   guestLessonHref,
   readGuestAnatomy,
   readGuestLearning,
+  runGuestLearningAction,
   saveGuestAnatomy,
   saveGuestGoals,
   saveGuestLesson,
@@ -149,6 +150,38 @@ describe("opt-in bounded browser learning", () => {
         lesson,
       ).status,
     ).toBe("unavailable");
+  });
+  it("does not replace a failed save with the older readable progress, and verifies a retry", () => {
+    const { port } = memory();
+    enableGuestLearning(port);
+    saveGuestLesson(port, lesson);
+    const full: GuestStorage = {
+      ...port,
+      setItem() {
+        throw new Error("quota");
+      },
+    };
+    let notifications = 0;
+    const notify = () => notifications++;
+    const failed = runGuestLearningAction(
+      full,
+      (target) => saveGuestLesson(target, { ...lesson, completed: true }),
+      notify,
+    );
+    expect(failed.status).toBe("unavailable");
+    expect(notifications).toBe(0);
+    expect(readGuestLearning(port).data?.lessons[0].completed).toBe(false);
+
+    // A retry must not report success merely because the old data is readable.
+    expect(
+      runGuestLearningAction(full, enableGuestLearning, notify).status,
+    ).toBe("unavailable");
+    expect(notifications).toBe(0);
+    expect(
+      runGuestLearningAction(port, enableGuestLearning, notify).status,
+    ).toBe("ready");
+    expect(notifications).toBe(1);
+    expect(readGuestLearning(port).data?.lessons[0].completed).toBe(false);
   });
   it("reads the latest shared document before a second tab updates a different field", () => {
     const { port } = memory();
