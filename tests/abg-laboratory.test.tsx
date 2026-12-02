@@ -6,7 +6,11 @@ import {
   EDUCATIONAL_PH_TOLERANCE,
   type AcidBaseInput,
 } from "@/lib/acid-base";
-import { advanceAbg, startAbgCase } from "@/lib/abg-session";
+import {
+  advanceAbg,
+  requiresAbgResetConfirmation,
+  startAbgCase,
+} from "@/lib/abg-session";
 import { lessonFeedback } from "@/lib/lesson-feedback";
 import { abgCases, abgLab } from "@/content/abg-lab";
 import { abgLesson } from "@/content/abg-lesson";
@@ -191,6 +195,18 @@ describe("acid-base relationships (independent teaching examples)", () => {
 
 describe("ABG practice state and teaching integrity", () => {
   const item = abgCases[0];
+  it("protects selected answers before restarting or switching an unfinished sample", () => {
+    const initial = startAbgCase(item);
+    expect(requiresAbgResetConfirmation(initial)).toBe(false);
+    const answered = advanceAbg(item, initial, { type: "answer", choice: 0 });
+    expect(requiresAbgResetConfirmation(answered)).toBe(true);
+    expect(requiresAbgResetConfirmation({ ...answered, complete: true })).toBe(
+      false,
+    );
+    expect(
+      requiresAbgResetConfirmation(startAbgCase(item, "independent")),
+    ).toBe(false);
+  });
   it("requires an answer and review before guided advancement", () => {
     const state = startAbgCase(item);
     expect(advanceAbg(item, state, { type: "submit" })).toEqual(state);
@@ -278,6 +294,7 @@ describe("ABG practice state and teaching integrity", () => {
     expect(html).toContain("Answers last only on this page");
     expect(html).toContain("mm Hg");
     expect(html).toContain("mEq/L");
+    expect(html).toContain("abg-sample-compact");
     expect(html).toContain("aria-labelledby=");
     expect(html).not.toContain("/sign-in");
   });

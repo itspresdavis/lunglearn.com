@@ -45,6 +45,21 @@ describe("learning search", () => {
     expect(hit.excerpt.endsWith("…")).toBe(true);
     expect(hit.excerpt.length).toBeLessThanOrEqual(161);
   });
+  it("shows link labels rather than Markdown destinations in excerpts", () => {
+    const hit = searchDocuments(
+      [
+        document(
+          "gas",
+          "ABG practice",
+          "Try the [ABG reasoning lab](/practice/abg) or [source](https://example.org/clinical-guide).",
+        ),
+      ],
+      "ABG",
+    )[0];
+    expect(hit.excerpt).toBe("Try the ABG reasoning lab or source.");
+    expect(hit.excerpt).not.toContain("/practice/abg");
+    expect(hit.excerpt).not.toContain("example.org");
+  });
   it("returns nothing for empty or punctuation-only queries and honors limits", () => {
     const docs = [document("a", "Oxygen"), document("b", "Oxygen delivery")];
     expect(searchDocuments(docs, "   -- ")).toEqual([]);
@@ -57,6 +72,13 @@ describe("learning search", () => {
         (hit) => hit.href === "/simulations/abg-ward-round",
       ),
     ).toBe(true);
+    const lesson = queryCatalog("ABG").find(
+      (hit) =>
+        hit.href ===
+        "/academy/gases-and-ventilation/arterial-blood-gas-framework",
+    );
+    expect(lesson?.excerpt).toContain("Open the ABG reasoning laboratory");
+    expect(lesson?.excerpt).not.toContain("](/practice/abg)");
   });
 });
 

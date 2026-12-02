@@ -29,6 +29,11 @@ export type AbgAction =
   | { type: "previous" }
   | { type: "restart" };
 
+/** An unfinished attempt with any selected answer should not be discarded silently. */
+export function requiresAbgResetConfirmation(state: AbgSession): boolean {
+  return !state.complete && state.answers.some((answer) => answer !== null);
+}
+
 /** Pure state transitions; no account, storage, timing or network side effects. */
 export function advanceAbg(
   item: AbgCase,

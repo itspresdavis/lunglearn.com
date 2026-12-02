@@ -12,9 +12,16 @@ describe("homepage starting points", () => {
     expect(html).toContain('href="/students"');
     expect(html).toContain('href="/professionals"');
     expect(html).toContain('href="/patients"');
-    expect(html.indexOf('aria-label="Resources by audience"')).toBeLessThan(
+    expect(html.indexOf('aria-label="Find resources for"')).toBeLessThan(
       html.indexOf('id="learning-paths"'),
     );
+    expect(html.indexOf('aria-label="Find resources for"')).toBeLessThan(
+      html.indexOf('class="signature-plate"'),
+    );
+    expect(html).toContain("I’m studying respiratory therapy");
+    expect(html).toContain("I’m a healthcare professional");
+    expect(html).toContain("I want to understand lung health");
+    expect(html).not.toContain('id="home-query"');
     expect(html).toContain(
       "All learning resources are free. No account required.",
     );

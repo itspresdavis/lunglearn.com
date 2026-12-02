@@ -39,18 +39,27 @@ export function studentCourseProgress(
   const current = recent
     ? known.get(`${recent.course}/${recent.slug}`)
     : undefined;
-  const next = current?.course.lessons.find(
-    (lesson) => !completed.has(`${current.course.slug}/${lesson.slug}`),
+  const currentIndex = current?.course.lessons.findIndex(
+    (lesson) => lesson.slug === current.lesson.slug,
   );
+  const isUnfinished = (lesson: StudentCourseSummary["lessons"][number]) =>
+    current && !completed.has(`${current.course.slug}/${lesson.slug}`);
+  const next = current?.course.lessons
+    .slice((currentIndex ?? -1) + 1)
+    .find(isUnfinished);
+  const earlier = current?.course.lessons.find(isUnfinished);
   const destination = current
-    ? completed.has(`${current.course.slug}/${current.lesson.slug}`) && next
-      ? { course: current.course, lesson: next, action: "Next lesson" }
-      : {
-          ...current,
-          action: completed.has(`${current.course.slug}/${current.lesson.slug}`)
-            ? "Revisit lesson"
-            : "Continue reading",
-        }
+    ? completed.has(`${current.course.slug}/${current.lesson.slug}`)
+      ? next
+        ? { course: current.course, lesson: next, action: "Next lesson" }
+        : earlier
+          ? {
+              course: current.course,
+              lesson: earlier,
+              action: "Continue course",
+            }
+          : { ...current, action: "Revisit lesson" }
+      : { ...current, action: "Continue reading" }
     : undefined;
   const touched = new Set(recognized.map((entry) => entry.course));
   return {

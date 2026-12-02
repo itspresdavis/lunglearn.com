@@ -11,6 +11,18 @@
   padding-bottom: 36px;
   border-bottom: 1px solid var(--line);
 }
+.student-start-copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+.student-start > .student-first-course {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.student-start > :is(.student-course-progress, .student-browser-saving) {
+  grid-column: 1;
+  grid-row: 2;
+}
 .student-start h1,
 .student-library-heading h1,
 .student-entry h2,
@@ -140,6 +152,10 @@
   background: var(--sidebar);
   padding: 24px;
   margin-block: 28px;
+}
+.student-entry .student-start > .student-course-progress {
+  grid-template-columns: minmax(0, 1fr);
+  margin-block: 0;
 }
 :is(.student-entry, .student-academy) .student-progress-next h2 {
   font-size: 28px;
@@ -307,6 +323,12 @@
 @media (max-width: 1050px) {
   .student-start {
     grid-template-columns: 1fr;
+  }
+  .student-start-copy,
+  .student-start > .student-first-course,
+  .student-start > :is(.student-course-progress, .student-browser-saving) {
+    grid-column: auto;
+    grid-row: auto;
   }
   .student-first-course {
     max-width: 680px;
