@@ -14,7 +14,8 @@
     "format": "prettier --write src tests next.config.ts vitest.config.mts",
     "format:check": "prettier --check src tests next.config.ts vitest.config.mts",
     "test:accounts": "node scripts/smoke-account-flow.mjs",
-    "test:public": "node scripts/smoke-public.mjs"
+    "test:public": "node scripts/smoke-public.mjs",
+    "test:browser": "node scripts/smoke-browser.mjs"
   },
   "repository": {
     "type": "git",
@@ -47,6 +48,7 @@
     "@types/three": "^0.187.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
+    "playwright-core": "1.65.2",
     "prettier": "3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

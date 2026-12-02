@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; notice?: string }>;
+  searchParams: Promise<{ next?: string | string[]; notice?: string }>;
 }) {
   const { next, notice } = await searchParams;
   return (

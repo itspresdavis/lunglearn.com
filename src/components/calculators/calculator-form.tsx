@@ -18,16 +18,20 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
   }
 
   return (
-    <form onSubmit={run} className="card" noValidate>
+    <form
+      onSubmit={run}
+      onReset={() => dispatch({ type: "reset" })}
+      className="card"
+      noValidate
+    >
       {spec.inputs.map((input) => (
         <label key={input.name} className="field">
           {input.label}
           {input.unit ? ` (${input.unit})` : ""}
           {input.name === "sex" || input.name === "cylinder" ? (
             <select
-              value={
-                values[input.name] ?? (input.name === "sex" ? "male" : "E")
-              }
+              value={values[input.name] ?? ""}
+              required
               onChange={(event) =>
                 dispatch({
                   type: "edit",
@@ -36,6 +40,7 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
                 })
               }
             >
+              <option value="">Choose an option</option>
               {input.name === "sex" ? (
                 <>
                   <option value="male">Male</option>
@@ -51,6 +56,7 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
           ) : (
             <input
               inputMode="decimal"
+              placeholder={input.example ? `e.g. ${input.example}` : undefined}
               value={values[input.name] ?? ""}
               onChange={(event) =>
                 dispatch({
@@ -64,9 +70,14 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
           )}
         </label>
       ))}
-      <button className="btn" type="submit">
-        Calculate
-      </button>
+      <div className="actions">
+        <button className="btn" type="submit">
+          Calculate
+        </button>
+        <button className="btn-quiet" type="reset">
+          Reset
+        </button>
+      </div>
       <p className="muted">
         Educational use only. This result is not a treatment order.
       </p>

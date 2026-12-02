@@ -1,3 +1,4 @@
+import { isPubliclyReadable } from "@/lib/editorial";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 export type PatientGuide = {
   slug: string;
@@ -26,7 +27,7 @@ function condition(
   source: string,
   content: string[],
   questions: string[],
-  version = 1,
+  editorial: Partial<EditorialRecord> = {},
 ): PatientGuide {
   const headings = [
     "Symptoms",
@@ -57,7 +58,7 @@ function condition(
         accessed: "2026-11-29",
       },
     ],
-    editorial: { ...patientDraft, version },
+    editorial: { ...patientDraft, corrections: [], ...editorial },
   };
 }
 export const patientGuides: PatientGuide[] = [
@@ -80,7 +81,7 @@ export const patientGuides: PatientGuide[] = [
       "Can you watch me use my inhaler and check whether I need a spacer?",
       "What should I do if my usual relief medicine does not help?",
     ],
-    2,
+    { version: 2 },
   ),
   condition(
     "copd",
@@ -244,6 +245,7 @@ function practical(
   sections: PatientGuide["sections"],
   references: Reference[],
   questions: string[],
+  editorial: Partial<EditorialRecord> = {},
 ): PatientGuide {
   return {
     slug,
@@ -253,7 +255,7 @@ function practical(
     sections,
     references,
     questions,
-    editorial: { ...patientDraft },
+    editorial: { ...patientDraft, corrections: [], ...editorial },
   };
 }
 patientGuides.push(
@@ -421,4 +423,10 @@ patientGuides.push(
 );
 export function getPatientGuide(slug: string) {
   return patientGuides.find((guide) => guide.slug === slug);
+}
+
+export function publicPatientGuides() {
+  return patientGuides.filter((guide) =>
+    isPubliclyReadable(guide.editorial.status),
+  );
 }

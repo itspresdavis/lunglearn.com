@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { POST as registerAccount } from "@/app/api/auth/register/route";
 import { decryptBytes, hotp } from "@/server/crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
@@ -102,6 +103,48 @@ describe("durable production store", () => {
       await getStore().register({ email: "LEARNER@example.test", password }),
     ).toHaveProperty("error");
     expect(await getStore().users()).toHaveLength(1);
+  });
+
+  it("registers and starts a durable session independently of the sign-in failure budget", async () => {
+    const ip = "192.0.2.121";
+    const credentials = { email: "signup@example.test", password };
+    const store = getStore();
+    const now = new Date().toISOString();
+    await db.query(
+      `INSERT INTO lung_learn.records (id, collection, data)
+       SELECT gen_random_uuid(), 'rates', jsonb_build_object('key', $1::text, 'at', $2::text)
+       FROM generate_series(1, 10)`,
+      [`login:${ip}`, now],
+    );
+    const submit = () =>
+      registerAccount(
+        new Request("http://localhost/api/auth/register", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": ip,
+          },
+          body: JSON.stringify(credentials),
+        }),
+      );
+
+    const response = await submit();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    const sessionToken = response.headers
+      .get("set-cookie")
+      ?.match(/^ll_session=([^;]+)/)?.[1];
+    if (!sessionToken)
+      throw new Error("Registration did not return a session.");
+    expect(await store.userForToken(sessionToken)).toMatchObject({
+      user: { email: credentials.email, role: "learner" },
+    });
+    expect(await store.login({ ...credentials, ip })).toMatchObject({
+      status: 429,
+    });
+    const duplicate = await submit();
+    expect(duplicate.status).toBe(400);
+    expect(duplicate.headers.get("set-cookie")).toBeNull();
   });
 
   it("records a retried practice attempt once and rejects changed answers", async () => {

@@ -32,25 +32,15 @@ export const POST = apiHandler(async function POST(request: Request) {
     email: body.email,
     password: body.password,
     ip: clientIp(request),
+    startSession: true,
   });
   if ("error" in created)
     return NextResponse.json(
       { error: created.error },
       { status: "status" in created ? created.status : 400 },
     );
-  const session = await store.login({
-    email: body.email,
-    password: body.password,
-    ip: clientIp(request),
-  });
-  if (!("token" in session) || !session.token) {
-    const message =
-      "error" in session
-        ? session.error
-        : "The account was created, but sign-in did not start.";
-    return NextResponse.json({ error: message }, { status: 400 });
-  }
+  if (!created.token) throw new Error("Registration did not create a session.");
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions());
+  response.cookies.set(SESSION_COOKIE, created.token, sessionCookieOptions());
   return response;
 });

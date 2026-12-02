@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PatientAirwayFigure } from "@/components/education/patient-airway-figure";
-import { patientGuides, getPatientGuide } from "@/content/patient-guides";
+import { publicPatientGuides } from "@/content/patient-guides";
 import { EditorialNote, References } from "@/components/prose";
 import { PrintButton } from "@/components/print-button";
 import { isIndexable } from "@/lib/editorial";
 
 export function generateStaticParams() {
-  return patientGuides.map(({ slug }) => ({ slug }));
+  return publicPatientGuides().map(({ slug }) => ({ slug }));
+}
+
+function getPublicGuide(slug: string) {
+  return publicPatientGuides().find((guide) => guide.slug === slug);
 }
 
 export async function generateMetadata({
@@ -17,7 +21,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const guide = getPatientGuide(slug);
+  const guide = getPublicGuide(slug);
   if (!guide) return {};
   return {
     title: guide.title + " | Patient guide",
@@ -33,7 +37,7 @@ export default async function PatientGuidePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const guide = getPatientGuide(slug);
+  const guide = getPublicGuide(slug);
   if (!guide) notFound();
 
   return (

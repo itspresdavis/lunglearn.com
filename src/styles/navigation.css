@@ -345,8 +345,10 @@
     font-weight: 500;
     text-decoration: none;
   }
-  .mobile-nav-search:hover {
+  .mobile-nav-search:hover,
+  .mobile-nav-search[aria-current] {
     background: var(--accent-soft);
+    color: var(--link);
   }
   .toolbar-desk {
     justify-content: center;

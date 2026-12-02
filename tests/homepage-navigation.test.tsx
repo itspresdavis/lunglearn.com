@@ -12,6 +12,8 @@ describe("homepage starting points", () => {
     expect(html).toContain('href="/students"');
     expect(html).toContain('href="/professionals"');
     expect(html).toContain('href="/patients"');
+    expect(html).toContain('href="/educators"');
+    expect(html).toContain('href="/professionals/ce-finder"');
     expect(html.indexOf('aria-label="Find resources for"')).toBeLessThan(
       html.indexOf('id="learning-paths"'),
     );
@@ -21,6 +23,7 @@ describe("homepage starting points", () => {
     expect(html).toContain("I’m studying respiratory therapy");
     expect(html).toContain("I’m a healthcare professional");
     expect(html).toContain("I want to understand lung health");
+    expect(html).toContain("I teach respiratory care");
     expect(html).not.toContain('id="home-query"');
     expect(html).toContain(
       "All learning resources are free. No account required.",

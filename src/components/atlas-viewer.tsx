@@ -291,7 +291,6 @@ export function AtlasViewer({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        preserveDrawingBuffer: true,
         alpha: false,
       });
     } catch {
@@ -441,6 +440,7 @@ export function AtlasViewer({
         // Apply visibility and render before reporting a ready display.
         cancelAnimationFrame(frame);
         tick();
+        if (stopped) return;
         mark("first-frame");
         setReady(true);
         setStatus(
@@ -448,12 +448,7 @@ export function AtlasViewer({
         );
       })
       .catch((error: unknown) => {
-        if (stopped) return;
-        stopped = true;
-        cancelAnimationFrame(frame);
-        setReady(false);
-        setWebgl(false);
-        setStatus(
+        failScene(
           error instanceof Error && error.message.includes("timed out")
             ? error.message
             : "The model could not be displayed. Retry 3D or continue with the anatomy records.",
@@ -520,14 +515,15 @@ export function AtlasViewer({
     renderer.domElement.addEventListener("pointerdown", beginPick);
     renderer.domElement.addEventListener("pointerup", pick);
     renderer.domElement.addEventListener("pointercancel", cancelPick);
-    function contextLost(event: Event) {
-      event.preventDefault();
-      stopped = true;
-      download.abort();
-      cancelAnimationFrame(frame);
+    function failScene(message: string) {
+      if (stopped) return;
+      stopScene();
       setReady(false);
       setWebgl(false);
-      setStatus(
+      setStatus(message);
+    }
+    function contextLost() {
+      failScene(
         "The 3D display was interrupted. Retry 3D here; anatomy records remain available below.",
       );
     }
@@ -564,11 +560,12 @@ export function AtlasViewer({
         canvas.height = source.height + 76;
         const context = canvas.getContext("2d");
         if (!context) return;
+        // Copy the new frame before the browser clears the WebGL drawing buffer.
+        if (!render()) return;
         context.drawImage(source, 0, 0);
         context.fillStyle = "rgba(16,34,38,0.82)";
         context.fillRect(0, source.height, canvas.width, 76);
         context.fillStyle = "#f4fbfa";
-        context.font = "16px sans-serif";
         context.font = `${Math.min(16, canvas.width / 35)}px sans-serif`;
         context.fillText(
           "BodyParts3D © Database Center for Life Science",
@@ -593,6 +590,17 @@ export function AtlasViewer({
     function invalidate() {
       dirty = true;
       if (!stopped && !frame) frame = requestAnimationFrame(tick);
+    }
+    function render() {
+      try {
+        renderer.render(scene, camera);
+        return true;
+      } catch {
+        failScene(
+          "The 3D display could not render. Retry 3D or continue with the anatomy records.",
+        );
+        return false;
+      }
     }
     function tick() {
       frame = 0;
@@ -678,13 +686,12 @@ export function AtlasViewer({
         chip.hidden = true;
       }
       controls.update();
-      renderer.render(scene, camera);
-      if (state.breathe || dirty) invalidate();
+      if (render() && (state.breathe || dirty)) invalidate();
     }
     invalidate();
 
     const resize = new ResizeObserver(() => {
-      if (!mount.clientWidth) return;
+      if (stopped || !mount.clientWidth) return;
       camera.aspect = mount.clientWidth / Math.max(1, mount.clientHeight);
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
@@ -692,7 +699,8 @@ export function AtlasViewer({
     });
     resize.observe(mount);
 
-    return () => {
+    function stopScene() {
+      if (stopped) return;
       stopped = true;
       download.abort();
       cancelAnimationFrame(frame);
@@ -705,10 +713,17 @@ export function AtlasViewer({
       controls.dispose();
 
       disposeModel(root);
+      root.clear();
+      materials.clear();
+      originals.clear();
+      centers.clear();
       renderer.dispose();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
       renderer.domElement.remove();
+      if (labelRef.current) labelRef.current.hidden = true;
       apiRef.current = null;
-    };
+    }
+    return stopScene;
   }, []);
 
   function toggleLayer(id: string) {
@@ -898,7 +913,7 @@ export function AtlasViewer({
           <div
             className="viewport"
             ref={mountRef}
-            tabIndex={0}
+            tabIndex={ready ? 0 : undefined}
             aria-label="Interactive adult male thoracic model. Drag to rotate; use camera buttons or named structure selector as alternatives."
           >
             {!ready && (

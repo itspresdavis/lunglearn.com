@@ -342,6 +342,7 @@ describe("human clinical publication gate", () => {
   it("blocks publication and indexing when human approval does not match the current version", () => {
     const item = reviewed();
     item.editorial.status = "published";
+    item.editorial.publishedOn = "2026-11-29";
     expect(isIndexable(item)).toBe(true);
     item.editorial.version = 2;
     expect(isIndexable(item)).toBe(false);
@@ -375,5 +376,35 @@ describe("human clinical publication gate", () => {
   });
   it("allows a fully documented human approval fixture to transition", () => {
     expect(transition(reviewed(), "published", "2026-11-29").ok).toBe(true);
+  });
+  it.each([null, "2026-02-30", "2025-12-31", "2098-01-01"])(
+    "removes an impossible publication date %s from indexing",
+    (date) => {
+      const item = reviewed();
+      item.editorial.status = "published";
+      item.editorial.publishedOn = date;
+      expect(isIndexable(item, new Date("2026-12-02T00:00:00Z"))).toBe(false);
+    },
+  );
+  it("blocks the published transition before review or credential verification", () => {
+    const item = reviewed();
+    item.editorial.reviewer!.verifiedOn = "2026-10-01";
+    expect(transition(item, "published", "2026-02-30").ok).toBe(false);
+    expect(transition(item, "published", "2026-01-01").ok).toBe(false);
+    expect(transition(item, "published", "2026-10-01").ok).toBe(true);
+  });
+  it.each([
+    "https://",
+    "https:///example.org",
+    "https://user@example.org",
+    "http://example.org",
+  ])("rejects a malformed or unsafe HTTPS evidence URL %s", (url) => {
+    const item = reviewed();
+    item.editorial.reviewEvidenceUrl = url;
+    item.references[0].url = url;
+    expect(publishBlockers(item)).toEqual([
+      expect.stringContaining("https source URL"),
+      expect.stringContaining("approval evidence"),
+    ]);
   });
 });

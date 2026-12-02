@@ -115,7 +115,11 @@ export class Store {
     password: string;
     now?: string;
     ip?: string;
-  }) {
+    startSession?: boolean;
+  }): Promise<
+    | { user: ReturnType<typeof publicUser>; token?: string }
+    | { error: string; status?: number; user?: never }
+  > {
     const email = input.email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return { error: "Enter a valid email address." as const };
@@ -170,8 +174,12 @@ export class Store {
       verificationStatus: "none",
     });
     this.audit(db, user.id, "register", `account ${user.id}`);
+    // Creating the account and its first session is one persistence operation.
+    const token = input.startSession
+      ? this.createSession(db, user, now)
+      : undefined;
     this.write(db);
-    return { user: publicUser(user) };
+    return { user: publicUser(user), ...(token ? { token } : {}) };
   }
 
   async login(input: {
@@ -217,6 +225,12 @@ export class Store {
       this.write(db);
       return { mfaRequired: true as const, challenge };
     }
+    const token = this.createSession(db, user, now);
+    this.write(db);
+    return { token, user: publicUser(user) };
+  }
+
+  private createSession(db: Database, user: User, now: number) {
     const token = newToken();
     db.sessions.push({
       id: this.id(),
@@ -227,8 +241,7 @@ export class Store {
       authVersion: user.authVersion ?? 0,
     });
     this.audit(db, user.id, "login", `session for ${user.id}`);
-    this.write(db);
-    return { token, user: publicUser(user) };
+    return token;
   }
 
   logout(token: string) {

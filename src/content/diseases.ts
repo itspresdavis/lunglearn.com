@@ -1,6 +1,7 @@
+import { isPubliclyReadable } from "@/lib/editorial";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 
-const editorial: EditorialRecord = {
+const diseaseDraft: EditorialRecord = {
   status: "clinical_review_required",
   version: 1,
   contentClass: "clinical_education",
@@ -69,10 +70,11 @@ export type Disease = {
   editorial: EditorialRecord;
 };
 
-function disease(
-  partial: Omit<Disease, "editorial" | "management"> & { management: string },
-): Disease {
-  return { ...partial, editorial };
+function disease({
+  editorial = { ...diseaseDraft, corrections: [] },
+  ...entry
+}: Omit<Disease, "editorial"> & { editorial?: EditorialRecord }): Disease {
+  return { ...entry, editorial };
 }
 
 export const diseases: Disease[] = [
@@ -843,5 +845,11 @@ export const diseases: Disease[] = [
 ];
 
 export function getDisease(slug: string) {
-  return diseases.find((disease) => disease.slug === slug);
+  return publicDiseases().find((disease) => disease.slug === slug);
+}
+
+export function publicDiseases() {
+  return diseases.filter((disease) =>
+    isPubliclyReadable(disease.editorial.status),
+  );
 }

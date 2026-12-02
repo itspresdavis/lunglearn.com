@@ -4,6 +4,18 @@ import { PatientAirwayFigure } from "@/components/education/patient-airway-figur
 import { patientGuides } from "@/content/patient-guides";
 import { diseases } from "@/content/diseases";
 import { isIndexable } from "@/lib/editorial";
+import { publicationRecords } from "@/lib/publication-records";
+import PatientsPage from "@/app/patients/page";
+import DiseasesPage from "@/app/diseases/page";
+import AnatomyPage from "@/app/atlas/[id]/page";
+import PatientGuidePage, {
+  generateMetadata as patientMetadata,
+  generateStaticParams as patientParams,
+} from "@/app/patients/[slug]/page";
+import DiseasePage, {
+  generateMetadata as diseaseMetadata,
+  generateStaticParams as diseaseParams,
+} from "@/app/diseases/[slug]/page";
 
 describe("educational reference integrity", () => {
   it("provides an accessible, explicitly schematic asthma illustration", () => {
@@ -37,4 +49,42 @@ describe("educational reference integrity", () => {
       expect(disease.editorial.reviewer).toBeNull();
     }
   });
+
+  it.each(["draft", "archived"] as const)(
+    "blocks %s patient and disease URLs while retaining editorial records",
+    async (status) => {
+      const guide = patientGuides.find((item) => item.slug === "asthma")!;
+      const disease = diseases.find((item) => item.slug === "asthma")!;
+      const params = { params: Promise.resolve({ slug: "asthma" }) };
+      const guideStatus = guide.editorial.status;
+      const diseaseStatus = disease.editorial.status;
+      try {
+        guide.editorial.status = status;
+        disease.editorial.status = status;
+        const patientDirectory = renderToStaticMarkup(<PatientsPage />);
+        const diseaseDirectory = renderToStaticMarkup(<DiseasesPage />);
+        const lungAtlas = renderToStaticMarkup(
+          await AnatomyPage({ params: Promise.resolve({ id: "text-lung" }) }),
+        );
+        expect(patientDirectory).not.toContain('href="/patients/asthma"');
+        expect(diseaseDirectory).not.toContain('href="/diseases/asthma"');
+        expect(lungAtlas).not.toContain('href="/diseases/asthma"');
+        expect(patientDirectory).toContain('href="/patients/copd"');
+        expect(diseaseDirectory).toContain('href="/diseases/copd"');
+        expect(lungAtlas).toContain('href="/diseases/copd"');
+        expect(patientParams()).not.toContainEqual({ slug: "asthma" });
+        expect(diseaseParams()).not.toContainEqual({ slug: "asthma" });
+        await expect(patientMetadata(params)).resolves.toEqual({});
+        await expect(diseaseMetadata(params)).resolves.toEqual({});
+        await expect(PatientGuidePage(params)).rejects.toThrow(/404/);
+        await expect(DiseasePage(params)).rejects.toThrow(/404/);
+        expect(publicationRecords().map(({ href }) => href)).toEqual(
+          expect.arrayContaining(["/patients/asthma", "/diseases/asthma"]),
+        );
+      } finally {
+        guide.editorial.status = guideStatus;
+        disease.editorial.status = diseaseStatus;
+      }
+    },
+  );
 });

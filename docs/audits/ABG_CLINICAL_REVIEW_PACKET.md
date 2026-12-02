@@ -1,5 +1,16 @@
 # ABG review packet — November 30, 2026
 
+## December 2, 2026 follow-up
+
+- Baseline `1379d254dc2566bbf7f544ca7cba5e196829edf3` already includes the head of PR #13 (`119bc7f`). The feature branch has zero commits or source diff to integrate on top of this baseline.
+- Rechecked Merck’s *Acid-Base Regulation* (Henderson–Hasselbalch relationship), *Acid-Base Disorders* (pH terminology, measured and calculated components, mixed processes and Winter’s comparison), and *Primary Changes and Compensations in Simple Acid-Base Disorders* (the four primary compensation rules). Both articles displayed October 2026. The case values, answer keys, and selected teaching intervals remain as authored.
+- Acid-base calculator version 4 compares measured PaCO₂ against Winter’s unrounded limits. Both the standalone Winter calculator and the acid-base tool share the same equation. The tools round the displayed estimates and explain why a tiny difference can matter to the comparison. With bicarbonate 12.004 mEq/L, the exact teaching limits are 24.006 and 28.006 mm Hg. PaCO₂ 24.008 belongs inside and PaCO₂ 28.008 lies above. Earlier rounding reversed both comparisons.
+- The laboratory now summarizes the latest completed attempt for each fictional sample within each mode and lets learners revisit missed samples. The progress data stays in the current page’s memory. No authored scenarios, explanations, answer keys, access rules, or publication approvals changed.
+- The dedicated ABG unit suite passed all 46 tests, including both fractional Winter boundary cases and existing noindex tests. The calculator change still requires qualified review on its exact revision. The existing educational consistency tolerance, approximations, and population limitations still require the reviewer’s judgment.
+- Chromium exercised guided and independent practice at 1440 and 390 pixels on a local candidate snapshot. Both flows completed with focus following question and review transitions. The browser check confirmed answer revision, discard confirmation, missed-sample retry, replacement of an earlier result, reset on refresh, no horizontal overflow at 390 pixels, and no uncaught page errors.
+
+## Original packet
+
 **No qualified clinical approval has occurred.** All three resources below remain
 `clinical_review_required` and noindex. Source checking and automated arithmetic
 are not clinical review. Review the exact code revision being proposed, record

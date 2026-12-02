@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { diseases } from "@/content/diseases";
+import { publicDiseases } from "@/content/diseases";
 
 export const metadata: Metadata = {
   title: "Disease library",
@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default function DiseasesPage() {
+  const diseases = publicDiseases();
   const systems = [...new Set(diseases.flatMap((disease) => disease.systems))];
   return (
     <section className="section wrap">

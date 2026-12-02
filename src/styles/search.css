@@ -7,6 +7,15 @@
 .search-page .page-heading h1 {
   font: 500 clamp(2rem, 4vw, 3rem)/1.15 var(--display);
 }
+.search-status {
+  overflow-wrap: anywhere;
+}
+.search-page .finder :is(input, button) {
+  min-height: 44px;
+}
+.search-page .finder input {
+  font-size: 16px;
+}
 .search-page .search-results > li {
   position: relative;
 }

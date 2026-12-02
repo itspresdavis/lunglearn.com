@@ -30,3 +30,13 @@ Orbit, zoom, and pan. Anterior, posterior, left, right, and superior views using
 ## Interaction that is not claimed
 
 Exploded views are spacing, not a dissection atlas. The schematic breath shortens only the diaphragm mesh and is labeled as a simplification. No performance frame time was recorded on an M1 or a phone. The measured facts are the triangle count and the file size.
+
+## Rendering and recovery verification · 2026-12-02
+
+The GLB contains 74 named meshes, 325,415 triangles, zero textures, and 8,041,132 bytes. Every mesh ID in the shipped manifest matches a named GLB node. This establishes the identifier mapping for the bundled file. Anatomical labels, orientation, and related teaching claims still require qualified review.
+
+In desktop Chromium 156 with SwiftShader at 1280 × 900, the baseline `1379d25` left the canvas attached after induced WebGL context loss and switched the learner’s selected pulmonary trunk to the trachea on retry. The candidate removed the canvas immediately and restored the pulmonary trunk on retry. Three cycles of switching to lightweight mode and back verified that the previous canvas was detached, its context was lost, and the selection stayed intact. The attributed PNG export rendered a fresh frame without keeping the WebGL drawing buffer preserved between frames.
+
+At a 390 × 844 mobile viewport, an intercepted GLB request returned HTTP 503. The candidate removed the canvas, kept the named structure selector available, and reloaded the model after the next request succeeded. The fallback and retry triggered no uncaught application errors.
+
+The targeted atlas suites passed 88 tests, including model fetch cancellation and timeout, navigation, tours, and text practice. The circulation suite passed 19 tests, including its visible-label assertions. Physical mobile GPUs, Safari, prolonged memory use, and production-network transfer times remain unmeasured.
