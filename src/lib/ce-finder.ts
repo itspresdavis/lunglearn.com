@@ -3,9 +3,12 @@ export type CeAccess = "free" | "member" | "introductory" | "paid";
 export type CeFilter = "all" | "free" | "paid" | "online";
 export type CeCost = "free" | "paid";
 export type CeFormat = "online" | "in-person";
+export type CeListingType = "catalog" | "course";
+export type CeListingFilter = "all" | CeListingType;
 
 export type CeProvider = {
   id: string;
+  kind: CeListingType;
   name: string;
   provider: string;
   providerType:
@@ -28,6 +31,7 @@ export type CeProvider = {
 export const ceProviders: readonly CeProvider[] = [
   {
     id: "hamilton",
+    kind: "catalog",
     name: "Hamilton Medical e-Academy",
     provider: "Hamilton Medical",
     providerType: "manufacturer",
@@ -45,6 +49,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "methapharm",
+    kind: "catalog",
     name: "Methapharm Respiratory CRCE courses",
     provider: "Methapharm Respiratory",
     providerType: "manufacturer",
@@ -63,6 +68,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "passy-muir",
+    kind: "catalog",
     name: "Passy-Muir recorded education",
     provider: "Passy-Muir",
     providerType: "manufacturer",
@@ -81,6 +87,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "aarc",
+    kind: "catalog",
     name: "AARC University",
     provider: "American Association for Respiratory Care",
     providerType: "professional association",
@@ -99,6 +106,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "continued",
+    kind: "catalog",
     name: "Continued Respiratory Therapy: introductory course",
     provider: "Continued",
     providerType: "commercial education provider",
@@ -118,6 +126,7 @@ export const ceProviders: readonly CeProvider[] = [
 
   {
     id: "respiratory-associates",
+    kind: "catalog",
     name: "Respiratory Associates courses",
     provider: "Respiratory Associates",
     providerType: "commercial education provider",
@@ -142,6 +151,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "draeger",
+    kind: "catalog",
     name: "Dräger clinical education",
     provider: "Dräger",
     providerType: "manufacturer",
@@ -160,6 +170,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "tactile-medical",
+    kind: "catalog",
     name: "Tactile Medical Knowledge Center",
     provider: "Tactile Medical",
     providerType: "manufacturer",
@@ -178,6 +189,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "pennsylvania-society",
+    kind: "catalog",
     name: "Pennsylvania Society recorded lectures",
     provider: "Pennsylvania Society for Respiratory Care",
     providerType: "professional association",
@@ -196,6 +208,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "sentec",
+    kind: "catalog",
     name: "Sentec Education Hub",
     provider: "Sentec",
     providerType: "manufacturer",
@@ -221,6 +234,7 @@ export const ceProviders: readonly CeProvider[] = [
 
   {
     id: "elite-learning",
+    kind: "catalog",
     name: "Elite Learning respiratory therapy CE",
     provider: "Elite Learning (Colibri Healthcare)",
     providerType: "commercial education provider",
@@ -239,6 +253,7 @@ export const ceProviders: readonly CeProvider[] = [
   },
   {
     id: "vapotherm-productivity",
+    kind: "course",
     name: "Respiratory therapy productivity",
     provider: "Vapotherm Academy",
     providerType: "manufacturer",
@@ -255,6 +270,101 @@ export const ceProviders: readonly CeProvider[] = [
     url: "https://academy.vapotherm.com/p/respiratory-therapy-productivity-eliminating-non-added-work",
     checkedOn: "2026-12-01",
   },
+  {
+    id: "aarc-neurorespiratory-home",
+    kind: "course",
+    name: "Transitioning the Neurorespiratory Patient to Home",
+    provider: "American Association for Respiratory Care",
+    providerType: "professional association",
+    description:
+      "A course on neurorespiratory conditions and the transition from hospital to home care.",
+    topics: ["neuromuscular", "home care", "patient education"],
+    access: "member",
+    cost: ["free", "paid"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists this course as free for members; nonmembers pay a fee. Verify current terms before enrolling.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Confirm current approval, expiration, and acceptance before enrolling.",
+    url: "https://www.aarc.org/education/transitioning-the-neurorespiratory-patient-to-home/",
+    checkedOn: "2026-12-01",
+  },
+  {
+    id: "vapotherm-hyperact",
+    kind: "course",
+    name: "HYPERACT: Hypercapnia, A Randomized Controlled Trial",
+    provider: "Vapotherm Academy",
+    providerType: "manufacturer",
+    description:
+      "An on-demand presentation about a clinical trial of high-velocity therapy during COPD exacerbations.",
+    topics: ["COPD", "hypercapnia", "high flow", "critical care"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists this course at no cost; enrollment is required.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Confirm current approval, expiration, and acceptance before enrolling.",
+    url: "https://academy.vapotherm.com/p/hyperact-a-randomized-controlled-trial",
+    checkedOn: "2026-12-01",
+  },
+  {
+    id: "vapotherm-copd-nursing",
+    kind: "course",
+    name: "COPD Exacerbations: Nursing Care with Mask-Free NIV",
+    provider: "Vapotherm Academy",
+    providerType: "manufacturer",
+    description:
+      "A nursing-focused course on high-velocity nasal insufflation in COPD exacerbations.",
+    topics: ["COPD", "high flow", "noninvasive ventilation", "nursing"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists this course at no cost; enrollment is required.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Confirm current approval, expiration, and acceptance before enrolling.",
+    url: "https://academy.vapotherm.com/p/copd-nursing",
+    checkedOn: "2026-12-01",
+  },
+  {
+    id: "vapotherm-pressure-injury",
+    kind: "course",
+    name: "Under Pressure: Respiratory Medical Device-Related Pressure Injuries",
+    provider: "Vapotherm Academy",
+    providerType: "manufacturer",
+    description:
+      "An on-demand course about pressure injuries associated with respiratory medical devices.",
+    topics: ["patient safety", "pressure injury", "devices", "critical care"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists this course at no cost; enrollment is required.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Confirm current approval, expiration, and acceptance before enrolling.",
+    url: "https://academy.vapotherm.com/p/under-pressure",
+    checkedOn: "2026-12-01",
+  },
+  {
+    id: "vapotherm-awake-icu",
+    kind: "course",
+    name: "How an Awake and Walking ICU Saves Lives",
+    provider: "Vapotherm Academy",
+    providerType: "manufacturer",
+    description:
+      "An on-demand presentation about sedation, delirium, and mobility in the intensive care unit.",
+    topics: ["critical care", "sedation", "mobility", "ICU"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists this course at no cost; enrollment is required.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Confirm current approval, expiration, and acceptance before enrolling.",
+    url: "https://academy.vapotherm.com/p/how-an-awake-and-walking-icu-saves-lives",
+    checkedOn: "2026-12-01",
+  },
 ];
 
 /** Match every search term against catalog metadata without making network requests. */
@@ -262,6 +372,7 @@ export function filterCeProviders(
   providers: readonly CeProvider[],
   query: string,
   filter: CeFilter,
+  kind: CeListingFilter = "all",
 ): CeProvider[] {
   // General CE search words do not narrow this CE directory. They are not unit conversions.
   const aliases: Record<string, string> = {
@@ -277,6 +388,7 @@ export function filterCeProviders(
     )
     .map((term) => aliases[term] ?? term);
   return providers.filter((entry) => {
+    if (kind !== "all" && entry.kind !== kind) return false;
     if (filter === "online" && !entry.formats.includes("online")) return false;
     if (
       (filter === "free" || filter === "paid") &&

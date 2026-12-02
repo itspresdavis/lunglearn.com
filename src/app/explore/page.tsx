@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Explore respiratory therapy",
   description:
     "What respiratory therapists do, how people enter the profession, and what the U.S. Bureau of Labor Statistics reports.",
+  alternates: { canonical: "/explore" },
 };
 
 export default function ExplorePage() {

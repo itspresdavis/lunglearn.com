@@ -23,9 +23,10 @@ export default function CeFinderPage() {
         <p>
           Find continuing education for respiratory therapists. Search the
           listings by provider or topic and filter by free, paid or online
-          options. These are mostly provider catalogs, not individual courses.
-          The free directory does not cover every course and is not updated in
-          real time.
+          options. Choose individual courses or provider catalogs to see what
+          suits you. This free directory does not cover every course and is not
+          updated in real time. Free listings may have eligibility conditions,
+          such as a membership or a one-course offer.
         </p>
       </header>
       <aside className="ce-finder-note" aria-label="Before you enroll">

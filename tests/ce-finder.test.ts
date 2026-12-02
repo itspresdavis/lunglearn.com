@@ -76,6 +76,33 @@ describe("continuing education provider finder", () => {
     expect(filterCeProviders(entries, "", "all")).toContain(inPersonOnly);
   });
 
+  it("lets learners search actual course listings separately from provider catalogs", () => {
+    const courses = filterCeProviders(ceProviders, "", "all", "course");
+    const catalogs = filterCeProviders(ceProviders, "", "all", "catalog");
+    expect(courses.length).toBeGreaterThanOrEqual(6);
+    expect(catalogs.length).toBeGreaterThan(0);
+    expect(courses.every((item) => item.kind === "course")).toBe(true);
+    expect(catalogs.every((item) => item.kind === "catalog")).toBe(true);
+    expect(courses.length + catalogs.length).toBe(ceProviders.length);
+    expect(
+      filterCeProviders(ceProviders, "COPD", "free", "course"),
+    ).toContainEqual(expect.objectContaining({ id: "vapotherm-hyperact" }));
+    expect(filterCeProviders(ceProviders, "COPD", "paid", "course")).toEqual(
+      [],
+    );
+    expect(
+      filterCeProviders(ceProviders, "COPD", "online", "course"),
+    ).toContainEqual(expect.objectContaining({ id: "vapotherm-copd-nursing" }));
+    expect(
+      filterCeProviders(ceProviders, "home", "paid", "course"),
+    ).toContainEqual(
+      expect.objectContaining({
+        id: "aarc-neurorespiratory-home",
+        accessNote: expect.stringMatching(/free for members/i),
+      }),
+    );
+  });
+
   it("records unique identifiers, official https links, checked dates, costs and limitations", () => {
     expect(new Set(ceProviders.map((item) => item.id)).size).toBe(
       ceProviders.length,
@@ -84,6 +111,7 @@ describe("continuing education provider finder", () => {
       expect(new URL(item.url).protocol).toBe("https:");
       expect(item.checkedOn).toBe("2026-12-01");
       expect(item.cost.length).toBeGreaterThan(0);
+      expect(["course", "catalog"]).toContain(item.kind);
       expect(item.formats.length).toBeGreaterThan(0);
       expect(item.accessNote.length).toBeGreaterThan(20);
       expect(item.creditNote).toMatch(

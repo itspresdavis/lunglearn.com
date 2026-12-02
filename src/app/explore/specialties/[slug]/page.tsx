@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticle, specialties } from "@/content/career";
 import { Blocks, EditorialNote, References } from "@/components/prose";
+import { isIndexable } from "@/lib/editorial";
 
 type Params = { slug: string };
 
@@ -18,7 +19,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = specialties.find((item) => item.slug === slug);
   if (!article) return {};
-  return { title: article.title, description: article.description };
+  return {
+    title: article.title,
+    description: article.description,
+    alternates: { canonical: `/explore/specialties/${article.slug}` },
+    robots: { index: isIndexable(article), follow: true },
+  };
 }
 
 export default async function SpecialtyPage({

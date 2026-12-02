@@ -36,7 +36,7 @@
 }
 .ce-finder-controls {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(10rem, 1fr));
   gap: 1rem;
   max-width: 52rem;
 }
