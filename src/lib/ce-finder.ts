@@ -2,7 +2,9 @@
 export type CeAccess = "free" | "member" | "introductory" | "paid";
 export type CeFilter = "all" | "free" | "paid" | "online";
 export type CeCost = "free" | "paid";
+export type CeCostFilter = "all" | CeCost;
 export type CeFormat = "online" | "in-person";
+export type CeFormatFilter = "all" | CeFormat;
 export type CeListingType = "catalog" | "course";
 export type CeListingFilter = "all" | CeListingType;
 
@@ -13,6 +15,7 @@ export type CeProvider = {
   provider: string;
   providerType:
     | "professional association"
+    | "nonprofit health organization"
     | "manufacturer"
     | "commercial education provider";
   description: string;
@@ -252,6 +255,166 @@ export const ceProviders: readonly CeProvider[] = [
     checkedOn: "2026-12-01",
   },
   {
+    id: "ala-asthma-basics",
+    kind: "course",
+    name: "Asthma Basics",
+    provider: "American Lung Association",
+    providerType: "nonprofit health organization",
+    description:
+      "A self-paced introduction to asthma, triggers, action plans and patient education.",
+    topics: ["asthma", "patient education", "airway"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote: "The online module is free and requires registration.",
+    creditNote:
+      "The provider lists one AARC CRCE contact hour. Confirm current approval, course format and your board's requirements before enrolling.",
+    url: "https://www.lung.org/lung-health-diseases/lung-disease-lookup/asthma/learn-about-asthma/asthma-basics",
+    checkedOn: "2026-12-02",
+  },
+  {
+    id: "ala-tobacco-basics",
+    kind: "course",
+    name: "Tobacco Basics",
+    provider: "American Lung Association",
+    providerType: "nonprofit health organization",
+    description:
+      "An introductory online course on tobacco products, nicotine dependence and cessation resources.",
+    topics: ["tobacco", "smoking cessation", "patient education", "vaping"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote: "The provider lists the online course at no cost.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE contact hour. Confirm current approval and your board's requirements before enrolling.",
+    url: "https://www.lung.org/quit-smoking/smoking-facts/tobacco-basics",
+    checkedOn: "2026-12-02",
+  },
+  {
+    id: "bunnell-hfjv-history",
+    kind: "course",
+    name: "HFJV History and Theory: How Theory Supports Application",
+    provider: "Bunnell",
+    providerType: "manufacturer",
+    description:
+      "A recorded introduction to the history and theory of high-frequency jet ventilation.",
+    topics: [
+      "high-frequency jet ventilation",
+      "HFJV",
+      "neonatal",
+      "ventilation",
+    ],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists the video and test at no cost; successful completion and a survey are required for a certificate.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Confirm current approval, expiration and acceptance before starting.",
+    url: "https://bunl.com/free-crce-credit/#history",
+    checkedOn: "2026-12-02",
+  },
+  {
+    id: "bunnell-hfjv-protective",
+    kind: "course",
+    name: "HFJV: Lung Protective and Rescue Strategies",
+    provider: "Bunnell",
+    providerType: "manufacturer",
+    description:
+      "A recorded presentation about high-frequency jet ventilation and lung protective strategies.",
+    topics: [
+      "high-frequency jet ventilation",
+      "HFJV",
+      "neonatal",
+      "ventilation",
+    ],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists the video and test at no cost; successful completion and a survey are required for a certificate.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Confirm current approval, expiration and acceptance before starting.",
+    url: "https://bunl.com/free-crce-credit/#rescue",
+    checkedOn: "2026-12-02",
+  },
+  {
+    id: "bunnell-nicu-ethics",
+    kind: "course",
+    name: "The Ethics of Ambiguity: Life and Death in the NICU",
+    provider: "Bunnell",
+    providerType: "manufacturer",
+    description:
+      "A recorded presentation on ethical uncertainty in neonatal intensive care.",
+    topics: ["ethics", "neonatal", "NICU", "professional practice"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "The provider lists the video and test at no cost; successful completion and a survey are required for a certificate.",
+    creditNote:
+      "The provider lists this course for one AARC CRCE. Verify current approval and whether the content meets any specific ethics requirement for your license.",
+    url: "https://bunl.com/free-crce-credit/#ethics",
+    checkedOn: "2026-12-02",
+  },
+  {
+    id: "medline-airway-suctioning",
+    kind: "course",
+    name: "Airway Suctioning Clinical Practice Guidelines: A Review",
+    provider: "Medline University",
+    providerType: "manufacturer",
+    description:
+      "A review of airway suctioning guidance for respiratory professionals and nurses.",
+    topics: ["airway", "suctioning", "critical care", "ventilation"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "Medline describes its continuing education courses as free; check account and course requirements before enrolling.",
+    creditNote:
+      "The course page lists one AARC contact hour. Confirm current approval, expiration and acceptance before starting.",
+    url: "https://www.medlineuniversity.com/viewdocument/airway-suctioning-clinical-practice",
+    checkedOn: "2026-12-02",
+  },
+  {
+    id: "medline-cuff-pressure",
+    kind: "course",
+    name: "Managing Artificial Airway Cuff Pressure",
+    provider: "Medline University",
+    providerType: "manufacturer",
+    description:
+      "A course for respiratory professionals and nurses on artificial airway cuff pressure monitoring and management.",
+    topics: ["airway", "cuff pressure", "tracheostomy", "ventilation"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "Medline describes its continuing education courses as free; check account and course requirements before enrolling.",
+    creditNote:
+      "The course page lists one AARC contact hour. Confirm current approval, expiration and acceptance before starting.",
+    url: "https://www.medlineuniversity.com/viewdocument/managing-artificial-airway-cuff-pre",
+    checkedOn: "2026-12-02",
+  },
+  {
+    id: "medline-niv",
+    kind: "course",
+    name: "Non-invasive Ventilated Patient Management",
+    provider: "Medline University",
+    providerType: "manufacturer",
+    description:
+      "A course for respiratory professionals and nurses on noninvasive ventilation and related care considerations.",
+    topics: ["noninvasive ventilation", "NIV", "ventilation", "critical care"],
+    access: "free",
+    cost: ["free"],
+    formats: ["online"],
+    accessNote:
+      "Medline describes its continuing education courses as free; check account and course requirements before enrolling.",
+    creditNote:
+      "The course page lists one AARC contact hour. Confirm current approval, expiration and acceptance before starting.",
+    url: "https://www.medlineuniversity.com/medline/viewdocument/non-invasive-ventilated-patient-man",
+    checkedOn: "2026-12-02",
+  },
+  {
     id: "vapotherm-productivity",
     kind: "course",
     name: "Respiratory therapy productivity",
@@ -373,6 +536,7 @@ export function filterCeProviders(
   query: string,
   filter: CeFilter,
   kind: CeListingFilter = "all",
+  format: CeFormatFilter = "all",
 ): CeProvider[] {
   // General CE search words do not narrow this CE directory. They are not unit conversions.
   const aliases: Record<string, string> = {
@@ -390,6 +554,7 @@ export function filterCeProviders(
   return providers.filter((entry) => {
     if (kind !== "all" && entry.kind !== kind) return false;
     if (filter === "online" && !entry.formats.includes("online")) return false;
+    if (format !== "all" && !entry.formats.includes(format)) return false;
     if (
       (filter === "free" || filter === "paid") &&
       !entry.cost.includes(filter)

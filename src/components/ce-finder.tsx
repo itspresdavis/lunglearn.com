@@ -4,19 +4,28 @@ import { useRef, useState } from "react";
 import {
   ceProviders,
   filterCeProviders,
-  type CeFilter,
+  type CeCostFilter,
+  type CeFormatFilter,
   type CeListingFilter,
 } from "@/lib/ce-finder";
 
 export function CeFinder() {
   const queryRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<CeFilter>("all");
+  const [cost, setCost] = useState<CeCostFilter>("all");
+  const [format, setFormat] = useState<CeFormatFilter>("all");
   const [listingType, setListingType] = useState<CeListingFilter>("all");
-  const matches = filterCeProviders(ceProviders, query, filter, listingType);
+  const matches = filterCeProviders(
+    ceProviders,
+    query,
+    cost,
+    listingType,
+    format,
+  );
   const webQuery = [
     "respiratory therapist continuing education CRCE",
-    filter === "all" ? "" : filter,
+    cost === "all" ? "" : cost,
+    format === "all" ? "" : format === "in-person" ? "in person" : format,
     query.trim(),
   ]
     .filter(Boolean)
@@ -55,21 +64,35 @@ export function CeFinder() {
           </select>
         </div>
         <div>
-          <label htmlFor="ce-finder-access">Filter options</label>
+          <label htmlFor="ce-finder-cost">Cost</label>
           <select
-            id="ce-finder-access"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value as CeFilter)}
+            id="ce-finder-cost"
+            value={cost}
+            onChange={(event) => setCost(event.target.value as CeCostFilter)}
           >
-            <option value="all">All</option>
+            <option value="all">Any cost</option>
             <option value="free">Free</option>
             <option value="paid">Paid</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="ce-finder-format">Format</label>
+          <select
+            id="ce-finder-format"
+            value={format}
+            onChange={(event) =>
+              setFormat(event.target.value as CeFormatFilter)
+            }
+          >
+            <option value="all">Any format</option>
             <option value="online">Online</option>
+            <option value="in-person">In person</option>
           </select>
         </div>
       </div>
       <p className="ce-finder-course-search">
-        Looking for individual courses?{" "}
+        In provider catalogs, price and format may vary by course. Looking for
+        individual courses?{" "}
         <a href="https://courses.cebroker.com/search" rel="noreferrer">
           Search CE Broker by state and profession ↗
         </a>{" "}
@@ -140,14 +163,15 @@ export function CeFinder() {
         <div className="ce-finder-empty">
           <h3>No matching options</h3>
           <p>
-            Try another search term or choose All. This directory does not
-            include every course.
+            Try another search term or broaden the filters. This directory does
+            not include every course.
           </p>
           <button
             type="button"
             onClick={() => {
               setQuery("");
-              setFilter("all");
+              setCost("all");
+              setFormat("all");
               setListingType("all");
               queryRef.current?.focus();
             }}

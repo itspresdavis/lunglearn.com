@@ -32,6 +32,11 @@ describe("public CE finder", () => {
     expect(html).toContain("Paid options");
     expect(html).toContain("Individual courses");
     expect(html).toContain("Provider catalogs");
+    expect(html).toContain('for="ce-finder-cost"');
+    expect(html).toContain('for="ce-finder-format"');
+    expect(html).toContain("Any cost");
+    expect(html).toContain("Any format");
+    expect(html).toContain("In person");
     expect(html).toContain(
       "HYPERACT: Hypercapnia, A Randomized Controlled Trial",
     );

@@ -407,75 +407,221 @@ export const lessons: Lesson[] = [
     course: "cardiopulmonary",
     title: "Mechanics of a quiet breath",
     level: "intermediate",
-    minutes: 30,
+    minutes: 20,
     access: "free",
     objectives: [
-      "Explain inspiration as a pressure change caused by the diaphragm.",
-      "Separate compliance from resistance.",
+      "Explain how pressure differences move air during a quiet breath.",
+      "Distinguish respiratory-system compliance from resistance to airflow.",
+      "Use a fictional pressure measurement to estimate compliance and resistance, and recognize its limits.",
+      "Explain how resistance and compliance affect an idealized time constant.",
+    ],
+    prerequisites: ["airway-nose-to-alveolus"],
+    takeaways: [
+      "Air flows when pressure differs between the airway opening and the alveoli.",
+      "Compliance describes volume change per pressure change; resistance relates a pressure difference to flow.",
+      "A plateau measurement reflects the respiratory system as a whole, including the chest wall, and depends on measurement conditions.",
     ],
     blocks: [
       {
         type: "p",
-        text: "A quiet breath in is muscular. The diaphragm contracts and its dome descends. External intercostal muscles lift and rotate the ribs. Thoracic volume increases. Pleural pressure becomes more negative. Alveolar pressure falls a little below atmospheric pressure, and air flows in until the pressures are nearly equal again. Quiet expiration is mostly elastic recoil. The muscles let go, the lung and chest wall spring back, alveolar pressure rises a little above atmospheric pressure, and air flows out.",
+        text: "A breath depends on two related questions: what creates the pressure difference that moves air, and how readily does the respiratory system expand as air enters? Compliance and resistance describe different parts of that work.",
       },
-      { type: "h", text: "Compliance and resistance" },
+      { type: "h", text: "How air moves during a quiet breath" },
+      {
+        type: "process",
+        title: "From muscle contraction to airflow",
+        items: [
+          {
+            title: "Inspiration begins",
+            text: "The diaphragm contracts and descends, expanding the thorax. Pleural pressure becomes more negative, and the lungs expand with the chest wall.",
+          },
+          {
+            title: "Air flows in",
+            text: "Alveolar pressure falls slightly below pressure at the airway opening. Air moves inward until the pressure difference and airflow approach zero.",
+          },
+          {
+            title: "Quiet expiration follows",
+            text: "Inspiratory muscles relax. Elastic recoil raises alveolar pressure above the pressure at the airway opening, and air flows outward. Forced expiration can also recruit expiratory muscles.",
+          },
+        ],
+      },
       {
         type: "p",
-        text: "Compliance is how much volume changes for a change in pressure. A stiff lung, as in fibrosis, takes more pressure for the same volume. A lung that has lost recoil, as in emphysema, can be very compliant and still be hard to empty. Resistance is how much pressure it takes to push flow through the tubes. Narrow tubes, as in asthma, raise resistance. The two problems feel different on a ventilator: one shows up between peak and plateau pressure, and the other shows up in the pressure required to hold the plateau.",
+        text: "During positive-pressure ventilation, the ventilator raises pressure at the airway opening to help move gas into the lungs. This is a different source of the pressure gradient from a spontaneous breath, not a different rule for the direction of airflow.",
+      },
+      { type: "h", text: "Compliance: pressure and volume" },
+      {
+        type: "p",
+        text: "Compliance describes the volume change produced by a pressure change. Lower compliance means more pressure change is needed for the same volume change. Higher compliance does not necessarily make breathing easy: loss of elastic recoil can make passive emptying harder, as in emphysema. The calculated compliance of the respiratory system includes both lung and chest-wall mechanics; it is not a direct measurement of the lung alone.",
+      },
+      {
+        type: "equation",
+        title: "Static respiratory-system compliance",
+        text: "Compliance = tidal volume ÷ (plateau pressure − total PEEP)",
+        caption:
+          "Use consistent units: mL and cm H2O give mL/cm H2O. Plateau and total end-expiratory pressure require appropriate zero-flow measurements during passive conditions.",
+      },
+      { type: "h", text: "Resistance: pressure and flow" },
+      {
+        type: "p",
+        text: "Resistance describes the pressure difference needed to produce a given flow. During an idealized passive, constant-flow breath, the difference between peak and plateau pressure divided by inspiratory flow estimates inspiratory resistance. The measurement includes the airway and artificial airway; equipment, flow pattern, leaks, and patient effort can affect the result.",
+      },
+      {
+        type: "equation",
+        title: "Estimated inspiratory resistance",
+        text: "Resistance = (peak pressure − plateau pressure) ÷ inspiratory flow",
+        caption:
+          "Use flow in L/s to express resistance in cm H2O/(L/s). A flow of 60 L/min equals 1 L/s.",
       },
       {
         type: "p",
-        text: "The time constant is resistance multiplied by compliance. A long time constant means the lung fills and empties slowly. That is why a fast rate can trap gas even when each breath looks acceptable on its own. The calculator on this site does the multiplication and labels it as an education tool.",
+        text: "Peak pressure alone cannot distinguish resistance from compliance. For a comparable passive breath with the same volume, flow and total PEEP, a larger peak-to-plateau difference suggests a greater flow-related pressure component. A higher plateau can reflect a change in respiratory-system mechanics, volume or total PEEP. These patterns do not identify a cause on their own.",
+      },
+      { type: "h", text: "How quickly a lung unit changes volume" },
+      {
+        type: "p",
+        text: "In a simplified passive single-compartment model, the time constant equals resistance multiplied by compliance. For a step change in pressure, about 63% of the eventual volume change occurs in one time constant. A larger resistance or compliance lengthens that model’s time constant. Real lungs contain regions with different mechanics, and patient effort or leaks can make this simple model a poor description of an individual breath.",
       },
       {
         type: "note",
-        text: "Any motion applied to the diaphragm mesh in the atlas is a simplified excursion so you can see the direction of the dome. It is not a measured tidal volume and it is not a prediction of work of breathing.",
+        text: "The diaphragm animation in the atlas shows a simplified direction of movement. It does not measure tidal volume or predict work of breathing.",
       },
     ],
     terms: [
       {
         term: "Compliance",
-        definition: "Volume change divided by pressure change.",
+        definition:
+          "Change in volume divided by the pressure change producing it.",
       },
       {
         term: "Resistance",
-        definition: "The pressure difference required to produce flow.",
+        definition: "Pressure difference divided by airflow.",
       },
       {
         term: "Plateau pressure",
         definition:
-          "The airway pressure during a pause with no flow, used to estimate elastic recoil.",
+          "Airway pressure measured during an end-inspiratory pause after flow has stopped, under appropriate passive conditions.",
+      },
+      {
+        term: "Total PEEP",
+        definition:
+          "The total positive pressure at end expiration, including any intrinsic component, measured under appropriate conditions.",
+      },
+      {
+        term: "Time constant",
+        definition:
+          "In a simplified passive model, resistance multiplied by compliance; it describes the rate of volume change after a pressure step.",
       },
     ],
     clinical: [
-      "Peak pressure much higher than plateau pressure points toward resistance. A high plateau points toward stiffness or too much volume.",
+      "These calculations are educational estimates, not a diagnosis or treatment recommendation. Confirm measurement conditions and interpret findings within the complete clinical assessment.",
     ],
     example: {
-      title: "A teaching pause",
+      title: "Worked example: two measurements from one fictional breath",
       steps: [
-        "Tidal volume 500 mL, plateau 25 cm H2O, PEEP 5 cm H2O.",
-        "Static compliance = 500 ÷ (25 − 5) = 25 mL/cm H2O.",
-        "The number describes this set of inputs. It does not say whether 25 is acceptable for a person.",
+        "Assume a passive, constant-flow breath with no leak: tidal volume 500 mL, peak pressure 35 cm H2O, plateau pressure 25 cm H2O, measured total PEEP 5 cm H2O, and inspiratory flow 60 L/min.",
+        "The pressure change used for compliance is 25 − 5 = 20 cm H2O. Static respiratory-system compliance is 500 ÷ 20 = 25 mL/cm H2O.",
+        "Convert 60 L/min to 1 L/s. The peak-to-plateau difference is 35 − 25 = 10 cm H2O. Estimated inspiratory resistance is 10 ÷ 1 = 10 cm H2O/(L/s).",
+        "These values describe the stated teaching measurements. They do not establish a diagnosis, an acceptable target or a ventilator setting for a patient.",
       ],
     },
     misconceptions: [
       {
-        myth: "A high peak pressure always means the lung is stiff.",
+        myth: "A high peak pressure proves the lung is stiff.",
         correction:
-          "Peak pressure includes the pressure spent on flow. Plateau pressure is the one that speaks to elastic recoil.",
+          "Peak pressure includes flow-related and elastic components as well as end-expiratory pressure. A comparable plateau and total PEEP help interpret the pattern, but do not independently establish its cause.",
+      },
+      {
+        myth: "A compliant lung always empties quickly.",
+        correction:
+          "In a simplified model, greater compliance lengthens the time constant if resistance is unchanged. Loss of recoil may make passive emptying more difficult.",
+      },
+      {
+        myth: "The compliance calculated from airway pressures describes only lung tissue.",
+        correction:
+          "It describes the respiratory system, including the chest wall. Separating the lung and chest-wall contributions requires additional information.",
       },
     ],
     checks: [
       {
-        question: "Quiet expiration is mainly:",
+        question:
+          "What moves air into the lungs during a quiet spontaneous inspiration?",
         choices: [
-          "Contraction of the diaphragm",
-          "Elastic recoil",
-          "Contraction of the sternocleidomastoid",
+          "Alveolar pressure falls below pressure at the airway opening.",
+          "Alveolar pressure rises above pressure at the airway opening.",
+          "Air moves without a pressure difference.",
         ],
-        answer: 1,
+        answer: 0,
         explanation:
-          "The inspiratory muscles stop, and recoil empties the lung. Accessory muscles are for increased demand, not for a quiet breath out.",
+          "The inspiratory muscles expand the thorax, lowering alveolar pressure relative to the airway opening and drawing air inward.",
+        choiceRationales: [
+          "The pressure difference directs flow into the lungs.",
+          "That pressure relationship would favor outward flow, as in expiration.",
+          "A pressure difference is needed to drive airflow through resistance.",
+        ],
+        reference: {
+          href: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing",
+          label: "OpenStax: the process of breathing",
+        },
+        version: 1,
+      },
+      {
+        question:
+          "In the worked example, what is the static respiratory-system compliance?",
+        choices: ["25 mL/cm H2O", "20 mL/cm H2O", "100 mL/cm H2O"],
+        answer: 0,
+        explanation:
+          "Divide 500 mL by the difference between plateau pressure and total PEEP: 500 ÷ (25 − 5) = 25 mL/cm H2O.",
+        choiceRationales: [
+          "The 20 cm H2O pressure difference produces 25 mL per cm H2O.",
+          "Twenty is the pressure difference in cm H2O, not the compliance.",
+          "Dividing by total PEEP alone uses the wrong pressure difference.",
+        ],
+        reference: {
+          href: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+          label: "Study of respiratory compliance and resistance",
+        },
+        version: 1,
+      },
+      {
+        question:
+          "During comparable passive constant-flow breaths, peak pressure rises while plateau pressure and total PEEP stay the same. What does this pattern suggest?",
+        choices: [
+          "A larger flow-related pressure component.",
+          "Proof that lung tissue alone has become stiffer.",
+          "Proof of one specific cause of the change.",
+        ],
+        answer: 0,
+        explanation:
+          "With flow and other stated conditions unchanged, the wider peak-to-plateau difference indicates a larger flow-related component. Further assessment is needed to understand why.",
+        choiceRationales: [
+          "The pressure difference across the flow path has increased at the same flow.",
+          "An unchanged plateau does not by itself prove a change in lung tissue stiffness.",
+          "The pattern has multiple possible explanations, including airway and equipment factors.",
+        ],
+        reference: {
+          href: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+          label: "Study of respiratory compliance and resistance",
+        },
+        version: 1,
+      },
+      {
+        question:
+          "In the simplified passive model, what happens to the time constant if resistance doubles while compliance stays the same?",
+        choices: ["It doubles.", "It is cut in half.", "It stays the same."],
+        answer: 0,
+        explanation:
+          "The time constant is resistance multiplied by compliance, so doubling resistance doubles the product when compliance is unchanged.",
+        choiceRationales: [
+          "Resistance and the time constant change in the same direction when compliance is fixed.",
+          "That would reverse the relationship between resistance and the product.",
+          "A fixed compliance does not cancel a change in resistance.",
+        ],
+        reference: {
+          href: "https://pubmed.ncbi.nlm.nih.gov/4008404/",
+          label: "Respiratory system behavior during constant inspiratory flow",
+        },
+        version: 1,
       },
     ],
     related: [
@@ -484,12 +630,56 @@ export const lessons: Lesson[] = [
     ],
     anatomy: ["fma-13295", "fma-9756", "text-pleura"],
     tools: [
+      {
+        href: "/practice/ventilation",
+        label: "Respiratory mechanics laboratory",
+      },
       { href: "/calculators/static-compliance", label: "Static compliance" },
       { href: "/calculators/airway-resistance", label: "Airway resistance" },
       { href: "/calculators/time-constant", label: "Time constant" },
     ],
-    references: [lungs, openstax],
-    editorial: teaching,
+    references: [
+      {
+        title: "The Process of Breathing",
+        source: "OpenStax, Anatomy and Physiology 2e",
+        url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing",
+        accessed: "2026-12-02",
+      },
+      {
+        title:
+          "Analysis of the behavior of the respiratory system with constant inspiratory flow",
+        source: "Journal of Applied Physiology",
+        url: "https://pubmed.ncbi.nlm.nih.gov/4008404/",
+        published: "1985",
+        accessed: "2026-12-02",
+      },
+      {
+        title:
+          "A novel method to calculate compliance and airway resistance in ventilated patients",
+        source: "Intensive Care Medicine Experimental",
+        url: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+        published: "2022",
+        accessed: "2026-12-02",
+      },
+      {
+        title:
+          "Expiratory time constant for determinations of plateau pressure, respiratory system compliance, and total resistance",
+        source: "Critical Care",
+        url: "https://pubmed.ncbi.nlm.nih.gov/23384402/",
+        published: "2013",
+        accessed: "2026-12-02",
+      },
+    ],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-02",
+          note: "Expanded breathing mechanics and corrected the resistance definition, calculation assumptions and comparison of peak and plateau pressure. Clinical review remains pending.",
+        },
+      ],
+    },
   },
   {
     slug: "oxygen-content-and-delivery",
