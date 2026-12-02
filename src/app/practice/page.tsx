@@ -20,6 +20,15 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   const availableQuestions = publicQuestions(questions);
   const availableForms = publicPracticeForms(questions, practiceForms);
+  const formOccurrences = new Map<string, number>();
+  for (const form of availableForms) {
+    for (const id of new Set(form.questionIds)) {
+      formOccurrences.set(id, (formOccurrences.get(id) ?? 0) + 1);
+    }
+  }
+  const sharedQuestions = [...formOccurrences.values()].filter(
+    (count) => count > 1,
+  ).length;
   return (
     <section className="section wrap-wide practice-hub">
       <header className="practice-hub-header">
@@ -40,7 +49,7 @@ export default function PracticePage() {
           <article className="practice-hub-activity">
             <p className="practice-hub-format">Guided or independent</p>
             <div>
-              <h3>Blood-gas interpretation</h3>
+              <h3>Arterial blood gases (ABGs)</h3>
               <p>
                 Work from pH to compensation using {abgCases.length} fictional
                 samples. Compare your reasoning with an explanation for each
@@ -90,14 +99,14 @@ export default function PracticePage() {
               <h3>Respiratory concepts</h3>
               <p>
                 {availableQuestions.length} original questions on mechanics,
-                airways, oxygenation and related concepts. Review the answer
-                key, distractor explanations and sources after submitting.
+                airways, oxygenation and related concepts. After submitting,
+                review the correct answer, explanations and sources.
               </p>
               <ul className="practice-hub-sets">
                 {availableForms.map((form) => (
                   <li key={form.id}>
                     <Link href={`/board-prep/forms/${form.id}`}>
-                      {form.questionIds.length} questions
+                      Start {form.questionIds.length}-question set
                     </Link>
                     <span className="muted">
                       {form.minutes}-minute timer available
@@ -105,6 +114,13 @@ export default function PracticePage() {
                   </li>
                 ))}
               </ul>
+              {sharedQuestions > 0 && (
+                <p className="practice-hub-overlap">
+                  These sets share {sharedQuestions}{" "}
+                  {sharedQuestions === 1 ? "question" : "questions"}; they are
+                  not entirely separate exams.
+                </p>
+              )}
               <Link className="practice-hub-action" href="/board-prep">
                 Browse individual questions <span aria-hidden="true">→</span>
               </Link>
@@ -140,6 +156,11 @@ export default function PracticePage() {
           </li>
           <li>
             <Link href="/topics/oxygenation">Oxygen content and delivery</Link>
+          </li>
+          <li>
+            <Link href="/academy/cardiopulmonary/mechanics-of-breathing">
+              Respiratory mechanics: pressure, compliance and resistance
+            </Link>
           </li>
           <li>
             <Link href="/calculators">

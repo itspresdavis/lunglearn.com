@@ -36,6 +36,18 @@ describe("free practice discovery", () => {
     expect(html).not.toContain('href="/sign-up"');
   });
 
+  it("helps learners distinguish the short sets and discloses shared questions", () => {
+    const html = renderToStaticMarkup(<PracticePage />);
+    expect(html).toContain("Arterial blood gases (ABGs)");
+    expect(html).toContain("Start 8-question set");
+    expect(html).toContain("Start 12-question set");
+    expect(html).toMatch(/These sets share 8 question(?:<!-- -->)?s/);
+    expect(html).toContain("not entirely separate exams");
+    expect(html).toContain(
+      'href="/academy/cardiopulmonary/mechanics-of-breathing"',
+    );
+  });
+
   it("keeps radio choices, confidence and the optional timer usable without accounts", () => {
     const html = renderToStaticMarkup(
       <ExamRunner

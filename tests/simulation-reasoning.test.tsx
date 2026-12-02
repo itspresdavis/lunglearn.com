@@ -63,3 +63,16 @@ describe("independent fictional pressure-alarm reasoning", () => {
     ).toBe(true);
   });
 });
+
+describe("case progress labels", () => {
+  it("uses singular and plural labels for the actual decision count", () => {
+    const single = renderToStaticMarkup(
+      <SimulationRunner scenario={getSimulation("oxygen-device")!} />,
+    );
+    const multiple = renderToStaticMarkup(
+      <SimulationRunner scenario={getSimulation("high-pressure-alarm")!} />,
+    );
+    expect(single).toContain("0 of 1 decision completed");
+    expect(multiple).toContain("0 of 2 decisions completed");
+  });
+});

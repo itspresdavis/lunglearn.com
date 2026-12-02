@@ -127,7 +127,7 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
       </div>
       <div className="simulation-progress">
         <label htmlFor={`${id}-progress`}>
-          {completedSteps} of {scenario.steps.length} decisions completed
+          {`${completedSteps} of ${scenario.steps.length} ${scenario.steps.length === 1 ? "decision" : "decisions"} completed`}
         </label>
         <progress
           id={`${id}-progress`}
@@ -143,7 +143,8 @@ export function SimulationRunner({ scenario }: { scenario: SimulationCase }) {
       {snapshot.completed ? (
         <>
           <p>
-            You completed all {scenario.steps.length} decisions. This is
+            You completed {scenario.steps.length}{" "}
+            {scenario.steps.length === 1 ? "decision" : "decisions"}. This is
             practice, not an assessment of clinical competence.
           </p>
           <h3>Concepts to revisit</h3>

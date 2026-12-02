@@ -100,9 +100,13 @@ describe("search discovery", () => {
     expect(html).toContain("Draft or review required");
   });
   it("labels a single result accurately", async () => {
+    const query = "Name the blood-gas pattern";
+    expect(
+      queryCatalog(query).filter((hit) => hit.type === "Simulation"),
+    ).toHaveLength(1);
     const html = renderToStaticMarkup(
       await SearchPage({
-        searchParams: Promise.resolve({ q: "ABG", type: "Simulation" }),
+        searchParams: Promise.resolve({ q: query, type: "Simulation" }),
       }),
     );
     expect(html).toContain("1 result for");
