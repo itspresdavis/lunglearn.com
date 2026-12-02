@@ -18,6 +18,7 @@ import {
   guestLessonHref,
   readGuestAnatomy,
   readGuestLearning,
+  runGuestLearningAction,
   saveGuestAnatomy,
   saveGuestGoals,
   saveGuestLesson,
@@ -66,9 +67,10 @@ function useGuestLearningState() {
   }, []);
   const run = useCallback(
     (action: (target: GuestStorage) => GuestLearningRead) => {
-      const result = action(storage());
+      const result = runGuestLearningAction(storage(), action, () =>
+        window.dispatchEvent(new Event(GUEST_LEARNING_EVENT)),
+      );
       setState(result);
-      window.dispatchEvent(new Event(GUEST_LEARNING_EVENT));
       return result;
     },
     [],

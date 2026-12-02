@@ -109,7 +109,24 @@ function write(storage: GuestStorage, data: GuestLearning): GuestLearningRead {
 
 export function enableGuestLearning(storage: GuestStorage): GuestLearningRead {
   const current = readGuestLearning(storage);
-  return current.status === "off" ? write(storage, empty()) : current;
+  if (current.status === "off") return write(storage, empty());
+  // A prior write can fail while reads still succeed (for example when storage
+  // is full). An explicit retry must prove that writes work before reporting
+  // that saving is available again. Preserve unreadable and future versions.
+  if (current.status === "ready" && current.data)
+    return write(storage, current.data);
+  return current;
+}
+
+/** Notify other consumers only when an action did not encounter a storage error. */
+export function runGuestLearningAction(
+  storage: GuestStorage,
+  action: (storage: GuestStorage) => GuestLearningRead,
+  notify: () => void,
+): GuestLearningRead {
+  const result = action(storage);
+  if (result.status !== "unavailable") notify();
+  return result;
 }
 /** A separately labeled choice is required to replace unreadable/future data. */
 export function startFreshGuestLearning(

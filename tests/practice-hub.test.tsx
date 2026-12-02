@@ -21,6 +21,10 @@ describe("free practice discovery", () => {
     expect(html).toContain("Anatomy practice offers optional saving in");
     expect(html).toContain("Other activities keep answers on the current page");
     expect(html).toContain('href="/practice/ventilation"');
+    expect(html.indexOf('href="/practice/abg"')).toBeLessThan(
+      html.indexOf('href="/practice/ventilation"'),
+    );
+    expect(html.match(/href="\/practice\/abg"/g)).toHaveLength(1);
     expect(html).not.toContain("disabled=");
     expect(metadata.robots).toEqual({ index: false, follow: true });
   });
