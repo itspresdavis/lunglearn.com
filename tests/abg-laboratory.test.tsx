@@ -57,6 +57,22 @@ describe("acid-base relationships (independent teaching examples)", () => {
       expect(report({ pH, paCO2, bicarbonate }).pattern).toBe(pattern);
     },
   );
+  it.each([
+    { pH: 7.34, paCO2: 44, bicarbonate: 23 },
+    { pH: 7.46, paCO2: 35, bicarbonate: 24 },
+  ])("describes an indeterminate borderline pH accurately for $pH", (input) => {
+    const result = report(input);
+    expect(result.pattern).toBe("indeterminate");
+    expect(result.details.join(" ")).toContain("pH is outside 7.35–7.45");
+    expect(result.details.join(" ")).not.toContain("A pH within 7.35–7.45");
+    expect(result.compensation).toEqual([]);
+  });
+  it("retains the appropriate normal-pH explanation for an indeterminate sample", () => {
+    const result = report({ pH: 7.42, paCO2: 30, bicarbonate: 19 });
+    expect(result.pattern).toBe("indeterminate");
+    expect(result.details.join(" ")).toContain("A pH within 7.35–7.45");
+    expect(result.details.join(" ")).not.toContain("pH is outside 7.35–7.45");
+  });
   it("withholds classification for incoherent values but preserves explanatory calculations", () => {
     const result = report({ pH: 7.4, paCO2: 60, bicarbonate: 12 });
     expect(result.pattern).toBe("reconcile-inputs");
@@ -93,6 +109,14 @@ describe("acid-base relationships (independent teaching examples)", () => {
         bicarbonate: 24,
       }).needsReconciliation,
     ).toBe(true);
+    const boundary = report({
+      pH: implied + EDUCATIONAL_PH_TOLERANCE + 0.0001,
+      paCO2: 40,
+      bicarbonate: 24,
+    });
+    expect(boundary.consistency.difference).toBe(0.03);
+    expect(boundary.pattern).toBe("reconcile-inputs");
+    expect(boundary.details.join(" ")).toContain("unrounded pH difference");
   });
   it("computes independent acute/chronic respiratory bands", () => {
     expect(
@@ -176,7 +200,7 @@ describe("acid-base relationships (independent teaching examples)", () => {
     if (!output.ok) return;
     expect(output.steps.join(" ")).toContain("No metabolic alkalosis estimate");
     expect(output.steps.join(" ")).not.toContain("67.6–74.5");
-    expect(calculator!.editorial.version).toBe(3);
+    expect(calculator!.editorial.version).toBe(4);
     expect(calculator!.editorial.status).toBe("clinical_review_required");
     expect(isIndexable(calculator!)).toBe(false);
   });

@@ -70,9 +70,9 @@ export const simulations: SimulationCase[] = [
             label: "Metabolic acidosis, because the person is postoperative",
             appropriate: false,
             explanation:
-              "The setting makes metabolic acidosis worth thinking about. These numbers do not show it. The bicarbonate is 24 and the pH is high.",
+              "The elevated pH and low PaCO2 point toward respiratory alkalosis. A bicarbonate of 24 mEq/L does not show a primary metabolic acidosis in this teaching sample; additional information may be needed to evaluate mixed disorders.",
             vitals: {
-              Note: "The setting and the sample disagree. Believe the sample, then ask why.",
+              Note: "Consider the sample alongside the clinical assessment and verify unexpected results.",
             },
           },
           {
@@ -80,7 +80,7 @@ export const simulations: SimulationCase[] = [
             label: "Fully compensated metabolic alkalosis",
             appropriate: false,
             explanation:
-              "Full compensation would leave the pH inside the interval. This pH is 7.48.",
+              "Primary metabolic alkalosis involves an increase in bicarbonate, which is not shown here. The elevated pH and low PaCO2 instead point toward respiratory alkalosis. A pH inside the reference interval alone would not prove complete compensation or exclude a mixed disorder.",
           },
         ],
       },
@@ -106,8 +106,25 @@ export const simulations: SimulationCase[] = [
         ],
       },
     ],
-    references: [openstax],
-    editorial,
+    references: [
+      openstax,
+      {
+        title: "Disorders of Acid-Base Balance",
+        source: "OpenStax, Anatomy and Physiology 2e",
+        url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/26-5-disorders-of-acid-base-balance",
+        accessed: "2026-12-02",
+      },
+    ],
+    editorial: {
+      ...editorial,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-02",
+          note: "Clarified why the sample supports respiratory alkalosis without implying that a normal pH rules out a mixed disorder. Qualified review remains pending.",
+        },
+      ],
+    },
   },
   {
     id: "high-pressure-alarm",
@@ -240,66 +257,134 @@ export const simulations: SimulationCase[] = [
   },
   {
     id: "oxygen-device",
-    title: "Choose an oxygen device for a fictional person",
+    title: "Assess oxygenation during an asthma exacerbation",
     access: "free",
     minutes: 8,
     description:
-      "Match a device to a short case. The case is not a protocol for the next person you meet.",
-    setting: "An emergency department cubicle.",
-    stem: "A person with an acute asthma attack is sitting forward, speaking three words at a time, saturation 88 percent on room air, rate 32. A nasal cannula at 2 L/min is already on from triage and has not changed the saturation. They are still protecting the airway.",
+      "Use a fictional emergency-department case to connect oxygen delivery, reassessment and escalation.",
+    setting: "An adult emergency department.",
+    stem: "An adult with an asthma exacerbation is sitting forward, speaking in short phrases and breathing 32 times per minute. The documented SpO2 was 88% on room air and remains 88% after a nasal cannula was started at 2 L/min. The person is awake; no blood gas or additional assessment is available yet.",
+    objectives: [
+      "Identify why an unchanged oxygen saturation and increased work of breathing require reassessment.",
+      "Distinguish the oxygen device setting from the oxygen concentration actually inhaled.",
+      "Recognize that escalation and airway decisions depend on the whole clinical assessment, not SpO2 alone.",
+    ],
+    guidedContext:
+      "Begin with the patient and the measurement: consider the work of breathing, the oximeter signal and how the oxygen device is functioning. Oxygenation is one part of assessing an exacerbation; it does not describe ventilation or replace the rest of the examination.",
     assumptions: [
-      "The saturation reading is real.",
-      "Two liters by cannula raises FiO2 only modestly.",
-      "This case's authored next step is a higher, controllable FiO2 while bronchodilator treatment starts. It is not a rule for every saturation of 88.",
+      "This is an adult educational case. Both saturation readings are assumed to have a reliable signal.",
+      "The cannula was connected to oxygen and the reported flow was in use when the second reading was obtained.",
+      "The oxygen delivery from a low-flow cannula varies with the person's breathing and fit; the flow setting does not establish an exact inhaled FiO2.",
     ],
     simplifications: [
-      "No blood gas is provided.",
-      "The case stops before drugs and doses, which are not its subject.",
+      "The case does not supply blood gases, a complete respiratory examination or the patient's history.",
+      "Any later observations are fictional teaching details, not predicted treatment responses.",
     ],
     initial: {
-      SpO2: "88% on room air, unchanged on 2 L cannula",
-      Rate: "32",
-      Speech: "Three words",
+      SpO2: "88% on room air and on 2 L/min cannula",
+      "Respiratory rate": "32 breaths/min",
+      Speech: "Short phrases",
     },
     steps: [
       {
-        prompt: "Which device choice matches this authored case?",
+        prompt:
+          "Which response best addresses the observations in this teaching case?",
+        hint: "Consider the person, the measurement and the oxygen delivery system together. Decide what information and team response are needed next.",
         actions: [
           {
             id: "mask",
             label:
-              "Move to a device that can deliver a higher FiO2, and stay at the bedside",
+              "Reassess the patient and oxygen system, alert the treating team, and monitor the response to an appropriate oxygen plan",
             appropriate: true,
             explanation:
-              "Two liters did not change the saturation, and the work of breathing is high. A reservoir mask or a high-flow device can raise FiO2 while the team treats the attack. Staying there matters more than the brand name on the device.",
-            vitals: { SpO2: "94% on a reservoir mask" },
+              "Persistent low SpO2 and difficulty speaking warrant prompt reassessment and team escalation. Check the oximeter signal and oxygen delivery while assessing breathing and mental status. The team can select and adjust oxygen delivery to a documented target and reassess; the device setting alone does not reveal the exact inhaled FiO2. Oxygenation is only one part of care for an asthma exacerbation.",
           },
           {
             id: "leave",
-            label: "Leave the cannula. A saturation of 88 is close enough.",
+            label: "Leave without reassessment because 88% is close to normal",
             appropriate: false,
             explanation:
-              "Eighty-eight percent with that much work is not a stable plan in this case. Close enough is how hypoxemia gets ignored.",
+              "The saturation remains low and the person has increased work of breathing. Reassessing the measurement, oxygen delivery and patient while alerting the team is more informative than dismissing the reading.",
           },
           {
             id: "intubate-now",
-            label: "Intubate immediately because the saturation is 88",
+            label:
+              "Conclude that intubation is required solely because the SpO2 is 88%",
             appropriate: false,
             explanation:
-              "Intubation may become necessary. This stem says the person is protecting the airway and has not yet received effective oxygen or bronchodilator. Jumping to a tube because of one saturation skips the steps the case is teaching.",
+              "An SpO2 value alone cannot decide whether intubation is required. Airway and ventilation decisions depend on the complete assessment, including mental status, work of breathing and response to care. Some patients may need urgent airway intervention; this exercise cannot determine the timing for a real patient.",
+          },
+          {
+            id: "saturation-alone",
+            label:
+              "Increase oxygen and stop reassessing once the saturation improves",
+            appropriate: false,
+            explanation:
+              "A better saturation does not by itself establish that ventilation or work of breathing has improved. Reassess the person and response to the overall plan, including the quality of the oxygen measurement.",
           },
         ],
       },
     ],
+    review: {
+      observations: [
+        "The reported SpO2 remained 88% after the cannula was started.",
+        "The adult was awake but breathing rapidly and speaking in short phrases.",
+        "The case did not provide a blood gas or a complete examination.",
+      ],
+      reasoning:
+        "The combination of observations calls for assessment of the patient, measurement and delivery system, plus timely communication with the treating team. The number alone does not establish the cause or determine an airway procedure.",
+      limitations: [
+        "A flow setting on a low-flow cannula does not determine an exact FiO2.",
+        "SpO2 does not measure PaCO2 or describe the whole work of breathing.",
+        "The case is not a treatment protocol and does not predict an individual's response.",
+      ],
+      related: [
+        {
+          href: "/academy/gases-and-ventilation/oxygen-content-and-delivery",
+          label: "Study oxygenation and oxygen delivery",
+        },
+        { href: "/practice/abg", label: "Practice blood-gas reasoning" },
+      ],
+    },
     references: [
       {
-        title: "Global Strategy for Asthma Management and Prevention",
+        title:
+          "2026 GINA Strategy Report: management of asthma exacerbations in acute care",
         source: "Global Initiative for Asthma",
-        url: "https://ginasthma.org/",
-        accessed: "2026-11-23",
+        url: "https://ginasthma.org/2026-gina-strategy-report/",
+        published: "2026",
+        accessed: "2026-12-02",
+        note: "See the current acute-care assessment and management recommendations. The fictional case remains under clinical review.",
+      },
+      {
+        title:
+          "AARC Clinical Practice Guideline: Management of Adult Patients With Oxygen in the Acute Care Setting",
+        source: "American Association for Respiratory Care",
+        url: "https://pubmed.ncbi.nlm.nih.gov/34728574/",
+        published: "2022",
+        accessed: "2026-12-02",
+        note: "Guidance on oxygen delivery and monitoring in adults; confirm local policy and current evidence.",
+      },
+      {
+        title:
+          "Dose variability of supplemental oxygen therapy with open patient interfaces",
+        source: "Physiological Measurement",
+        url: "https://pubmed.ncbi.nlm.nih.gov/31299963/",
+        published: "2019",
+        accessed: "2026-12-02",
+        note: "Bench measurements of oxygen concentration with different breathing patterns and interfaces.",
       },
     ],
-    editorial,
+    editorial: {
+      ...editorial,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-02",
+          note: "Revised the fictional case to teach reassessment, oxygen-device limitations and escalation without inferring airway decisions from one saturation; qualified review remains pending.",
+        },
+      ],
+    },
   },
 ];
 

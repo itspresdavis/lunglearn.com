@@ -250,23 +250,27 @@ export const lessons: Lesson[] = [
     blocks: [
       {
         type: "p",
-        text: "The vocabulary is mostly Latin and Greek parts stacked together. Pulmo- refers to the lung. Pneumo- can refer to air or to the lung, which is why pneumothorax and pneumonia are not the same word. -itis means inflammation. -ectomy means removal. Brady- is slow and tachy- is fast. Hypo- is below and hyper- is above, and both of them need a noun: hypoxia is not the same measurement as hypoxemia.",
+        text: "Medical terms often combine Greek or Latin word parts. Pulmo- refers to the lung. Pneumo- can refer to air or lung, so the surrounding word matters: pneumothorax and pneumonia describe different conditions. The ending -itis means inflammation, and -ectomy means removal. Brady- means slow; tachy- means fast. Hypo- means below or reduced, while hyper- means above or increased.",
       },
       {
         type: "p",
-        text: "Hypoxemia means a low oxygen tension or content in the blood. Hypoxia means that tissues are short of oxygen. A person can have one without the other, for example when anemia limits content while the PaO2 is ordinary, or when a cold extremity is poorly perfused while the arterial blood is well oxygenated. The words are only useful if you keep the distinction.",
+        text: "Hypoxemia refers to an abnormally low arterial oxygen partial pressure (PaO2). Hypoxia means inadequate oxygen at the tissue level. Oxygen content is a different measurement: it describes the amount of oxygen in a volume of blood, most of which is bound to hemoglobin. Anemia can reduce oxygen content even when PaO2 is normal, and reduced oxygen content or perfusion can contribute to tissue hypoxia. A normal PaO2 alone does not establish adequate tissue oxygen delivery.",
       },
       { type: "h", text: "Ventilation and oxygenation" },
       {
         type: "p",
-        text: "Ventilation is the movement of air. Oxygenation, in bedside speech, usually means how well that air raises the oxygen in arterial blood. A person can move a great deal of air and still oxygenate poorly if the air is not meeting blood, and can oxygenate acceptably while failing to clear carbon dioxide. The two words are not compliments you pay a ventilator.",
+        text: "Ventilation is the movement of gas into and out of the lungs. Oxygenation describes oxygen entering the blood; it depends on gas exchange as well as inspired oxygen. A person can have impaired oxygenation despite substantial breathing, for example when ventilation and blood flow are poorly matched. Oxygenation and carbon dioxide elimination are related but distinct: an oxygen measurement alone does not establish whether ventilation is adequate.",
       },
     ],
     terms: [
       {
         term: "Hypoxemia",
         definition:
-          "Low oxygen in the blood, usually discussed as a low PaO2 or a low saturation.",
+          "An abnormally low arterial oxygen partial pressure, measured as PaO2.",
+      },
+      {
+        term: "Hypoxia",
+        definition: "Inadequate oxygen at the tissue level.",
       },
       {
         term: "Hypercapnia",
@@ -296,7 +300,12 @@ export const lessons: Lesson[] = [
       {
         myth: "Saturation and PaO2 are the same fact.",
         correction:
-          "Saturation is the percent of available hemoglobin that is carrying oxygen. PaO2 is a dissolved-gas tension. They move together on the oxyhemoglobin curve, and they are not interchangeable.",
+          "Arterial oxygen saturation describes the proportion of hemoglobin oxygen-binding sites occupied by oxygen. PaO2 is the partial pressure of dissolved oxygen. They are related by the oxygen-hemoglobin dissociation curve, but they are different measurements and are not interchangeable.",
+      },
+      {
+        myth: "A normal PaO2 guarantees normal oxygen content and delivery.",
+        correction:
+          "Hemoglobin concentration affects oxygen content, while blood flow also affects delivery. Anemia or reduced perfusion can therefore limit tissue oxygen delivery despite a normal PaO2.",
       },
     ],
     checks: [
@@ -304,12 +313,42 @@ export const lessons: Lesson[] = [
         question: "Which pair is the accurate distinction?",
         choices: [
           "Hypoxemia is tissue oxygen; hypoxia is the PaO2.",
-          "Hypoxemia refers to blood oxygen; hypoxia refers to tissue oxygen.",
+          "Hypoxemia refers to low arterial oxygen partial pressure; hypoxia refers to inadequate tissue oxygen.",
           "The two words are synonyms and may be swapped in a chart.",
         ],
         answer: 1,
         explanation:
-          "The prefixes point at the same problem, but the words locate it in blood or in tissue.",
+          "Hypoxemia concerns arterial oxygen partial pressure. Hypoxia concerns inadequate oxygen in tissues and can occur for reasons beyond a low PaO2.",
+        choiceRationales: [
+          "These definitions are reversed: hypoxemia concerns arterial oxygen and hypoxia concerns the tissues.",
+          "The terms distinguish the arterial oxygen measurement from oxygen availability at the tissue level.",
+          "The terms describe different problems; tissue hypoxia can occur without a low PaO2.",
+        ],
+        reference: {
+          label: "Measurement of gas exchange",
+          href: "https://www.merckmanuals.com/professional/pulmonary-disorders/tests-of-pulmonary-function-pft/measurement-of-gas-exchange",
+        },
+      },
+      {
+        question:
+          "A fictional sample has a normal PaO2 but a low hemoglobin concentration. What can you conclude from the PaO2 alone?",
+        choices: [
+          "The oxygen content and tissue delivery must be normal.",
+          "Arterial oxygen partial pressure is normal; oxygen content and delivery require additional information.",
+          "The sample proves the patient has tissue hypoxia.",
+        ],
+        answer: 1,
+        explanation:
+          "A normal PaO2 does not measure hemoglobin-bound oxygen or blood flow. Low hemoglobin can lower oxygen content despite a normal PaO2, but this information alone does not establish tissue hypoxia.",
+        choiceRationales: [
+          "Hemoglobin affects oxygen content, and blood flow affects oxygen delivery; PaO2 alone does not establish either.",
+          "PaO2 describes oxygen partial pressure. Assess hemoglobin and other factors to interpret content and delivery.",
+          "The information raises a concern about oxygen content but does not by itself establish tissue hypoxia.",
+        ],
+        reference: {
+          label: "Oxygen transport",
+          href: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+        },
       },
     ],
     related: [
@@ -318,8 +357,31 @@ export const lessons: Lesson[] = [
     ],
     anatomy: ["text-alveolus"],
     tools: [],
-    references: [openstax],
-    editorial: teaching,
+    references: [
+      openstax,
+      {
+        title: "Measurement of Gas Exchange",
+        source: "Merck Manual Professional Edition",
+        url: "https://www.merckmanuals.com/professional/pulmonary-disorders/tests-of-pulmonary-function-pft/measurement-of-gas-exchange",
+        accessed: "2026-12-02",
+      },
+      {
+        title: "Transport of Gases",
+        source: "OpenStax, Anatomy and Physiology 2e",
+        url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+        accessed: "2026-12-02",
+      },
+    ],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-02",
+          note: "Corrected the distinction between hypoxemia, oxygen content, and tissue hypoxia; expanded the explanation and knowledge checks. Clinical review remains pending.",
+        },
+      ],
+    },
   },
   {
     slug: "airway-nose-to-alveolus",
@@ -850,22 +912,51 @@ export const lessons: Lesson[] = [
     minutes: 35,
     access: "free",
     objectives: [
-      "Describe what a ventilator is doing in volume- and pressure-targeted breaths.",
-      "Explain how predicted body weight differs from actual weight and why the calculation is not a treatment recommendation.",
+      "Compare what is targeted and what must be observed in volume- and pressure-controlled breaths.",
+      "Distinguish peak pressure, plateau pressure, and total PEEP in a passive breath.",
+      "Explain how predicted body weight was used in the ARDS Network trial without treating the calculation as a prescription.",
+    ],
+    prerequisites: ["mechanics-of-breathing"],
+    takeaways: [
+      "A target is not proof of what was delivered. Compare the set variables with measured volume, pressure, flow, and the patient’s condition.",
+      "Peak and plateau pressures provide different information; measurement conditions matter.",
+      "Predicted body weight and a trial protocol provide context, not an individual ventilator order.",
     ],
     blocks: [
       {
         type: "p",
-        text: "An invasive ventilator delivers gas through an artificial airway using positive pressure. In a simplified volume-targeted breath, pressure depends on the delivered volume, flow and respiratory mechanics. In a pressure-targeted breath, delivered volume depends on the applied pressure, mechanics and timing. These descriptions do not cover every ventilator mode. Neither approach guarantees adequate ventilation or protection from injury; assessment and individual clinical decisions remain necessary.",
+        text: "A ventilator can support breathing by delivering gas under positive pressure through an artificial airway. To understand a breath, first ask what the ventilator is targeting, then look at what actually happened: delivered and exhaled volume, pressure, flow, and the patient's response. A displayed setting alone cannot tell you whether support is adequate.",
+      },
+      { type: "h", text: "What is controlled, and what can change?" },
+      {
+        type: "p",
+        text: "In a simplified volume-controlled breath, the ventilator targets a volume delivery pattern; the airway pressure needed to deliver it varies with flow, resistance, compliance, and patient effort. A leak, pressure limit, or interrupted breath can affect the volume actually delivered. Compare the set volume with monitored values rather than assuming they match.",
       },
       {
         type: "p",
-        text: "The ARDS Network trial compared ventilation strategies in acute lung injury and ARDS, with the lower-volume group starting at 6 mL per kilogram of predicted body weight. The adult predicted-body-weight equations use height and sex: 50 + 0.91 × (height in centimeters − 152.4) for men, and 45.5 + 0.91 × (height in centimeters − 152.4) for women. These equations estimate a reference weight. The trial population and full protocol matter; this calculation does not establish an appropriate tidal volume for an individual patient.",
+        text: "In a simplified pressure-controlled breath, inspiratory pressure and timing are controlled; delivered tidal volume can change with resistance, compliance, patient effort, and the time available for inspiration. Check the measured volume instead of assuming the same pressure produces the same breath every time. Actual controls and limits depend on the mode and ventilator.",
       },
-      { type: "h", text: "Two pressures worth naming" },
       {
         type: "p",
-        text: "Peak inspiratory pressure is the highest airway pressure during a breath. Under passive, constant-inspiratory-flow conditions, the difference between peak and plateau pressure divided by flow in liters per second estimates inspiratory resistance. Static respiratory-system compliance is tidal volume divided by the difference between plateau pressure and total PEEP, using appropriate zero-flow measurements. Patient effort, leaks and measurement technique can affect interpretation. The related fictional case asks you to compare observations before choosing an explanation.",
+        text: "The variable being controlled is different from the trigger. A trigger starts inspiration, and it may be a patient effort or a time signal depending on the mode. The cycle ends inspiration and begins expiration. These terms help describe a breath, but they do not describe every feature of a ventilator mode.",
+      },
+      { type: "h", text: "Read peak and plateau pressure together" },
+      {
+        type: "p",
+        text: "Peak inspiratory pressure is the highest airway pressure during inspiration. During a passive, constant-flow breath, it includes pressure associated with airflow resistance as well as the pressure needed to expand the respiratory system above end-expiratory pressure. A peak pressure alone does not identify the cause of a change.",
+      },
+      {
+        type: "p",
+        text: "Plateau pressure is measured at the airway opening during an end-inspiratory pause after flow stops. Under suitable passive conditions, it reflects elastic pressure of the lung and chest wall plus total PEEP. The peak-to-plateau difference contains a flow-related component. An estimate of resistance also requires the inspiratory flow in liters per second; it includes the artificial airway. Patient effort, leaks, flow pattern, and measurement technique can limit interpretation.",
+      },
+      {
+        type: "p",
+        text: "For comparable passive breaths with the same delivered volume, flow, and total PEEP, a larger peak-to-plateau difference suggests a larger flow-related pressure component. A plateau change can reflect a change in respiratory-system mechanics or measurement conditions. Neither pattern proves a specific cause; assess the entire situation.",
+      },
+      { type: "h", text: "How predicted body weight was used in a trial" },
+      {
+        type: "p",
+        text: "The ARDS Network trial compared ventilation strategies in adults with acute lung injury or ARDS. Its lower-volume strategy targeted 6 mL per kilogram of predicted body weight, with adjustments specified in the study protocol. The adult equations in that trial use height and sex: 50 + 0.91 × (height in centimeters − 152.4) for men, and 45.5 + 0.91 × (height in centimeters − 152.4) for women. The trial population and full protocol matter; a calculated volume is not a patient-specific recommendation.",
       },
     ],
     terms: [
@@ -879,9 +970,18 @@ export const lessons: Lesson[] = [
         definition:
           "A height-and-sex estimate used to scale tidal volume in the ARDS Network trial.",
       },
+      {
+        term: "Trigger",
+        definition: "The signal that starts the inspiratory phase of a breath.",
+      },
+      {
+        term: "Plateau pressure",
+        definition:
+          "Airway pressure measured during an end-inspiratory pause after flow has stopped, under suitable passive conditions.",
+      },
     ],
     clinical: [
-      "Always ask whose height the weight was calculated from, and whether the person is in the population the equation was built for.",
+      "These simplified examples do not prescribe settings or identify the cause of an alarm. Interpret measurements alongside the patient, circuit, mode, and local protocols.",
     ],
     example: {
       title: "Predicted weight, not a tidal volume order",
@@ -897,6 +997,16 @@ export const lessons: Lesson[] = [
         correction:
           "The trial used predicted body weight from height and sex. Actual weight includes tissue that is not lung.",
       },
+      {
+        myth: "A pressure-controlled breath always delivers the same tidal volume.",
+        correction:
+          "Delivered volume can change as mechanics, effort, or inspiratory time change. It must be observed.",
+      },
+      {
+        myth: "A high peak pressure by itself proves poor compliance.",
+        correction:
+          "Peak pressure also includes a flow-related pressure component. A suitable plateau measurement and the measurement conditions add context.",
+      },
     ],
     checks: [
       {
@@ -908,7 +1018,79 @@ export const lessons: Lesson[] = [
         ],
         answer: 0,
         explanation:
-          "The pause removes the flow-related pressure so the remaining pressure reflects elastic recoil and PEEP.",
+          "When flow has stopped during an appropriate passive pause, plateau pressure reflects elastic pressure of the respiratory system and total PEEP.",
+        choiceRationales: [
+          "A passive end-inspiratory pause allows flow to stop before the plateau is read.",
+          "Pressure measured during peak flow includes a flow-related component; it is not the plateau measurement.",
+          "An expiratory flow measurement is not an end-inspiratory plateau measurement.",
+        ],
+        reference: {
+          label: "Study of respiratory mechanics measurements",
+          href: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+        },
+      },
+      {
+        question:
+          "During a simplified pressure-controlled breath, which observation is especially important because it can change as mechanics change?",
+        choices: [
+          "Delivered tidal volume",
+          "The patient’s height",
+          "The units used for pressure",
+        ],
+        answer: 0,
+        explanation:
+          "With pressure and timing controlled, the delivered volume can change when respiratory mechanics or effort changes.",
+        choiceRationales: [
+          "Volume is a measured outcome that can change with mechanics, timing, and effort.",
+          "Height can inform predicted body weight, but it does not show the volume delivered in a breath.",
+          "Pressure units must be understood, but they do not indicate the delivered tidal volume.",
+        ],
+        reference: {
+          label: "Bench evaluation of pressure and volume ventilation",
+          href: "https://pubmed.ncbi.nlm.nih.gov/21352662/",
+        },
+      },
+      {
+        question:
+          "A passive teaching breath is comparable to the prior breath in volume, flow, and total PEEP. Peak pressure rises while plateau remains unchanged. What is supported by these observations?",
+        choices: [
+          "The flow-related pressure component is larger; its cause needs further assessment.",
+          "The plateau proves compliance has decreased.",
+          "The pressure change identifies a particular diagnosis.",
+        ],
+        answer: 0,
+        explanation:
+          "With the stated conditions held comparable, a larger peak-to-plateau difference points to a larger flow-related component, not a specific diagnosis.",
+        choiceRationales: [
+          "The peak-to-plateau difference is larger under the stated conditions, but the numbers alone do not identify its cause.",
+          "Plateau has not risen in this example; peak pressure alone is not a compliance measurement.",
+          "Several factors can affect the pressure difference. The observation alone cannot establish a diagnosis.",
+        ],
+        reference: {
+          label: "Study of respiratory mechanics measurements",
+          href: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+        },
+      },
+      {
+        question:
+          "What does the predicted-body-weight example tell you about a particular patient's ventilator settings?",
+        choices: [
+          "It gives a trial-based calculation, but it does not prescribe a setting for that patient.",
+          "It determines the correct setting for every ventilated adult.",
+          "It is calculated from the patient's actual body weight alone.",
+        ],
+        answer: 0,
+        explanation:
+          "The trial used predicted body weight in a specific study population and protocol. The arithmetic alone does not prescribe care.",
+        choiceRationales: [
+          "The trial context and full clinical assessment matter; arithmetic by itself is not an order.",
+          "One trial-based calculation does not establish a setting for every patient.",
+          "The trial's predicted body weight equations use height and sex, not actual body weight alone.",
+        ],
+        reference: {
+          label: "ARDS Network trial",
+          href: "https://pubmed.ncbi.nlm.nih.gov/10793162/",
+        },
       },
     ],
     related: ["mechanics-of-breathing", "arterial-blood-gas-framework"],
@@ -930,6 +1112,22 @@ export const lessons: Lesson[] = [
       lungs,
       {
         title:
+          "A novel method to calculate compliance and airway resistance in ventilated patients",
+        source: "Intensive Care Medicine Experimental",
+        url: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+        published: "2022",
+        accessed: "2026-12-02",
+      },
+      {
+        title:
+          "Performance of current intensive care unit ventilators during pressure and volume ventilation",
+        source: "Respiratory Care",
+        url: "https://pubmed.ncbi.nlm.nih.gov/21352662/",
+        published: "2011",
+        accessed: "2026-12-02",
+      },
+      {
+        title:
           "Monitoring respiratory mechanics in mechanically ventilated patients",
         source: "Hamilton Medical",
         url: "https://www.hamilton-medical.com/en_GB/Article-page~knowledge-base~6e39d4bb-1ab7-4c46-bc18-83f3e77897f9~Monitoring-respiratory-mechanics-in-mechanically-ventilated-patients~.html",
@@ -939,11 +1137,15 @@ export const lessons: Lesson[] = [
     ],
     editorial: {
       ...teaching,
-      version: 2,
+      version: 3,
       corrections: [
         {
           on: "2026-11-30",
           note: "Clarified ventilation terminology and resistance/compliance measurement assumptions, revised instructional language, and connected the mechanics laboratory. Clinical review remains pending.",
+        },
+        {
+          on: "2026-12-02",
+          note: "Expanded the explanation of controlled variables, measured pressure patterns, and the limits of trial-based calculations; added answer-specific knowledge checks. Clinical review remains pending.",
         },
       ],
     },

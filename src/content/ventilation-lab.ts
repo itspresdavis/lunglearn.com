@@ -11,15 +11,28 @@ export const ventilationLab = {
   href: "/practice/ventilation",
   editorial: {
     status: "clinical_review_required",
-    version: 1,
+    version: 2,
     contentClass: "clinical_education",
     author: "LungLearn editorial desk",
     reviewer: null,
     reviewedOn: null,
     publishedOn: null,
-    corrections: [],
+    corrections: [
+      {
+        on: "2026-12-02",
+        note: "Added an optional continuous-breath mathematical model with volume and pressure control. Updated source references and clarified that the original experiment begins each example at equilibrium. Qualified clinical review remains pending.",
+      },
+    ],
   } satisfies EditorialRecord,
   references: [
+    {
+      title: "Respiratory mechanics in mechanically ventilated patients",
+      source: "Hess DR. Respiratory Care 59(11), 1773–1794",
+      url: "https://doi.org/10.4187/respcare.03410",
+      published: "2014-11",
+      accessed: "2026-12-02",
+      note: "Discusses the equation of motion and the assumptions and limits of single-compartment respiratory mechanics. This article does not validate LungLearn's model or software.",
+    },
     {
       title: "Expiratory model-based method to monitor ARDS disease state",
       source: "van Drunen EJ et al. BioMedical Engineering OnLine 12, 57",

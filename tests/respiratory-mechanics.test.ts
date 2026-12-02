@@ -237,14 +237,15 @@ describe("passive respiratory mechanics model", () => {
 describe("ventilation teaching content and accessible rendering", () => {
   it("keeps the laboratory and every original question under clinical review", () => {
     expect(isIndexable(ventilationLab)).toBe(false);
-    expect(ventilationLab.editorial.version).toBe(1);
+    expect(ventilationLab.editorial.version).toBe(2);
     expect(ventilationLab.editorial.reviewer).toBeNull();
     expect(metadata.robots).toEqual({ index: false, follow: true });
     expect(
       ventilationLab.references.every(
         (reference) =>
           reference.url.startsWith("https://") &&
-          reference.accessed === "2026-12-01",
+          (reference.accessed === "2026-12-01" ||
+            reference.accessed === "2026-12-02"),
       ),
     ).toBe(true);
     expect(new Set(ventilationChecks.map((question) => question.id)).size).toBe(
@@ -305,7 +306,7 @@ describe("ventilation teaching content and accessible rendering", () => {
     const html = renderToStaticMarkup(VentilationPage());
     expect((html.match(/<svg[^>]*role="img"/g) ?? []).length).toBe(3);
     expect((html.match(/<desc /g) ?? []).length).toBe(3);
-    expect((html.match(/type="number"/g) ?? []).length).toBe(6);
+    expect((html.match(/type="number"/g) ?? []).length).toBe(12);
     expect(html).toContain('aria-label="Waveform value table"');
     expect(html).toContain("Clinical review required");
     expect(html).toContain("No hold is simulated");

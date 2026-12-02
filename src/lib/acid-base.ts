@@ -195,7 +195,7 @@ export function interpretAcidBase(
   ];
   if (consistency.needsReconciliation) {
     details.push(
-      "The pH difference exceeds this tool's 0.03 teaching tolerance. That tolerance is not a validated diagnostic threshold. Check transcription, units, sample timing and bicarbonate source; no primary classification is assigned.",
+      "The unrounded pH difference exceeds this tool's 0.03 teaching tolerance. That tolerance is not a validated diagnostic threshold. Check transcription, units, sample timing and bicarbonate source; no primary classification is assigned.",
     );
   }
   details.push(
@@ -228,7 +228,9 @@ export function interpretAcidBase(
     );
   if (pattern === "indeterminate")
     details.push(
-      "A pH within 7.35–7.45 does not exclude a compensated or mixed disturbance. Do not infer a timeline or label every value normal from pH alone.",
+      input.pH >= 7.35 && input.pH <= 7.45
+        ? "A pH within 7.35–7.45 does not exclude a compensated or mixed disturbance. Do not infer a timeline or label every value normal from pH alone."
+        : "The pH is outside 7.35–7.45, but the other values do not meet this tool's thresholds for assigning a primary process. Review the sample, prior results and clinical context rather than forcing a label.",
     );
   return {
     ok: true,
