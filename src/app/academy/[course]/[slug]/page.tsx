@@ -11,11 +11,14 @@ import {
 } from "@/components/learning/study-actions";
 import { Icon } from "@/components/ui/icon";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
+import { EducationalVideo } from "@/components/learning/educational-video";
 import { LessonChecks } from "@/components/lesson-check";
 import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { TopicTrail } from "@/components/learning/topic-trail";
 import { getAnatomy } from "@/content/anatomy";
 import { topicContexts } from "@/content/topic-paths";
+import { educationalVideos } from "@/content/educational-videos";
+import { publicVideosForLesson } from "@/lib/video-catalog";
 import {
   coursePlace,
   findLesson,
@@ -80,6 +83,7 @@ export default async function LessonPage({
   if (!lesson) notFound();
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
+  const videos = publicVideosForLesson(educationalVideos, `${course}/${slug}`);
 
   return (
     <div className="section wrap lesson-layout">
@@ -163,7 +167,22 @@ export default async function LessonPage({
           ))}
         </ul>
         <div id="key-concepts">
-          <Blocks blocks={lesson.blocks} />
+          <Blocks
+            blocks={lesson.blocks}
+            afterBlock={(index) =>
+              videos
+                .filter((video) =>
+                  video.lessonPlacements.some(
+                    (placement) =>
+                      placement.lessonId === `${course}/${slug}` &&
+                      placement.afterBlockIndex === index,
+                  ),
+                )
+                .map((video) => (
+                  <EducationalVideo key={video.id} video={video} />
+                ))
+            }
+          />
         </div>
         {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
         <h2 id="terms">Terms</h2>

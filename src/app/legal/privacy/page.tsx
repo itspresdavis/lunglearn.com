@@ -64,6 +64,19 @@ export default function PrivacyPage() {
         learning-history controls do not clear those separate preferences. You
         can remove them through your browser’s site-data settings.
       </p>
+      <h2>Optional educational videos</h2>
+      <p>
+        Some lessons may offer videos hosted by YouTube. The player is not
+        loaded until you choose to load it. Loading it connects your browser to
+        YouTube, which may receive your IP address, browser information and the
+        site’s origin and may process information according to its own policies.
+        Privacy-enhanced mode does not prevent all third-party data processing.
+        You can use the lesson without loading a video. Learn more in{" "}
+        <a href="https://policies.google.com/privacy">
+          Google’s privacy policy
+        </a>
+        .
+      </p>
       <h2>Advertising</h2>
       <p>
         The application does not currently load an advertising network. Any

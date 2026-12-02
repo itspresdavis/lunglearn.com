@@ -1,5 +1,6 @@
 import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
 import type { Block } from "@/content/career";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 import { parseInline } from "@/lib/rich-text";
@@ -27,71 +28,81 @@ export function Rich({ text }: { text: string }) {
   );
 }
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+function renderBlock(block: Block): ReactNode {
+  if (block.type === "h") return <h2>{block.text}</h2>;
+  if (block.type === "equation")
+    return (
+      <figure className="lesson-equation">
+        <strong>{block.title}</strong>
+        <p>{block.text}</p>
+        <figcaption>{block.caption}</figcaption>
+      </figure>
+    );
+  if (block.type === "worked")
+    return (
+      <section className="lesson-worked">
+        <h3>{block.title}</h3>
+        <ol>
+          {block.steps.map((step) => (
+            <li key={step}>
+              <Rich text={step} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  if (block.type === "process")
+    return (
+      <section>
+        <h3>{block.title}</h3>
+        <ol className="lesson-process">
+          {block.items.map((item) => (
+            <li key={item.title}>
+              <strong>{item.title}</strong>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  if (block.type === "ul")
+    return (
+      <ul>
+        {block.items.map((item) => (
+          <li key={item}>
+            <Rich text={item} />
+          </li>
+        ))}
+      </ul>
+    );
+  if (block.type === "note")
+    return (
+      <p className="banner">
+        <Rich text={block.text} />
+      </p>
+    );
+  return (
+    <p>
+      <Rich text={block.text} />
+    </p>
+  );
+}
+
+export function Blocks({
+  blocks,
+  afterBlock,
+}: {
+  blocks: Block[];
+  afterBlock?: (index: number) => ReactNode;
+}) {
   return (
     <div className="prose">
-      {blocks.map((block, index) => {
-        if (block.type === "h") return <h2 key={index}>{block.text}</h2>;
-        if (block.type === "equation")
-          return (
-            <figure className="lesson-equation" key={index}>
-              <strong>{block.title}</strong>
-              <p>{block.text}</p>
-              <figcaption>{block.caption}</figcaption>
-            </figure>
-          );
-        if (block.type === "worked")
-          return (
-            <section className="lesson-worked" key={index}>
-              <h3>{block.title}</h3>
-              <ol>
-                {block.steps.map((step) => (
-                  <li key={step}>
-                    <Rich text={step} />
-                  </li>
-                ))}
-              </ol>
-            </section>
-          );
-        if (block.type === "process")
-          return (
-            <section key={index}>
-              <h3>{block.title}</h3>
-              <ol className="lesson-process">
-                {block.items.map((item) => (
-                  <li key={item.title}>
-                    <strong>{item.title}</strong>
-                    <p>{item.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          );
-
-        if (block.type === "ul") {
-          return (
-            <ul key={index}>
-              {block.items.map((item) => (
-                <li key={item}>
-                  <Rich text={item} />
-                </li>
-              ))}
-            </ul>
-          );
-        }
-        if (block.type === "note") {
-          return (
-            <p key={index} className="banner">
-              <Rich text={block.text} />
-            </p>
-          );
-        }
-        return (
-          <p key={index}>
-            <Rich text={block.text} />
-          </p>
-        );
-      })}
+      {blocks.map((block, index) => (
+        <Fragment key={index}>
+          {renderBlock(block)}
+          {afterBlock?.(index)}
+        </Fragment>
+      ))}
     </div>
   );
 }
