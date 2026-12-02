@@ -76,6 +76,47 @@ describe("continuing education provider finder", () => {
     expect(filterCeProviders(entries, "", "all")).toContain(inPersonOnly);
   });
 
+  it("combines cost and format with the search and listing type", () => {
+    const onlineCourse: CeProvider = {
+      ...ceProviders[0],
+      id: "online-course",
+      kind: "course",
+      name: "Ventilation course",
+      topics: ["ventilation"],
+      cost: ["free"],
+      formats: ["online"],
+    };
+    const inPersonCourse: CeProvider = {
+      ...onlineCourse,
+      id: "in-person-course",
+      formats: ["in-person"],
+    };
+    const paidOnline: CeProvider = {
+      ...onlineCourse,
+      id: "paid-online-course",
+      cost: ["paid"],
+    };
+    const freeCatalog: CeProvider = {
+      ...onlineCourse,
+      id: "online-catalog",
+      kind: "catalog",
+    };
+    const entries = [onlineCourse, inPersonCourse, paidOnline, freeCatalog];
+
+    expect(
+      filterCeProviders(entries, "ventilation", "free", "course", "online"),
+    ).toEqual([onlineCourse]);
+    expect(
+      filterCeProviders(entries, "ventilation", "free", "course", "in-person"),
+    ).toEqual([inPersonCourse]);
+    expect(
+      filterCeProviders(entries, "ventilation", "paid", "course", "online"),
+    ).toEqual([paidOnline]);
+    expect(
+      filterCeProviders(entries, "ventilation", "free", "catalog", "online"),
+    ).toEqual([freeCatalog]);
+  });
+
   it("lets learners search actual course listings separately from provider catalogs", () => {
     const courses = filterCeProviders(ceProviders, "", "all", "course");
     const catalogs = filterCeProviders(ceProviders, "", "all", "catalog");
@@ -109,7 +150,11 @@ describe("continuing education provider finder", () => {
     );
     for (const item of ceProviders) {
       expect(new URL(item.url).protocol).toBe("https:");
-      expect(item.checkedOn).toBe("2026-12-01");
+      expect(item.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const checkedAt = new Date(`${item.checkedOn}T00:00:00Z`);
+      expect(Number.isFinite(checkedAt.getTime())).toBe(true);
+      expect(checkedAt.toISOString().slice(0, 10)).toBe(item.checkedOn);
+      expect(checkedAt.getTime()).toBeLessThanOrEqual(Date.now());
       expect(item.cost.length).toBeGreaterThan(0);
       expect(["course", "catalog"]).toContain(item.kind);
       expect(item.formats.length).toBeGreaterThan(0);

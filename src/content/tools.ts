@@ -277,12 +277,22 @@ export const calculators: CalculatorSpec[] = [
       { name: "flowLpm", label: "Flow", unit: "L/min" },
     ],
     limitations: [
-      "Assumes constant flow.",
-      "Includes the artificial airway unless that drop was subtracted.",
+      "Assumes constant inspiratory flow, a passive respiratory system, and a valid plateau pressure measured during an inspiratory pause.",
+      "With pressure measured at the airway opening, the estimate includes resistance from the artificial airway and does not isolate the patient's airways.",
     ],
     example: "Peak 30, plateau 20, flow 60 L/min: 10 ÷ 1 = 10 cm H2O/L/s.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      {
+        title:
+          "Measurement of pressure-volume curves in patients on mechanical ventilation: methods and significance",
+        source: "Lu and Rouby, Critical Care",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC137332/",
+        published: "2000",
+        accessed: "2026-12-02",
+        note: "Discusses resistance, the contribution of the endotracheal tube, and measurement assumptions.",
+      },
+    ],
+    editorial: { ...formulaEditorial, version: 2 },
   },
   {
     slug: "rsbi",

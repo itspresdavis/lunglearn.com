@@ -305,7 +305,7 @@ export function airwayResistance(
   return ok((pip - plateau) / flow, "cm H2O/L/s", [
     `Flow = ${flowLpm} L/min ÷ 60 = ${round(flow)} L/s`,
     `Raw = (${pip} − ${plateau}) ÷ ${round(flow)}`,
-    "This estimate assumes a constant inspiratory flow and ignores the contribution of the artificial airway unless that pressure drop was already removed.",
+    "This estimate assumes constant inspiratory flow and a passive respiratory system. When pressure is measured at the airway opening, the result includes resistance from the artificial airway; it does not isolate the patient's airways.",
   ]);
 }
 

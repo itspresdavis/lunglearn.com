@@ -75,6 +75,23 @@ const pulmonaryResistance: Reference = {
   note: "Table 11 defines pulmonary vascular resistance from mean pulmonary arterial pressure, wedge pressure and cardiac output.",
 };
 
+const breathingMechanics: Reference = {
+  title: "The Process of Breathing",
+  source: "OpenStax, Anatomy and Physiology 2e, section 22.3",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing",
+  accessed: "2026-12-02",
+};
+
+const respiratoryMechanics: Reference = {
+  title:
+    "A novel method to calculate compliance and airway resistance in ventilated patients",
+  source: "Gutierrez, Intensive Care Medicine Experimental",
+  url: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+  published: "2022",
+  accessed: "2026-12-02",
+  note: "Describes respiratory-system compliance and resistance measurements under stated conditions.",
+};
+
 export const questions: Question[] = [
   {
     id: "q1",
@@ -503,6 +520,65 @@ export const questions: Question[] = [
     difficulty: "advanced",
     access: "free",
     references: [pulmonaryResistance],
+    editorial,
+  },
+  {
+    id: "q18",
+    stem: "In a simplified quiet breath with an open airway, airflow has stopped at the end of inspiration. Which pressure relationship explains the absence of airflow?",
+    choices: [
+      "Alveolar pressure equals atmospheric pressure.",
+      "Pleural pressure equals atmospheric pressure.",
+      "Alveolar pressure is higher than atmospheric pressure.",
+      "Alveolar pressure is lower than atmospheric pressure.",
+    ],
+    answer: 0,
+    explanation:
+      "With no airflow in this simplified open-airway example, there is no pressure difference driving flow between the atmosphere and alveoli. Equal airway and alveolar pressures do not mean that transpulmonary pressure is zero.",
+    whyWrong: [
+      "Airflow depends on the pressure difference between the atmosphere and alveoli. Pleural pressure can remain below alveolar pressure when flow stops.",
+      "Alveolar pressure above atmospheric pressure would create an outward pressure gradient, rather than the stated no-flow condition.",
+      "Alveolar pressure below atmospheric pressure would create an inward pressure gradient, rather than the stated no-flow condition.",
+    ],
+    topic: "Mechanics",
+    difficulty: "basic",
+    access: "free",
+    references: [breathingMechanics],
+    editorial,
+  },
+  {
+    id: "q19",
+    stem: "In a fictional passive, volume-controlled example, tidal volume is 400 mL, plateau pressure is 24 cm H2O, and total PEEP is 8 cm H2O. What is the estimated static respiratory-system compliance?",
+    choices: ["25 mL/cm H2O", "16 mL/cm H2O", "50 mL/cm H2O", "67 mL/cm H2O"],
+    answer: 0,
+    explanation:
+      "Static respiratory-system compliance is tidal volume divided by plateau pressure minus total PEEP. Here the pressure difference is 16 cm H2O, so 400 ÷ 16 = 25 mL/cm H2O. The estimate depends on valid measurements and includes both lung and chest-wall mechanics.",
+    whyWrong: [
+      "Sixteen is the pressure difference, not volume divided by pressure. Divide 400 mL by 16 cm H2O.",
+      "Fifty results from dividing by PEEP alone. The relevant difference is plateau pressure minus total PEEP.",
+      "This does not use the stated pressure difference. Plateau minus total PEEP is 24 − 8 = 16 cm H2O.",
+    ],
+    topic: "Mechanics",
+    difficulty: "intermediate",
+    access: "free",
+    references: [respiratoryMechanics],
+    editorial,
+  },
+  {
+    id: "q20",
+    stem: "In a fictional passive, constant-flow breath, peak pressure is 36 cm H2O, plateau pressure is 30 cm H2O, and inspiratory flow is 30 L/min. What is the estimated resistance in cm H2O/(L/s)?",
+    choices: ["3", "6", "12", "180"],
+    answer: 2,
+    explanation:
+      "The pressure difference is 6 cm H2O. Convert 30 L/min to 0.5 L/s, then divide 6 by 0.5 to obtain 12 cm H2O/(L/s). When pressure is measured at the airway opening, the estimate also includes the artificial airway's contribution.",
+    whyWrong: [
+      "Multiplying 6 by 0.5 gives 3, but resistance is pressure difference divided by flow.",
+      "Six is the pressure difference alone. Dividing it by 0.5 L/s gives 12 cm H2O/(L/s).",
+      "The flow must be converted from liters per minute to liters per second before calculating this unit; multiplying 6 by 30 does not give resistance.",
+    ],
+    topic: "Mechanics",
+    difficulty: "intermediate",
+    access: "free",
+    references: [respiratoryMechanics],
     editorial,
   },
 ];
