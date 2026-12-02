@@ -56,6 +56,10 @@
   color: var(--ink);
   font: inherit;
 }
+.ce-finder-course-search {
+  max-width: 75ch;
+  margin: 1rem 0 0;
+}
 .ce-finder-results-heading {
   display: flex;
   align-items: baseline;
@@ -153,4 +157,21 @@
   .ce-finder-note {
     padding: 1rem;
   }
+}
+.ce-finder-more {
+  margin-top: 2rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.ce-finder-more h3 {
+  margin-bottom: 0.5rem;
+}
+.ce-finder-more p {
+  max-width: 75ch;
+}
+.ce-finder-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }

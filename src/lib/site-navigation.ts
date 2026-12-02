@@ -25,7 +25,7 @@ const titles: Record<string, string> = {
   "/patients": "Patients & families",
   "/students": "Students",
   "/professionals": "Healthcare professionals",
-  "/professionals/ce-finder": "Continuing education finder",
+  "/professionals/ce-finder": "CEU Finder",
   "/professionals/organizer": "Continuing education records",
   "/explore": "Career pathways",
   "/diseases": "Disease library",

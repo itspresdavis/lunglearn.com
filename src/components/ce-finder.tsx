@@ -1,25 +1,29 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ceProviders, filterCeProviders, type CeAccess } from "@/lib/ce-finder";
-
-const accessLabels: Record<CeAccess, string> = {
-  free: "Free access",
-  member: "Free for members",
-  introductory: "Limited free offer",
-};
+import { ceProviders, filterCeProviders, type CeFilter } from "@/lib/ce-finder";
 
 export function CeFinder() {
   const queryRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [access, setAccess] = useState<CeAccess | "all">("all");
-  const matches = filterCeProviders(ceProviders, query, access);
+  const [filter, setFilter] = useState<CeFilter>("all");
+  const matches = filterCeProviders(ceProviders, query, filter);
+  const webQuery = [
+    "respiratory therapist continuing education CRCE",
+    filter === "all" ? "" : filter,
+    query.trim(),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const webHref = `https://www.google.com/search?${new URLSearchParams({ q: webQuery })}`;
 
   return (
     <section aria-labelledby="ce-results-heading" className="ce-finder">
       <div className="ce-finder-controls">
         <div>
-          <label htmlFor="ce-finder-query">Search providers and topics</label>
+          <label htmlFor="ce-finder-query">
+            Search listed providers and topics
+          </label>
           <input
             id="ce-finder-query"
             ref={queryRef}
@@ -31,28 +35,33 @@ export function CeFinder() {
           />
         </div>
         <div>
-          <label htmlFor="ce-finder-access">Access</label>
+          <label htmlFor="ce-finder-access">Filter options</label>
           <select
             id="ce-finder-access"
-            value={access}
-            onChange={(event) =>
-              setAccess(event.target.value as CeAccess | "all")
-            }
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as CeFilter)}
           >
-            <option value="all">All listed options</option>
-            <option value="free">Free access</option>
-            <option value="member">Membership options</option>
-            <option value="introductory">Limited free offers</option>
+            <option value="all">All</option>
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+            <option value="online">Online</option>
           </select>
         </div>
       </div>
+      <p className="ce-finder-course-search">
+        Looking for individual courses?{" "}
+        <a href="https://courses.cebroker.com/search" rel="noreferrer">
+          Search CE Broker by state and profession ↗
+        </a>{" "}
+        for participating boards. It does not cover every state or course.
+      </p>
       <noscript>
         <p>Filtering requires JavaScript. All listed options appear below.</p>
       </noscript>
       <div className="ce-finder-results-heading">
         <h2 id="ce-results-heading">Explore CE options</h2>
         <p role="status" aria-live="polite">
-          {matches.length} {matches.length === 1 ? "option" : "options"}
+          {matches.length} {matches.length === 1 ? "listing" : "listings"}
         </p>
       </div>
       {matches.length ? (
@@ -68,7 +77,12 @@ export function CeFinder() {
                     <h3>{item.name}</h3>
                   </div>
                   <span className="ce-finder-access">
-                    {accessLabels[item.access]}
+                    {item.cost.includes("free") && item.cost.includes("paid")
+                      ? "Free and paid options"
+                      : item.cost.includes("free")
+                        ? "Free options"
+                        : "Paid options"}
+                    {item.formats.includes("online") ? " · Online" : ""}
                   </span>
                 </div>
                 <p>{item.description}</p>
@@ -101,12 +115,15 @@ export function CeFinder() {
       ) : (
         <div className="ce-finder-empty">
           <h3>No matching options</h3>
-          <p>Try another search term or show all access types.</p>
+          <p>
+            Try another search term or choose All. This directory does not
+            include every course.
+          </p>
           <button
             type="button"
             onClick={() => {
               setQuery("");
-              setAccess("all");
+              setFilter("all");
               queryRef.current?.focus();
             }}
           >
@@ -114,6 +131,17 @@ export function CeFinder() {
           </button>
         </div>
       )}
+      <div className="ce-finder-more">
+        <h3>Looking for more CEUs?</h3>
+        <p>
+          Search the web for more options and check the provider’s current
+          credit, price and availability. Selecting this link sends your search
+          terms to Google. Do not include personal health information.
+        </p>
+        <a href={webHref} rel="noreferrer">
+          Search Google for more CEUs ↗
+        </a>
+      </div>
     </section>
   );
 }
