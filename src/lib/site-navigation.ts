@@ -10,6 +10,7 @@ export const primaryNavigation: {
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
   { href: "/practice", label: "Practice", icon: "practice" },
   { href: "/calculators", label: "Calculators", icon: "calculator" },
+  { href: "/professionals/ce-finder", label: "CEU Finder", icon: "briefcase" },
   { href: "/reference", label: "Clinical references", icon: "book" },
 ];
 

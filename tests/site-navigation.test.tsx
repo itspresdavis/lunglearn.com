@@ -66,7 +66,7 @@ describe("site orientation", () => {
     expect(breadcrumb).toContain('href="/practice">Practice</a>');
     expect(breadcrumb).toContain('aria-current="page">ABG laboratory');
   });
-  it("keeps the six direct learning destinations and a single labelled GET search", () => {
+  it("keeps the direct learning destinations and a single labelled GET search", () => {
     const html = renderToStaticMarkup(<SiteHeader />);
     const primary = html.match(
       /<nav aria-label="Primary"[^>]*>(.*?)<\/nav>/s,
@@ -74,13 +74,26 @@ describe("site orientation", () => {
     expect(
       [...primary.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
     ).toEqual(primaryNavigation.map((item) => item.href));
-    expect(primaryNavigation).toHaveLength(6);
+    expect(primaryNavigation).toHaveLength(7);
     expect(html.match(/role="search"/g)).toHaveLength(1);
     expect(html).toContain('action="/search" method="get"');
     expect(html).toContain('for="site-search">Search Lung Learn</label>');
     expect(html).toContain('aria-controls="site-navigation"');
     expect(html).toContain('aria-label="Tool guide"');
     expect(html).not.toContain('href="/sign-up"');
+  });
+  it("provides a direct CEU Finder link and marks it as the current page", () => {
+    route.pathname = "/professionals/ce-finder";
+    const html = renderToStaticMarkup(<SiteHeader />);
+    const primary = html.match(
+      /<nav aria-label="Primary"[^>]*>(.*?)<\/nav>/s,
+    )![1];
+    const active = primary.match(/<a[^>]*aria-current="page"[^>]*>/)![0];
+    expect(active).toContain('href="/professionals/ce-finder"');
+    expect(primary).toContain("CEU Finder");
+    expect(siteNavigationLocation(route.pathname).primaryHref).toBe(
+      "/professionals/ce-finder",
+    );
   });
   it("keeps audience entry points visible and marks the current audience", () => {
     route.pathname = "/patients/asthma";
