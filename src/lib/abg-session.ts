@@ -9,6 +9,22 @@ export type AbgSession = {
   reviewing: boolean;
   complete: boolean;
 };
+
+/** Keep interpretation cues out of an independent attempt until its review. */
+export function abgCasePresentation(
+  item: AbgCase,
+  index: number,
+  mode: AbgMode,
+  complete: boolean,
+) {
+  const neutralTitle = `Sample ${index + 1}`;
+  return {
+    selectionLabel:
+      mode === "independent" ? neutralTitle : `${index + 1}. ${item.title}`,
+    title: mode === "independent" && !complete ? neutralTitle : item.title,
+    showObjective: mode === "guided" || complete,
+  };
+}
 export function startAbgCase(
   item: AbgCase,
   mode: AbgMode = "guided",

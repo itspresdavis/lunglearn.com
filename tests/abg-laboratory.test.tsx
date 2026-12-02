@@ -7,6 +7,7 @@ import {
   type AcidBaseInput,
 } from "@/lib/acid-base";
 import {
+  abgCasePresentation,
   advanceAbg,
   requiresAbgResetConfirmation,
   startAbgCase,
@@ -195,6 +196,43 @@ describe("acid-base relationships (independent teaching examples)", () => {
 
 describe("ABG practice state and teaching integrity", () => {
   const item = abgCases[0];
+  it("does not reveal authored interpretations in independent sample labels until review", () => {
+    const revealingSample = abgCases.find(
+      (sample) => sample.id === "mixed-response",
+    )!;
+    const index = abgCases.indexOf(revealingSample);
+    expect(
+      abgCasePresentation(revealingSample, index, "independent", false),
+    ).toEqual({
+      selectionLabel: "Sample 3",
+      title: "Sample 3",
+      showObjective: false,
+    });
+    expect(
+      abgCasePresentation(revealingSample, index, "independent", true),
+    ).toEqual({
+      selectionLabel: "Sample 3",
+      title: "Notice a second process",
+      showObjective: true,
+    });
+    expect(
+      abgCasePresentation(revealingSample, index, "guided", false),
+    ).toEqual({
+      selectionLabel: "3. Notice a second process",
+      title: "Notice a second process",
+      showObjective: true,
+    });
+    for (const [position, sample] of abgCases.entries()) {
+      const labels = abgCasePresentation(
+        sample,
+        position,
+        "independent",
+        false,
+      );
+      expect(labels.selectionLabel).not.toContain(sample.title);
+      expect(labels.title).not.toContain(sample.title);
+    }
+  });
   it("protects selected answers before restarting or switching an unfinished sample", () => {
     const initial = startAbgCase(item);
     expect(requiresAbgResetConfirmation(initial)).toBe(false);
