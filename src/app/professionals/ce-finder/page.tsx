@@ -4,7 +4,7 @@ import { CeFinder } from "@/components/ce-finder";
 import "@/styles/ce-finder.css";
 
 export const metadata: Metadata = {
-  title: "Continuing education finder for respiratory therapists",
+  title: "CEU Finder for respiratory therapists",
   description:
     "Find continuing education providers and check credit and access details before you enroll.",
   alternates: { canonical: "/professionals/ce-finder" },
@@ -19,11 +19,13 @@ export default function CeFinderPage() {
         education
       </p>
       <header className="ce-finder-header">
-        <h1>Find respiratory continuing education</h1>
+        <h1>CEU Finder</h1>
         <p>
-          Browse a curated list of provider catalogs. This directory is free;
-          provider prices and availability can change. Listings are checked
-          manually, not updated in real time.
+          Find continuing education for respiratory therapists. Search the
+          listings by provider or topic and filter by free, paid or online
+          options. These are mostly provider catalogs, not individual courses.
+          The free directory does not cover every course and is not updated in
+          real time.
         </p>
       </header>
       <aside className="ce-finder-note" aria-label="Before you enroll">

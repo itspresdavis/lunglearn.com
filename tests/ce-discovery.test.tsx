@@ -16,7 +16,7 @@ describe("continuing education discovery", () => {
       ).toBe(true);
     }
     expect(siteNavigationLocation("/professionals/ce-finder").title).toBe(
-      "Continuing education finder",
+      "CEU Finder",
     );
   });
 });
@@ -28,9 +28,19 @@ describe("public CE finder", () => {
     const html = renderToStaticMarkup(<CeFinderPage />);
     expect(html).toContain("Hamilton Medical e-Academy");
     expect(html).toContain("Passy-Muir recorded education");
-    expect(html).toContain("Free for members");
-    expect(html).toContain("Limited free offer");
-    expect(html).toContain("not updated in real time");
+    expect(html).toContain("Free and paid options");
+    expect(html).toContain("Paid options");
+    expect(html).toContain("not cover every course");
+    expect(html).toContain("not updated in");
+    expect(html).toContain('href="https://courses.cebroker.com/search"');
+    expect(html).toContain("participating boards");
+    expect(html).toContain("CEU Finder");
+    for (const value of ["all", "free", "paid", "online"]) {
+      expect(html).toContain(`value="${value}"`);
+    }
+    expect(html).toContain(
+      "terms to Google. Do not include personal health information.",
+    );
     expect(html).toContain("state board and credential requirements");
     expect(html).toContain("does not award credit");
     expect(html).toContain(

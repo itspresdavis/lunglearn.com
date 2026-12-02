@@ -41,7 +41,7 @@ function buildDocuments(): SearchDocument[] {
     {
       id: "continuing-education-finder",
       type: "Directory",
-      title: "Continuing education finder",
+      title: "CEU Finder",
       href: "/professionals/ce-finder",
       text: "Find respiratory therapist continuing education providers. Check current course costs, credit and eligibility directly with the provider and your licensing board.",
       keywords: [

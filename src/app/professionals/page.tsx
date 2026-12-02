@@ -17,9 +17,7 @@ export default function ProfessionalsPage() {
           references and learning tools are free.
         </p>
         <p>
-          <Link href="/professionals/ce-finder">
-            Find continuing education →
-          </Link>
+          <Link href="/professionals/ce-finder">CEU Finder →</Link>
         </p>
       </header>
       <p className="path-review">
@@ -138,9 +136,7 @@ export default function ProfessionalsPage() {
           </p>
         </div>
         <div>
-          <Link href="/professionals/ce-finder">
-            Find continuing education courses
-          </Link>
+          <Link href="/professionals/ce-finder">CEU Finder</Link>
           <Link href="/editorial">Review & publication standards</Link>
           <Link href="/professionals/organizer">
             Continuing education organizer & availability
