@@ -96,14 +96,20 @@ export default async function LessonPage({
         <p className="meta">
           <span>{courseRecord?.title ?? "Academy"}</span>
           <span>{lesson.level}</span>
-          <span>Self-paced</span>
-          <span>Free</span>
         </p>
         <details className="course-outline">
           <summary>
-            Course outline · Lesson {place.index + 1} of {place.total}
+            <span className="course-outline-desktop-label">Course outline</span>
+            <span className="course-outline-mobile-label">
+              Course and lesson contents
+            </span>
           </summary>
+          <div className="mobile-lesson-contents">
+            <p>In this lesson</p>
+            <LessonContents label="Lesson sections" />
+          </div>
           <nav aria-label="Lessons in this course">
+            <p className="mobile-lesson-contents-label">In this course</p>
             <ol>
               {lessonsIn(course).map((item, index) => (
                 <li key={item.slug}>
@@ -122,14 +128,6 @@ export default async function LessonPage({
               ))}
             </ol>
           </nav>
-        </details>
-        <nav className="lesson-shortcuts" aria-label="Quick lesson navigation">
-          <a href="#key-concepts">Read the lesson ↓</a>
-          <a href="#knowledge-check">Jump to practice ↓</a>
-        </nav>
-        <details className="mobile-lesson-contents">
-          <summary>Jump to a section</summary>
-          <LessonContents label="Lesson sections" />
         </details>
         <EditorialNote editorial={lesson.editorial} />
         <p className="actions">

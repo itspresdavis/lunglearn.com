@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AbgCase } from "@/content/abg-lab";
 import {
+  abgCasePresentation,
   advanceAbg,
   requiresAbgResetConfirmation,
   startAbgCase,
@@ -23,6 +24,12 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
     null,
   );
   const item = cases.find((sample) => sample.id === session.caseId)!;
+  const presentation = abgCasePresentation(
+    item,
+    cases.indexOf(item),
+    session.mode,
+    session.complete,
+  );
   const step = item.steps[session.step];
   const choice = session.answers[session.step];
   const feedback = lessonFeedback(step, choice);
@@ -82,7 +89,10 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
           >
             {cases.map((sample, index) => (
               <option key={sample.id} value={sample.id}>
-                {index + 1}. {sample.title}
+                {
+                  abgCasePresentation(sample, index, session.mode, false)
+                    .selectionLabel
+                }
               </option>
             ))}
           </select>
@@ -149,7 +159,7 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
           <p className="reference-eyebrow">
             Fictional arterial sample · v{item.version}
           </p>
-          <h2>{item.title}</h2>
+          <h2>{presentation.title}</h2>
           <dl className="abg-values">
             <div>
               <dt>pH</dt>
@@ -172,10 +182,12 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
             </div>
           </dl>
           <p>{item.context}</p>
-          <p className="abg-objective">
-            <strong>Your objective</strong>
-            {item.objective}
-          </p>
+          {presentation.showObjective && (
+            <p className="abg-objective">
+              <strong>Your objective</strong>
+              {item.objective}
+            </p>
+          )}
           <button
             type="button"
             className="btn-quiet"

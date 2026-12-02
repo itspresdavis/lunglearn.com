@@ -180,6 +180,23 @@ export function saveGuestLesson(
     };
   });
 }
+
+/** An explicit completion action may enable browser saving, or retry a failed save. */
+export function completeGuestLesson(
+  storage: GuestStorage,
+  lesson: Omit<GuestLesson, "completed">,
+): GuestLearningRead {
+  const parsed = lessonSchema.safeParse({ ...lesson, completed: true });
+  if (!parsed.success) return readGuestLearning(storage);
+  const current = readGuestLearning(storage);
+  if (current.status === "off") {
+    const enabled = enableGuestLearning(storage);
+    if (enabled.status !== "ready") return enabled;
+  } else if (current.status !== "ready") {
+    return current;
+  }
+  return saveGuestLesson(storage, parsed.data);
+}
 export function saveGuestGoals(
   storage: GuestStorage,
   selected: string[],

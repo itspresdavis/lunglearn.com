@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   GUEST_LEARNING_KEY,
   clearGuestLearning,
+  completeGuestLesson,
   enableGuestLearning,
   guestLessonHref,
   readGuestAnatomy,
@@ -182,6 +183,50 @@ describe("opt-in bounded browser learning", () => {
     ).toBe("ready");
     expect(notifications).toBe(1);
     expect(readGuestLearning(port).data?.lessons[0].completed).toBe(false);
+  });
+  it("retries a lesson completion after a storage failure without losing prior progress", () => {
+    const { port } = memory();
+    enableGuestLearning(port);
+    saveGuestLesson(port, lesson);
+    let blocked = true;
+    const unreliable: GuestStorage = {
+      ...port,
+      setItem(key, value) {
+        if (blocked) throw new Error("quota");
+        port.setItem(key, value);
+      },
+    };
+    const completion = {
+      course: lesson.course,
+      slug: lesson.slug,
+      viewedAt: 200,
+    };
+    expect(completeGuestLesson(unreliable, completion).status).toBe(
+      "unavailable",
+    );
+    expect(readGuestLearning(port).data?.lessons[0].completed).toBe(false);
+    blocked = false;
+    expect(
+      completeGuestLesson(unreliable, completion).data?.lessons[0],
+    ).toEqual({
+      ...completion,
+      completed: true,
+    });
+  });
+  it("only enables saving when the learner explicitly completes a lesson and preserves incompatible data", () => {
+    const { port, values, writes } = memory();
+    expect(readGuestLearning(port).status).toBe("off");
+    expect(
+      completeGuestLesson(port, { ...lesson, slug: "../invalid" }).status,
+    ).toBe("off");
+    expect(writes).toEqual([]);
+    expect(completeGuestLesson(port, lesson).data?.lessons[0].completed).toBe(
+      true,
+    );
+    const future = JSON.stringify({ version: 99, enabled: true });
+    values.set(GUEST_LEARNING_KEY, future);
+    expect(completeGuestLesson(port, lesson).status).toBe("incompatible");
+    expect(values.get(GUEST_LEARNING_KEY)).toBe(future);
   });
   it("reads the latest shared document before a second tab updates a different field", () => {
     const { port } = memory();

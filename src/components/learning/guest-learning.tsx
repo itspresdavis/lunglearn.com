@@ -14,6 +14,7 @@ import {
   GUEST_LEARNING_EVENT,
   GUEST_LEARNING_KEY,
   clearGuestLearning,
+  completeGuestLesson,
   enableGuestLearning,
   guestLessonHref,
   readGuestAnatomy,
@@ -82,6 +83,11 @@ function useGuestLearningState() {
     (lesson: GuestLesson) => run((target) => saveGuestLesson(target, lesson)),
     [run],
   );
+  const completeLesson = useCallback(
+    (lesson: Omit<GuestLesson, "completed">) =>
+      run((target) => completeGuestLesson(target, lesson)),
+    [run],
+  );
   const visitStructure = useCallback(
     (id: string) => run((target) => saveGuestStructure(target, id, Date.now())),
     [run],
@@ -106,6 +112,7 @@ function useGuestLearningState() {
       reset,
       startFresh,
       visitLesson,
+      completeLesson,
       visitStructure,
       setGoals,
       saveAnatomySession,
@@ -116,6 +123,7 @@ function useGuestLearningState() {
       reset,
       startFresh,
       visitLesson,
+      completeLesson,
       visitStructure,
       setGoals,
       saveAnatomySession,
@@ -225,16 +233,10 @@ export function GuestCompleteLesson({
         className="btn-quiet"
         disabled={complete}
         onClick={() => {
-          if (
-            !guest.enabled &&
-            (guest.status !== "off" || guest.enable().status !== "ready")
-          )
-            return;
-          guest.visitLesson({
+          guest.completeLesson({
             course,
             slug,
             viewedAt: Date.now(),
-            completed: true,
           });
         }}
       >
@@ -242,11 +244,13 @@ export function GuestCompleteLesson({
           ? "Marked complete in this browser"
           : guest.enabled
             ? "Mark complete in this browser"
-            : "Save completion in this browser"}
+            : guest.status === "unavailable"
+              ? "Retry saving completion"
+              : "Save completion in this browser"}
       </button>
       <span className="muted" role="status">
         {guest.status === "unavailable"
-          ? "Could not save. Your lesson remains available."
+          ? "Could not save. Check your browser storage and try again. Your lesson remains available."
           : "A completion mark records reading, not knowledge mastery. Nothing is uploaded."}
       </span>
     </span>
