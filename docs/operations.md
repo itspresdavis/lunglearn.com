@@ -78,3 +78,14 @@ Validate read/write isolation after recovery before reopening accounts.
 
 Free Supabase hosting is an initial setup, not a backup or availability guarantee.
 Verify provider capabilities and restore procedures; paid upgrades require approval.
+
+### Continuing education provider directory
+
+The public CE finder (`/professionals/ce-finder`) uses a manually maintained
+list in `src/lib/ce-finder.ts`; it does not query a live catalog or verify an
+individual course's approval. Review each linked provider page periodically and
+before updating its `checkedOn` date. Recheck cost, registration restrictions,
+credit type, approval dates and any manufacturer relationship. Remove or clearly
+qualify listings that cannot be verified. Keep the state-board and NBRC links
+current, retain the noindex setting pending editorial review, and do not imply
+that a provider's approval automatically satisfies a particular renewal.

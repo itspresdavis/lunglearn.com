@@ -16,6 +16,11 @@ export default function ProfessionalsPage() {
           Find a concept, check a formula or prepare a teaching discussion. All
           references and learning tools are free.
         </p>
+        <p>
+          <Link href="/professionals/ce-finder">
+            Find continuing education →
+          </Link>
+        </p>
       </header>
       <p className="path-review">
         Clinical review pending · Lung Learn’s drafts are educational overviews,
@@ -133,6 +138,9 @@ export default function ProfessionalsPage() {
           </p>
         </div>
         <div>
+          <Link href="/professionals/ce-finder">
+            Find continuing education courses
+          </Link>
           <Link href="/editorial">Review & publication standards</Link>
           <Link href="/professionals/organizer">
             Continuing education organizer & availability
