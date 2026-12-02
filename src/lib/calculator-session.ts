@@ -39,7 +39,19 @@ export function calculate(
   values: Record<string, string>,
 ): CalcResult {
   for (const input of spec.inputs) {
-    if (input.name === "sex" || input.name === "cylinder") continue;
+    if (input.name === "sex") {
+      if (values.sex !== "male" && values.sex !== "female")
+        return {
+          ok: false,
+          error: "Choose male or female for the published equation.",
+        };
+      continue;
+    }
+    if (input.name === "cylinder") {
+      if (values.cylinder !== "E" && values.cylinder !== "H")
+        return { ok: false, error: "Choose an E or H cylinder." };
+      continue;
+    }
     const value = values[input.name]?.trim();
     if (!value)
       return {
@@ -52,8 +64,9 @@ export function calculate(
         error: `${input.label} must be a number${input.unit ? ` in ${input.unit}` : ""}.`,
       };
   }
-  const sex = values.sex === "female" ? "female" : "male";
-  const cylinder = values.cylinder === "H" ? "H" : "E";
+  // Values are checked above and checked again by the formula boundary.
+  const sex = values.sex as "male" | "female";
+  const cylinder = values.cylinder as "E" | "H";
   const table: Record<string, () => CalcResult | { ok: false; error: string }> =
     {
       "predicted-body-weight": () =>
@@ -82,6 +95,8 @@ export function calculate(
           paO2: numberFrom(values, "paO2"),
           fiO2Fraction: numberFrom(values, "fiO2"),
           paCO2: numberFrom(values, "paCO2"),
+          barometricPressure: values.pb ? numberFrom(values, "pb") : undefined,
+          respiratoryQuotient: values.r ? numberFrom(values, "r") : undefined,
         }),
       "oxygen-content": () =>
         formulas.oxygenContent(
@@ -148,6 +163,7 @@ export function calculate(
           numberFrom(values, "psi"),
           numberFrom(values, "flow"),
           cylinder,
+          numberFrom(values, "reservePsi"),
         ),
       "time-constant": () =>
         formulas.timeConstant(

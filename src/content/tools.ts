@@ -41,6 +41,40 @@ const yang: Reference = {
   published: "1991",
 };
 
+const spontaneousBreathingTrials: Reference = {
+  title:
+    "AARC Clinical Practice Guideline: Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
+  source: "Respiratory Care",
+  url: "https://doi.org/10.4187/respcare.11735",
+  published: "2024",
+  accessed: "2026-12-02",
+};
+
+const globalArds: Reference = {
+  title: "A New Global Definition of Acute Respiratory Distress Syndrome",
+  source: "American Journal of Respiratory and Critical Care Medicine",
+  url: "https://doi.org/10.1164/rccm.202303-0558WS",
+  published: "2024",
+  accessed: "2026-12-02",
+};
+
+const respiratoryMechanics: Reference = {
+  title:
+    "Measurement of pressure-volume curves in patients on mechanical ventilation: methods and significance",
+  source: "Critical Care",
+  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC137332/",
+  published: "2000",
+  accessed: "2026-12-02",
+};
+
+function revisedFormula(note: string): EditorialRecord {
+  return {
+    ...formulaEditorial,
+    version: 2,
+    corrections: [{ on: "2026-12-02", note }],
+  };
+}
+
 const devine: Reference = {
   title: "Gentamicin therapy",
   source: "Devine BJ. Drug Intelligence and Clinical Pharmacy",
@@ -133,7 +167,8 @@ export const calculators: CalculatorSpec[] = [
       { name: "fiO2", label: "FiO2", unit: "fraction" },
     ],
     limitations: [
-      "The Berlin definition also requires a context and a minimum PEEP. A ratio alone is not ARDS.",
+      "The ratio alone cannot diagnose ARDS. The 2012 Berlin definition also requires timing, imaging, edema assessment and qualifying respiratory support.",
+      "The 2024 global definition adds circumstances including high-flow nasal oxygen and some resource-limited settings. Its full criteria must be considered; this calculator does not apply them.",
     ],
     example: "PaO2 80 at FiO2 0.80 is 100.",
     references: [
@@ -143,8 +178,11 @@ export const calculators: CalculatorSpec[] = [
         url: "https://doi.org/10.1001/jama.2012.5669",
         published: "2012",
       },
+      globalArds,
     ],
-    editorial: formulaEditorial,
+    editorial: revisedFormula(
+      "Added the 2024 global definition as context; the ratio alone cannot diagnose ARDS. Clinical review remains required.",
+    ),
   },
   {
     slug: "alveolar-gas",
@@ -158,29 +196,58 @@ export const calculators: CalculatorSpec[] = [
       { name: "r", label: "Respiratory exchange ratio", unit: "ratio" },
     ],
     limitations: [
-      "Defaults are PB 760, water vapor 47, R 0.8.",
-      "R is assumed, not measured.",
+      "This is the simplified equation and assumes arterial PaCO2 approximates ideal alveolar PCO2. It omits a correction term that becomes more consequential at higher FiO2.",
+      "Enter barometric pressure and respiratory exchange ratio. The calculation fixes water vapor pressure at 47 mm Hg, approximately the value at 37 °C; barometric pressure varies with altitude.",
+      "R is assumed unless measured. The result is an estimate, not a direct alveolar measurement.",
     ],
     example: "Room air, PaCO2 40: 0.21 × 713 − 50 = 99.7 mm Hg.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      openstax,
+      {
+        title:
+          "Teaching an intuitive derivation of the clinical alveolar equations",
+        source: "Advances in Physiology Education",
+        url: "https://doi.org/10.1152/advan.00064.2019",
+        published: "2019",
+        accessed: "2026-12-02",
+      },
+    ],
+    editorial: revisedFormula(
+      "Clarified the simplified equation, fixed water vapor pressure, altitude and higher-FiO2 limitations. Clinical review remains required.",
+    ),
   },
   {
     slug: "aa-gradient",
     title: "A–a oxygen gradient",
-    formula: "PAO2 − PaO2, using the alveolar gas equation above.",
+    formula:
+      "A–a gradient = PAO2 − PaO2; estimated PAO2 = FiO2 × (PB − 47) − PaCO2 ÷ R.",
     unit: "mm Hg",
     inputs: [
       { name: "paO2", label: "PaO2", unit: "mm Hg" },
       { name: "fiO2", label: "FiO2", unit: "fraction" },
       { name: "paCO2", label: "PaCO2", unit: "mm Hg" },
+      { name: "pb", label: "Barometric pressure", unit: "mm Hg" },
+      { name: "r", label: "Respiratory exchange ratio", unit: "ratio" },
     ],
     limitations: [
-      "The expected gradient rises with age and with FiO2. A single cutoff is not used here.",
+      "Uses the simplified alveolar gas equation with water vapor pressure fixed at 47 mm Hg. Enter barometric pressure and R; the omitted correction term matters more at higher FiO2.",
+      "The expected gradient varies with age and FiO2. The result alone does not establish a diagnosis; no single cutoff is applied here.",
     ],
     example: "If PAO2 is 99.7 and PaO2 is 95, the gradient is about 4.7 mm Hg.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      openstax,
+      {
+        title:
+          "Teaching an intuitive derivation of the clinical alveolar equations",
+        source: "Advances in Physiology Education",
+        url: "https://doi.org/10.1152/advan.00064.2019",
+        published: "2019",
+        accessed: "2026-12-02",
+      },
+    ],
+    editorial: revisedFormula(
+      "Added explicit pressure and exchange-ratio inputs and clarified simplified-equation limitations. Clinical review remains required.",
+    ),
   },
   {
     slug: "oxygen-content",
@@ -236,35 +303,43 @@ export const calculators: CalculatorSpec[] = [
   {
     slug: "static-compliance",
     title: "Static compliance",
-    formula: "Cstat = VT ÷ (Pplat − PEEP).",
+    formula: "Cstat = VT ÷ (Pplat − total PEEP).",
     unit: "mL/cm H2O",
     inputs: [
       { name: "tidalVolumeMl", label: "Tidal volume", unit: "mL" },
       { name: "plateau", label: "Plateau pressure", unit: "cm H2O" },
-      { name: "peep", label: "PEEP", unit: "cm H2O" },
+      { name: "peep", label: "Total PEEP", unit: "cm H2O" },
     ],
     limitations: [
-      "Requires a real inspiratory pause.",
-      "Patient effort during the pause invalidates it.",
+      "Estimates respiratory-system compliance, including lung and chest wall, rather than isolated lung compliance.",
+      "Requires appropriate tidal-volume measurement and a valid end-inspiratory pause in a passive respiratory system. Patient effort or a leak can make interpretation unreliable.",
+      "Use total PEEP, including intrinsic PEEP where present; the set PEEP alone may not equal total PEEP.",
     ],
     example: "500 mL, plateau 25, PEEP 5: 25 mL/cm H2O.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [respiratoryMechanics],
+    editorial: revisedFormula(
+      "Clarified total PEEP, respiratory-system compliance and measurement assumptions. Clinical review remains required.",
+    ),
   },
   {
     slug: "dynamic-compliance",
     title: "Dynamic compliance",
-    formula: "Cdyn = VT ÷ (PIP − PEEP).",
+    formula: "Cdyn = VT ÷ (PIP − total PEEP).",
     unit: "mL/cm H2O",
     inputs: [
       { name: "tidalVolumeMl", label: "Tidal volume", unit: "mL" },
       { name: "pip", label: "Peak pressure", unit: "cm H2O" },
-      { name: "peep", label: "PEEP", unit: "cm H2O" },
+      { name: "peep", label: "Total PEEP", unit: "cm H2O" },
     ],
-    limitations: ["Includes resistance. It is not static compliance."],
+    limitations: [
+      "This simplified respiratory-system estimate includes a flow-related resistance component; it is not static compliance or isolated lung compliance.",
+      "Interpret peak pressure and tidal volume with the flow pattern, effort, leaks and total PEEP in mind; set PEEP may not equal total PEEP.",
+    ],
     example: "500 mL, peak 35, PEEP 5: 16.7 mL/cm H2O.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [respiratoryMechanics],
+    editorial: revisedFormula(
+      "Clarified resistance, respiratory-system and total-PEEP assumptions. Clinical review remains required.",
+    ),
   },
   {
     slug: "airway-resistance",
@@ -304,11 +379,14 @@ export const calculators: CalculatorSpec[] = [
       { name: "tidalVolumeMl", label: "Tidal volume", unit: "mL" },
     ],
     limitations: [
-      "Yang and Tobin's index. A cutoff is not an extubation order.",
+      "The original index has historical value, but a cutoff alone does not determine readiness for a breathing trial, liberation or extubation.",
+      "The 2024 AARC adult guideline suggests that RSBI is not needed to determine readiness for a spontaneous breathing trial (conditional recommendation, moderate certainty).",
     ],
     example: "Rate 30 and tidal volume 300 mL: 100.",
-    references: [yang],
-    editorial: formulaEditorial,
+    references: [yang, spontaneousBreathingTrials],
+    editorial: revisedFormula(
+      "Added the 2024 adult AARC guideline and distinguished breathing-trial readiness from extubation. Clinical review remains required.",
+    ),
   },
   {
     slug: "anion-gap",
@@ -417,20 +495,31 @@ export const calculators: CalculatorSpec[] = [
     slug: "cylinder-duration",
     title: "Cylinder duration estimate",
     formula:
-      "Minutes = (gauge psi × factor) ÷ flow. E factor 0.28. H factor 3.14.",
+      "Estimated minutes = (gauge pressure − entered reserve pressure) × cylinder factor ÷ flow. E factor 0.28; H factor 3.14 L/psi.",
     unit: "minutes",
     inputs: [
       { name: "psi", label: "Gauge pressure", unit: "psi" },
+      { name: "reservePsi", label: "Reserve pressure", unit: "psi" },
       { name: "flow", label: "Flow", unit: "L/min" },
       { name: "cylinder", label: "Cylinder", unit: "E or H" },
     ],
     limitations: [
-      "Tank factors are conventions.",
-      "They ignore temperature and the actual cylinder.",
+      "Enter zero reserve to estimate time to depletion. A chosen reserve estimates usable time but does not guarantee a safe transport duration.",
+      "Conventional factors may not match a specific cylinder. Verify its specifications and consider regulator behavior, actual flow, cylinder conditions and local reserve policy.",
     ],
-    example: "E cylinder, 2,000 psi, 2 L/min: about 280 minutes.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    example:
+      "E cylinder, 2,000 psi with a 200 psi reserve at 2 L/min: approximately 252 minutes.",
+    references: [
+      {
+        title: "Medical Gas: Cylinder Tank Factors and Calculations",
+        source: "Wisconsin Technical College System, Respiratory Therapy",
+        url: "https://wtcs.pressbooks.pub/respiratorysurvey/chapter/2-1-medical-gas/",
+        accessed: "2026-12-02",
+      },
+    ],
+    editorial: revisedFormula(
+      "Added explicit reserve pressure and clarified the estimate's operational limitations. Clinical review remains required.",
+    ),
   },
   {
     slug: "time-constant",
@@ -456,11 +545,14 @@ export const calculators: CalculatorSpec[] = [
       { name: "paCO2", label: "PaCO2", unit: "mm Hg" },
     ],
     limitations: [
-      "Normalizes to a PaCO2 of 40. It is not a prescribed minute ventilation.",
+      "This educational normalization assumes carbon dioxide production and the relationship between total and alveolar ventilation remain unchanged. Those assumptions may not hold.",
+      "It normalizes to a PaCO2 of 40 mm Hg; the result is not a prescribed minute ventilation or a patient-specific prediction.",
     ],
     example: "10 L/min at PaCO2 60 is 15 L/min when normalized.",
     references: [openstax],
-    editorial: formulaEditorial,
+    editorial: revisedFormula(
+      "Added assumptions of the inverse ventilation–PaCO2 relationship and clarified that this is not a prescription. Clinical review remains required.",
+    ),
   },
   {
     slug: "dead-space",
@@ -474,10 +566,22 @@ export const calculators: CalculatorSpec[] = [
     limitations: [
       "Enghoff modification, using arterial rather than ideal alveolar PCO2.",
       "End-tidal PCO2 is not mixed expired PCO2.",
+      "Unlike Bohr's original formulation, the Enghoff estimate is also affected by shunt and other ventilation-perfusion mismatch; it does not isolate anatomic or alveolar dead space.",
     ],
     example: "PaCO2 40 and mixed expired 20: 0.50.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      {
+        title:
+          "Monitoring Expired CO2 Kinetics to Individualize Lung-Protective Ventilation in Patients With the Acute Respiratory Distress Syndrome",
+        source: "Frontiers in Physiology",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8724128/",
+        published: "2021",
+        accessed: "2026-12-02",
+      },
+    ],
+    editorial: revisedFormula(
+      "Explained how the Enghoff estimate differs from Bohr dead space. Clinical review remains required.",
+    ),
   },
   {
     slug: "mean-arterial-pressure",
@@ -506,11 +610,13 @@ export const calculators: CalculatorSpec[] = [
       { name: "cardiacOutput", label: "Cardiac output", unit: "L/min" },
     ],
     limitations: [
-      "The factor 80 converts Wood units. Garbage pressures produce a confident-looking resistance.",
+      "The factor 80 converts Wood units to dyn·s·cm−5. The estimate depends on the quality and timing of the pressure and cardiac-output measurements.",
     ],
     example: "MAP 80, CVP 8, output 5: 1,152.",
     references: [openstax],
-    editorial: formulaEditorial,
+    editorial: revisedFormula(
+      "Clarified dependence on measured inputs. Clinical review remains required.",
+    ),
   },
   {
     slug: "pvr",

@@ -17,6 +17,11 @@ describe("calculator sessions", () => {
   it("invalidates an old result on edit and recalculates the new inputs", () => {
     let state = calculatorReducer(initialCalculatorState, {
       type: "edit",
+      name: "sex",
+      value: "male",
+    });
+    state = calculatorReducer(state, {
+      type: "edit",
       name: "heightCm",
       value: "180",
     });
@@ -28,7 +33,7 @@ describe("calculator sessions", () => {
       value: "170",
     });
     expect(state).toMatchObject({
-      values: { heightCm: "170" },
+      values: { sex: "male", heightCm: "170" },
       output: null,
       edited: true,
     });
@@ -47,7 +52,7 @@ describe("calculator sessions", () => {
   it.each(["", " ", "abc", "NaN", "Infinity", "100", "251"])(
     "rejects invalid height %j",
     (heightCm) => {
-      expect(calculate(pbw, { heightCm }).ok).toBe(false);
+      expect(calculate(pbw, { heightCm, sex: "male" }).ok).toBe(false);
     },
   );
   it("invalidates every declared input across the entire library", () => {

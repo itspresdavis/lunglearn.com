@@ -1,0 +1,105 @@
+.continuous-lab {
+  margin: 3rem 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.continuous-lab > p,
+.continuous-lab > details > p {
+  max-width: 78ch;
+}
+.continuous-lab summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 0.8rem 0;
+}
+.continuous-workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 2fr);
+  gap: 2rem;
+  align-items: start;
+}
+.continuous-settings {
+  padding: 1.2rem;
+  background: var(--sidebar);
+  border-top: 2px solid var(--accent);
+}
+.continuous-settings label {
+  display: block;
+  margin: 0.9rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.continuous-settings input,
+.continuous-settings select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  padding: 0.5rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+.continuous-settings button,
+.continuous-actions button {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+}
+.continuous-settings p,
+.continuous-chart-note {
+  font-size: 0.9rem;
+}
+.continuous-display {
+  min-width: 0;
+}
+.continuous-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.continuous-trace {
+  margin: 1.2rem 0;
+}
+.continuous-trace figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+}
+.continuous-trace svg {
+  width: 100%;
+  height: 94px;
+  background: var(--sidebar);
+  border: 1px solid var(--line);
+}
+.continuous-trace line {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.continuous-trace polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.continuous-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.continuous-table th,
+.continuous-table td {
+  padding: 0.5rem;
+  white-space: nowrap;
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .continuous-workspace {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}

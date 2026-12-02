@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VentilationLaboratory } from "@/components/learning/ventilation-laboratory";
+import { ContinuousBreathLab } from "@/components/learning/continuous-breath-lab";
 import { EditorialNote, References } from "@/components/prose";
 import { ventilationLab } from "@/content/ventilation-lab";
 import { isIndexable } from "@/lib/editorial";
 import "@/styles/ventilation.css";
+import "@/styles/continuous-breath.css";
 
 export const metadata: Metadata = {
   title: ventilationLab.title,
@@ -35,8 +37,9 @@ export default function VentilationPage() {
       </header>
       <EditorialNote editorial={ventilationLab.editorial} />
       <VentilationLaboratory />
+      <ContinuousBreathLab />
       <section className="vent-method" aria-labelledby="vent-method-title">
-        <h2 id="vent-method-title">How the model works</h2>
+        <h2 id="vent-method-title">How the single-breath experiment works</h2>
         <p>
           Inspiratory flow is constant. Delivered volume rises at that rate.
           Airway pressure combines the selected PEEP, an elastic term and a
@@ -84,14 +87,15 @@ export default function VentilationPage() {
               is not a measured plateau pressure.
             </li>
             <li>
-              Each example begins at equilibrium at its selected PEEP. Plotted
-              volume is above that equilibrium, not total lung volume or
-              functional residual capacity.
+              Each single-breath example begins at equilibrium at its selected
+              PEEP. Plotted volume is above that equilibrium, not total lung
+              volume or functional residual capacity.
             </li>
             <li>
-              The line ends at the next scheduled breath. Any remaining volume
-              is retained on the curve. Repeated breaths, cumulative air
-              trapping and steady-state intrinsic PEEP are not simulated.
+              The single-breath plot ends at the next scheduled breath. Any
+              remaining volume is retained on the curve. The separate
+              continuous-breath model carries that volume into later breaths;
+              neither model measures intrinsic PEEP with an expiratory hold.
             </li>
             <li>
               The model omits recruitment, flow limitation, regional

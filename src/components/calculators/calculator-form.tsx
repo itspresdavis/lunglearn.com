@@ -25,9 +25,7 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
           {input.unit ? ` (${input.unit})` : ""}
           {input.name === "sex" || input.name === "cylinder" ? (
             <select
-              value={
-                values[input.name] ?? (input.name === "sex" ? "male" : "E")
-              }
+              value={values[input.name] ?? ""}
               onChange={(event) =>
                 dispatch({
                   type: "edit",
@@ -36,6 +34,7 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
                 })
               }
             >
+              <option value="">Choose an option</option>
               {input.name === "sex" ? (
                 <>
                   <option value="male">Male</option>

@@ -17,13 +17,43 @@ function ok(
   unit: string,
   steps: string[],
   reading: string | null = null,
-): CalcValue {
-  return { ok: true, value: round(value), unit, steps, reading };
+): CalcResult {
+  if (!Number.isFinite(value))
+    return fail(
+      "These inputs produce a result outside this calculator's numerical range. Check the values and units.",
+    );
+  const rounded = round(value);
+  if (!Number.isFinite(rounded))
+    return fail(
+      "These inputs produce a result outside this calculator's numerical range. Check the values and units.",
+    );
+  // Do not turn a real, nonzero result into zero solely through display
+  // rounding. Preserve a few significant figures for very small results.
+  const displayed =
+    rounded === 0 && value !== 0 ? Number(value.toPrecision(3)) : rounded;
+  return { ok: true, value: displayed, unit, steps, reading };
+}
+
+// Some equations have a strictly positive mathematical result whenever the
+// accepted inputs are positive. IEEE-754 arithmetic can underflow to zero
+// even when each input is nonzero, so return an error rather than report an
+// impossible zero as a measured result.
+function positive(
+  value: number,
+  unit: string,
+  steps: string[],
+  reading: string | null = null,
+): CalcResult {
+  if (value === 0)
+    return fail(
+      "These inputs produce a result too small for this calculator's numerical range. Check the values and units.",
+    );
+  return ok(value, unit, steps, reading);
 }
 
 function berlinReading(ratio: number): string {
   const limit =
-    "The Berlin definition uses this ratio only together with timing, imaging, and the origin of the edema, and it expects PEEP or CPAP of at least 5 cm H2O. The ratio alone does not establish ARDS.";
+    "The Berlin definition uses this ratio only together with timing, imaging, and the origin of the edema, and it expects PEEP or CPAP of at least 5 cm H2O. The ratio alone does not establish ARDS. The band uses the unrounded ratio; the displayed result is rounded to two decimal places.";
   if (ratio <= 100)
     return `This ratio is in the severe oxygenation band of the Berlin definition, 100 mm Hg or below. ${limit}`;
   if (ratio <= 200)
@@ -47,6 +77,8 @@ export function predictedBodyWeight(
   sex: "male" | "female",
   heightCm: number,
 ): CalcResult {
+  if (sex !== "male" && sex !== "female")
+    return fail("Choose male or female for the published equation.");
   const problem = finite(heightCm, "Height");
   if (problem) return fail(problem);
   if (heightCm < 140 || heightCm > 220) {
@@ -72,6 +104,8 @@ export function idealBodyWeightDevine(
   sex: "male" | "female",
   heightCm: number,
 ): CalcResult {
+  if (sex !== "male" && sex !== "female")
+    return fail("Choose male or female for the published equation.");
   const problem = finite(heightCm, "Height");
   if (problem) return fail(problem);
   if (heightCm < 140 || heightCm > 220) {
@@ -122,13 +156,19 @@ export function pfRatio(paO2: number, fiO2Fraction: number): CalcResult {
   );
 }
 
-export function alveolarPo2(input: {
+type AlveolarInput = {
   fiO2Fraction: number;
   paCO2: number;
   barometricPressure?: number;
   waterVaporPressure?: number;
   respiratoryQuotient?: number;
-}): CalcResult {
+};
+
+// Keep the intermediate result unrounded so dependent calculations can round
+// only once, after all arithmetic is complete.
+function calculateAlveolarPo2(
+  input: AlveolarInput,
+): { ok: true; value: number; steps: string[] } | CalcError {
   const pb = input.barometricPressure ?? 760;
   const ph2o = input.waterVaporPressure ?? 47;
   const r = input.respiratoryQuotient ?? 0.8;
@@ -143,9 +183,9 @@ export function alveolarPo2(input: {
     return fail("Enter FiO2 as a fraction from 0.21 to 1.");
   if (input.paCO2 <= 0 || input.paCO2 > 150)
     return fail("Enter a PaCO2 from just above 0 through 150 mm Hg.");
-  if (pb <= ph2o || pb > 800)
+  if (ph2o < 0 || pb <= ph2o || pb > 800)
     return fail(
-      "Barometric pressure must be greater than water-vapor pressure and no more than 800 mm Hg.",
+      "Water-vapor pressure must be nonnegative. Barometric pressure must be greater than water-vapor pressure and no more than 800 mm Hg.",
     );
   if (r <= 0 || r > 1.5)
     return fail(
@@ -156,10 +196,19 @@ export function alveolarPo2(input: {
     return fail(
       "These inputs produced a nonpositive alveolar PO2. Check FiO2, PaCO2, and the assumed pressures.",
     );
-  return ok(value, "mm Hg", [
-    `PAO2 = ${input.fiO2Fraction} × (${pb} − ${ph2o}) − (${input.paCO2} ÷ ${r})`,
-    "Water vapor pressure defaults to 47 mm Hg at 37 °C. The respiratory exchange ratio defaults to 0.8.",
-  ]);
+  return {
+    ok: true,
+    value,
+    steps: [
+      `Simplified PAO2 = ${input.fiO2Fraction} × (${pb} − ${ph2o}) − (${input.paCO2} ÷ ${r})`,
+      `Water vapor pressure used: ${ph2o} mm Hg; R used: ${r}. At 37 °C water vapor pressure is approximately 47 mm Hg. This simplified equation omits a correction term that becomes more important at higher inspired oxygen fractions.`,
+    ],
+  };
+}
+
+export function alveolarPo2(input: AlveolarInput): CalcResult {
+  const result = calculateAlveolarPo2(input);
+  return result.ok ? ok(result.value, "mm Hg", result.steps) : result;
 }
 
 export function aaGradient(input: {
@@ -170,7 +219,7 @@ export function aaGradient(input: {
   waterVaporPressure?: number;
   respiratoryQuotient?: number;
 }): CalcResult {
-  const alveolar = alveolarPo2(input);
+  const alveolar = calculateAlveolarPo2(input);
   if (!alveolar.ok) return alveolar;
   if (!Number.isFinite(input.paO2) || input.paO2 <= 0 || input.paO2 > 800) {
     return fail("Enter a PaO2 from just above 0 through 800 mm Hg.");
@@ -178,7 +227,7 @@ export function aaGradient(input: {
   const value = alveolar.value - input.paO2;
   return ok(value, "mm Hg", [
     ...alveolar.steps,
-    `A–a gradient = ${alveolar.value} − ${input.paO2}`,
+    `A–a gradient = the unrounded PAO2 above − ${input.paO2} mm Hg. Only the final result is rounded.`,
   ]);
 }
 
@@ -201,6 +250,10 @@ export function oxygenContent(
   const bound = 1.34 * hemoglobin * saO2Fraction;
   const dissolved = 0.0031 * paO2;
   const content = bound + dissolved;
+  if (content === 0 && (saO2Fraction > 0 || paO2 > 0))
+    return fail(
+      "These inputs produce a result too small for this calculator's numerical range. Check the values and units.",
+    );
   return ok(
     content,
     "mL/dL",
@@ -225,7 +278,7 @@ export function oxygenDelivery(
     );
   if (cardiacOutput <= 0 || cardiacOutput > 20)
     return fail("Enter cardiac output from just above 0 through 20 L/min.");
-  return ok(caO2 * cardiacOutput * 10, "mL/min", [
+  return positive(caO2 * cardiacOutput * 10, "mL/min", [
     `DO2 = ${caO2} mL/dL × ${cardiacOutput} L/min × 10`,
   ]);
 }
@@ -244,7 +297,7 @@ export function oxygenConsumption(
     );
   if (cardiacOutput <= 0 || cardiacOutput > 20)
     return fail("Enter cardiac output from just above 0 through 20 L/min.");
-  return ok((caO2 - cvO2) * cardiacOutput * 10, "mL/min", [
+  return positive((caO2 - cvO2) * cardiacOutput * 10, "mL/min", [
     `VO2 = (${caO2} − ${cvO2}) × ${cardiacOutput} × 10`,
   ]);
 }
@@ -267,7 +320,7 @@ export function staticCompliance(
     return fail(
       "Check the airway pressures. This teaching tool accepts PEEP of at least 0 and plateau pressure through 80 cm H2O.",
     );
-  return ok(tidalVolumeMl / (plateau - peep), "mL/cm H2O", [
+  return positive(tidalVolumeMl / (plateau - peep), "mL/cm H2O", [
     `Cstat = ${tidalVolumeMl} ÷ (${plateau} − ${peep})`,
   ]);
 }
@@ -284,7 +337,11 @@ export function dynamicCompliance(
     return fail("Enter a tidal volume from just above 0 through 2,000 mL.");
   if (pip <= peep)
     return fail("Peak inspiratory pressure has to be higher than PEEP.");
-  return ok(tidalVolumeMl / (pip - peep), "mL/cm H2O", [
+  if (peep < 0 || pip > 80)
+    return fail(
+      "Check the airway pressures. This teaching tool accepts PEEP of at least 0 and peak pressure through 80 cm H2O.",
+    );
+  return positive(tidalVolumeMl / (pip - peep), "mL/cm H2O", [
     `Cdyn = ${tidalVolumeMl} ÷ (${pip} − ${peep})`,
   ]);
 }
@@ -299,12 +356,16 @@ export function airwayResistance(
   }
   if (pip <= plateau)
     return fail("Peak pressure has to be higher than plateau pressure.");
+  if (plateau < 0 || pip > 80)
+    return fail(
+      "Check the airway pressures. This teaching tool accepts plateau pressure of at least 0 and peak pressure through 80 cm H2O.",
+    );
   if (flowLpm <= 0 || flowLpm > 120)
     return fail("Enter inspiratory flow from just above 0 through 120 L/min.");
   const flow = flowLpm / 60;
-  return ok((pip - plateau) / flow, "cm H2O/L/s", [
-    `Flow = ${flowLpm} L/min ÷ 60 = ${round(flow)} L/s`,
-    `Raw = (${pip} − ${plateau}) ÷ ${round(flow)}`,
+  return positive((pip - plateau) / flow, "cm H2O/L/s", [
+    `Flow in L/s = ${flowLpm} L/min ÷ 60`,
+    `Raw = (${pip} − ${plateau}) ÷ (${flowLpm} ÷ 60)`,
     "This estimate assumes constant inspiratory flow and a passive respiratory system. When pressure is measured at the airway opening, the result includes resistance from the artificial airway; it does not isolate the patient's airways.",
   ]);
 }
@@ -322,14 +383,14 @@ export function rapidShallowBreathingIndex(
   const liters = tidalVolumeMl / 1000;
   const value = rate / liters;
   const place = value > 105 ? "above" : value < 105 ? "below" : "at";
-  return ok(
+  return positive(
     value,
     "breaths/min/L",
     [
-      `RSBI = ${rate} ÷ ${round(liters)} L`,
+      `RSBI = ${rate} ÷ (${tidalVolumeMl} mL ÷ 1000)`,
       "Yang and Tobin described this index. A single value does not decide whether a person should be extubated.",
     ],
-    `This index is ${place} 105, the landmark Yang and Tobin associated with weaning failure in their 1991 study. A single index is not an extubation decision.`,
+    `This index is ${place} 105, the historical landmark studied by Yang and Tobin. The 2024 AARC guideline suggests an RSBI is not needed to determine readiness for a spontaneous breathing trial. A single index is not an extubation decision.`,
   );
 }
 
@@ -395,7 +456,7 @@ export function oxygenationIndex(
   if (paO2 <= 0 || paO2 > 800)
     return fail("Enter a PaO2 from just above 0 through 800 mm Hg.");
   const percent = fiO2Fraction * 100;
-  return ok((meanAirwayPressure * percent) / paO2, "index", [
+  return positive((meanAirwayPressure * percent) / paO2, "index", [
     `OI = (${meanAirwayPressure} × ${round(percent)}) ÷ ${paO2}`,
   ]);
 }
@@ -413,12 +474,16 @@ export function approximateMeanAirwayPressure(
     );
   }
   if (pip <= peep) return fail("Peak pressure has to be higher than PEEP.");
+  if (peep < 0 || pip > 80)
+    return fail(
+      "Check the airway pressures. This teaching tool accepts PEEP of at least 0 and peak pressure through 80 cm H2O.",
+    );
   if (inspiratoryFraction <= 0 || inspiratoryFraction >= 1)
     return fail(
       "Enter the inspiratory fraction of the total cycle, greater than 0 and less than 1.",
     );
   const value = peep + (pip - peep) * inspiratoryFraction;
-  return ok(value, "cm H2O", [
+  return positive(value, "cm H2O", [
     `Approximate MAP = ${peep} + (${pip} − ${peep}) × ${inspiratoryFraction}`,
     "This square-wave estimate is a teaching approximation for a constant-pressure inspiratory hold. A ventilator measurement replaces it.",
   ]);
@@ -428,18 +493,33 @@ export function cylinderDuration(
   gaugePsi: number,
   flowLpm: number,
   cylinder: "E" | "H",
+  reservePsi = 0,
 ): CalcResult {
-  if (!Number.isFinite(gaugePsi) || !Number.isFinite(flowLpm))
-    return fail("Gauge pressure and flow must be numbers.");
+  if (cylinder !== "E" && cylinder !== "H")
+    return fail("Choose an E or H cylinder for this estimate.");
+  if (
+    !Number.isFinite(gaugePsi) ||
+    !Number.isFinite(flowLpm) ||
+    !Number.isFinite(reservePsi)
+  )
+    return fail("Gauge pressure, reserve pressure, and flow must be numbers.");
   if (gaugePsi <= 0 || gaugePsi > 3000)
     return fail("Enter a gauge pressure from just above 0 through 3,000 psi.");
   if (flowLpm <= 0 || flowLpm > 60)
     return fail("Enter flow from just above 0 through 60 L/min.");
+  if (reservePsi < 0 || reservePsi > gaugePsi)
+    return fail(
+      "Reserve pressure must be at least 0 and no greater than the gauge pressure.",
+    );
   const factor = cylinder === "E" ? 0.28 : 3.14;
-  const minutes = (gaugePsi * factor) / flowLpm;
-  return ok(minutes, "minutes", [
-    `${cylinder} cylinder estimate: (${gaugePsi} × ${factor}) ÷ ${flowLpm}`,
+  const minutes = ((gaugePsi - reservePsi) * factor) / flowLpm;
+  const result = gaugePsi === reservePsi ? ok : positive;
+  return result(minutes, "minutes", [
+    `${cylinder} cylinder estimate: ((${gaugePsi} − ${reservePsi}) × ${factor}) ÷ ${flowLpm}`,
     "The factors 0.28 and 3.14 are conventional tank constants. They are not a measurement of the cylinder in front of you.",
+    reservePsi === 0
+      ? "A zero reserve estimates time to depletion, not a safe usable duration."
+      : "This estimates time to the entered reserve pressure, not a guaranteed safe duration. Actual cylinder specifications, regulator behavior and changing flow can affect the result.",
   ]);
 }
 
@@ -456,9 +536,9 @@ export function timeConstant(
   if (complianceMl <= 0 || complianceMl > 400)
     return fail("Enter compliance from just above 0 through 400 mL/cm H2O.");
   const liters = complianceMl / 1000;
-  return ok(resistance * liters, "seconds", [
-    `Compliance = ${complianceMl} mL/cm H2O = ${round(liters, 3)} L/cm H2O`,
-    `Time constant = ${resistance} × ${round(liters, 3)}`,
+  return positive(resistance * liters, "seconds", [
+    `Compliance in L/cm H2O = ${complianceMl} mL/cm H2O ÷ 1000`,
+    `Time constant = ${resistance} × (${complianceMl} ÷ 1000)`,
   ]);
 }
 
@@ -472,7 +552,7 @@ export function correctedMinuteVentilation(
     return fail("Enter minute ventilation from just above 0 through 40 L/min.");
   if (paCO2 <= 0 || paCO2 > 150)
     return fail("Enter a PaCO2 from just above 0 through 150 mm Hg.");
-  return ok((minuteVentilationL * paCO2) / 40, "L/min", [
+  return positive((minuteVentilationL * paCO2) / 40, "L/min", [
     `Corrected VE = ${minuteVentilationL} × ${paCO2} ÷ 40`,
     "This compares ventilation with a PaCO2 of 40 mm Hg. It is an educational normalization, not a target to impose on a patient.",
   ]);
@@ -485,7 +565,7 @@ export function deadSpaceFraction(paCO2: number, peCO2: number): CalcResult {
     return fail("Enter a PaCO2 from just above 0 through 150 mm Hg.");
   if (peCO2 < 0 || peCO2 >= paCO2)
     return fail("Mixed expired PCO2 must be at least 0 and lower than PaCO2.");
-  return ok((paCO2 - peCO2) / paCO2, "fraction", [
+  return positive((paCO2 - peCO2) / paCO2, "fraction", [
     `VD/VT = (${paCO2} − ${peCO2}) ÷ ${paCO2}`,
     "This is the Enghoff modification of the Bohr equation using arterial PCO2. It estimates physiologic dead-space fraction for teaching.",
   ]);
@@ -520,7 +600,7 @@ export function systemicVascularResistance(
     );
   if (cardiacOutput <= 0 || cardiacOutput > 20)
     return fail("Enter cardiac output from just above 0 through 20 L/min.");
-  return ok(((map - cvp) / cardiacOutput) * 80, "dyn·s·cm−5", [
+  return positive(((map - cvp) / cardiacOutput) * 80, "dyn·s·cm−5", [
     `SVR = (${map} − ${cvp}) ÷ ${cardiacOutput} × 80`,
   ]);
 }
@@ -541,7 +621,7 @@ export function pulmonaryVascularResistance(
     );
   if (cardiacOutput <= 0 || cardiacOutput > 20)
     return fail("Enter cardiac output from just above 0 through 20 L/min.");
-  return ok(((meanPap - pawp) / cardiacOutput) * 80, "dyn·s·cm−5", [
+  return positive(((meanPap - pawp) / cardiacOutput) * 80, "dyn·s·cm−5", [
     `PVR = (${meanPap} − ${pawp}) ÷ ${cardiacOutput} × 80`,
   ]);
 }
@@ -556,7 +636,7 @@ export function strokeVolume(
     return fail("Enter cardiac output from just above 0 through 20 L/min.");
   if (heartRate < 20 || heartRate > 250)
     return fail("Enter a heart rate from 20 through 250 beats per minute.");
-  return ok((cardiacOutput / heartRate) * 1000, "mL", [
+  return positive((cardiacOutput / heartRate) * 1000, "mL", [
     `SV = (${cardiacOutput} ÷ ${heartRate}) × 1000`,
   ]);
 }
