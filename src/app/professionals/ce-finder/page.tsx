@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CeFinder } from "@/components/ce-finder";
+import "@/styles/ce-finder.css";
+
+export const metadata: Metadata = {
+  title: "Continuing education finder for respiratory therapists",
+  description:
+    "Find continuing education providers and check credit and access details before you enroll.",
+  alternates: { canonical: "/professionals/ce-finder" },
+  robots: { index: false, follow: true },
+};
+
+export default function CeFinderPage() {
+  return (
+    <section className="section wrap-wide ce-finder-page">
+      <p className="ce-finder-back">
+        <Link href="/professionals">Healthcare professionals</Link> / Continuing
+        education
+      </p>
+      <header className="ce-finder-header">
+        <h1>Find respiratory continuing education</h1>
+        <p>
+          Browse a curated list of provider catalogs. This directory is free;
+          provider prices and availability can change. Listings are checked
+          manually, not updated in real time.
+        </p>
+      </header>
+      <aside className="ce-finder-note" aria-label="Before you enroll">
+        <h2>Before you enroll</h2>
+        <p>
+          Confirm the course’s approval, expiration and cost with the provider,
+          then check your state board and credential requirements. LungLearn
+          does not award credit or verify certificates.
+        </p>
+      </aside>
+      <CeFinder />
+      <section
+        className="ce-finder-guidance"
+        aria-labelledby="ce-guidance-heading"
+      >
+        <h2 id="ce-guidance-heading">Check your requirements</h2>
+        <p>
+          State license renewal and NBRC credential maintenance are separate.
+          Requirements can depend on your credential, renewal cycle and state.
+          CRCE does not guarantee acceptance for every license or specialty.
+        </p>
+        <ul>
+          <li>
+            <a href="https://www.aarc.org/membership/state-societies/state-society-advocacy-resources/list-of-respiratory-therapist-state-licensure-contacts/">
+              Find your state licensing board through the AARC
+            </a>
+          </li>
+          <li>
+            <a href="https://www.nbrc.org/cmp-participation/">
+              Read about the NBRC Credential Maintenance Program
+            </a>
+          </li>
+        </ul>
+        <p>
+          <Link href="/professionals/organizer">
+            About the CE record organizer
+          </Link>{" "}
+          · Account saving may be unavailable.
+        </p>
+      </section>
+    </section>
+  );
+}

@@ -39,6 +39,22 @@ function buildDocuments(): SearchDocument[] {
   }));
   docs.push(
     {
+      id: "continuing-education-finder",
+      type: "Directory",
+      title: "Continuing education finder",
+      href: "/professionals/ce-finder",
+      text: "Find respiratory therapist continuing education providers. Check current course costs, credit and eligibility directly with the provider and your licensing board.",
+      keywords: [
+        "CE",
+        "CEU",
+        "CEUs",
+        "CRCE",
+        "continuing education",
+        "respiratory therapist continuing education",
+      ],
+      access: "free",
+    },
+    {
       id: "circulation-explorer",
       type: "Learning lab",
       title: circulationContent.title,

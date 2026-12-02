@@ -29,6 +29,13 @@ export default async function OrganizerPage() {
         LungLearn organizes your records. It does not award accredited credit,
         verify certificates or certify renewal eligibility.
       </p>
+      <p>
+        Looking for courses?{" "}
+        <Link href="/professionals/ce-finder">
+          Find continuing education providers
+        </Link>{" "}
+        without an account.
+      </p>
       {!available ? (
         <div className="banner">
           <h2>Organizer not yet available</h2>
