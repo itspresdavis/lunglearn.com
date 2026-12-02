@@ -43,6 +43,12 @@ export default function HomePage() {
           <p className="signature-access">
             All learning resources are free. No account required.
           </p>
+          <nav className="home-audience-links" aria-label="Find resources for">
+            <span>What brings you here?</span>
+            <Link href="/students">I’m studying respiratory therapy</Link>
+            <Link href="/professionals">I’m a healthcare professional</Link>
+            <Link href="/patients">I want to understand lung health</Link>
+          </nav>
           <nav
             className="signature-shortcuts"
             aria-label="Open a learning activity"
@@ -52,6 +58,15 @@ export default function HomePage() {
             <Link href="/board-prep">Practice questions</Link>
             <Link href="/calculators">Calculators</Link>
           </nav>
+          <GuestLearningDesk
+            compact
+            lessons={lessons.map(({ course, slug, title }) => ({
+              course,
+              slug,
+              title,
+            }))}
+            structures={anatomyRecords.map(({ id, name }) => ({ id, name }))}
+          />
         </div>
         <figure className="signature-plate">
           <div className="plate-heading">
@@ -98,47 +113,6 @@ export default function HomePage() {
         </figure>
       </section>
       <section
-        className="signature-audience-section"
-        aria-labelledby="audience-title"
-      >
-        <header className="signature-section-heading">
-          <div>
-            <h2 id="audience-title">Where would you like to start?</h2>
-          </div>
-          <p>Choose the resources that fit what you need today.</p>
-        </header>
-        <nav className="signature-audiences" aria-label="Resources by audience">
-          <Link href="/students">
-            <strong>Students</strong>
-            <span>
-              Learn respiratory therapy concepts and practice what you know.
-            </span>
-            <b>
-              Student resources <span aria-hidden="true">→</span>
-            </b>
-          </Link>
-          <Link href="/professionals">
-            <strong>Healthcare professionals</strong>
-            <span>
-              Find educational references, calculations and original sources.
-            </span>
-            <b>
-              Professional resources <span aria-hidden="true">→</span>
-            </b>
-          </Link>
-          <Link href="/patients">
-            <strong>Patients & families</strong>
-            <span>
-              Understand lung conditions, tests and treatments in plain
-              language.
-            </span>
-            <b>
-              Patient guides <span aria-hidden="true">→</span>
-            </b>
-          </Link>
-        </nav>
-      </section>
-      <section
         className="signature-learning"
         id="learning-paths"
         tabIndex={-1}
@@ -166,44 +140,6 @@ export default function HomePage() {
             })),
           }))}
         />
-      </section>
-      <GuestLearningDesk
-        compact
-        lessons={lessons.map(({ course, slug, title }) => ({
-          course,
-          slug,
-          title,
-        }))}
-        structures={anatomyRecords.map(({ id, name }) => ({ id, name }))}
-      />
-      <section className="signature-find" aria-labelledby="find-title">
-        <div>
-          <h2 id="find-title">Find a specific resource.</h2>
-          <p>
-            Search a condition, anatomical structure, equation or abbreviation.
-          </p>
-        </div>
-        <form
-          action="/search"
-          className="home-search"
-          role="search"
-          aria-label="Search learning resources"
-        >
-          <label className="sr-only" htmlFor="home-query">
-            Topic or resource
-          </label>
-          <input
-            id="home-query"
-            name="q"
-            type="search"
-            maxLength={160}
-            placeholder="Try ABG, COPD or diaphragm"
-            required
-          />
-          <button className="btn" type="submit">
-            Search
-          </button>
-        </form>
       </section>
       <aside className="home-standards" aria-labelledby="standards-title">
         <div>

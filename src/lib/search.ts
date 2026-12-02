@@ -1,3 +1,5 @@
+import { parseInline } from "@/lib/rich-text";
+
 export type SearchDocument = {
   id: string;
   type: string;
@@ -11,7 +13,13 @@ export type SearchDocument = {
 export type SearchHit = SearchDocument & { score: number; excerpt: string };
 
 function excerpt(text: string, terms: string[]): string {
-  const clean = text.replace(/\s+/g, " ").trim();
+  // Search excerpts are plain text. Use the same supported link syntax as the
+  // lesson renderer, but keep only its visible label, never the destination.
+  const clean = parseInline(text)
+    .map((part) => part.text)
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!clean) return "";
   const lower = clean.toLowerCase();
   let at = -1;

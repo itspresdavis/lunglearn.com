@@ -65,6 +65,22 @@
   max-width: 90ch;
   margin-block: 14px 28px;
 }
+.abg-confirm {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.abg-confirm h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+.abg-confirm p {
+  margin: 0 0 14px;
+}
+.abg-sample-compact {
+  display: none;
+}
 .abg-workspace {
   display: grid;
   grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.7fr);
@@ -272,6 +288,23 @@
   .abg-reasoning {
     padding: 24px 0 32px;
   }
+  .abg-sample-compact {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 10px 12px;
+    margin: -24px 0 20px;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .abg-reasoning h2 {
+    scroll-margin-top: 90px;
+  }
 }
 @media (max-width: 500px) {
   .abg-sample {
@@ -295,6 +328,9 @@
   .abg-sample button,
   .abg-reasoning form,
   .abg-reasoning button {
+    display: none;
+  }
+  .abg-sample-compact {
     display: none;
   }
   .abg-workspace {

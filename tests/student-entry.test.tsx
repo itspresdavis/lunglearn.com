@@ -88,6 +88,23 @@ describe("course progress from actual browser reading marks", () => {
     );
   });
 
+  it("continues forward from a completed lesson before offering earlier unfinished lessons", () => {
+    const middle = summaries[0].lessons[1];
+    const next = summaries[0].lessons[2];
+    const progress = studentCourseProgress(summaries, [
+      saved(middle.slug, true),
+    ]);
+    expect(progress.destination?.lesson).toEqual(next);
+    expect(progress.destination?.action).toBe("Next lesson");
+  });
+
+  it("describes an earlier unfinished lesson accurately after finishing the last lesson", () => {
+    const last = summaries[0].lessons.at(-1)!;
+    const progress = studentCourseProgress(summaries, [saved(last.slug, true)]);
+    expect(progress.destination?.lesson).toEqual(first);
+    expect(progress.destination?.action).toBe("Continue course");
+  });
+
   it("ignores unknown lessons, unknown courses and repeated entries when counting", () => {
     const progress = studentCourseProgress(summaries, [
       saved("missing-lesson", true),

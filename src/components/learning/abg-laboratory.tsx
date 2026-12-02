@@ -5,14 +5,23 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AbgCase } from "@/content/abg-lab";
 import {
   advanceAbg,
+  requiresAbgResetConfirmation,
   startAbgCase,
   type AbgAction,
   type AbgMode,
 } from "@/lib/abg-session";
 import { lessonFeedback } from "@/lib/lesson-feedback";
 
+type PendingChange =
+  | { type: "restart" }
+  | { type: "case"; item: AbgCase }
+  | { type: "mode"; mode: AbgMode };
+
 export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
   const [session, setSession] = useState(() => startAbgCase(cases[0]));
+  const [pendingChange, setPendingChange] = useState<PendingChange | null>(
+    null,
+  );
   const item = cases.find((sample) => sample.id === session.caseId)!;
   const step = item.steps[session.step];
   const choice = session.answers[session.step];
@@ -20,6 +29,11 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
   const questionId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusRequested = useRef(false);
+  const confirmationRef = useRef<HTMLHeadingElement>(null);
+  const initiatingControlRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (pendingChange) confirmationRef.current?.focus();
+  }, [pendingChange]);
   useEffect(() => {
     if (focusRequested.current) {
       headingRef.current?.focus();
@@ -27,12 +41,25 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
     }
   }, [session]);
   function act(action: AbgAction) {
+    setPendingChange(null);
     focusRequested.current = action.type !== "answer";
     setSession((current) => advanceAbg(item, current, action));
   }
   function chooseCase(next: AbgCase, mode: AbgMode = session.mode) {
     focusRequested.current = true;
     setSession(startAbgCase(next, mode));
+  }
+  function applyChange(change: PendingChange) {
+    setPendingChange(null);
+    if (change.type === "restart") act({ type: "restart" });
+    else if (change.type === "case") chooseCase(change.item);
+    else chooseCase(item, change.mode);
+  }
+  function requestChange(change: PendingChange, control: HTMLElement) {
+    if (requiresAbgResetConfirmation(session)) {
+      initiatingControlRef.current = control;
+      setPendingChange(change);
+    } else applyChange(change);
   }
   const answered = session.answers.filter((answer) => answer !== null).length;
   return (
@@ -42,11 +69,16 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
           Practice sample
           <select
             value={item.id}
-            onChange={(event) =>
-              chooseCase(
-                cases.find((sample) => sample.id === event.target.value)!,
-              )
-            }
+            onChange={(event) => {
+              const next = cases.find(
+                (sample) => sample.id === event.target.value,
+              );
+              if (next)
+                requestChange(
+                  { type: "case", item: next },
+                  event.currentTarget,
+                );
+            }}
           >
             {cases.map((sample, index) => (
               <option key={sample.id} value={sample.id}>
@@ -63,7 +95,9 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
                 type="radio"
                 name={`${questionId}-mode`}
                 checked={session.mode === mode}
-                onChange={() => chooseCase(item, mode)}
+                onChange={(event) =>
+                  requestChange({ type: "mode", mode }, event.currentTarget)
+                }
               />
               {mode === "guided" ? "Guided" : "Independent"}
             </label>
@@ -77,6 +111,39 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
         Answers last only on this page. Changing the sample or mode starts a new
         attempt.
       </p>
+      {pendingChange && (
+        <section
+          className="abg-confirm"
+          aria-labelledby={`${questionId}-confirm`}
+        >
+          <h2 id={`${questionId}-confirm`} ref={confirmationRef} tabIndex={-1}>
+            Start a new attempt?
+          </h2>
+          <p>
+            Your current answers will be cleared. You can keep working on this
+            sample instead.
+          </p>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setPendingChange(null);
+                initiatingControlRef.current?.focus();
+              }}
+            >
+              Keep working
+            </button>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={() => applyChange(pendingChange)}
+            >
+              Clear answers and continue
+            </button>
+          </div>
+        </section>
+      )}
       <div className="abg-workspace">
         <aside className="abg-sample" aria-label="Fictional sample">
           <p className="reference-eyebrow">
@@ -112,12 +179,25 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
           <button
             type="button"
             className="btn-quiet"
-            onClick={() => act({ type: "restart" })}
+            onClick={(event) =>
+              requestChange({ type: "restart" }, event.currentTarget)
+            }
           >
             Restart sample
           </button>
         </aside>
         <div className="abg-reasoning">
+          <div className="abg-sample-compact" aria-hidden="true">
+            <span>
+              pH <strong>{item.sample.pH.toFixed(2)}</strong>
+            </span>
+            <span>
+              PaCO₂ <strong>{item.sample.paCO2}</strong> mm Hg
+            </span>
+            <span>
+              HCO₃⁻ <strong>{item.sample.bicarbonate}</strong> mEq/L
+            </span>
+          </div>
           <div className="abg-progress">
             <span>
               {session.complete

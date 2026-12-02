@@ -58,3 +58,21 @@ actual choice and exposes related sources after submission. Page-local work is n
 labeled cloud-saved. Readable draft/review notices remain visible without repeating
 long warnings in every control. These decisions support accessibility; IAB checks and
 automated tests do not establish full WCAG conformance or physical-device coverage.
+
+## Starting and continuing a learning session
+
+The homepage keeps audience choices together in the first section, before the
+anatomy preview in mobile reading order. The shared header provides search; the
+second homepage search was removed. Browser-local continuation and its optional
+saving controls appear alongside the starting actions. Continuation links are
+shown only for actual saved activity, and do not imply account synchronization.
+On the student page, an available continuation precedes the course outline in
+reading order; a completed lesson points forward before offering an earlier
+unfinished lesson.
+
+In the ABG lab, a narrow-screen value strip keeps the fictional sample near the
+question without replacing the full labeled sample. Before a learner restarts,
+changes mode or changes sample with an unfinished answer, an in-page confirmation
+explains that answers will be cleared. Canceling returns focus to the control.
+ABG answers remain temporary and clinical review is still required. These are
+interaction choices rather than claims of clinical validation or WCAG conformance.

@@ -50,6 +50,16 @@ export default function StudentsPage() {
             <Link href="/practice/ventilation">Ventilation mechanics</Link>
           </nav>
         </div>
+        <StudentCourseProgress
+          courses={courses.map((course) => ({
+            slug: course.slug,
+            title: course.title,
+            lessons: lessonsIn(course.slug).map(({ slug, title }) => ({
+              slug,
+              title,
+            })),
+          }))}
+        />
         <section
           className="student-first-course"
           aria-labelledby="student-first-course-title"
@@ -76,16 +86,6 @@ export default function StudentsPage() {
           </p>
         </section>
       </header>
-      <StudentCourseProgress
-        courses={courses.map((course) => ({
-          slug: course.slug,
-          title: course.title,
-          lessons: lessonsIn(course.slug).map(({ slug, title }) => ({
-            slug,
-            title,
-          })),
-        }))}
-      />
       <section className="student-subjects" aria-labelledby="student-topics">
         <header>
           <div>
