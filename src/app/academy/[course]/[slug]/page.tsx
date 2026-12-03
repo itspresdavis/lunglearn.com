@@ -27,6 +27,7 @@ import {
 } from "@/content/lesson-visuals";
 import { topicContexts } from "@/content/topic-paths";
 import { publicVideosForLesson } from "@/lib/video-catalog";
+import { atlasHref } from "@/lib/atlas-location";
 import {
   coursePlace,
   findLesson,
@@ -101,23 +102,75 @@ export default async function LessonPage({
   const videos = publicVideosForLesson(educationalVideos, lesson);
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
+  const lessonHref = `/academy/${lessonId}`;
+  const airwayStudy =
+    lessonId === "cardiopulmonary/airway-nose-to-alveolus"
+      ? atlasHref(
+          {
+            mode: "guided",
+            tour: "airway",
+            view: "text",
+            from: `${lessonHref}#knowledge-check`,
+          },
+          { sources: { lessons: [{ href: lessonHref, title: lesson.title }] } },
+        )
+      : null;
+  const bookmark = (
+    <p className="actions">
+      <BookmarkButton href={lessonHref} title={lesson.title} />
+    </p>
+  );
+  const objectives = (
+    <ul>
+      {lesson.objectives.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className="section wrap lesson-layout">
-      <article className="reading">
+      <article className={airwayStudy ? "reading airway-lesson" : "reading"}>
         <GuestLessonTracker course={course} slug={slug} />
         <Link className="back-link" href={`/academy#${course}`}>
           <Icon name="back" size={16} />
           Back to course
         </Link>
-        <p className="kicker">
-          Lesson {place.index + 1} of {place.total}
-        </p>
+        {!airwayStudy && (
+          <p className="kicker">
+            Lesson {place.index + 1} of {place.total}
+          </p>
+        )}
         <h1>{lesson.title}</h1>
         <p className="meta">
           <span>{courseRecord?.title ?? "Academy"}</span>
           <span>{lesson.level}</span>
+          {airwayStudy && (
+            <>
+              <span>
+                Lesson {place.index + 1} of {place.total}
+              </span>
+              <span>{lesson.minutes} min to read</span>
+              <span>Version {lesson.editorial.version}</span>
+            </>
+          )}
         </p>
+        {airwayStudy && (
+          <>
+            <p className="lede airway-lesson-intro">
+              Follow a breath from the nose or mouth to the alveoli. Then use
+              the atlas to find the landmarks and check what you remember.
+            </p>
+            <nav
+              className="airway-lesson-jump"
+              aria-label="Airway lesson steps"
+            >
+              <a href="#key-concepts">Read</a>
+              <a href="#atlas-study">Use the atlas</a>
+              <a href="#knowledge-check">Check your understanding</a>
+            </nav>
+          </>
+        )}
         <details className="course-outline">
           <summary>
             <span className="course-outline-desktop-label">Course outline</span>
@@ -151,12 +204,7 @@ export default async function LessonPage({
           </nav>
         </details>
         <EditorialNote editorial={lesson.editorial} />
-        <p className="actions">
-          <BookmarkButton
-            href={`/academy/${lesson.course}/${lesson.slug}`}
-            title={lesson.title}
-          />
-        </p>
+        {!airwayStudy && bookmark}
         {lesson.prerequisites?.length ? (
           <section className="lesson-prerequisites">
             <h2>Before you begin</h2>
@@ -177,13 +225,18 @@ export default async function LessonPage({
             </ul>
           </section>
         ) : null}
-        <h2 id="objectives">Objectives</h2>
-        <ul>
-          {lesson.objectives.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <div id="key-concepts">
+        {airwayStudy ? (
+          <details id="objectives" className="airway-objectives">
+            <summary>What you’ll learn</summary>
+            {objectives}
+          </details>
+        ) : (
+          <>
+            <h2 id="objectives">Objectives</h2>
+            {objectives}
+          </>
+        )}
+        <div id="key-concepts" tabIndex={airwayStudy ? -1 : undefined}>
           <Blocks
             blocks={lesson.blocks}
             afterBlock={(id) => (
@@ -211,6 +264,24 @@ export default async function LessonPage({
             )}
           />
         </div>
+        {airwayStudy && (
+          <section
+            className="airway-atlas-study"
+            id="atlas-study"
+            tabIndex={-1}
+            aria-labelledby="airway-atlas-title"
+          >
+            <h2 id="airway-atlas-title">Trace the airway in the atlas</h2>
+            <p>
+              Follow the landmarks one at a time. The guided study opens in
+              text, with an option to load the 3D model. Return here for two
+              short questions.
+            </p>
+            <Link className="btn" href={airwayStudy}>
+              Start guided study <Icon name="arrow" size={17} />
+            </Link>
+          </section>
+        )}
         {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
         <h2 id="terms">Terms</h2>
         <p className="actions">
@@ -265,7 +336,9 @@ export default async function LessonPage({
             </ul>
           </section>
         ) : null}
-        <h2 id="knowledge-check">Check yourself</h2>
+        <h2 id="knowledge-check" tabIndex={airwayStudy ? -1 : undefined}>
+          Check yourself
+        </h2>
         <LessonChecks checks={lesson.checks} />
         {lesson.tools.length ? (
           <>
@@ -290,6 +363,7 @@ export default async function LessonPage({
           <p>
             Continue through the course when you’re ready. No account is needed.
           </p>
+          {airwayStudy && bookmark}
           <nav className="actions lesson-actions" aria-label="Lesson order">
             {place.previous ? (
               <Link

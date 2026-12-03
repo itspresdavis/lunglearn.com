@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AtlasRecords } from "@/components/atlas-records";
 import { AtlasLoader } from "@/components/atlas-loader";
 import { parseAtlasLocation } from "@/lib/atlas-location";
+import { lessonReturnSource } from "@/lib/topic-navigation";
 import { anatomyManifest, anatomyRecords } from "@/content/anatomy";
 import { lessons } from "@/content/curriculum";
 import { topicContexts } from "@/content/topic-paths";
@@ -33,8 +34,7 @@ export default async function AtlasPage({
         <div>
           <h1>Cardiopulmonary anatomy</h1>
           <p>
-            Explore the airways, heart and pulmonary vessels. Follow blood flow
-            and compare pressure, flow and resistance.
+            Follow a guided study, look up a structure, or practice from memory.
           </p>
         </div>
         <p className="review-caption">
@@ -46,9 +46,25 @@ export default async function AtlasPage({
         initialMode={location.mode}
         initialTour={location.tour}
         initialView={location.view}
+        initialReturnSource={lessonReturnSource(location.from, lessonSources)}
         lessonSources={lessonSources}
         topics={topicContexts}
-      />
+      >
+        <AtlasRecords
+          lessonSources={lessonSources}
+          topics={topicContexts}
+          records={anatomyRecords.map(
+            ({ id, name, synonyms, mesh, layers }) => ({
+              id,
+              name,
+              synonyms,
+              mesh,
+              respiratory: layers.includes("respiratory"),
+              cardiovascular: layers.includes("cardiovascular"),
+            }),
+          )}
+        />
+      </AtlasLoader>
       <details className="atlas-attribution">
         <summary>Model coverage, sources and license</summary>
         <p>
@@ -67,18 +83,6 @@ export default async function AtlasPage({
           .
         </p>
       </details>
-      <AtlasRecords
-        lessonSources={lessonSources}
-        topics={topicContexts}
-        records={anatomyRecords.map(({ id, name, synonyms, mesh, layers }) => ({
-          id,
-          name,
-          synonyms,
-          mesh,
-          respiratory: layers.includes("respiratory"),
-          cardiovascular: layers.includes("cardiovascular"),
-        }))}
-      />
       <p className="actions">
         <Link className="btn-quiet" href="/atlas/physiology">
           Physiological diagrams

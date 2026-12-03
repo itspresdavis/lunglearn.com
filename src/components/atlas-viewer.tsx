@@ -5,6 +5,7 @@ import { AtlasTour } from "@/components/atlas-tour";
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type Dispatch,
@@ -47,7 +48,15 @@ const MESHES: MeshInfo[] = manifest.meshes;
 const BY_ID = new Map(MESHES.map((mesh) => [mesh.mesh, mesh]));
 const PRESENT = new Set(MESHES.flatMap((mesh) => mesh.layers));
 
-type ViewName = "anterior" | "posterior" | "left" | "right" | "superior";
+const cameraLabels = {
+  anterior: "Front",
+  posterior: "Back",
+  left: "Patient’s left",
+  right: "Patient’s right",
+  superior: "Above",
+} as const;
+type ViewName = keyof typeof cameraLabels;
+const cameraViews = Object.keys(cameraLabels) as ViewName[];
 
 function colorForLayers(layers: string[], mesh?: string): THREE.Color {
   const oxygenation = mesh ? circulationOxygenation(mesh) : null;
@@ -135,6 +144,8 @@ export function AtlasViewer({
   const [resetSequence, setResetSequence] = useState(0);
   const [activeView, setActiveView] = useState<AtlasViewId | null>("airways");
   const [cameraView, setCameraView] = useState<ViewName>("anterior");
+  const [touchRotation, setTouchRotation] = useState(false);
+  const touchHelpId = useId();
   const [selected, setSelected] = useState<string[]>([highlight ?? "FMA7394"]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [enabled, setEnabled] = useState<string[]>([]);
@@ -312,6 +323,9 @@ export function AtlasViewer({
       50,
     );
     const controls = new OrbitControls(camera, renderer.domElement);
+    // OrbitControls sets touch-action inline. Let the page decide when to
+    // reserve touch gestures for the model.
+    renderer.domElement.style.removeProperty("touch-action");
     controls.enableDamping = true;
     controls.minDistance = 0.025;
     controls.maxDistance = 4;
@@ -338,7 +352,7 @@ export function AtlasViewer({
     let frame = 0;
     let stopped = false;
     let dirty = true;
-    let pointerStart: { x: number; y: number } | null = null;
+    let pointerStart: { id: number; x: number; y: number } | null = null;
     let box = new THREE.Box3(
       new THREE.Vector3(-0.3, -0.3, -0.3),
       new THREE.Vector3(0.3, 0.3, 0.3),
@@ -458,17 +472,13 @@ export function AtlasViewer({
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     function pick(event: PointerEvent) {
-      if (
-        !pointerStart ||
-        !isSelectionGesture(pointerStart, {
-          x: event.clientX,
-          y: event.clientY,
-        })
-      ) {
-        pointerStart = null;
-        return;
-      }
+      if (pointerStart?.id !== event.pointerId) return;
+      const isTap = isSelectionGesture(pointerStart, {
+        x: event.clientX,
+        y: event.clientY,
+      });
       pointerStart = null;
+      if (!isTap) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -506,15 +516,44 @@ export function AtlasViewer({
     function beginPick(event: PointerEvent) {
       pointerStart =
         event.isPrimary && event.button === 0
-          ? { x: event.clientX, y: event.clientY }
+          ? { id: event.pointerId, x: event.clientX, y: event.clientY }
           : null;
+      // A tap can still select while the browser handles swipes and pinches.
+      if (
+        event.pointerType === "touch" &&
+        mount?.dataset.touchRotation !== "true"
+      ) {
+        event.stopImmediatePropagation();
+      }
+    }
+    function trackPick(event: PointerEvent) {
+      if (
+        pointerStart?.id === event.pointerId &&
+        !isSelectionGesture(pointerStart, {
+          x: event.clientX,
+          y: event.clientY,
+        })
+      ) {
+        pointerStart = null;
+      }
     }
     function cancelPick() {
       pointerStart = null;
     }
-    renderer.domElement.addEventListener("pointerdown", beginPick);
+    function keepPageScroll(event: WheelEvent) {
+      // Stop OrbitControls from consuming the wheel without canceling native
+      // scrolling or browser zoom.
+      event.stopImmediatePropagation();
+    }
+    renderer.domElement.addEventListener("pointerdown", beginPick, true);
+    renderer.domElement.addEventListener("pointermove", trackPick);
     renderer.domElement.addEventListener("pointerup", pick);
     renderer.domElement.addEventListener("pointercancel", cancelPick);
+    renderer.domElement.addEventListener("lostpointercapture", cancelPick);
+    renderer.domElement.addEventListener("wheel", keepPageScroll, {
+      capture: true,
+      passive: true,
+    });
     function failScene(message: string) {
       if (stopped) return;
       stopScene();
@@ -676,8 +715,9 @@ export function AtlasViewer({
           projected.z < -1 ||
           !focusedMesh?.visible ||
           planes.some((plane) => plane.distanceToPoint(center) < 0);
-        chip.style.left = `${Math.max(100, Math.min(rect.width - 100, (projected.x * 0.5 + 0.5) * rect.width))}px`;
-        chip.style.top = `${Math.max(40, Math.min(rect.height - 20, (-projected.y * 0.5 + 0.5) * rect.height))}px`;
+        const sideMargin = Math.min(rect.width / 2, 112);
+        chip.style.left = `${Math.max(sideMargin, Math.min(rect.width - sideMargin, (projected.x * 0.5 + 0.5) * rect.width))}px`;
+        chip.style.top = `${Math.max(66, Math.min(rect.height - 62, (-projected.y * 0.5 + 0.5) * rect.height))}px`;
         const info = BY_ID.get(focus);
         chip.textContent = info
           ? (getAnatomy(info.id)?.name ?? info.name)
@@ -705,9 +745,12 @@ export function AtlasViewer({
       download.abort();
       cancelAnimationFrame(frame);
       resize.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", beginPick);
+      renderer.domElement.removeEventListener("pointerdown", beginPick, true);
+      renderer.domElement.removeEventListener("pointermove", trackPick);
       renderer.domElement.removeEventListener("pointerup", pick);
       renderer.domElement.removeEventListener("pointercancel", cancelPick);
+      renderer.domElement.removeEventListener("lostpointercapture", cancelPick);
+      renderer.domElement.removeEventListener("wheel", keepPageScroll, true);
       renderer.domElement.removeEventListener("webglcontextlost", contextLost);
       controls.removeEventListener("change", invalidate);
       controls.dispose();
@@ -817,6 +860,11 @@ export function AtlasViewer({
     ? getAnatomy(selectedRecords[0].id)
     : undefined;
 
+  function changeCamera(view: ViewName) {
+    setCameraView(view);
+    apiRef.current?.view(view);
+  }
+
   return (
     <div className={`atlas-workspace atlas-mode-${mode}`}>
       {mode === "explore" && (
@@ -855,66 +903,74 @@ export function AtlasViewer({
           </p>
         )}
       <div className="atlas-explorer">
-        <div className="atlas-stage" data-ready={ready}>
-          <label className="atlas-mobile-camera">
-            Orientation
-            <select
-              value={cameraView}
-              disabled={!ready}
-              onChange={(event) => {
-                const view = event.target.value as ViewName;
-                setCameraView(view);
-                apiRef.current?.view(view);
-              }}
-            >
-              <option value="anterior">Front</option>
-              <option value="posterior">Back</option>
-              <option value="left">Patient’s left</option>
-              <option value="right">Patient’s right</option>
-              <option value="superior">Above</option>
-            </select>
-          </label>
+        <div
+          className="atlas-stage"
+          data-ready={ready}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setTouchRotation(false);
+          }}
+        >
+          <div className="atlas-stage-top">
+            {mode !== "practice" && (
+              <label className="atlas-structure-picker">
+                Choose by name
+                <select
+                  value={selected[0] ?? ""}
+                  onChange={(event) => {
+                    if (event.target.value) selectStructure(event.target.value);
+                  }}
+                >
+                  <option value="">Select a structure</option>
+                  {MESHES.map((mesh) => (
+                    <option key={mesh.mesh} value={mesh.mesh}>
+                      {getAnatomy(mesh.id)?.name ?? mesh.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="atlas-mobile-camera">
+              Orientation
+              <select
+                value={cameraView}
+                disabled={!ready}
+                onChange={(event) =>
+                  changeCamera(event.target.value as ViewName)
+                }
+              >
+                {cameraViews.map((view) => (
+                  <option value={view} key={view}>
+                    {cameraLabels[view]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <div
             className="atlas-camera atlas-camera-views"
             role="group"
             aria-label="Camera views"
           >
-            {(
-              [
-                "anterior",
-                "posterior",
-                "left",
-                "right",
-                "superior",
-              ] as ViewName[]
-            ).map((view) => (
+            {cameraViews.map((view) => (
               <button
                 type="button"
                 key={view}
                 className="btn-quiet"
                 disabled={!ready}
-                onClick={() => {
-                  setCameraView(view);
-                  apiRef.current?.view(view);
-                }}
+                aria-pressed={cameraView === view}
+                onClick={() => changeCamera(view)}
               >
-                {
-                  {
-                    anterior: "Front",
-                    posterior: "Back",
-                    left: "Patient’s left",
-                    right: "Patient’s right",
-                    superior: "Above",
-                  }[view]
-                }
+                {cameraLabels[view]}
               </button>
             ))}
           </div>
           <div
             className="viewport"
             ref={mountRef}
+            data-touch-rotation={touchRotation}
+            role="group"
             tabIndex={ready ? 0 : undefined}
-            aria-label="Interactive adult male thoracic model. Drag to rotate; use camera buttons or named structure selector as alternatives."
+            aria-label="Interactive adult male thoracic model. Arrow keys pan. Camera and structure controls are available outside the model."
           >
             {!ready && (
               <div className="atlas-stage-message">
@@ -943,11 +999,30 @@ export function AtlasViewer({
                 <Link href="/atlas#records">Read anatomy records →</Link>
               </div>
             )}
-            <span className="atlas-orientation">
-              Adult male · {cameraView} starting view
-            </span>
+            {ready && (
+              <>
+                <span className="atlas-orientation">
+                  Adult male · {cameraLabels[cameraView]} starting view
+                </span>
+                <button
+                  type="button"
+                  className="atlas-touch-toggle"
+                  aria-describedby={touchHelpId}
+                  onClick={() => setTouchRotation((active) => !active)}
+                >
+                  {touchRotation ? "Done rotating" : "Rotate with touch"}
+                </button>
+              </>
+            )}
             <span ref={labelRef} className="label-chip" hidden />
           </div>
+          {ready && (
+            <p className="atlas-touch-help" id={touchHelpId}>
+              {touchRotation
+                ? "Drag to rotate or pinch to zoom. Choose Done rotating to scroll again."
+                : "Swipe to scroll the page. Tap a structure to select it."}
+            </p>
+          )}
           <p className="atlas-status" role="status">
             {status}
           </p>
@@ -1018,18 +1093,19 @@ export function AtlasViewer({
                 type="button"
                 className="btn-quiet"
                 disabled={!ready}
-                onClick={() => apiRef.current?.view("anterior")}
+                onClick={() => changeCamera("anterior")}
               >
                 Reset camera
               </button>
             )}
           </div>
           <details className="atlas-instructions">
-            <summary>Model controls</summary>
+            <summary>How to move and select</summary>
             <p>
-              Drag to rotate · Pinch or scroll to zoom · Click to select ·
-              Shift-click to compare. Arrow keys pan when the model is focused.
-              Colors are teaching cues, not measurements.
+              With a mouse, drag to rotate, click to select, and Shift-click to
+              compare. Use the zoom buttons to change the scale. Arrow keys pan
+              when the model is focused. Use the camera controls to choose a
+              starting view.
             </p>
           </details>
           {!webgl ? (
@@ -1201,23 +1277,6 @@ export function AtlasViewer({
                   }}
                 />
               )}
-              <p className="kicker">Explore a structure</p>
-              <label className="field atlas-structure-picker">
-                Choose by name
-                <select
-                  value={selected[0] ?? ""}
-                  onChange={(event) => {
-                    if (event.target.value) selectStructure(event.target.value);
-                  }}
-                >
-                  <option value="">Select a structure</option>
-                  {MESHES.map((mesh) => (
-                    <option key={mesh.mesh} value={mesh.mesh}>
-                      {getAnatomy(mesh.id)?.name ?? mesh.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
               {record ? (
                 <section className="atlas-detail" aria-live="polite">
                   <h2>{record.name}</h2>

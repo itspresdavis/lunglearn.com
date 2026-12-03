@@ -149,6 +149,7 @@ export function shouldLoadAtlas(preferences: {
   explicitLightweight?: boolean;
   explicitView?: AtlasView;
   userChoice?: AtlasView;
+  preferLightweightOnTouch?: boolean;
   savedLightweight: boolean;
   saveData: boolean;
   reducedData: boolean;
@@ -159,6 +160,7 @@ export function shouldLoadAtlas(preferences: {
   return (
     !preferences.savedLightweight &&
     !preferences.saveData &&
-    !preferences.reducedData
+    !preferences.reducedData &&
+    !preferences.preferLightweightOnTouch
   );
 }
