@@ -20,6 +20,7 @@ import {
 } from "./blood-gas-sample";
 import type { SavedGasSample } from "./blood-gas-sample";
 import { BloodGasSetup } from "./blood-gas-setup";
+import { useSimulatorFormReady } from "./use-simulator-form-ready";
 
 type Session = {
   generation: number;
@@ -147,6 +148,7 @@ export function BloodGasLab({ presets }: { presets: BloodGasPreset[] }) {
   >([null, null]);
   const preset = presets.find((candidate) => candidate.id === session.caseId);
   const initial = session.samples[0];
+  const formReady = useSimulatorFormReady();
   const latest = session.samples[session.samples.length - 1];
   const newestIsInitial = latest.elapsedSeconds === 0;
   const inputs = inputsFromPattern(session.breathing);
@@ -289,6 +291,7 @@ export function BloodGasLab({ presets }: { presets: BloodGasPreset[] }) {
         initial={initial}
         choice={choice}
         customError={customError}
+        formReady={formReady}
         onChoice={setChoice}
         onSelectPreset={selectPreset}
         onStartCustom={startCustom}
@@ -301,9 +304,9 @@ export function BloodGasLab({ presets }: { presets: BloodGasPreset[] }) {
             <h2 id="gas-change-title">Change the breath pattern</h2>
           </div>
           <p>
-            Predict what will happen to PaCO₂. To compare the effect of dead
-            space, start the same case twice and advance by the same interval.
-            Keep breath rate, volume and CO₂ production fixed.
+            To isolate the effect of dead space, run the same case twice for the
+            same amount of time. Keep breath rate, volume and CO₂ production
+            fixed.
           </p>
           <form onSubmit={applyBreathing} key={session.generation}>
             <div className="gas-fields">
@@ -328,7 +331,7 @@ export function BloodGasLab({ presets }: { presets: BloodGasPreset[] }) {
                 </label>
               ))}
             </div>
-            <button type="submit" className="btn">
+            <button type="submit" className="btn" disabled={!formReady}>
               Apply breath pattern
             </button>
           </form>
@@ -398,7 +401,7 @@ export function BloodGasLab({ presets }: { presets: BloodGasPreset[] }) {
               Draw a blood gas
             </button>
           </div>
-          <p role="status" className="gas-note">
+          <p role="status" className="gas-note gas-step-message">
             {stepMessage}
           </p>
           {stepError && (
@@ -406,14 +409,21 @@ export function BloodGasLab({ presets }: { presets: BloodGasPreset[] }) {
               {stepError}
             </p>
           )}
-          <h3>{newestIsInitial ? "Starting sample" : "Latest sample"}</h3>
-          <BloodGasSample sample={latest} />
-          {!newestIsInitial && (
-            <p className="gas-note">
-              PaCO₂ changed from {initial.paCo2MmHg.toFixed(1)} to{" "}
-              {latest.paCo2MmHg.toFixed(1)} mm Hg. The model holds bicarbonate
-              constant over these short intervals.
+          {newestIsInitial ? (
+            <p className="gas-note gas-sample-hint">
+              You can keep the starting sample for comparison. Advance time,
+              then draw a blood gas to see a follow-up sample here.
             </p>
+          ) : (
+            <>
+              <h3>Latest sample</h3>
+              <BloodGasSample sample={latest} />
+              <p className="gas-note">
+                PaCO₂ changed from {initial.paCo2MmHg.toFixed(1)} to{" "}
+                {latest.paCo2MmHg.toFixed(1)} mm Hg. The model holds bicarbonate
+                constant over these short intervals.
+              </p>
+            </>
           )}
           <div className="gas-button-row">
             <button

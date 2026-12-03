@@ -1,13 +1,21 @@
 .sim-practice-page {
   display: grid;
-  gap: clamp(1rem, 3vw, 2rem);
+  gap: clamp(1rem, 2vw, 1.5rem);
   max-width: 74rem;
   padding-block-start: clamp(1.25rem, 3vw, 2rem);
 }
 
-.sim-practice-page > .reference-breadcrumb,
+.sim-scenarios-page {
+  max-width: 60rem;
+}
+
+.sim-practice-page > section,
 .sim-practice-page > .editorial-note {
   margin-block: 0;
+}
+
+.sim-practice-page > .editorial-note {
+  padding: 10px 13px;
 }
 
 .sim-practice-page h1,
@@ -20,9 +28,7 @@
 
 .sim-practice-hero {
   display: grid;
-  gap: 0.8rem;
-  border-block-end: 1px solid var(--line);
-  padding-block-end: clamp(1.25rem, 3vw, 2rem);
+  gap: 0.5rem;
 }
 
 .sim-practice-hero h1 {
@@ -54,50 +60,53 @@
   line-height: 1.25;
 }
 
-.sim-scenario-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
-  gap: 0.9rem;
+.sim-scenario-list {
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--line);
+  list-style: none;
 }
 
-.sim-scenario-card {
+.sim-scenario-row {
   display: grid;
-  align-content: start;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.15rem 1rem;
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 0.95rem;
-  padding: clamp(0.9rem, 3vw, 1.35rem);
-  background: var(--bg-raise);
+  border-block-end: 1px solid var(--line);
+  padding-block: 0.8rem 0.4rem;
 }
 
-.sim-scenario-card header {
+.sim-scenario-row header {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.2rem;
 }
 
-.sim-scenario-card h3 {
+.sim-scenario-row h3 {
   font-size: 1.12rem;
   line-height: 1.3;
   color: var(--ink);
 }
 
-.sim-scenario-card p {
+.sim-scenario-row p {
   color: var(--muted);
 }
 
-.sim-scenario-card p.sim-scenario-meta,
+.sim-scenario-row p.sim-scenario-meta,
 .sim-scenario-meta {
   color: var(--accent);
   font-size: 0.84rem;
   font-weight: 700;
 }
 
-.sim-scenario-card details {
-  border-block-start: 1px solid var(--line);
+.sim-scenario-row details {
+  grid-column: 1 / -1;
+  max-width: 68ch;
+  padding: 0;
+  border: 0;
 }
 
-.sim-scenario-card summary,
+.sim-scenario-row summary,
 .sim-wave-reading summary {
   min-height: 44px;
   padding-block: 0.65rem;
@@ -106,13 +115,23 @@
   cursor: pointer;
 }
 
-.sim-scenario-card details ul {
+.sim-scenario-row details ul {
   margin-block: 0.6rem;
   padding-inline-start: 1.2rem;
 }
 
-.sim-scenario-card details li + li {
+.sim-scenario-row details li + li {
   margin-block-start: 0.3rem;
+}
+
+@media (max-width: 560px) {
+  .sim-scenario-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sim-scenario-row > a {
+    margin-block-start: 0.35rem;
+  }
 }
 
 .sim-practice-action,
@@ -323,7 +342,9 @@
 }
 
 .sim-wave-reading {
+  padding: 0;
   border-block-start: 1px solid var(--monitor-line);
+  border-block-end: 0;
 }
 
 .sim-wave-reading summary {

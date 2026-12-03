@@ -25,37 +25,37 @@ export default function SimulatorScenariosPage() {
   if (!isPubliclyReadableItem(scenarioLibrary)) notFound();
   const scenarios = simulatorScenarios.filter(isPubliclyReadableItem);
   return (
-    <article className="section wrap-wide sim-practice-page">
-      <nav className="reference-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/simulator">Simulator</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Scenarios</span>
-      </nav>
+    <article className="section wrap-wide sim-practice-page sim-scenarios-page">
       <header className="sim-practice-hero">
         <h1>Ventilator scenarios</h1>
         <p>
-          Start with one breath. Then change the mechanics or let the patient
-          initiate a breath and see what moves on the monitor.
+          Pick a preset to explore how lung mechanics and patient effort change
+          a breath on the monitor.
         </p>
       </header>
       <EditorialNote item={scenarioLibrary} />
 
       <section className="sim-practice-section" aria-labelledby="preset-title">
-        <h2 id="preset-title">Choose a starting point</h2>
-        <div className="sim-scenario-grid">
+        <h2 id="preset-title" className="sr-only">
+          Choose a starting point
+        </h2>
+        <ul className="sim-scenario-list" role="list">
           {scenarios.map((scenario) => (
-            <section
-              key={scenario.id}
-              className="sim-scenario-card"
-              aria-labelledby={`preset-${scenario.id}`}
-            >
+            <li key={scenario.id} className="sim-scenario-row">
               <header>
+                <h3>{scenario.title}</h3>
                 <p className="sim-scenario-meta">
                   {scenario.difficulty} · {scenario.minutes} min
                 </p>
-                <h3 id={`preset-${scenario.id}`}>{scenario.title}</h3>
                 <p>{scenario.description}</p>
               </header>
+              <Link
+                className="sim-practice-action"
+                href={`/simulator/ventilator?scenario=${scenario.id}`}
+                aria-label={`Open in workstation for ${scenario.title.toLowerCase()}`}
+              >
+                Open in workstation <Icon name="arrow" size={18} />
+              </Link>
               <details>
                 <summary>What to look for</summary>
                 <p>{scenario.context}</p>
@@ -66,25 +66,16 @@ export default function SimulatorScenariosPage() {
                 </ul>
                 <p>{scenario.expected}</p>
               </details>
-              <Link
-                className="sim-practice-action"
-                href={`/simulator/ventilator?scenario=${scenario.id}`}
-                aria-label={`Open in workstation for ${scenario.title.toLowerCase()}`}
-              >
-                Open in workstation <Icon name="arrow" size={18} />
-              </Link>
-            </section>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section className="sim-practice-next" aria-labelledby="practice-next">
         <h2 id="practice-next">How to use the presets</h2>
         <p>
-          Each preset opens the same fictional adult lung model with a defined
-          starting state. Restart to repeat a run from that state. The settings
-          illustrate mechanics for learning and are unsuitable as bedside
-          instructions.
+          Each preset starts with a defined state for a fictional adult lung.
+          Use Restart to repeat a run. The settings are for simulation practice.
         </p>
         {isPubliclyReadableItem(waveformChallenges) && (
           <Link href="/simulator/challenges">Try a waveform challenge</Link>

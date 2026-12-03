@@ -10,6 +10,7 @@ export function BloodGasSetup({
   initial,
   choice,
   customError,
+  formReady,
   onSelectPreset,
   onStartCustom,
   onChoice,
@@ -20,6 +21,7 @@ export function BloodGasSetup({
   initial: SavedGasSample;
   choice: number | null;
   customError: string;
+  formReady: boolean;
   onSelectPreset: FormEventHandler<HTMLFormElement>;
   onStartCustom: FormEventHandler<HTMLFormElement>;
   onChoice: (choice: number) => void;
@@ -41,7 +43,7 @@ export function BloodGasSetup({
             ))}
           </select>
         </label>
-        <button type="submit" className="btn-quiet">
+        <button type="submit" className="btn-quiet" disabled={!formReady}>
           Start selected case
         </button>
       </form>
@@ -152,7 +154,7 @@ export function BloodGasSetup({
               />
             </label>
           </div>
-          <button type="submit" className="btn-quiet">
+          <button type="submit" className="btn-quiet" disabled={!formReady}>
             Start custom case
           </button>
           <div aria-live="polite">

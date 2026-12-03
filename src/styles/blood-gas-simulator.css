@@ -1,39 +1,23 @@
 .gas-page {
-  max-width: 1390px;
+  max-width: 74rem;
+  padding-block-start: clamp(1.25rem, 3vw, 2rem);
 }
 .gas-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 5vw, 54px);
-  margin: 18px 0 26px;
-  padding: clamp(22px, 4vw, 42px);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: linear-gradient(122deg, var(--accent-soft), var(--bg-raise) 70%);
+  margin-block-end: 1rem;
 }
 .gas-header h1 {
-  margin: 0 0 12px;
-  font: 500 clamp(38px, 5.6vw, 66px)/0.98 var(--display);
-  letter-spacing: -0.04em;
+  margin: 0 0 0.5rem;
+  font: 500 clamp(2.3rem, 5vw, 4.2rem)/1.02 var(--display);
+  letter-spacing: -0.045em;
 }
-.gas-header > div > p {
-  max-width: 53ch;
-  margin-bottom: 18px;
-  font-size: 1.05rem;
-}
-.gas-header aside {
-  padding-inline: 20px 0;
-  border-inline-start: 1px solid var(--line);
-}
-.gas-header aside h2 {
-  font-size: 1.06rem;
-}
-.gas-header aside ul {
-  padding-left: 1.15rem;
+.gas-header p {
+  max-width: 58ch;
   margin: 0;
-  list-style: disc;
   color: var(--muted);
+}
+.gas-page > .editorial-note {
+  margin: 0;
+  padding: 10px 13px;
 }
 .gas-entry-links,
 .gas-button-row {
@@ -42,14 +26,14 @@
   align-items: center;
   gap: 10px 14px;
 }
-.gas-entry-links a:not(.btn) {
+.gas-entry-links a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .gas-lab {
   display: grid;
   gap: 18px;
-  margin: 22px 0 30px;
+  margin: 1rem 0 1.75rem;
 }
 .gas-panel {
   min-width: 0;
@@ -249,13 +233,20 @@
   color: var(--muted);
   font-size: 0.91rem;
 }
+.gas-step-message:empty {
+  margin: 0;
+}
+.gas-sample-hint {
+  margin-block: 0.75rem 0;
+}
 .gas-button-row {
   margin-top: 10px;
 }
 .gas-details {
   margin-top: 16px;
-  padding-top: 12px;
+  padding: 4px 0 0;
   border-top: 1px solid var(--line);
+  border-bottom: 0;
 }
 .gas-details summary,
 .gas-method summary {
@@ -279,19 +270,27 @@
   font-variant-numeric: tabular-nums;
 }
 .gas-compare-table :is(th, td) {
-  padding: 7px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
   text-align: start;
   vertical-align: top;
 }
-.gas-compare-table thead {
+.gas-compare-table th {
+  letter-spacing: normal;
+  text-transform: none;
+}
+.gas-compare-table thead th {
   background: var(--accent-soft);
 }
-.gas-compare-table thead span {
+.gas-compare-table thead th:first-child {
+  width: 46%;
+}
+.gas-compare-table th span {
   display: block;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .gas-method {
   max-width: 88ch;
@@ -309,20 +308,13 @@
   text-decoration: underline;
 }
 @media (max-width: 820px) {
-  .gas-header,
   .gas-reading-grid,
   .gas-work-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .gas-header aside {
-    padding: 12px 0 0;
-    border-inline-start: 0;
-    border-top: 1px solid var(--line);
-  }
 }
 @media print {
-  .gas-page :is(button, form, nav, .gas-entry-links),
-  .gas-header aside,
+  .gas-page :is(button, form, nav),
   .gas-check {
     display: none;
   }

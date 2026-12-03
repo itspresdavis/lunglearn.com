@@ -74,11 +74,13 @@ function WorkstationMeasurements({
   snapshot: WorkstationSnapshot;
   comparison: Comparison | null;
 }) {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (comparison && detailsRef.current) detailsRef.current.open = true;
+  }, [comparison]);
+
   return (
-    <details
-      className="ws-panel ws-measurements"
-      open={comparison !== null || undefined}
-    >
+    <details className="ws-measurements" ref={detailsRef}>
       <summary>
         Breath measurements{comparison ? " and comparison" : ""}
       </summary>
@@ -88,7 +90,9 @@ function WorkstationMeasurements({
         required for pause pressure. A dash means a value is unavailable.
       </p>
       {comparison && (
-        <p className="ws-comparison-name">Pinned result: {comparison.label}</p>
+        <p className="ws-comparison-name" role="status">
+          Pinned result: {comparison.label}
+        </p>
       )}
       <dl className="ws-reads">
         {monitorValues.map(([key, label, unit, digits]) => (
@@ -130,11 +134,13 @@ export function VentilatorWorkstation({
   const [selected, setSelected] = useState(initialScenario.id);
   const [sessionId, setSessionId] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const [toolFeedback, setToolFeedback] = useState("");
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [fullscreen, setFullscreen] = useState<
     "unsupported" | "closed" | "open"
   >("unsupported");
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const runButtonRef = useRef<HTMLButtonElement>(null);
   const session = useWorkstationSession({
     settings: initialSettings,
     lung: initialScenario.lung,
@@ -173,13 +179,17 @@ export function VentilatorWorkstation({
     setSessionId((id) => id + 1);
     setScenario(next);
     setSelected(next.id);
+    setToolFeedback("");
   }
 
   function loadScenario() {
     const next = scenarios.find(({ id }) => id === selected);
     if (!next) return;
     beginNewRun(next, next);
-    setFeedback(`${next.title} is ready to start.`);
+    setFeedback("");
+    requestAnimationFrame(() =>
+      runButtonRef.current?.focus({ preventScroll: true }),
+    );
   }
 
   function applySettings(settings: VentilatorSettings) {
@@ -208,11 +218,14 @@ export function VentilatorWorkstation({
       ? scenarios.find(({ id }) => id === data.scenarioId)
       : null;
     if (!data || !next) {
-      setFeedback("No compatible saved settings are available on this device.");
+      setToolFeedback(
+        "No compatible saved settings are available on this device.",
+      );
       return;
     }
     beginNewRun(next, data);
-    setFeedback("Saved settings restored to a fresh run.");
+    setFeedback("");
+    setToolFeedback("Saved settings restored to a fresh run.");
   }
 
   function pinComparison() {
@@ -222,9 +235,6 @@ export function VentilatorWorkstation({
       label: `${scenario.title} · ${elapsed(breath.endSeconds)}`,
       measurements: snapshot.measurements,
     });
-    setFeedback(
-      "Result pinned. Change a setting or load another scenario to compare under Breath measurements.",
-    );
   }
 
   return (
@@ -253,18 +263,29 @@ export function VentilatorWorkstation({
         </div>
         <div className="ws-run-actions">
           <span className="ws-elapsed">
-            <span>Elapsed</span>
+            <span>
+              {snapshot.replaying
+                ? running
+                  ? "Replaying"
+                  : "Replay paused"
+                : running
+                  ? "Running"
+                  : snapshot.sample.timeSeconds
+                    ? "Paused"
+                    : "Ready"}
+            </span>
+            <span className="sr-only">Elapsed time</span>
             <time dateTime={`PT${Math.floor(snapshot.sample.timeSeconds)}S`}>
               {elapsed(snapshot.sample.timeSeconds)}
             </time>
           </span>
           <button
+            ref={runButtonRef}
             className="btn ws-run"
             type="button"
             disabled={Boolean(error)}
             onClick={session.toggleRunning}
           >
-            <span aria-hidden="true">{running ? "Ⅱ" : "▶︎"}</span>
             {running
               ? "Pause"
               : snapshot.sample.timeSeconds > 0
@@ -274,6 +295,7 @@ export function VentilatorWorkstation({
           <button
             type="button"
             className="btn-quiet"
+            disabled={snapshot.sample.timeSeconds === 0 && !error}
             onClick={() => {
               beginNewRun(scenario, snapshot);
               setFeedback(
@@ -296,24 +318,7 @@ export function VentilatorWorkstation({
       </div>
 
       <div className="ws-run-context">
-        <p>
-          <strong>{scenario.title}</strong> · {scenario.patient} ·{" "}
-          {scenario.difficulty}
-        </p>
-        <p>
-          <strong>
-            {snapshot.replaying
-              ? running
-                ? "Replaying"
-                : "Replay paused"
-              : running
-                ? "Running"
-                : snapshot.sample.timeSeconds
-                  ? "Paused"
-                  : "Ready"}
-          </strong>{" "}
-          · {workstationModes[snapshot.settings.mode].label}
-        </p>
+        <p>{workstationModes[snapshot.settings.mode].label}</p>
         <a className="ws-mobile-controls" href="#ventilator-settings">
           Ventilator settings
         </a>
@@ -359,78 +364,28 @@ export function VentilatorWorkstation({
         history={snapshot.history}
       />
 
-      <div className="ws-actions" aria-label="Run tools">
-        <button
-          className="btn-quiet"
-          type="button"
-          onClick={pinComparison}
-          disabled={!snapshot.breaths.length}
-        >
-          {comparison ? "Replace pinned result" : "Pin result for comparison"}
-        </button>
-        {comparison && (
+      <div className="ws-panel ws-results">
+        <div className="ws-actions" role="group" aria-label="Compare results">
           <button
             className="btn-quiet"
             type="button"
-            onClick={() => setComparison(null)}
+            onClick={pinComparison}
+            disabled={!snapshot.breaths.length}
           >
-            Remove comparison
+            {comparison ? "Replace pinned result" : "Pin result for comparison"}
           </button>
-        )}
-        <button
-          className="btn-quiet"
-          type="button"
-          onClick={() =>
-            setFeedback(
-              saveWorkstation(scenario.id, snapshot)
-                ? "Settings saved to this browser. Restore saved settings starts a fresh run."
-                : "The browser couldn’t save these settings. You can keep exploring in this tab.",
-            )
-          }
-        >
-          Save settings
-        </button>
-        <button className="btn-quiet" type="button" onClick={restore}>
-          Restore saved settings
-        </button>
-        <button
-          className="btn-quiet"
-          type="button"
-          onClick={() => {
-            beginNewRun(scenario, scenario);
-            setFeedback("Scenario settings restored to a fresh run.");
-          }}
-        >
-          Restore scenario preset
-        </button>
-        <button
-          className="btn-quiet"
-          type="button"
-          disabled={running || !snapshot.canReplay || Boolean(error)}
-          onClick={() => {
-            if (session.startReplay()) {
-              setSessionId((id) => id + 1);
-              setFeedback(
-                "Replay repeats your setting and mechanics changes at the same model times.",
-              );
-            }
-          }}
-        >
-          Replay run
-        </button>
-        <button
-          className="btn-quiet"
-          type="button"
-          onClick={() => {
-            if (running) session.toggleRunning();
-            requestAnimationFrame(() => window.print());
-          }}
-        >
-          Print waveform summary
-        </button>
+          {comparison && (
+            <button
+              className="btn-quiet"
+              type="button"
+              onClick={() => setComparison(null)}
+            >
+              Remove comparison
+            </button>
+          )}
+        </div>
+        <WorkstationMeasurements snapshot={snapshot} comparison={comparison} />
       </div>
-
-      <WorkstationMeasurements snapshot={snapshot} comparison={comparison} />
 
       <WorkstationMechanics
         key={`lung-${sessionId}-${snapshot.replaying}`}
@@ -441,6 +396,9 @@ export function VentilatorWorkstation({
 
       <details className="ws-panel ws-guidance">
         <summary>What to watch in the starting scenario</summary>
+        <p>
+          {scenario.patient} · {scenario.difficulty}
+        </p>
         <p>{scenario.context}</p>
         <ul>
           {scenario.objectives.map((objective) => (
@@ -456,13 +414,73 @@ export function VentilatorWorkstation({
 
       <WorkstationGasPanel snapshot={snapshot} sessionId={sessionId} />
 
-      <section
-        className="ws-panel ws-events"
-        aria-labelledby="workstation-event-title"
-      >
-        <h2 id="workstation-event-title">
+      <details className="ws-panel ws-run-tools">
+        <summary>Save, replay and print</summary>
+        <div className="ws-actions">
+          <button
+            className="btn-quiet"
+            type="button"
+            onClick={() =>
+              setToolFeedback(
+                saveWorkstation(scenario.id, snapshot)
+                  ? "Settings saved in this browser."
+                  : "The browser couldn’t save these settings. You can keep exploring in this tab.",
+              )
+            }
+          >
+            Save settings
+          </button>
+          <button className="btn-quiet" type="button" onClick={restore}>
+            Restore saved settings
+          </button>
+          <button
+            className="btn-quiet"
+            type="button"
+            onClick={() => {
+              beginNewRun(scenario, scenario);
+              setFeedback("");
+              setToolFeedback("Scenario settings restored to a fresh run.");
+            }}
+          >
+            Restore scenario preset
+          </button>
+          <button
+            className="btn-quiet"
+            type="button"
+            disabled={running || !snapshot.canReplay || Boolean(error)}
+            onClick={() => {
+              if (session.startReplay()) {
+                setSessionId((id) => id + 1);
+                setToolFeedback(
+                  "Replaying your setting and mechanics changes at the same model times.",
+                );
+              }
+            }}
+          >
+            Replay run
+          </button>
+          <button
+            className="btn-quiet"
+            type="button"
+            onClick={() => {
+              if (running) session.toggleRunning();
+              requestAnimationFrame(() => window.print());
+            }}
+          >
+            Print waveform summary
+          </button>
+        </div>
+        {toolFeedback && (
+          <p className="ws-feedback" role="status">
+            {toolFeedback}
+          </p>
+        )}
+      </details>
+
+      <details className="ws-panel ws-events">
+        <summary>
           <Icon name="clock" size={18} /> Run events
-        </h2>
+        </summary>
         {snapshot.events.length ? (
           <ol>
             {snapshot.events.map((event) => (
@@ -480,7 +498,7 @@ export function VentilatorWorkstation({
             happen.
           </p>
         )}
-      </section>
+      </details>
     </div>
   );
 }

@@ -26,37 +26,12 @@ export default function BloodGasSimulationPage() {
   if (!isPubliclyReadableItem(bloodGasSimulation)) notFound();
   return (
     <article className="section wrap-wide gas-page">
-      <nav className="reference-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/simulator">Simulator</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Blood gas lab</span>
-      </nav>
       <header className="gas-header">
-        <div>
-          <h1>Blood gas lab</h1>
-          <p>
-            Read a fictional adult arterial sample, change ventilation and see
-            how CO₂ and pH respond over time.
-          </p>
-          <div className="gas-entry-links">
-            <Link href="#gas-case-title" className="btn">
-              Start the lab
-            </Link>
-            {isPubliclyReadableItem(abgLab) && (
-              <Link href="/practice/abg">
-                Practice ABG interpretation first
-              </Link>
-            )}
-          </div>
-        </div>
-        <aside>
-          <h2>What you’ll practice</h2>
-          <ul>
-            <li>Read PaCO₂ and bicarbonate together.</li>
-            <li>Separate minute and alveolar ventilation.</li>
-            <li>Explain what a repeat sample can tell you.</li>
-          </ul>
-        </aside>
+        <h1>Blood gas lab</h1>
+        <p>
+          Read a fictional adult arterial sample, then change ventilation and
+          see how CO₂ and pH respond over time.
+        </p>
       </header>
       <EditorialNote item={bloodGasSimulation} />
       <BloodGasLab presets={bloodGasPresets} />
@@ -124,6 +99,9 @@ export default function BloodGasSimulationPage() {
           className="gas-entry-links"
           aria-label="Related practice and corrections"
         >
+          {isPubliclyReadableItem(abgLab) && (
+            <Link href="/practice/abg">Practice ABG interpretation</Link>
+          )}
           <Link href="/simulator/ventilator">
             Try the ventilator workstation
           </Link>

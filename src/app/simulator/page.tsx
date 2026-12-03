@@ -56,12 +56,11 @@ function LaboratoryPreview() {
   return (
     <figure className="sim-home-figure">
       <figcaption className="sim-home-figure-intro">
-        <p>When the lung is passive</p>
-        <Icon name="lungs" size={112} />
-        <span>
-          Three volume-controlled breaths. The same flow delivers each breath,
-          then the lung empties passively.
-        </span>
+        <div>
+          <strong>Example waveforms</strong>
+          <p>Three volume-controlled breaths with passive exhalation.</p>
+        </div>
+        <Icon name="lungs" size={34} />
       </figcaption>
       <div className="sim-home-traces" aria-hidden="true">
         {traces.map(({ key, label, unit, color }) => {
@@ -101,23 +100,51 @@ function LaboratoryPreview() {
   );
 }
 
-const moduleIcons: Record<string, IconName> = {
-  "/simulator/ventilator": "pulse",
-  "/simulator/blood-gas": "flask",
-  "/simulator/scenarios": "practice",
-  "/simulator/challenges": "pulse",
-  "/simulator/modes": "book",
-  "/simulator/equipment": "layers",
-};
+const learningSections: {
+  id: string;
+  title: string;
+  links: { href: string; icon: IconName; description: string }[];
+}[] = [
+  {
+    id: "sim-practice",
+    title: "Guided practice",
+    links: [
+      {
+        href: "/simulator/scenarios",
+        icon: "practice",
+        description: "Start with a guided case and see how the lung responds.",
+      },
+      {
+        href: "/simulator/challenges",
+        icon: "pulse",
+        description: "Read a waveform and check your explanation.",
+      },
+    ],
+  },
+  {
+    id: "sim-reference",
+    title: "Modes and equipment",
+    links: [
+      {
+        href: "/simulator/modes",
+        icon: "book",
+        description: "Compare how different modes deliver a breath.",
+      },
+      {
+        href: "/simulator/equipment",
+        icon: "layers",
+        description: "Look up device terminology in manufacturer sources.",
+      },
+    ],
+  },
+];
 
 export default function SimulatorPage() {
-  const modules = publicSimulatorModules();
-  const labs = modules.filter(({ group }) => group === "lab");
-  const activities = modules.filter(({ group }) => group === "practice");
-  const ventilator = labs.find(({ href }) => href === "/simulator/ventilator");
-  const scenarios = activities.find(
-    ({ href }) => href === "/simulator/scenarios",
+  const modulesByHref = new Map(
+    publicSimulatorModules().map((item) => [item.href, item]),
   );
+  const ventilator = modulesByHref.get("/simulator/ventilator");
+  const bloodGas = modulesByHref.get("/simulator/blood-gas");
   const lesson = getLesson(
     "gases-and-ventilation",
     "ventilation-pressure-patterns",
@@ -125,59 +152,63 @@ export default function SimulatorPage() {
 
   return (
     <div className="section wrap-wide sim-home">
-      <header className="sim-home-hero">
+      <header className={ventilator ? "sim-home-hero" : undefined}>
         <div className="sim-home-copy">
           <h1>Respiratory simulator</h1>
-          <p>
-            Change how a fictional adult breathes and watch what happens to
-            pressure, flow and volume. Explore how ventilation changes blood
-            gases.
+          <p className="sim-home-intro">
+            Explore how ventilator settings change a fictional adult’s breathing
+            and blood gases.
           </p>
-          <div className="sim-home-actions">
-            {ventilator && (
-              <Link className="btn" href={ventilator.href}>
-                Open ventilator <Icon name="arrow" size={18} />
-              </Link>
-            )}
-            {scenarios && (
-              <Link href={scenarios.href}>Start with a guided case</Link>
-            )}
-          </div>
-          <p className="sim-home-access">Free. No account required.</p>
+          {(ventilator || bloodGas) && (
+            <nav className="sim-home-actions" aria-label="Simulator labs">
+              {ventilator && (
+                <Link className="btn" href={ventilator.href}>
+                  Open ventilator <Icon name="arrow" size={16} />
+                </Link>
+              )}
+              {bloodGas && (
+                <Link className="btn-quiet" href={bloodGas.href}>
+                  Open blood gas lab
+                </Link>
+              )}
+            </nav>
+          )}
+          <p className="sim-home-access">Free to use. No account required.</p>
+          <p className="sim-home-disclosure">
+            <Icon name="info" size={16} />
+            <span>For learning only. Clinical review pending.</span>
+          </p>
         </div>
-        <LaboratoryPreview />
+        {ventilator && <LaboratoryPreview />}
       </header>
-      <aside className="sim-home-disclosure" aria-label="Scope and review">
-        <Icon name="info" size={19} />
-        <p>
-          <strong>Educational preview.</strong> Clinical review is pending. All
-          cases are fictional. Use the simulator for learning only.
-        </p>
-      </aside>
-      {[
-        { title: "Choose a lab", id: "sim-labs", entries: labs },
-        { title: "Practice a skill", id: "sim-practice", entries: activities },
-      ].map(({ title, id, entries }) =>
-        entries.length ? (
-          <section className="sim-home-section" key={id} aria-labelledby={id}>
-            <h2 id={id}>{title}</h2>
-            <ul role="list">
-              {entries.map(({ title, href, description }) => (
-                <li key={href}>
-                  <Link href={href}>
-                    <Icon name={moduleIcons[href] ?? "book"} size={26} />
-                    <span>
-                      <strong>{title}</strong>
-                      <span>{description}</span>
-                    </span>
-                    <Icon name="arrow" size={19} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null,
-      )}
+      <div className="sim-home-directory">
+        {learningSections.map(({ title, id, links }) => {
+          const entries = links.flatMap((link) => {
+            const item = modulesByHref.get(link.href);
+            return item ? [{ ...link, title: item.title }] : [];
+          });
+          if (!entries.length) return null;
+          return (
+            <section className="sim-home-section" key={id} aria-labelledby={id}>
+              <h2 id={id}>{title}</h2>
+              <ul role="list">
+                {entries.map(({ href, icon, description, title }) => (
+                  <li key={href}>
+                    <Link href={href}>
+                      <Icon name={icon} size={22} />
+                      <span>
+                        <strong>{title}</strong>
+                        <span>{description}</span>
+                      </span>
+                      <Icon name="arrow" size={17} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
       {isPubliclyReadableItem(lesson) && (
         <p className="sim-home-related">
           Prefer to read first?{" "}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useSimulatorFormReady } from "./use-simulator-form-ready";
+
 import { memo, useState, type FormEvent } from "react";
 import {
   lungParameterLimits,
@@ -267,6 +269,7 @@ export const WorkstationSettings = memo(function WorkstationSettings({
 }) {
   const [draft, setDraft] = useState(() => draftFrom(initial));
   const [issues, setIssues] = useState<string[]>([]);
+  const formReady = useSimulatorFormReady();
   const values = replaying ? draftFrom(initial) : draft;
   const mode = values.mode as SimulatorMode;
   const activeFields = settingsFields.filter(
@@ -330,7 +333,11 @@ export const WorkstationSettings = memo(function WorkstationSettings({
         </details>
       )}
       <FormIssues issues={issues} />
-      <button className="btn ws-apply" type="submit" disabled={replaying}>
+      <button
+        className="btn ws-apply"
+        type="submit"
+        disabled={!formReady || replaying}
+      >
         Apply ventilator settings
       </button>
     </form>
@@ -348,6 +355,7 @@ export const WorkstationMechanics = memo(function WorkstationMechanics({
 }) {
   const [draft, setDraft] = useState(() => draftFrom(initial));
   const [issues, setIssues] = useState<string[]>([]);
+  const formReady = useSimulatorFormReady();
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (replaying) return;
@@ -376,7 +384,11 @@ export const WorkstationMechanics = memo(function WorkstationMechanics({
           }}
         />
         <FormIssues issues={issues} />
-        <button className="btn ws-apply" type="submit" disabled={replaying}>
+        <button
+          className="btn ws-apply"
+          type="submit"
+          disabled={!formReady || replaying}
+        >
           Apply lung mechanics
         </button>
       </form>

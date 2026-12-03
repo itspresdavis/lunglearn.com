@@ -59,13 +59,10 @@ export default async function VentilatorPage({
     <article className="section wrap-wide ws-page">
       <header className="ws-hero">
         <h1>Ventilator workstation</h1>
-        <p>
-          Change a fictional lung’s mechanics. See what happens to the next
-          breath.
-        </p>
+        <p>Practice with a fictional adult lung.</p>
         {context && <Link href={context.href}>{context.label}</Link>}
       </header>
-      <EditorialNote item={ventilatorWorkstation} />
+      <EditorialNote item={ventilatorWorkstation} compact />
       <VentilatorWorkstation
         key={`${scenario.id}-${initialSettings.mode}`}
         scenarios={scenarios}

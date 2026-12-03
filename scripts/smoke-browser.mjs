@@ -64,6 +64,8 @@ async function checkHomepageJourneys() {
 
 async function checkSimulatorJourney() {
   const page = await open(320);
+  const viewport = { width: 320, height: 720 };
+  await page.setViewportSize(viewport);
   const writes = [];
   page.on("request", (request) => {
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method()))
@@ -74,7 +76,20 @@ async function checkSimulatorJourney() {
   const drawer = page.getByRole("dialog", { name: "Learning navigation" });
   await drawer.getByRole("link", { name: "Simulator", exact: true }).click();
   await page.getByRole("heading", { name: "Respiratory simulator" }).waitFor();
-  await page
+  const labs = page.getByRole("navigation", { name: "Simulator labs" });
+  for (const [name, href] of [
+    ["Open ventilator", "/simulator/ventilator"],
+    ["Open blood gas lab", "/simulator/blood-gas"],
+  ]) {
+    const link = labs.getByRole("link", { name, exact: true });
+    assert.equal(await link.getAttribute("href"), href);
+    const bounds = await link.boundingBox();
+    assert.ok(
+      bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height,
+      `${name} must fit in the first mobile viewport.`,
+    );
+  }
+  await labs
     .getByRole("link", { name: "Open ventilator", exact: true })
     .click();
   const sample = page.getByRole("button", { name: "Take a blood gas sample" });
@@ -99,6 +114,11 @@ async function checkSimulatorJourney() {
     .getByText("Acknowledged · still active", { exact: true })
     .first()
     .waitFor();
+  const save = page.getByRole("button", { name: "Save settings", exact: true });
+  assert.equal(await save.isVisible(), false);
+  await page.getByText("Save, replay and print", { exact: true }).click();
+  await save.click();
+  await page.getByText(/^Settings saved to this browser/).waitFor();
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -110,6 +130,33 @@ async function checkSimulatorJourney() {
 }
 
 async function checkBloodGasSimulator() {
+  const unhydrated = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await unhydrated.goto(new URL("/simulator/blood-gas", origin).href);
+    await unhydrated
+      .getByText("Create a fictional starting sample", { exact: true })
+      .click();
+    for (const label of [
+      "Start selected case",
+      "Start custom case",
+      "Apply breath pattern",
+    ]) {
+      assert.equal(
+        await unhydrated.getByRole("button", { name: label }).isDisabled(),
+        true,
+      );
+    }
+    await unhydrated.goto(new URL("/simulator/ventilator", origin).href);
+    assert.equal(
+      await unhydrated
+        .getByRole("button", { name: "Apply ventilator settings" })
+        .isDisabled(),
+      true,
+    );
+  } finally {
+    await unhydrated.close();
+  }
+
   const page = await open(390);
   await page.goto(new URL("/simulator/blood-gas", origin).href);
   await page.getByRole("button", { name: "Start selected case" }).click();

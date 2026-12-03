@@ -121,6 +121,7 @@ export function GasComparison({
 
   const rows: {
     label: string;
+    unit?: string;
     value: (sample: SavedGasSample) => string;
   }[] = [
     {
@@ -128,21 +129,29 @@ export function GasComparison({
       value: (sample) => formatGasTime(sample.elapsedSeconds),
     },
     { label: "Calculated pH", value: (sample) => sample.pH.toFixed(2) },
-    { label: "PaCO₂ (mm Hg)", value: (sample) => sample.paCo2MmHg.toFixed(1) },
     {
-      label: "HCO₃⁻ (mmol/L)",
+      label: "PaCO₂",
+      unit: "mm Hg",
+      value: (sample) => sample.paCo2MmHg.toFixed(1),
+    },
+    {
+      label: "HCO₃⁻",
+      unit: "mmol/L",
       value: (sample) => sample.bicarbonateMmolL.toFixed(1),
     },
     {
-      label: "Dead space (mL/breath)",
+      label: "Dead space",
+      unit: "mL/breath",
       value: (sample) => sample.deadSpaceMl.toFixed(0),
     },
     {
-      label: "Minute ventilation (L/min)",
+      label: "Minute ventilation",
+      unit: "L/min",
       value: (sample) => sample.minuteVentilation.toFixed(2),
     },
     {
-      label: "Alveolar ventilation (L/min)",
+      label: "Alveolar ventilation",
+      unit: "L/min",
       value: (sample) => sample.alveolarVentilationLPerMinute.toFixed(2),
     },
   ];
@@ -166,7 +175,15 @@ export function GasComparison({
         <tbody>
           {rows.map((row) => (
             <tr key={row.label}>
-              <th scope="row">{row.label}</th>
+              <th scope="row">
+                {row.label}
+                {row.unit && (
+                  <>
+                    {" "}
+                    <span>{row.unit}</span>
+                  </>
+                )}
+              </th>
               <td>{first ? row.value(first) : "—"}</td>
               <td>{second ? row.value(second) : "—"}</td>
             </tr>

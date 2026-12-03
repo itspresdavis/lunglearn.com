@@ -65,6 +65,13 @@ function paddedRange(
   return [Math.floor(lower / power) * power, Math.ceil(upper / power) * power];
 }
 
+function traceRange(points: Coordinate[], trace: Trace): [number, number] {
+  const [lower, upper] = paddedRange(points, "y", trace.span);
+  if (trace.key !== "flowLPerMinute") return [lower, upper];
+  const extent = Math.max(-lower, upper);
+  return [-extent, extent];
+}
+
 function CanvasPlot(plot: Plot) {
   const ref = useRef<HTMLCanvasElement>(null);
   const currentPlot = useRef(plot);
@@ -226,7 +233,7 @@ function Waveform({
         points={points}
         triggers={triggers}
         xRange={timeRange}
-        yRange={paddedRange(points, "y", trace.span)}
+        yRange={traceRange(points, trace)}
         color={trace.color}
         plotHeight={102}
         cursorX={cursor}
@@ -270,7 +277,7 @@ function WaveformLoops({ snapshot }: { snapshot: WorkstationSnapshot }) {
             <CanvasPlot
               points={points}
               xRange={paddedRange(points, "x", traces[2].span)}
-              yRange={paddedRange(points, "y", trace.span)}
+              yRange={traceRange(points, trace)}
               color={trace.color}
               plotHeight={190}
               xUnit="mL"
@@ -345,20 +352,21 @@ export function WorkstationWaveforms({
           </button>
         </div>
         {view === "waveforms" && (
-          <label className="ws-window">
-            Time window
+          <div className="ws-window">
+            <label htmlFor="workstation-time-window">Time window</label>
             <select
+              id="workstation-time-window"
               value={seconds}
               onChange={(event) => {
                 setSeconds(Number(event.target.value));
                 setSampleIndex(null);
               }}
             >
-              <option value={6}>6 seconds</option>
-              <option value={12}>12 seconds</option>
-              <option value={24}>24 seconds</option>
+              <option value={6}>6 sec</option>
+              <option value={12}>12 sec</option>
+              <option value={24}>24 sec</option>
             </select>
-          </label>
+          </div>
         )}
       </div>
       {view === "waveforms" ? (

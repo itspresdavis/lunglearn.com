@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WaveformChallengeExercise } from "@/components/simulator/waveform-challenge-exercise";
 import { EditorialNote, References } from "@/components/prose";
@@ -24,17 +23,9 @@ export default function SimulatorChallengesPage() {
   if (!challenges.length) notFound();
   return (
     <article className="section wrap-wide sim-practice-page">
-      <nav className="reference-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/simulator">Simulator</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Waveforms</span>
-      </nav>
       <header className="sim-practice-hero">
         <h1>Waveform interpretation</h1>
-        <p>
-          Compare model breaths, choose an explanation and use the feedback to
-          connect the graph to what the lung is doing.
-        </p>
+        <p>Compare two model breaths and explain what changed.</p>
       </header>
       <EditorialNote item={waveformChallenges} />
       <WaveformChallengeExercise challenges={challenges} />
