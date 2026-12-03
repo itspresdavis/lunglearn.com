@@ -5,6 +5,10 @@ import {
 } from "@/lib/account-security";
 import { changeContinuingEducation } from "@/server/continuing-education";
 import { reviewCard, type ReviewGrade } from "@/lib/srs";
+import {
+  CORRECTION_QUEUE_LIMIT,
+  type CorrectionCategory,
+} from "@/lib/corrections";
 import { FilePersistence } from "@/server/file-persistence";
 import type {
   Database,
@@ -824,31 +828,70 @@ export class Store {
     return { removed };
   }
 
-  addReport(input: { href: string; message: string; userId: string | null }) {
+  submitReport(
+    input: {
+      id: string;
+      href: string;
+      message: string;
+      category: CorrectionCategory;
+      rateKey: string;
+    },
+    now = Date.now(),
+  ) {
     const db = this.read();
+    const existing = db.reports.find((report) => report.id === input.id);
+    if (existing) {
+      if (
+        existing.href === input.href &&
+        existing.message === input.message &&
+        existing.category === input.category
+      )
+        return { receipt: existing.id };
+      return {
+        error: "This receipt is already associated with a report.",
+        status: 409,
+      };
+    }
+    if (!this.limit(db, input.rateKey, 8, 60 * 60 * 1000, now))
+      return {
+        error: "Too many reports from this network. Wait and try again.",
+        status: 429,
+      };
     const report: Report = {
-      id: this.id(),
-      at: new Date().toISOString(),
-      href: input.href.slice(0, 300),
-      message: input.message.slice(0, 4000),
-      userId: input.userId,
+      id: input.id,
+      at: new Date(now).toISOString(),
+      href: input.href,
+      message: input.message,
+      category: input.category,
+      userId: null,
       status: "open",
     };
     db.reports.push(report);
-    this.audit(db, input.userId, "content_report", report.id);
+    this.audit(db, null, "content_report", report.id);
     this.write(db);
-    return report;
+    return { receipt: report.id };
   }
 
-  listReports() {
-    return this.read().reports;
+  listReports(status: Report["status"]) {
+    return this.read()
+      .reports.filter((report) => report.status === status)
+      .sort((first, second) =>
+        status === "open"
+          ? first.at.localeCompare(second.at)
+          : (second.resolvedAt ?? second.at).localeCompare(
+              first.resolvedAt ?? first.at,
+            ),
+      )
+      .slice(0, CORRECTION_QUEUE_LIMIT);
   }
 
-  resolveReport(id: string, actorId: string) {
+  resolveReport(id: string, actorId: string | null) {
     const db = this.read();
     const report = db.reports.find((candidate) => candidate.id === id);
     if (!report) return { error: "Report not found." as const };
+    if (report.status === "resolved") return { ok: true as const };
     report.status = "resolved";
+    report.resolvedAt = new Date().toISOString();
     this.audit(db, actorId, "report_resolved", id);
     this.write(db);
     return { ok: true as const };

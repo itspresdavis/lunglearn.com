@@ -28,6 +28,12 @@ export default function PrivacyPage() {
         correction reports.
       </p>
       <p>
+        When correction reporting is available, it saves your issue description,
+        the page path, issue type and a receipt. The report carries no account
+        identity. To limit spam, the server stores a keyed digest of the network
+        identifier separately from the report.
+      </p>
+      <p>
         Library searches appear in the page address and may be kept in your
         browser history or received by the site’s hosting provider. Avoid
         entering names, medical histories or other personal information in a
@@ -63,6 +69,15 @@ export default function PrivacyPage() {
         study desk is available, a study goal and exam date. The
         learning-history controls do not clear those separate preferences. You
         can remove them through your browser’s site-data settings.
+      </p>
+      <h2>Optional video supplements</h2>
+      <p>
+        Approved lessons may include a supplement hosted by YouTube. The player
+        connects to YouTube after you choose to load it. YouTube may receive
+        your IP address, browser information and this site&apos;s origin, even
+        in its privacy-enhanced mode. You can read the lesson without loading a
+        player. Google describes its data handling in its{" "}
+        <a href="https://policies.google.com/privacy">privacy policy</a>.
       </p>
       <h2>Advertising</h2>
       <p>

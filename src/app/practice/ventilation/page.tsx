@@ -25,9 +25,9 @@ export default function VentilationPage() {
         <p className="reference-eyebrow">Free learning laboratory</p>
         <h1>Understand pressure, flow and volume.</h1>
         <p>
-          Change a model input, compare the waveforms, then explain what
-          changed. This is a passive, single-compartment teaching model of one
-          volume-controlled breath.
+          Compare pressure, flow and volume in a passive one-compartment model.
+          Explore one volume-controlled breath or follow the volume that carries
+          into subsequent breaths in two fixed examples.
         </p>
         <Link href="/academy/gases-and-ventilation/introduction-to-invasive-ventilation">
           New to ventilation? Read the introductory lesson
@@ -36,7 +36,7 @@ export default function VentilationPage() {
       <EditorialNote editorial={ventilationLab.editorial} />
       <VentilationLaboratory />
       <section className="vent-method" aria-labelledby="vent-method-title">
-        <h2 id="vent-method-title">How the model works</h2>
+        <h2 id="vent-method-title">How the one-breath model works</h2>
         <p>
           Inspiratory flow is constant. Delivered volume rises at that rate.
           Airway pressure combines the selected PEEP, an elastic term and a
@@ -89,9 +89,9 @@ export default function VentilationPage() {
               functional residual capacity.
             </li>
             <li>
-              The line ends at the next scheduled breath. Any remaining volume
-              is retained on the curve. Repeated breaths, cumulative air
-              trapping and steady-state intrinsic PEEP are not simulated.
+              The single-breath curve ends at the next scheduled breath. In the
+              consecutive-breath comparison, this final volume becomes the
+              starting volume of the next inspiration.
             </li>
             <li>
               The model omits recruitment, flow limitation, regional

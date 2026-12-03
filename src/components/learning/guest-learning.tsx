@@ -16,6 +16,7 @@ import {
   clearGuestLearning,
   completeGuestLesson,
   enableGuestLearning,
+  exportGuestLearning,
   guestLessonHref,
   readGuestAnatomy,
   readGuestLearning,
@@ -51,6 +52,28 @@ function storage(): GuestStorage {
   }
 }
 const initial: GuestLearningRead = { status: "off", data: null };
+
+function downloadGuestHistory() {
+  const { data } = readGuestLearning(storage());
+  if (!data) return false;
+  const file = new Blob([JSON.stringify(exportGuestLearning(data), null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "lunglearn-learning-history.json";
+  document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    // Let the browser start reading the blob before releasing it.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return true;
+}
+
 function useGuestLearningState() {
   const [state, setState] = useState<GuestLearningRead>(initial);
   useEffect(() => {
@@ -156,6 +179,7 @@ export function GuestLearningControls({
   compact?: boolean;
 }) {
   const guest = useGuestLearning();
+  const [exportFailed, setExportFailed] = useState(false);
   if (!guest) return null;
   const issue =
     guest.status === "unavailable"
@@ -176,13 +200,14 @@ export function GuestLearningControls({
       <button
         type="button"
         className="btn-quiet"
-        onClick={() =>
-          guest.enabled
+        onClick={() => {
+          setExportFailed(false);
+          return guest.enabled
             ? guest.reset()
             : guest.status === "corrupt" || guest.status === "incompatible"
               ? guest.startFresh()
-              : guest.enable()
-        }
+              : guest.enable();
+        }}
       >
         {guest.enabled
           ? "Clear browser learning and stop saving"
@@ -190,6 +215,24 @@ export function GuestLearningControls({
             ? "Start fresh in this browser"
             : "Save learning in this browser"}
       </button>
+      {guest.enabled && (
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={() => {
+            try {
+              setExportFailed(!downloadGuestHistory());
+            } catch {
+              setExportFailed(true);
+            }
+          }}
+        >
+          Download learning history
+        </button>
+      )}
+      {guest.enabled && exportFailed && (
+        <p role="status">Could not download your history. Please try again.</p>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  calculateConsecutiveMechanics,
   calculateMechanics,
   defaultMechanics,
   mechanicsControls,
@@ -234,10 +235,121 @@ describe("passive respiratory mechanics model", () => {
   });
 });
 
+describe("consecutive volume-controlled breaths", () => {
+  const common = { ...defaultMechanics, resistanceCmH2OPerLPerSecond: 20 };
+
+  it("reuses the one-breath solution and carries end volume without displacement at either phase boundary", () => {
+    const parameters = { ...common, ratePerMinute: 30 };
+    const [first, second] = calculateConsecutiveMechanics(parameters, 2);
+    expect(first).toEqual(calculateMechanics(parameters));
+    expect(second.points[0].volumeMl).toBeCloseTo(
+      first.points.at(-1)!.volumeMl,
+      10,
+    );
+
+    // Independently evaluated at e^-1, with 500 mL delivered and 50 mL/cm H₂O compliance.
+    const endInspiration = second.points
+      .filter((point) => point.phase === "inspiration")
+      .at(-1)!;
+    const startExpiration = second.points.find(
+      (point) => point.phase === "expiration",
+    )!;
+    expect(endInspiration.volumeMl).toBeCloseTo(683.939720585721, 10);
+    expect(endInspiration.pressureCmH2O).toBeCloseTo(28.678794411714, 10);
+    expect(endInspiration.flowLPerMinute).toBe(30);
+    expect(startExpiration.volumeMl).toBeCloseTo(endInspiration.volumeMl, 10);
+    expect(startExpiration.timeSeconds).toBe(endInspiration.timeSeconds);
+    expect(startExpiration.pressureCmH2O).toBe(5);
+    expect(startExpiration.flowLPerMinute).toBeCloseTo(-41.036383235143, 10);
+    expect(second.metrics.endExpiratoryFlowLPerMinute).toBeCloseTo(
+      -15.096441732242,
+      10,
+    );
+  });
+
+  it.each([
+    [12, 9.157819444367, 9.328680181887, 9.328680181887],
+    [30, 183.939720585721, 290.890737716931, 290.988353434663],
+  ])(
+    "matches finite and steady-state solutions at %i breaths/min",
+    (rate, first, eighth, steady) => {
+      // Python decimal, 45 digits: V(n) = Vt × d × (1−d^n) / (1−d), d = exp(−Te/RC).
+      const breaths = calculateConsecutiveMechanics(
+        { ...common, ratePerMinute: rate },
+        120,
+      );
+      expect(breaths[0].metrics.remainingVolumeMl).toBeCloseTo(first, 9);
+      expect(breaths[7].metrics.remainingVolumeMl).toBeCloseTo(eighth, 9);
+      expect(breaths[119].metrics.remainingVolumeMl).toBeCloseTo(steady, 9);
+      breaths.slice(1).forEach((breath, index) => {
+        expect(breath.metrics.remainingVolumeMl).toBeGreaterThanOrEqual(
+          breaths[index].metrics.remainingVolumeMl,
+        );
+        expect(Number.isFinite(breath.metrics.peakPressureCmH2O)).toBe(true);
+      });
+    },
+  );
+
+  it("approaches equilibrium when expiration is much longer than the time constant", () => {
+    const breaths = calculateConsecutiveMechanics(
+      {
+        ...common,
+        ratePerMinute: 5,
+        complianceMlPerCmH2O: 10,
+        resistanceCmH2OPerLPerSecond: 2,
+      },
+      8,
+    );
+    // An 11 s expiration over a 0.02 s time constant leaves 500 × exp(−550) mL.
+    const residual = 6.87076283065479e-237;
+    expect(breaths[0].metrics.remainingVolumeMl / residual).toBeCloseTo(1, 12);
+    expect(breaths[7].metrics.remainingVolumeMl / residual).toBeCloseTo(1, 12);
+  });
+
+  it("conserves volume when a positive but very short expiration carries almost all of it", () => {
+    const deliveredMl = 500;
+    const breaths = calculateConsecutiveMechanics(
+      {
+        ...common,
+        ratePerMinute: 30,
+        inspiratoryTimeSeconds: 1.99998,
+        complianceMlPerCmH2O: 100,
+        resistanceCmH2OPerLPerSecond: 40,
+      },
+      8,
+    );
+    const residual = breaths[7].metrics.remainingVolumeMl;
+    // 55-digit Decimal reference for Te = 0.00002 s and RC = 4 s.
+    expect(residual).toBeCloseTo(3999.91000127499, 8);
+    const exhaled = breaths.reduce((sum, breath) => {
+      const startExpiration = breath.points.find(
+        (point) => point.phase === "expiration",
+      )!;
+      return sum + startExpiration.volumeMl - breath.points.at(-1)!.volumeMl;
+    }, 0);
+    expect(exhaled).toBeGreaterThan(0);
+    expect(residual + exhaled).toBeCloseTo(deliveredMl * breaths.length, 10);
+  });
+
+  it("rejects invalid timing and unbounded, nonfinite or fractional cycle counts", () => {
+    expect(() =>
+      calculateConsecutiveMechanics(
+        { ...common, ratePerMinute: 30, inspiratoryTimeSeconds: 2 },
+        8,
+      ),
+    ).toThrow(RangeError);
+    for (const count of [0, 121, 2.5, Infinity, NaN]) {
+      expect(() => calculateConsecutiveMechanics(common, count)).toThrow(
+        RangeError,
+      );
+    }
+  });
+});
+
 describe("ventilation teaching content and accessible rendering", () => {
   it("keeps the laboratory and every original question under clinical review", () => {
     expect(isIndexable(ventilationLab)).toBe(false);
-    expect(ventilationLab.editorial.version).toBe(1);
+    expect(ventilationLab.editorial.version).toBe(2);
     expect(ventilationLab.editorial.reviewer).toBeNull();
     expect(metadata.robots).toEqual({ index: false, follow: true });
     expect(
@@ -310,6 +422,7 @@ describe("ventilation teaching content and accessible rendering", () => {
     expect(html).toContain("Clinical review required");
     expect(html).toContain("No hold is simulated");
     expect(html).toContain("Read numerical waveform values");
+    expect(html).toContain("Consecutive breaths");
     expect(html).not.toContain("<canvas");
   });
 });

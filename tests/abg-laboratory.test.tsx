@@ -16,6 +16,7 @@ import { lessonFeedback } from "@/lib/lesson-feedback";
 import { abgCases, abgLab } from "@/content/abg-lab";
 import { abgLesson } from "@/content/abg-lesson";
 import { AbgLaboratory } from "@/components/learning/abg-laboratory";
+import { CalculatorForm } from "@/components/calculators/calculator-form";
 import { Blocks } from "@/components/prose";
 import { isIndexable, publishBlockers } from "@/lib/editorial";
 import { indexablePaths, queryCatalog } from "@/lib/catalog";
@@ -26,7 +27,10 @@ import { getCalculator } from "@/content/tools";
 import { calculate } from "@/lib/calculator-session";
 
 function report(input: AcidBaseInput) {
-  const result = interpretAcidBase(input);
+  const result = interpretAcidBase({
+    bicarbonateSource: "blood-gas",
+    ...input,
+  });
   if (!result.ok) throw new Error(result.error);
   return result;
 }
@@ -65,17 +69,35 @@ describe("acid-base relationships (independent teaching examples)", () => {
     expect(result.details.join(" ")).toContain(
       "not a validated diagnostic threshold",
     );
-    expect(result.details.join(" ")).toContain("independently measured");
+    expect(result.details.join(" ")).toContain(
+      "Rounding and analyzer conventions",
+    );
   });
-  it("does not equate a chemistry result with a same-sample calculated bicarbonate", () => {
-    const result = report({
-      pH: 7.4,
-      paCO2: 40,
-      bicarbonate: 24,
-      bicarbonateSource: "chemistry",
-    });
-    expect(result.pattern).toBe("within-intervals");
-    expect(result.details.join(" ")).toContain("different samples or times");
+  it.each(["chemistry", "unknown", undefined] as const)(
+    "withholds a pattern when the arterial bicarbonate source is %s",
+    (bicarbonateSource) => {
+      const result = report({
+        pH: 7.29,
+        paCO2: 26,
+        bicarbonate: 12,
+        bicarbonateSource,
+      });
+      expect(result.consistency.impliedPH).toBeCloseTo(7.287, 3);
+      expect(result.consistency.needsReconciliation).toBe(false);
+      expect(result.pattern).toBe("reconcile-inputs");
+      expect(result.compensation).toEqual([]);
+      expect(result.details.join(" ")).toContain(
+        "even when the samples are collected together",
+      );
+    },
+  );
+  it("explains when an indeterminate pH lies outside the teaching interval", () => {
+    const result = report({ pH: 7.349, paCO2: 45, bicarbonate: 24 });
+    expect(result.consistency.impliedPH).toBeCloseTo(7.35, 3);
+    expect(result.pattern).toBe("indeterminate");
+    expect(result.details.join(" ")).toContain(
+      "falls outside the teaching interval",
+    );
   });
   it("applies the explicit educational tolerance to unrounded differences", () => {
     const implied = 6.1 + Math.log10(20);
@@ -180,14 +202,47 @@ describe("acid-base relationships (independent teaching examples)", () => {
       pH: "7.57",
       paCO2: "80",
       bicarbonate: "70",
+      bicarbonateSource: "blood-gas",
     });
     expect(output.ok).toBe(true);
     if (!output.ok) return;
     expect(output.steps.join(" ")).toContain("No metabolic alkalosis estimate");
     expect(output.steps.join(" ")).not.toContain("67.6–74.5");
-    expect(calculator!.editorial.version).toBe(4);
+    expect(calculator!.editorial.version).toBe(5);
     expect(calculator!.editorial.status).toBe("clinical_review_required");
     expect(isIndexable(calculator!)).toBe(false);
+  });
+  it("routes the public calculator's bicarbonate source into the same-sample guard", () => {
+    const calculator = getCalculator("acid-base")!;
+    const form = renderToStaticMarkup(<CalculatorForm spec={calculator} />);
+    expect(form).toContain("Bicarbonate source<select");
+    expect(form).toContain('value="chemistry"');
+    expect(form).toContain('value="blood-gas"');
+    const inputs = { pH: "7.29", paCO2: "26", bicarbonate: "12" };
+    const chemistry = calculate(calculator, {
+      ...inputs,
+      bicarbonateSource: "chemistry",
+    });
+    const arterial = calculate(calculator, {
+      ...inputs,
+      bicarbonateSource: "blood-gas",
+    });
+    const missing = calculate(calculator, inputs);
+    expect(chemistry).toMatchObject({
+      ok: true,
+      reading: expect.stringContaining("Reconcile these inputs"),
+    });
+    expect(missing).toEqual(chemistry);
+    expect(arterial).toMatchObject({
+      ok: true,
+      reading: expect.stringContaining("metabolic acidosis teaching pattern"),
+    });
+    if (!chemistry.ok || !arterial.ok)
+      throw new Error("Expected teaching calculations");
+    expect(chemistry.steps.join(" ")).not.toContain("Winter's estimate");
+    expect(arterial.steps.join(" ")).toContain(
+      "Winter's estimate for PaCO2: 24–28 mm Hg",
+    );
   });
   it.each([
     { pH: NaN, paCO2: 40, bicarbonate: 24 },

@@ -54,7 +54,7 @@ export default function Exam2027GuidePage() {
         <dl className="facts">
           <div>
             <dt>Time allowed</dt>
-            <dd>4 hours</dd>
+            <dd>{RT_2027.durationMinutes / 60} hours</dd>
           </div>
           <div>
             <dt>Questions shown</dt>
@@ -74,18 +74,28 @@ export default function Exam2027GuidePage() {
           {RT_2027.firstAdministration}. The scored portion contains{" "}
           {RT_2027.breadthQuestions} breadth-of-knowledge items and{" "}
           {RT_2027.clinicalJudgmentQuestions} depth-of-clinical-judgment items.
-          The single RT examination uses two cut scores for CRT and RRT. The
-          official outline applies from {RT_2027.effective}.
+          On this single exam, the lower qualifying score earns the CRT
+          credential and the higher score earns the RRT credential. The official
+          outline applies from {RT_2027.effective}.
         </p>
       </section>
       <section aria-labelledby="exam-transition">
         <h2 id="exam-transition">The transition from the TMC and CSE</h2>
         <p>
+          The NBRC says applicants for the new RT examination must be at least
+          18 years old and hold an associate degree or higher from an
+          entry-into-practice respiratory therapy program supported or
+          accredited by the Commission on Accreditation for Respiratory Care
+          (CoARC). Applications opened October 1, 2026. The former
+          CRT-to-Registry admission policy does not apply to the new exam.
+        </p>
+        <p>
           The NBRC lists December 31, 2026 as the last day to take the TMC and
           December 15, 2026 as the last day to apply. It also describes a
           limited CSE transition through December 31, 2027 for candidates who
-          achieved the TMC high cut score before December 31, 2026. Eligibility
-          and deadlines can change; check the NBRC directly before planning.
+          achieved the TMC high cut score before December 31, 2026. If you plan
+          to take the TMC on December 31, confirm directly with the NBRC whether
+          that sitting would qualify you for the CSE.
         </p>
         <p>
           <a href="https://www.nbrc.org/rt/">Read the NBRC transition FAQs</a>

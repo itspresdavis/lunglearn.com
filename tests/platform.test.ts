@@ -106,7 +106,12 @@ describe("formulas", () => {
 
 describe("acid-base", () => {
   it("names a respiratory acidosis without prescribing anything", async () => {
-    const report = interpretAcidBase({ pH: 7.25, paCO2: 60, bicarbonate: 26 });
+    const report = interpretAcidBase({
+      pH: 7.25,
+      paCO2: 60,
+      bicarbonate: 26,
+      bicarbonateSource: "blood-gas",
+    });
     expect(report.ok).toBe(true);
     if (report.ok) {
       expect(report.summary).toContain("respiratory acidosis");

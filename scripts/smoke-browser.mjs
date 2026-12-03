@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 
 const origin = new URL(process.env.SMOKE_ORIGIN || "http://127.0.0.1:3101");
@@ -7,6 +8,7 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname))
 const questionUrl = new URL("/board-prep/questions/q1", origin).href;
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const errors = [];
 
@@ -16,6 +18,327 @@ async function open(width) {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("crash", () => errors.push("Browser page crashed"));
   return page;
+}
+
+async function checkAcidBaseCalculator() {
+  const page = await open(320);
+  const features = page.waitForResponse("**/api/features");
+  await page.goto(new URL("/calculators/acid-base", origin).href);
+  await features;
+  const form = page.locator("form").filter({
+    has: page.getByRole("button", { name: "Calculate", exact: true }),
+  });
+  const source = form.getByRole("combobox", { name: /Bicarbonate source/ });
+  const calculate = form.getByRole("button", {
+    name: "Calculate",
+    exact: true,
+  });
+  const result = form.getByRole("status");
+
+  await form.getByLabel("pH", { exact: true }).fill("7.26");
+  await form.getByLabel("PaCO2 (mm Hg)", { exact: true }).fill("60");
+  await form.getByLabel("Bicarbonate (mEq/L)", { exact: true }).fill("26");
+  await source.selectOption("chemistry");
+  await calculate.click();
+  await result
+    .getByText("Reconcile these inputs before assigning an acid-base pattern.")
+    .waitFor();
+  await source.selectOption("blood-gas");
+  await result.getByRole("heading").waitFor({ state: "detached" });
+  await calculate.click();
+  await result
+    .getByText(/fits a respiratory acidosis teaching pattern/)
+    .waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+    "The acid-base source selector and results must fit at 320 px.",
+  );
+  await page.close();
+}
+
+async function checkAbgReplay() {
+  const page = await open(390);
+  const workspace = page.getByRole("region", {
+    name: "ABG practice workspace",
+  });
+  const summary = workspace.getByRole("region", { name: "Practice summary" });
+  const button = (name) => workspace.getByRole("button", { name, exact: true });
+  const answers = [
+    "Acidemia",
+    "High PaCO2: a respiratory acidosis pattern",
+    "26–28 mEq/L",
+    "These values are insufficient to assess it",
+  ];
+  async function completeSample(choices) {
+    for (const [index, choice] of choices.entries()) {
+      await workspace.getByRole("radio", { name: choice, exact: true }).check();
+      await button("Check reasoning").click();
+      await button(
+        index === choices.length - 1
+          ? "Review this sample"
+          : "Continue reasoning →",
+      ).click();
+    }
+    await workspace
+      .getByRole("heading", { name: "Your reasoning review" })
+      .waitFor();
+  }
+
+  await page.goto(new URL("/practice/abg", origin).href);
+  const wrongChoice = workspace.getByRole("radio", {
+    name: "Alkalemia",
+    exact: true,
+  });
+  await wrongChoice.check();
+  await button("Restart sample").click();
+  await button("Keep working").click();
+  assert.equal(await wrongChoice.isChecked(), true);
+  await button("Restart sample").click();
+  await button("Clear answers and continue").click();
+  await workspace.getByText("0 answered", { exact: true }).waitFor();
+  assert.equal(await wrongChoice.isChecked(), false);
+
+  await completeSample(["Alkalemia", ...answers.slice(1)]);
+  await workspace.getByText("3 of 4 choices fit the reasoning.").waitFor();
+  const revisit = button("Revisit Start with direction");
+  await revisit.click();
+  await workspace.getByText("0 answered", { exact: true }).waitFor();
+  await completeSample(answers);
+  await workspace.getByText("4 of 4 choices fit the reasoning.").waitFor();
+  await summary
+    .getByText("You finished 1 of 4 samples in this mode.")
+    .waitFor();
+  await revisit.waitFor({ state: "detached" });
+
+  await page.reload();
+  await workspace.getByText("0 answered", { exact: true }).waitFor();
+  assert.equal(await summary.count(), 0);
+  await page.close();
+}
+
+async function checkVentilationReset() {
+  const page = await open(390);
+  await page.goto(new URL("/practice/ventilation", origin).href);
+  const lab = page.getByRole("region", {
+    name: "Ventilation learning workspace",
+  });
+  const volume = lab.getByRole("spinbutton", { name: /Tidal volume/i });
+  const metrics = lab.getByRole("region", {
+    name: "Current model calculated values",
+  });
+  const waveforms = lab.getByRole("region", {
+    name: "Calculated model waveforms",
+  });
+  const pressure = (value) =>
+    metrics.getByText(`${value} cm H₂O`, { exact: true });
+
+  // The examples use 5 cm H₂O PEEP, compliance 50, resistance 10 and
+  // one second of inspiration. Peak pressure is PEEP + volume/C + flow × R.
+  await pressure("20.0").waitFor();
+  await volume.fill("600");
+  await pressure("23.0").waitFor();
+  await waveforms.waitFor();
+  await volume.fill("");
+  await lab.getByRole("alert").getByText("Check the model inputs").waitFor();
+  assert.equal(await volume.getAttribute("aria-invalid"), "true");
+  await metrics.waitFor({ state: "detached" });
+  await waveforms.waitFor({ state: "detached" });
+  await lab.getByRole("button", { name: "Reset model" }).click();
+  await pressure("20.0").waitFor();
+  await waveforms.waitFor();
+  assert.equal(await volume.inputValue(), "500");
+  await page.close();
+}
+
+async function checkAtlasRecovery() {
+  const page = await open(390);
+  const modelAsset = "**/anatomy/adult-male-thoracic.glb";
+  let modelRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/anatomy/adult-male-thoracic.glb")
+      modelRequests++;
+  });
+  await page.route(modelAsset, (route) => route.fulfill({ status: 503 }), {
+    times: 1,
+  });
+  await page.goto(new URL("/atlas?view=text&structure=fma-8612", origin).href);
+  await page.getByRole("heading", { name: "Lightweight anatomy" }).waitFor();
+  await page
+    .getByRole("heading", { name: "Pulmonary trunk", exact: true })
+    .waitFor();
+  const loadModel = page.getByRole("button", { name: /Load 3D model/ });
+  await loadModel.waitFor();
+  assert.equal(modelRequests, 0, "Text mode must not download the 3D model.");
+
+  await loadModel.press("Enter");
+  const stage = page.locator(".atlas-stage");
+  const readyStage = page.locator('.atlas-stage[data-ready="true"]');
+  const canvas = stage.locator(".viewport canvas");
+  const retry = stage.getByRole("button", { name: "Retry 3D" });
+  const picker = page.getByRole("combobox", { name: "Choose by name" });
+  await stage
+    .getByRole("status")
+    .filter({ hasText: /The model could not be displayed/ })
+    .waitFor();
+  await canvas.waitFor({ state: "detached" });
+  await retry.click();
+  await readyStage.waitFor({ timeout: 60_000 });
+  assert.equal(await picker.inputValue(), "FMA8612");
+  assert.ok(modelRequests >= 2, "Retry must load the real model asset.");
+
+  await picker.selectOption("FMA7396");
+  await page.waitForURL(
+    (url) => url.searchParams.get("structure") === "fma-7396",
+  );
+  await canvas.evaluate((element) => {
+    const loss = element
+      .getContext("webgl2")
+      ?.getExtension("WEBGL_lose_context");
+    if (!loss) throw new Error("Software WebGL context loss is unavailable.");
+    loss.loseContext();
+  });
+  await stage
+    .getByRole("status")
+    .filter({ hasText: /The 3D display was interrupted/ })
+    .waitFor();
+  await canvas.waitFor({ state: "detached" });
+  await retry.click();
+  await readyStage.waitFor({ timeout: 60_000 });
+  assert.equal(await picker.inputValue(), "FMA7396");
+  const readyCanvas = await canvas.elementHandle();
+  await page.getByRole("button", { name: "Use lightweight mode" }).click();
+  await page.getByRole("heading", { name: "Lightweight anatomy" }).waitFor();
+  await page
+    .getByRole("heading", { name: "Left main bronchus", exact: true })
+    .waitFor();
+  assert.equal(
+    await readyCanvas.evaluate(
+      (element) =>
+        !element.isConnected && element.getContext("webgl2").isContextLost(),
+    ),
+    true,
+    "Leaving 3D mode must release its WebGL context.",
+  );
+  await readyCanvas.dispose();
+  await page.close();
+}
+
+async function checkGuestLearning() {
+  const page = await open(390);
+  const learn = new URL("/learn", origin).href;
+  const lesson = "/academy/foundations/what-respiratory-therapy-studies";
+  const nextLesson = "/academy/foundations/cardiopulmonary-terminology";
+  const storageKey = "lunglearn.learning.v1";
+  const resume = page.getByRole("link", {
+    name: /Continue reading\s*What respiratory therapy studies/,
+  });
+  const save = page.getByRole("button", {
+    name: "Save learning in this browser",
+  });
+  await page.goto(learn);
+  await page
+    .getByText("Save your place on this device", { exact: true })
+    .click();
+  assert.equal(
+    await page.evaluate((key) => localStorage.getItem(key), storageKey),
+    null,
+  );
+  await save.click();
+  await page.goto(new URL(lesson, origin).href);
+  await page
+    .getByRole("button", { name: "Mark complete in this browser", exact: true })
+    .waitFor();
+
+  await page.goto(learn);
+  await resume.waitFor();
+  assert.equal(await resume.getAttribute("href"), lesson);
+  await resume.click();
+  await page
+    .getByRole("button", { name: "Mark complete in this browser", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Marked complete in this browser" })
+    .waitFor();
+  await page.goto(learn);
+  await page.reload();
+  const next = page.getByRole("link", {
+    name: /Next lesson\s*Cardiopulmonary terminology/,
+  });
+  await next.waitFor();
+  assert.equal(await next.getAttribute("href"), nextLesson);
+  await page.getByText("Browser saving and privacy", { exact: true }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download learning history" }).click(),
+  ]);
+  assert.equal(download.suggestedFilename(), "lunglearn-learning-history.json");
+  const history = JSON.parse(await readFile(await download.path(), "utf8"));
+  assert.equal(history.version, 1);
+  assert.deepEqual(
+    history.lessons.map(({ course, slug, completed }) => ({
+      course,
+      slug,
+      completed,
+    })),
+    [
+      {
+        course: "foundations",
+        slug: "what-respiratory-therapy-studies",
+        completed: true,
+      },
+    ],
+  );
+  assert.equal(Object.hasOwn(history, "anatomyCheckpoint"), false);
+  await page
+    .getByRole("button", { name: "Clear browser learning and stop saving" })
+    .click();
+  await next.waitFor({ state: "detached" });
+  await page.reload();
+  await page
+    .getByText("Save your place on this device", { exact: true })
+    .waitFor();
+  assert.equal(
+    await page.evaluate((key) => localStorage.getItem(key), storageKey),
+    null,
+  );
+  await page.close();
+
+  const blocked = await open(390);
+  await blocked.route("**/api/features", (route) =>
+    route.fulfill({ json: { accounts: true } }),
+  );
+  await blocked.addInitScript((key) => {
+    const put = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key)
+        throw new DOMException("Storage blocked", "SecurityError");
+      return put.call(this, name, value);
+    };
+  }, storageKey);
+  await blocked.goto(new URL(lesson, origin).href);
+  await blocked
+    .getByRole("button", { name: "Mark complete in my account", exact: true })
+    .waitFor();
+  await blocked
+    .getByRole("button", { name: "Save completion in this browser" })
+    .click();
+  await blocked
+    .getByText(/Could not save.*Your lesson remains available/)
+    .waitFor();
+  await blocked
+    .getByRole("heading", {
+      name: "What respiratory therapy studies",
+      level: 1,
+    })
+    .waitFor();
+  assert.equal(
+    await blocked.evaluate((key) => localStorage.getItem(key), storageKey),
+    null,
+  );
+  await blocked.close();
 }
 
 try {
@@ -77,8 +400,13 @@ try {
   await savedPractice.getByText(/Practice results saved/).waitFor();
   assert.equal(submissions, 2);
   await savedPractice.close();
+  await checkAcidBaseCalculator();
+  await checkAbgReplay();
+  await checkVentilationReset();
+  await checkAtlasRecovery();
+  await checkGuestLearning();
   assert.deepEqual(errors, []);
-  console.log("3 browser smoke workflows passed");
+  console.log("8 browser smoke workflows passed");
 } finally {
   await browser.close();
 }

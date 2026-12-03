@@ -2,6 +2,7 @@ import { isIndexable } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Blocks, EditorialNote, References } from "@/components/prose";
 import {
@@ -10,12 +11,22 @@ import {
   CompleteLessonButton,
 } from "@/components/learning/study-actions";
 import { Icon } from "@/components/ui/icon";
+import {
+  LessonVideo,
+  LessonVisual,
+} from "@/components/learning/lesson-supplements";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
 import { LessonChecks } from "@/components/lesson-check";
 import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { TopicTrail } from "@/components/learning/topic-trail";
 import { getAnatomy } from "@/content/anatomy";
+import { educationalVideos } from "@/content/educational-videos";
+import {
+  isLessonVisualPublic,
+  quietBreathVisual,
+} from "@/content/lesson-visuals";
 import { topicContexts } from "@/content/topic-paths";
+import { publicVideosForLesson } from "@/lib/video-catalog";
 import {
   coursePlace,
   findLesson,
@@ -78,6 +89,16 @@ export default async function LessonPage({
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
   if (!lesson) notFound();
+  const lessonId = `${course}/${slug}`;
+  if (
+    quietBreathVisual.lessonId === lessonId &&
+    quietBreathVisual.editorial.status === "published"
+  ) {
+    // Enforce the review date on requests for a published figure.
+    await connection();
+  }
+  const visual = isLessonVisualPublic(quietBreathVisual, lesson);
+  const videos = publicVideosForLesson(educationalVideos, lesson);
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
 
@@ -163,7 +184,32 @@ export default async function LessonPage({
           ))}
         </ul>
         <div id="key-concepts">
-          <Blocks blocks={lesson.blocks} />
+          <Blocks
+            blocks={lesson.blocks}
+            afterBlock={(id) => (
+              <>
+                {visual && id === quietBreathVisual.afterBlockId ? (
+                  <LessonVisual />
+                ) : null}
+                {videos
+                  .filter((video) =>
+                    video.lessonPlacements.some(
+                      (placement) =>
+                        placement.lessonId === lessonId &&
+                        placement.afterBlockId === id,
+                    ),
+                  )
+                  .map((video) => (
+                    <LessonVideo
+                      key={video.id}
+                      videoId={video.id}
+                      lessonId={lessonId}
+                      blockId={id}
+                    />
+                  ))}
+              </>
+            )}
+          />
         </div>
         {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
         <h2 id="terms">Terms</h2>

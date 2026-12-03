@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  CORRECTION_MESSAGE_LIMIT,
+  correctionCategoryIds,
+} from "@/lib/corrections";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const localHref = text(300).refine((value) => {
@@ -107,7 +111,12 @@ export const schemas = {
   checkout: z
     .object({ plan: z.enum(["student_plus", "professional_plus"]) })
     .strict(),
-  reports: z.object({ href: localHref, message: text(4000).min(12) }),
+  reports: z.strictObject({
+    id: z.uuid({ version: "v4" }),
+    href: z.string().max(2000),
+    category: z.enum(correctionCategoryIds),
+    message: text(CORRECTION_MESSAGE_LIMIT).min(12),
+  }),
   tutor: z.object({ question: text(1200).min(8) }),
   expense: z.object({
     category: text(80),
@@ -115,7 +124,7 @@ export const schemas = {
     note: z.string().max(300).optional(),
     actual: z.boolean(),
   }),
-  report: z.object({ id: text(128) }),
+  report: z.strictObject({ id: text(128) }),
   verificationFile: z.object({ verificationId: text(128) }),
   verificationDecision: z.object({
     verificationId: text(128),

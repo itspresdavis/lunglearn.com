@@ -1,0 +1,255 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.stage {
+  --thorax-fill: #f6f8f7;
+  --thorax-line: #738c8c;
+  --lung-fill: #d3e9e5;
+  --muscle-line: #963f27;
+  align-content: center;
+  padding: 0.5rem 0.75rem 0.8rem;
+  background: var(--sidebar);
+}
+:global([data-theme="dark"]) .stage {
+  --thorax-fill: #1a2a32;
+  --thorax-line: #82a3a3;
+  --lung-fill: #2e5053;
+  --muscle-line: #f7b299;
+}
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.chestOutline {
+  fill: var(--thorax-fill);
+  stroke: var(--thorax-line);
+  stroke-width: 2;
+}
+.chestGuide {
+  fill: none;
+  stroke: var(--thorax-line);
+  stroke-opacity: 0.58;
+  stroke-width: 2;
+}
+.lungs {
+  fill: var(--lung-fill);
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  transform: scale(var(--lung-expansion));
+  transform-origin: 250px 140px;
+  transition: transform 480ms var(--ease);
+}
+.airway,
+.airwayCenter {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.airway {
+  stroke: var(--ink);
+  stroke-width: 14;
+}
+.airwayCenter {
+  stroke: var(--bg-raise);
+  stroke-width: 5;
+}
+.diaphragm {
+  fill: none;
+  stroke: var(--muscle-line);
+  stroke-width: 6;
+  stroke-dasharray: 14 5;
+  stroke-linecap: round;
+  transform: translateY(var(--diaphragm-descent)) scaleY(var(--diaphragm-dome));
+  transform-origin: 250px 312px;
+  transition: transform 480ms var(--ease);
+}
+.flowArrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.labels path {
+  fill: none;
+  stroke: var(--thorax-line);
+  stroke-width: 1.8;
+}
+.labels text {
+  fill: var(--ink);
+  font-size: 21px;
+  font-weight: 600;
+}
+.legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.legend > span::before {
+  display: inline-block;
+  width: 1.1rem;
+  content: "";
+}
+.flowKey::before {
+  border-top: 3px solid var(--accent);
+}
+.muscleKey::before {
+  border-top: 3px dashed var(--muscle-line);
+}
+.readout {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-left: 1px solid var(--line);
+}
+.readout > h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.17rem;
+}
+.readout > p {
+  margin: 0 0 0.95rem;
+}
+.readout dl {
+  margin: 0;
+}
+.readout dl > div {
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--line);
+}
+.readout dt {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.readout dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.controls {
+  padding: 1rem clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--line);
+}
+.controls fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.controls legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.phaseList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.phaseList > label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.phaseList > label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 650;
+}
+.phaseList input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.controlsFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+.controlsFooter button {
+  min-height: 44px;
+}
+.sequenceDetails {
+  margin: 0;
+  padding: 0 1rem 0.8rem;
+  font-size: 0.9rem;
+}
+.sequenceDetails > summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+}
+.sequence {
+  margin: 0;
+}
+.sequence > li {
+  margin-block: 0.55rem;
+}
+.sequence span {
+  display: block;
+}
+.printSequence {
+  display: none;
+}
+.recall {
+  margin: 1.4rem 0 1.8rem;
+}
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage {
+    justify-items: center;
+  }
+  .diagram {
+    max-width: 480px;
+  }
+  .readout {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+@media (max-width: 360px) {
+  .phaseList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lungs,
+  .diaphragm {
+    transition: none;
+  }
+}
+@media print {
+  .controls,
+  .sequenceDetails,
+  .recall {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .readout {
+    border: 0;
+  }
+  .printSequence {
+    display: block;
+    padding: 0 1rem 1rem;
+  }
+}

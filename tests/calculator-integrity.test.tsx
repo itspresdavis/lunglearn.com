@@ -90,6 +90,71 @@ describe("independent arithmetic examples", () => {
       expect(output.reading).toContain("unrounded ratio");
     }
   });
+
+  it.each([
+    [57, 100, "severe oxygenation band"],
+    [114, 200, "moderate oxygenation band"],
+    [171, 300, "mild oxygenation band"],
+    [171.001, 300, "above the mild oxygenation band"],
+  ])(
+    "classifies PaO2 %d at FiO2 0.57 using the inclusive Berlin bands",
+    (paO2, value, band) => {
+      // Decimal division gives exactly 100, 200 and 300 for the first three inputs.
+      // The first two binary floating-point quotients are a step above the cutoff.
+      expect(f.pfRatio(paO2, 0.57)).toMatchObject({
+        ok: true,
+        value,
+        reading: expect.stringContaining(band),
+      });
+    },
+  );
+
+  it("preserves an exact RSBI landmark despite decimal conversion", () => {
+    // 10.71 breaths/min divided by 0.102 L is exactly 105.
+    expect(f.rapidShallowBreathingIndex(10.71, 102)).toMatchObject({
+      ok: true,
+      value: 105,
+      reading: expect.stringContaining("is at 105"),
+    });
+    expect(f.rapidShallowBreathingIndex(10.7101, 102)).toMatchObject({
+      ok: true,
+      value: 105,
+      reading: expect.stringContaining("is above 105"),
+    });
+  });
+
+  it("distinguishes equality from a negative difference in the A–a estimate", () => {
+    // Room air: 713 × 0.21 − 40/0.8 = 99.73 mm Hg.
+    const roomAir = { fiO2Fraction: 0.21, paCO2: 40 };
+    expect(f.aaGradient({ ...roomAir, paO2: 99.73 })).toMatchObject({
+      ok: true,
+      value: 0,
+      reading: null,
+    });
+    expect(f.aaGradient({ ...roomAir, paO2: 105 })).toMatchObject({
+      ok: true,
+      value: -5.27,
+      reading: expect.stringContaining("exceeds the estimated alveolar PO2"),
+    });
+  });
+
+  it("uses the entered total PEEP for static and peak-pressure compliance estimates", () => {
+    // With total PEEP 10, the pressure differences are 15 and 25 cm H₂O.
+    expect(
+      calculate(getCalculator("static-compliance")!, {
+        tidalVolumeMl: "500",
+        plateau: "25",
+        peep: "10",
+      }),
+    ).toMatchObject({ ok: true, value: 33.33, unit: "mL/cm H2O" });
+    expect(
+      calculate(getCalculator("dynamic-compliance")!, {
+        tidalVolumeMl: "500",
+        pip: "35",
+        peep: "10",
+      }),
+    ).toMatchObject({ ok: true, value: 20, unit: "mL/cm H2O" });
+  });
 });
 
 describe("validation at the form and calculation boundaries", () => {

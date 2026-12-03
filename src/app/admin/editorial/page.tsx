@@ -11,6 +11,40 @@ export default async function EditorialPage() {
   return (
     <div>
       <h1>Editorial review queue</h1>
+      <section aria-labelledby="assigned-review">
+        <h2 id="assigned-review">Assigned review</h2>
+        <p>
+          Assigned to <strong>P. Davis, RRT</strong>. Credential verification
+          and decisions for the specific versions are pending.
+        </p>
+        <ul>
+          <li>
+            <Link href="/patients/asthma">Asthma handout</Link>
+          </li>
+          <li>
+            <Link href="/admin/editorial/lesson-visuals/quiet-breath-cycle">
+              Quiet-breath figure and recall questions
+            </Link>
+          </li>
+          <li>
+            <Link href="/practice/ventilation">Ventilation laboratory</Link>
+          </li>
+          <li>
+            <Link href="/practice/abg">Blood gas laboratory</Link>
+          </li>
+          <li>
+            <Link href="/calculators">Respiratory calculators</Link>
+          </li>
+          <li>
+            <Link href="/board-prep">Examination guide and practice</Link>
+          </li>
+        </ul>
+      </section>
+      <p>
+        <Link href="/admin/editorial/videos">
+          Review educational video candidates
+        </Link>
+      </p>
       <p>
         {items.length} resources. Approval requires a reviewed source change,
         verified human credentials, dated evidence, and a future review date.

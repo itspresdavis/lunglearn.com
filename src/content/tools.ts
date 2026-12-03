@@ -58,15 +58,6 @@ const globalArds: Reference = {
   accessed: "2026-12-02",
 };
 
-const respiratoryMechanics: Reference = {
-  title:
-    "Measurement of pressure-volume curves in patients on mechanical ventilation: methods and significance",
-  source: "Critical Care",
-  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC137332/",
-  published: "2000",
-  accessed: "2026-12-02",
-};
-
 const alveolarEquation: Reference = {
   title:
     "Teaching an intuitive derivation of the clinical alveolar equations: mass balance as a fundamental physiological principle",
@@ -76,13 +67,35 @@ const alveolarEquation: Reference = {
   accessed: "2026-12-02",
 };
 
-function revisedFormula(note: string): EditorialRecord {
+const calculatorSourceCheck = "2026-12-03";
+
+function revisedFormula(
+  note: string,
+  { on = "2026-12-02", previous = formulaEditorial } = {},
+): EditorialRecord {
   return {
-    ...formulaEditorial,
-    version: 2,
-    corrections: [{ on: "2026-12-02", note }],
+    ...previous,
+    version: previous.version + 1,
+    corrections: [...previous.corrections, { on, note }],
   };
 }
+
+const hessMechanics: Reference = {
+  title: "Respiratory mechanics during mechanical ventilation",
+  source: "Hess DR. Respiratory Care",
+  url: "https://doi.org/10.4187/respcare.03410",
+  published: "2014",
+  accessed: calculatorSourceCheck,
+};
+
+const gertlerMechanics: Reference = {
+  title: "Respiratory Mechanics",
+  source: "Gertler R. Anesthesiology Clinics",
+  url: "https://doi.org/10.1016/j.anclin.2021.04.003",
+  published: "2021",
+  accessed: calculatorSourceCheck,
+  note: "Explains passive measurements, why intrinsic PEEP changes the static estimate, and why compliance and resistance estimates depend on the waveform and method.",
+};
 
 const devine: Reference = {
   title: "Gentamicin therapy",
@@ -177,7 +190,8 @@ export const calculators: CalculatorSpec[] = [
     ],
     limitations: [
       "The ratio alone cannot diagnose ARDS. The 2012 Berlin definition also requires timing, imaging, edema assessment and qualifying respiratory support.",
-      "The 2024 global definition adds circumstances including high-flow nasal oxygen and some resource-limited settings. Its full criteria must be considered; this calculator does not apply them.",
+      "The displayed band uses the raw ratio. The Berlin definition calls for an altitude correction above 1,000 m.",
+      "The 2024 global definition adds criteria for high-flow nasal oxygen and resource-limited settings. This calculator applies the Berlin oxygenation cutoffs only.",
     ],
     example: "PaO2 80 at FiO2 0.80 is 100.",
     references: [
@@ -186,11 +200,19 @@ export const calculators: CalculatorSpec[] = [
         source: "JAMA",
         url: "https://doi.org/10.1001/jama.2012.5669",
         published: "2012",
+        accessed: calculatorSourceCheck,
+        note: "Table 3 gives the inclusive oxygenation bands. Its altitude correction is outside this raw-ratio teaching comparison.",
       },
       globalArds,
     ],
     editorial: revisedFormula(
-      "Added the 2024 global definition as context; the ratio alone cannot diagnose ARDS. Clinical review remains required.",
+      "Corrected machine-precision ties at inclusive Berlin cutoffs and documented the altitude limitation. Qualified review is pending.",
+      {
+        on: calculatorSourceCheck,
+        previous: revisedFormula(
+          "Added the 2024 global definition as context; the ratio alone cannot diagnose ARDS. Clinical review remains required.",
+        ),
+      },
     ),
   },
   {
@@ -257,7 +279,13 @@ export const calculators: CalculatorSpec[] = [
       "With FiO2 0.21, PaCO2 40 mm Hg, barometric pressure 760 mm Hg and R 0.8, estimated PAO2 is 99.73 mm Hg. Subtracting a PaO2 of 95 mm Hg gives 4.73 mm Hg.",
     references: [alveolarEquation],
     editorial: revisedFormula(
-      "Added explicit pressure and exchange-ratio inputs and clarified simplified-equation limitations. Clinical review remains required.",
+      "Explain negative differences and suppress machine-precision artifacts at exact equality. Qualified review is pending.",
+      {
+        on: calculatorSourceCheck,
+        previous: revisedFormula(
+          "Added explicit pressure and exchange-ratio inputs and clarified simplified-equation limitations. Clinical review remains required.",
+        ),
+      },
     ),
   },
   {
@@ -267,16 +295,43 @@ export const calculators: CalculatorSpec[] = [
     unit: "mL/dL",
     inputs: [
       { name: "hemoglobin", label: "Hemoglobin", unit: "g/dL" },
-      { name: "saturation", label: "Saturation", unit: "fraction" },
+      {
+        name: "saturation",
+        label: "Arterial oxygen saturation",
+        unit: "fraction",
+        example: "0.95",
+      },
       { name: "paO2", label: "PaO2", unit: "mm Hg" },
     ],
     limitations: [
-      "1.34 and 0.0031 are conventional constants.",
-      "Dyshemoglobin is ignored.",
+      "This teaching convention uses 1.34 mL of oxygen per gram of hemoglobin and 0.0031 mL/dL per mm Hg for dissolved oxygen. Enter 0.95 for 95% arterial oxygen saturation.",
+      "The estimate assumes negligible dyshemoglobin. Calculated arterial saturation can overestimate oxyhemoglobin saturation when carboxyhemoglobin or methemoglobin is present.",
     ],
     example: "Hb 15, saturation 1, PaO2 100: 20.1 + 0.31 = 20.41 mL/dL.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      {
+        title:
+          "Sex differences in cardiovascular function during submaximal exercise in humans",
+        source: "Wheatley CM et al. SpringerPlus 3:445",
+        url: "https://doi.org/10.1186/2193-1801-3-445",
+        published: "2014",
+        accessed: calculatorSourceCheck,
+        note: "The methods use the same conventional oxygen content coefficients.",
+      },
+      {
+        title:
+          "AARC Clinical Practice Guideline: Blood Gas Analysis and Hemoximetry: 2013",
+        source: "Davis MD et al. Respiratory Care",
+        url: "https://doi.org/10.4187/respcare.02786",
+        published: "2013",
+        accessed: calculatorSourceCheck,
+        note: "Describes sources of error in calculated arterial saturation.",
+      },
+    ],
+    editorial: revisedFormula(
+      "Linked formula-specific evidence and stated the dyshemoglobin assumption. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "oxygen-delivery",
@@ -288,11 +343,25 @@ export const calculators: CalculatorSpec[] = [
       { name: "cardiacOutput", label: "Cardiac output", unit: "L/min" },
     ],
     limitations: [
-      "Requires a content and a cardiac output. Saturation is not a substitute.",
+      "Use arterial oxygen content in mL/dL and cardiac output in L/min. The factor 10 converts liters of blood to deciliters.",
     ],
     example: "Content 20 mL/dL and output 5 L/min: 1,000 mL/min.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      {
+        title:
+          "Impact of red blood cell transfusion on global and regional measures of oxygenation",
+        source:
+          "Roberson RS and Bennett-Guerrero E. Mount Sinai Journal of Medicine",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3261580/",
+        published: "2012",
+        accessed: calculatorSourceCheck,
+        note: "The physiology section specifies oxygen delivery and the dL-to-L conversion.",
+      },
+    ],
+    editorial: revisedFormula(
+      "Identified the input units and linked a source for the equation. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "oxygen-consumption",
@@ -305,11 +374,24 @@ export const calculators: CalculatorSpec[] = [
       { name: "cardiacOutput", label: "Cardiac output", unit: "L/min" },
     ],
     limitations: [
-      "Mixed venous content is not a central venous saturation guessed from a monitor.",
+      "This Fick calculation uses paired arterial and mixed venous oxygen contents and cardiac output from the same physiological state. A central venous saturation alone does not supply mixed venous oxygen content.",
     ],
     example: "A content difference of 5 mL/dL at 5 L/min is 250 mL/min.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      {
+        title:
+          "The Impact of Direct Cardiac Output Determination On Using A Widely Available Direct Continuous Oxygen Consumption Measuring Device On The Hemodynamic Assessment of Aortic Valve",
+        source: "Fanari Z et al. Delaware Medical Journal",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125626/",
+        published: "2016",
+        accessed: calculatorSourceCheck,
+        note: "Describes the Fick relationship between flow, oxygen uptake and paired arterial and mixed venous oxygen contents.",
+      },
+    ],
+    editorial: revisedFormula(
+      "Linked the Fick relationship and clarified the required measurements. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "static-compliance",
@@ -323,13 +405,30 @@ export const calculators: CalculatorSpec[] = [
     ],
     limitations: [
       "Estimates respiratory-system compliance, including lung and chest wall, rather than isolated lung compliance.",
-      "Requires appropriate tidal-volume measurement and a valid end-inspiratory pause in a passive respiratory system. Patient effort or a leak can make interpretation unreliable.",
-      "Use total PEEP, including intrinsic PEEP where present; the set PEEP alone may not equal total PEEP.",
+      "The pressure difference uses the measured plateau at zero flow at the end of inspiration and measured total PEEP at zero flow at the end of expiration. The estimate assumes a passive respiratory system and reliable tidal-volume measurement.",
+      "Total PEEP includes intrinsic PEEP. Patient effort, leaks or an invalid pressure measurement can make the estimate unreliable.",
     ],
     example: "500 mL, plateau 25, PEEP 5: 25 mL/cm H2O.",
-    references: [respiratoryMechanics],
+    references: [
+      gertlerMechanics,
+      {
+        title:
+          "Parameters for simulation of adult subjects during mechanical ventilation",
+        source: "Arnal JM et al. Respiratory Care",
+        url: "https://doi.org/10.4187/respcare.05775",
+        published: "2018",
+        accessed: calculatorSourceCheck,
+        note: "The methods divide tidal volume by plateau pressure minus total PEEP, using end-inspiratory and end-expiratory occlusion in passive subjects.",
+      },
+    ],
     editorial: revisedFormula(
-      "Clarified total PEEP, respiratory-system compliance and measurement assumptions. Clinical review remains required.",
+      "Linked primary evidence for measured total PEEP and zero-flow pressures. Qualified review is pending.",
+      {
+        on: calculatorSourceCheck,
+        previous: revisedFormula(
+          "Clarified total PEEP, respiratory-system compliance and measurement assumptions. Clinical review remains required.",
+        ),
+      },
     ),
   },
   {
@@ -343,13 +442,30 @@ export const calculators: CalculatorSpec[] = [
       { name: "peep", label: "Total PEEP", unit: "cm H2O" },
     ],
     limitations: [
-      "This simplified respiratory-system estimate includes a flow-related resistance component; it is not static compliance or isolated lung compliance.",
-      "Interpret peak pressure and tidal volume with the flow pattern, effort, leaks and total PEEP in mind; set PEEP may not equal total PEEP.",
+      "This simplified peak-pressure estimate includes flow-related resistance as well as elastic pressure. It describes the combined respiratory system in the measured breath.",
+      "Use measured total PEEP as the baseline pressure. Patient effort, leaks and differences in inspiratory flow can change the result. Other methods also use the term dynamic compliance and may give different values.",
     ],
     example: "500 mL, peak 35, PEEP 5: 16.7 mL/cm H2O.",
-    references: [respiratoryMechanics],
+    references: [
+      gertlerMechanics,
+      {
+        title:
+          "Low intraoperative tidal volume ventilation with minimal PEEP is associated with increased mortality",
+        source: "Levin MA et al. British Journal of Anaesthesia",
+        url: "https://doi.org/10.1093/bja/aeu054",
+        published: "2014",
+        accessed: calculatorSourceCheck,
+        note: "The methods illustrate the simplified peak-pressure convention. LungLearn uses total PEEP as the baseline and does not apply the study's clinical findings.",
+      },
+    ],
     editorial: revisedFormula(
-      "Clarified resistance, respiratory-system and total-PEEP assumptions. Clinical review remains required.",
+      "Identified the peak-pressure convention and its method-specific limitations. Qualified review is pending.",
+      {
+        on: calculatorSourceCheck,
+        previous: revisedFormula(
+          "Clarified resistance, respiratory-system and total-PEEP assumptions. Clinical review remains required.",
+        ),
+      },
     ),
   },
   {
@@ -396,7 +512,13 @@ export const calculators: CalculatorSpec[] = [
     example: "Rate 30 and tidal volume 300 mL: 100.",
     references: [yang, spontaneousBreathingTrials],
     editorial: revisedFormula(
-      "Added the 2024 adult AARC guideline and distinguished breathing-trial readiness from extubation. Clinical review remains required.",
+      "Corrected machine-precision ties at the historical 105 landmark. Qualified review is pending.",
+      {
+        on: calculatorSourceCheck,
+        previous: revisedFormula(
+          "Added the 2024 adult AARC guideline and distinguished breathing-trial readiness from extubation. Clinical review remains required.",
+        ),
+      },
     ),
   },
   {
@@ -410,26 +532,66 @@ export const calculators: CalculatorSpec[] = [
       { name: "bicarbonate", label: "Bicarbonate", unit: "mEq/L" },
     ],
     limitations: [
-      "Albumin and the laboratory's own interval change the meaning.",
-      "This is not a diagnosis.",
+      "The result is an unadjusted gap without potassium. Low serum albumin can lower the gap and obscure an increase in unmeasured anions.",
+      "Interpret the gap using the laboratory's reference interval for this convention and the specimen's clinical context.",
     ],
     example: "140 − (104 + 24) = 12.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      {
+        title: "Anion gap and hypoalbuminemia",
+        source: "Figge J et al. Critical Care Medicine",
+        url: "https://pubmed.ncbi.nlm.nih.gov/9824071/",
+        published: "1998",
+        accessed: calculatorSourceCheck,
+      },
+      {
+        title: "Acid-Base Disorders",
+        source: "Merck Manual Professional Edition",
+        url: "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+        accessed: calculatorSourceCheck,
+      },
+    ],
+    editorial: revisedFormula(
+      "Added evidence for interpreting an unadjusted gap without potassium. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "winters-formula",
     title: "Winter's formula",
-    formula: "Expected PaCO2 = 1.5 × HCO3 + 8 ± 2.",
+    formula:
+      "Expected PaCO2 = 1.5 × HCO3 + 8. The expected range extends 2 mm Hg to either side.",
     unit: "mm Hg",
     inputs: [{ name: "bicarbonate", label: "Bicarbonate", unit: "mEq/L" }],
     limitations: [
-      "A compensation check for metabolic acidosis only.",
-      "Not a target to set on a ventilator.",
+      "This approximate compensation range applies after identifying primary metabolic acidosis. A bicarbonate value alone cannot establish the primary disorder.",
+      "The range describes an expected respiratory response in a simple disorder. It does not prescribe an arterial CO2 target.",
     ],
     example: "Bicarbonate 12: expected PaCO2 26, band 24 to 28.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [
+      {
+        title:
+          "Primary Changes and Compensations in Simple Acid-Base Disorders",
+        source: "Merck Manual Professional Edition",
+        url: "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders",
+        accessed: calculatorSourceCheck,
+        note: "Lists the rounded teaching equation and its approximate range for metabolic acidosis.",
+      },
+      {
+        title:
+          "Quantitative displacement of acid-base equilibrium in metabolic acidosis",
+        source:
+          "Albert MS, Dell RB and Winters RW. Annals of Internal Medicine",
+        url: "https://doi.org/10.7326/0003-4819-66-2-312",
+        published: "1967",
+        accessed: calculatorSourceCheck,
+        note: "Original study citation. The calculator follows the later rounded teaching convention above.",
+      },
+    ],
+    editorial: revisedFormula(
+      "Linked the historical study and the current rounded teaching formula. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "acid-base",
@@ -441,17 +603,19 @@ export const calculators: CalculatorSpec[] = [
       { name: "pH", label: "pH", unit: "" },
       { name: "paCO2", label: "PaCO2", unit: "mm Hg" },
       { name: "bicarbonate", label: "Bicarbonate", unit: "mEq/L" },
+      { name: "bicarbonateSource", label: "Bicarbonate source", unit: "" },
     ],
     limitations: [
       "Adult arterial teaching intervals only; no treatment is produced.",
       "A pH discrepancy above 0.03 pauses classification. This educational tolerance is not a validated diagnostic threshold.",
-      "Confirm bicarbonate source and sample timing. Chemistry total CO2 and calculated blood-gas bicarbonate are different measurements.",
+      "Pattern and compensation estimates require bicarbonate from the same arterial blood gas as pH and PaCO2. Chemistry total CO2 is a separate measurement.",
     ],
-    example: "pH 7.25, PaCO2 60, bicarbonate 26: respiratory acidosis.",
+    example:
+      "Same arterial sample: pH 7.26, PaCO2 60, bicarbonate 26. The values fit a respiratory acidosis pattern.",
     references: abgReferences,
     editorial: {
       ...formulaEditorial,
-      version: 4,
+      version: 5,
       corrections: [
         {
           on: "2026-11-30",
@@ -464,6 +628,10 @@ export const calculators: CalculatorSpec[] = [
         {
           on: "2026-12-02",
           note: "Use unrounded Winter's compensation limits for the comparison and explain display rounding. Human review remains required.",
+        },
+        {
+          on: "2026-12-03",
+          note: "Require same-sample arterial bicarbonate for classification and compensation. Preserve arithmetic while flagging an unconfirmed source and clarify indeterminate pH results. Human review remains required.",
         },
       ],
     },
@@ -504,14 +672,22 @@ export const calculators: CalculatorSpec[] = [
     inputs: [
       { name: "peep", label: "PEEP", unit: "cm H2O" },
       { name: "pip", label: "Peak pressure", unit: "cm H2O" },
-      { name: "fraction", label: "Inspiratory fraction", unit: "0 to 1" },
+      {
+        name: "fraction",
+        label: "Inspiratory fraction of the cycle",
+        unit: "fraction",
+        example: "0.33",
+      },
     ],
     limitations: [
-      "A square-wave teaching estimate. Use the ventilator's measured mean when you have one.",
+      "This teaching estimate treats pressure as a square waveform at peak pressure during inspiration and at PEEP during expiration. The actual mean is the area under the pressure waveform divided by the cycle duration.",
     ],
     example: "PEEP 5, peak 25, inspiratory fraction 0.33: about 11.6 cm H2O.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [hessMechanics],
+    editorial: revisedFormula(
+      "Clarified the square-wave assumption and linked the waveform-specific reference. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "cylinder-duration",
@@ -563,10 +739,15 @@ export const calculators: CalculatorSpec[] = [
       { name: "resistance", label: "Resistance", unit: "cm H2O/L/s" },
       { name: "complianceMl", label: "Compliance", unit: "mL/cm H2O" },
     ],
-    limitations: ["A single compartment. Real lungs are not one compartment."],
+    limitations: [
+      "Uses a passive single compartment with constant resistance and compliance. Lung regions can have different time constants.",
+    ],
     example: "Resistance 10 and compliance 50 mL/cm H2O: 0.5 s.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    references: [hessMechanics],
+    editorial: revisedFormula(
+      "Linked the respiratory mechanics source and stated the model assumptions. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "corrected-minute-ventilation",
@@ -582,9 +763,26 @@ export const calculators: CalculatorSpec[] = [
       "It normalizes to a PaCO2 of 40 mm Hg; the result is not a prescribed minute ventilation or a patient-specific prediction.",
     ],
     example: "10 L/min at PaCO2 60 is 15 L/min when normalized.",
-    references: [openstax],
+    references: [
+      alveolarEquation,
+      {
+        title:
+          "Mechanical power normalisation methods to predict ICU mortality: a retrospective cohort study",
+        source: "Khorasanee R et al. Annals of Intensive Care",
+        url: "https://doi.org/10.1186/s13613-025-01562-9",
+        published: "2025",
+        accessed: calculatorSourceCheck,
+        note: "The methods define corrected minute ventilation using the 40 mm Hg reference. The study used it for normalization.",
+      },
+    ],
     editorial: revisedFormula(
-      "Added assumptions of the inverse ventilation–PaCO2 relationship and clarified that this is not a prescription. Clinical review remains required.",
+      "Linked the example normalization and the physiological derivation. Qualified review is pending.",
+      {
+        on: calculatorSourceCheck,
+        previous: revisedFormula(
+          "Added assumptions of the inverse ventilation–PaCO2 relationship and clarified that this is not a prescription. Clinical review remains required.",
+        ),
+      },
     ),
   },
   {
@@ -626,11 +824,24 @@ export const calculators: CalculatorSpec[] = [
       { name: "diastolic", label: "Diastolic", unit: "mm Hg" },
     ],
     limitations: [
-      "A calculation from cuff pressures. An arterial line's mean is the better number when you have it.",
+      "This approximation assigns one-third of pulse pressure to the mean. Actual mean arterial pressure depends on the shape and timing of the pressure waveform across the heartbeat.",
     ],
-    example: "120 and 80: 93 mm Hg.",
-    references: [openstax],
-    editorial: formulaEditorial,
+    example: "Systolic 120 and diastolic 80 gives about 93.33 mm Hg.",
+    references: [
+      {
+        title:
+          "Mean arterial pressure estimated by brachial pulse wave analysis and comparison with currently used algorithms",
+        source: "Grillo A et al. Journal of Hypertension",
+        url: "https://pubmed.ncbi.nlm.nih.gov/32694334/",
+        published: "2020",
+        accessed: calculatorSourceCheck,
+        note: "Compared the one-third approximation with waveform-derived mean pressures.",
+      },
+    ],
+    editorial: revisedFormula(
+      "Clarified the approximation and linked a comparison with waveform-derived values. Qualified review is pending.",
+      { on: calculatorSourceCheck },
+    ),
   },
   {
     slug: "svr",

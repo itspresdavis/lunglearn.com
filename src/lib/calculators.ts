@@ -48,14 +48,22 @@ function positive(
   return ok(value, unit, steps, reading);
 }
 
+function compareAtMachinePrecision(value: number, reference: number): number {
+  const difference = value - reference;
+  // Decimal inputs can put an exact tie one floating-point step above or below
+  // the landmark. Use machine precision rather than the displayed rounding.
+  if (Math.abs(difference) <= reference * Number.EPSILON) return 0;
+  return Math.sign(difference);
+}
+
 function berlinReading(ratio: number): string {
   const limit =
-    "The ratio alone does not establish ARDS. The Berlin definition also requires specific timing, imaging, an assessment of the source of edema, and PEEP of at least 5 cm H2O. CPAP at that pressure can qualify in the mild band. The band uses the unrounded ratio.";
-  if (ratio <= 100)
+    "The ratio alone does not establish ARDS. The Berlin definition also requires specific timing, imaging, an assessment of the source of edema, and PEEP of at least 5 cm H2O. CPAP at that pressure can qualify in the mild band. The band comparison uses the unrounded ratio without an altitude adjustment.";
+  if (compareAtMachinePrecision(ratio, 100) <= 0)
     return `This ratio is in the severe oxygenation band of the Berlin definition, 100 mm Hg or below. ${limit}`;
-  if (ratio <= 200)
+  if (compareAtMachinePrecision(ratio, 200) <= 0)
     return `This ratio is in the moderate oxygenation band of the Berlin definition, above 100 through 200 mm Hg. ${limit}`;
-  if (ratio <= 300)
+  if (compareAtMachinePrecision(ratio, 300) <= 0)
     return `This ratio is in the mild oxygenation band of the Berlin definition, above 200 through 300 mm Hg. ${limit}`;
   return `This ratio is above the mild oxygenation band in the Berlin definition. ${limit}`;
 }
@@ -228,11 +236,19 @@ export function aaGradient(input: {
   if (!Number.isFinite(input.paO2) || input.paO2 <= 0 || input.paO2 > 800) {
     return fail("Enter a PaO2 from just above 0 through 800 mm Hg.");
   }
-  const value = alveolar.value - input.paO2;
-  return ok(value, "mm Hg", [
-    ...alveolar.steps,
-    `A–a gradient = the unrounded PAO2 above − ${input.paO2} mm Hg. Only the final result is rounded.`,
-  ]);
+  const comparison = compareAtMachinePrecision(alveolar.value, input.paO2);
+  const value = comparison === 0 ? 0 : alveolar.value - input.paO2;
+  return ok(
+    value,
+    "mm Hg",
+    [
+      ...alveolar.steps,
+      `A–a gradient = the unrounded PAO2 above − ${input.paO2} mm Hg. Only the final result is rounded.`,
+    ],
+    value < 0
+      ? "The entered arterial PO2 exceeds the estimated alveolar PO2. Check that the oxygen and blood gas values refer to the same conditions and check the assumptions used for the estimate."
+      : null,
+  );
 }
 
 export function oxygenContent(
@@ -386,7 +402,8 @@ export function rapidShallowBreathingIndex(
     return fail("Enter a tidal volume from just above 0 through 2,000 mL.");
   const liters = tidalVolumeMl / 1000;
   const value = rate / liters;
-  const place = value > 105 ? "above" : value < 105 ? "below" : "at";
+  const landmark = compareAtMachinePrecision(value, 105);
+  const place = landmark > 0 ? "above" : landmark < 0 ? "below" : "at";
   return positive(
     value,
     "breaths/min/L",
@@ -495,7 +512,7 @@ export function approximateMeanAirwayPressure(
   const value = peep + (pip - peep) * inspiratoryFraction;
   return positive(value, "cm H2O", [
     `Approximate MAP = ${peep} + (${pip} − ${peep}) × ${inspiratoryFraction}`,
-    "This square-wave estimate is a teaching approximation for a constant-pressure inspiratory hold. A ventilator measurement replaces it.",
+    "This teaching formula takes the time-weighted mean of an ideal pressure waveform with two levels: peak pressure throughout inspiration and PEEP throughout expiration. Actual waveforms may spend less time at the peak pressure.",
   ]);
 }
 

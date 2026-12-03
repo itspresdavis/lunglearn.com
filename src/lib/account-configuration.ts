@@ -1,16 +1,19 @@
-/** Shared by edge middleware and server rendering; never returns secret values. */
-export function productionAccountsConfigured(): boolean {
-  let databaseUrlValid = false;
+export function productionDatabaseConfigured(): boolean {
   try {
     const url = new URL(process.env.DATABASE_URL ?? "");
-    databaseUrlValid =
+    return (
       (url.protocol === "postgres:" || url.protocol === "postgresql:") &&
-      Boolean(url.hostname);
+      Boolean(url.hostname)
+    );
   } catch {
-    // Invalid or absent configuration must not expose accounts.
+    return false;
   }
+}
+
+/** Shared by edge middleware and server rendering; never returns secret values. */
+export function productionAccountsConfigured(): boolean {
   return Boolean(
-    databaseUrlValid &&
+    productionDatabaseConfigured() &&
     (process.env.SESSION_SECRET?.length ?? 0) >= 32 &&
     /^[A-Za-z0-9+/]{43}=$/.test(process.env.APP_ENCRYPTION_KEY ?? ""),
   );

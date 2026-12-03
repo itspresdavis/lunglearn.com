@@ -176,6 +176,65 @@
   font: 400 12px/1.65 var(--sans);
   color: var(--muted);
 }
+.patient-airway-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.patient-airway-figure figcaption {
+  font-size: 15px;
+}
+.patient-handout-edition,
+.patient-language-note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.patient-handout-edition {
+  margin: 18px 0 0;
+}
+.patient-language-note a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.patient-handout .reference-actions > a,
+.patient-handout .reference-actions > button,
+.patient-section-source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.patient-handout .reference-chapter {
+  display: block;
+  padding-block: 26px;
+}
+.patient-handout .reference-chapter a,
+.patient-handout .reference-chapter p,
+.patient-handout .reference-questions li,
+.patient-teach-back p {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.patient-section-source {
+  margin-top: -4px;
+}
+.patient-teach-back {
+  border: 1px solid var(--line);
+  padding: 20px clamp(16px, 4vw, 30px);
+  margin-top: 34px;
+  scroll-margin-top: 100px;
+}
+.patient-teach-back h2 {
+  font: 500 clamp(25px, 3vw, 31px)/1.2 var(--display);
+  margin: 0 0 12px;
+}
+.patient-teach-back p:last-child {
+  margin-bottom: 0;
+}
 .reference-questions {
   border-top: 2px solid var(--ink);
   padding-top: 30px;
@@ -489,5 +548,82 @@
   .reference-figure,
   .reference-source {
     break-inside: avoid;
+  }
+  .patient-handout {
+    --ink: #111;
+    --muted: #333;
+    --line: #bbb;
+    --link: #111;
+    --sidebar: #fff;
+    --warn: #555;
+    color: var(--ink);
+    color-scheme: light;
+  }
+  .patient-handout .reference-hero {
+    padding-bottom: 12px;
+  }
+  .patient-handout .reference-hero h1 {
+    font-size: 26pt;
+    margin-bottom: 8px;
+  }
+  .patient-handout .reference-intro {
+    font-size: 13pt;
+  }
+  .patient-handout .editorial-note {
+    margin-block: 12px;
+  }
+  .patient-handout .editorial-note details {
+    display: none;
+  }
+  .patient-airway-figure {
+    margin: 0 0 14px;
+    padding: 12px;
+  }
+  .patient-airway-figure svg {
+    max-height: 100px;
+    margin-block: 4px;
+  }
+  .patient-airway-labels {
+    max-width: 326px;
+    margin: 0 auto 6px;
+  }
+  .patient-handout .reference-chapter,
+  .patient-handout .reference-questions {
+    padding-block: 10px;
+  }
+  .patient-handout .reference-chapter h2,
+  .patient-handout .reference-questions h2,
+  .patient-teach-back h2 {
+    font-size: 17pt;
+    margin-bottom: 5px;
+  }
+  .patient-handout .reference-chapter p,
+  .patient-handout .reference-questions li,
+  .patient-teach-back p {
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  .patient-handout .reference-chapter p {
+    margin-bottom: 0;
+  }
+  .patient-handout .reference-questions li {
+    padding-block: 6px;
+  }
+  .patient-teach-back {
+    break-inside: avoid;
+    margin-top: 12px;
+    padding: 10px 12px;
+  }
+  .patient-handout .reference-source {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .patient-handout .reference-source li {
+    padding-block: 3px;
+  }
+  .patient-handout .reference-source a::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    overflow-wrap: anywhere;
   }
 }

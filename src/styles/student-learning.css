@@ -127,24 +127,22 @@
   font-size: 12px;
   margin-top: 16px;
 }
-:is(.student-entry, .student-academy) .student-browser-saving {
+.student-browser-saving {
   margin-block: 20px;
   max-width: 80ch;
 }
-:is(.student-entry, .student-academy) .student-browser-saving > summary {
+.student-browser-saving > summary {
   padding-block: 12px;
   min-height: 44px;
   font-size: 13px;
   color: var(--link);
   cursor: pointer;
 }
-:is(.student-entry, .student-academy)
-  .student-browser-saving
-  .guest-learning-controls {
+.student-browser-saving .guest-learning-controls {
   padding: 16px 0;
   border-top: 1px solid var(--line);
 }
-:is(.student-entry, .student-academy) .student-course-progress {
+.student-course-progress {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px 36px;
@@ -157,66 +155,64 @@
   grid-template-columns: minmax(0, 1fr);
   margin-block: 0;
 }
-:is(.student-entry, .student-academy) .student-progress-next h2 {
+.student-progress-next h2 {
   font-size: 28px;
   margin-top: 10px;
 }
-:is(.student-entry, .student-academy) .student-progress-next > p:not(.kicker) {
+.student-progress-next > p:not(.kicker) {
   color: var(--muted);
   font-size: 13px;
 }
-:is(.student-entry, .student-academy) .student-progress-link {
+.student-progress-link {
   display: inline-flex;
   flex-direction: column;
   gap: 4px;
   padding-block: 8px;
   min-height: 44px;
 }
-:is(.student-entry, .student-academy) .student-progress-link span {
+.student-progress-link span {
   color: var(--muted);
   font-size: 12px;
 }
-:is(.student-entry, .student-academy) .student-progress-link strong {
+.student-progress-link strong {
   font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
 }
-:is(.student-entry, .student-academy) .student-progress-counts ul {
+.student-progress-counts ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-:is(.student-entry, .student-academy) .student-progress-counts li + li {
+.student-progress-counts li + li {
   margin-top: 16px;
 }
-:is(.student-entry, .student-academy) .student-progress-counts li > div {
+.student-progress-counts li > div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 4px 16px;
 }
-:is(.student-entry, .student-academy) .student-progress-counts a {
+.student-progress-counts a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   font-size: 13px;
 }
-:is(.student-entry, .student-academy) .student-progress-counts span,
-:is(.student-entry, .student-academy) .student-progress-counts p {
+.student-progress-counts span,
+.student-progress-counts p {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.65;
 }
-:is(.student-entry, .student-academy) .student-progress-counts progress {
+.student-progress-counts progress {
   display: block;
   width: 100%;
   height: 5px;
   accent-color: var(--accent);
 }
-:is(.student-entry, .student-academy)
-  .student-course-progress
-  > .student-browser-saving {
+.student-course-progress > .student-browser-saving {
   grid-column: 1 / -1;
   margin: 0;
 }
@@ -333,7 +329,7 @@
   .student-first-course {
     max-width: 680px;
   }
-  :is(.student-entry, .student-academy) .student-course-progress {
+  .student-course-progress {
     grid-template-columns: 1fr;
   }
 }
@@ -368,7 +364,7 @@
     flex-direction: column;
     gap: 16px;
   }
-  :is(.student-entry, .student-academy) .student-course-progress {
+  .student-course-progress {
     padding: 20px 16px;
     gap: 16px;
   }

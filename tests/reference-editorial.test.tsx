@@ -33,10 +33,54 @@ describe("educational reference integrity", () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect(ids).not.toContain("references");
       expect(ids).not.toContain("questions");
+      expect(ids).not.toContain("teach-back");
       expect(
         guide.sections.every((section) => section.title && section.text),
       ).toBe(true);
     }
+  });
+
+  it("renders the asthma handout with sourced sections, a teach-back and an external Spanish resource", async () => {
+    const params = { params: Promise.resolve({ slug: "asthma" }) };
+    const html = renderToStaticMarkup(await PatientGuidePage(params));
+    const guide = patientGuides.find((item) => item.slug === "asthma")!;
+    const urls = guide.references.map((reference) => reference.url);
+
+    expect(guide.editorial).toMatchObject({
+      version: 4,
+      status: "clinical_review_required",
+      reviewer: null,
+      reviewedOn: null,
+    });
+    expect(
+      guide.sections.every(({ source }) => urls.includes(source?.url ?? "")),
+    ).toBe(true);
+    expect(html).toContain("Print this guide");
+    expect(html).toContain('dateTime="2026-12-03"');
+    expect(html).toContain('id="teach-back"');
+    expect(html).toContain('href="#safety"');
+    expect(html).toContain(
+      'href="https://medlineplus.gov/spanish/asthma.html"',
+    );
+    expect(html).toContain('hrefLang="es"');
+    expect(html).not.toContain('href="/patients/es/asthma"');
+    await expect(patientMetadata(params)).resolves.toMatchObject({
+      alternates: { canonical: "/patients/asthma" },
+      robots: { index: false, follow: true },
+    });
+  });
+
+  it("presents very hard breathing and lack of relief as independent reasons to get emergency help", async () => {
+    const params = { params: Promise.resolve({ slug: "asthma" }) };
+    const html = renderToStaticMarkup(await PatientGuidePage(params));
+
+    expect(html).toContain(
+      "get emergency help right away if breathing is very hard or if your prescribed quick-relief medicine is not easing your symptoms",
+    );
+    expect(html).toContain("In the United States, call 911.");
+    expect(html).toContain(
+      'href="https://www.nhlbi.nih.gov/health/asthma/attacks"',
+    );
   });
 
   it("keeps unreviewed patient and clinical references out of indexing", () => {

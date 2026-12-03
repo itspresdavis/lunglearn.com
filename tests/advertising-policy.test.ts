@@ -3,6 +3,8 @@ import {
   AD_DELIVERY_ENABLED,
   advertisingEligibility,
   isAdvertisingPageCandidate,
+  mockAdvertisingPlacement,
+  type AdvertisingMockConfig,
 } from "@/lib/advertising-policy";
 import { publicationRecords } from "@/lib/publication-records";
 import { isIndexable } from "@/lib/editorial";
@@ -92,5 +94,74 @@ describe("advertising safety policy", () => {
     });
     expect(printed.eligible).toBe(false);
     expect(printed.blockers).toContain("print");
+  });
+});
+
+describe("network-free advertising placement fixture", () => {
+  const pathname = "/explore/how-to-become-a-respiratory-therapist";
+  const view = {
+    pathname,
+    consent: "contextual-permitted",
+    print: false,
+  } as const;
+  const fixture: AdvertisingMockConfig = {
+    enabled: true,
+    approvedPaths: new Set([pathname]),
+    ownerAuthorized: true,
+    providerConfigured: true,
+    siteApproved: true,
+    environment: "production",
+    automation: false,
+    navigation: "document",
+  };
+
+  it("returns one mock placement without enabling real delivery", () => {
+    expect(mockAdvertisingPlacement(view, fixture)).toEqual({
+      eligible: true,
+      blockers: [],
+      placement: "reading-break",
+    });
+    expect(advertisingEligibility(view).eligible).toBe(false);
+  });
+
+  it("fails closed for every missing delivery prerequisite", () => {
+    const blocked: [Partial<AdvertisingMockConfig>, string][] = [
+      [{ enabled: false }, "delivery-disabled"],
+      [{ ownerAuthorized: false }, "owner-approval-required"],
+      [{ providerConfigured: false }, "provider-not-ready"],
+      [{ siteApproved: false }, "provider-not-ready"],
+      [{ approvedPaths: new Set() }, "not-approved-for-ads"],
+      [{ environment: "preview" }, "delivery-environment"],
+      [{ environment: "development" }, "delivery-environment"],
+      [{ environment: "test" }, "delivery-environment"],
+      [{ automation: true }, "delivery-environment"],
+      [{ navigation: "client" }, "fresh-document-required"],
+      [{ navigation: "restored" }, "fresh-document-required"],
+    ];
+    for (const [changes, reason] of blocked) {
+      const result = mockAdvertisingPlacement(view, { ...fixture, ...changes });
+      expect(result.placement).toBeNull();
+      expect(result.blockers).toContain(reason);
+    }
+  });
+
+  it("ignores an otherwise approved sensitive route or a view without fresh consent", () => {
+    const sensitive = "/patients/asthma";
+    expect(
+      mockAdvertisingPlacement(
+        { ...view, pathname: sensitive },
+        {
+          ...fixture,
+          approvedPaths: new Set([sensitive]),
+        },
+      ).blockers,
+    ).toContain("not-a-candidate");
+    expect(
+      mockAdvertisingPlacement({ ...view, print: true }, fixture).placement,
+    ).toBeNull();
+    for (const consent of ["unknown", "denied", "revoked"] as const)
+      expect(
+        mockAdvertisingPlacement({ ...view, consent }, fixture).placement,
+      ).toBeNull();
   });
 });

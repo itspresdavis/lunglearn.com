@@ -7,6 +7,16 @@ import {
 } from "@/lib/calculator-session";
 import type { CalculatorSpec } from "@/content/tools";
 
+const choices: Record<string, Record<string, string>> = {
+  sex: { male: "Male", female: "Female" },
+  cylinder: { E: "E", H: "H" },
+  bicarbonateSource: {
+    "blood-gas": "Same arterial blood gas",
+    chemistry: "Chemistry total CO₂",
+    unknown: "Other or unknown source",
+  },
+};
+
 export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
   const [{ values, output, edited }, dispatch] = useReducer(
     calculatorReducer,
@@ -28,8 +38,9 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
         <label key={input.name} className="field">
           {input.label}
           {input.unit ? ` (${input.unit})` : ""}
-          {input.name === "sex" || input.name === "cylinder" ? (
+          {choices[input.name] ? (
             <select
+              style={{ minWidth: 0, maxWidth: "100%" }}
               value={values[input.name] ?? ""}
               required
               onChange={(event) =>
@@ -41,17 +52,11 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
               }
             >
               <option value="">Choose an option</option>
-              {input.name === "sex" ? (
-                <>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                </>
-              ) : (
-                <>
-                  <option value="E">E</option>
-                  <option value="H">H</option>
-                </>
-              )}
+              {Object.entries(choices[input.name]).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </select>
           ) : (
             <input
