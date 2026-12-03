@@ -1,4 +1,5 @@
 import type { CeEntry, CePlan } from "@/lib/continuing-education";
+import type { CorrectionCategory } from "@/lib/corrections";
 export type Role = "learner" | "admin" | "editor" | "reviewer" | "support";
 
 export type User = {
@@ -75,8 +76,10 @@ export type Report = {
   at: string;
   href: string;
   message: string;
+  category?: CorrectionCategory;
   userId: string | null;
   status: "open" | "resolved";
+  resolvedAt?: string;
 };
 export type Note = {
   id: string;

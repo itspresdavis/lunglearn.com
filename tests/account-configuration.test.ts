@@ -51,6 +51,18 @@ describe("production account release gate", () => {
     }
   });
 
+  it("leaves correction availability and owner authorization to their own routes", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ACCOUNTS_ENABLED", "false");
+    vi.stubEnv("DATABASE_URL", "");
+    for (const path of ["/api/reports", "/api/ops/corrections"])
+      expect(
+        middleware(new NextRequest(`https://lunglearn.com${path}`)).headers.get(
+          "x-middleware-next",
+        ),
+      ).toBe("1");
+  });
+
   it("requires both the exact enable flag and required configuration", () => {
     validConfiguration();
     for (const value of ["TRUE", "1", "false", ""]) {

@@ -1,21 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReportPage, { metadata } from "@/app/report/page";
-import { accountsAvailable } from "@/server/runtime-store";
+import { correctionsAvailable } from "@/server/correction-configuration";
 
 const store = vi.hoisted(() =>
   vi.fn(() => {
     throw new Error("Rendering report availability must not open the database");
   }),
 );
+vi.mock("@/server/correction-configuration", () => ({
+  correctionsAvailable: vi.fn(),
+}));
 vi.mock("@/server/runtime-store", () => ({
-  accountsAvailable: vi.fn(),
   getStore: store,
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(accountsAvailable).mockReturnValue(false);
+  vi.mocked(correctionsAvailable).mockReturnValue(false);
 });
 
 describe("correction report availability", () => {
@@ -36,7 +38,7 @@ describe("correction report availability", () => {
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
   it("preserves anonymous reporting when the backing service is configured", async () => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({
         searchParams: Promise.resolve({
@@ -53,7 +55,7 @@ describe("correction report availability", () => {
     expect(store).not.toHaveBeenCalled();
   });
   it("does not include query or fragment data that may contain personal details", async () => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({
         searchParams: Promise.resolve({ href: "/search?q=private#detail" }),
@@ -64,7 +66,7 @@ describe("correction report availability", () => {
     expect(html).toContain("do not include a patient");
   });
   it("falls back safely when a page path exceeds the report limit", async () => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({
         searchParams: Promise.resolve({ href: `/${"a".repeat(300)}` }),
@@ -80,7 +82,7 @@ describe("correction report availability", () => {
     "/\\external.test",
     "/atlas\n",
   ])("safely handles repeated or unsafe page query %s", async (href) => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({ searchParams: Promise.resolve({ href }) }),
     );
