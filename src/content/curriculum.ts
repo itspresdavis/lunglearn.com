@@ -429,6 +429,7 @@ export const lessons: Lesson[] = [
       { type: "h", text: "How air moves during a quiet breath" },
       {
         type: "process",
+        id: "quiet-breath-pressure-gradient",
         title: "From muscle contraction to airflow",
         items: [
           {

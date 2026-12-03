@@ -11,6 +11,18 @@ export default async function EditorialPage() {
   return (
     <div>
       <h1>Editorial review queue</h1>
+      <ul>
+        <li>
+          <Link href="/admin/editorial/videos">
+            Review educational video candidates
+          </Link>
+        </li>
+        <li>
+          <Link href="/admin/editorial/lesson-visuals/quiet-breath-cycle">
+            Preview the quiet-breath teaching figure
+          </Link>
+        </li>
+      </ul>
       <p>
         {items.length} resources. Approval requires a reviewed source change,
         verified human credentials, dated evidence, and a future review date.
