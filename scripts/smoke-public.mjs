@@ -103,6 +103,36 @@ results.push({
     ceUnavailable.status === 503 &&
     ceUnavailable.headers.get("cache-control")?.includes("no-store"),
 });
+const video = await fetch(
+  origin +
+    "/api/lesson-video?videoId=quiet-breath-nhlbi&lessonId=cardiopulmonary%2Fmechanics-of-breathing&blockId=quiet-breath-pressure-gradient",
+);
+results.push({
+  path: "GET /api/lesson-video (candidate without approval)",
+  status: video.status,
+  passed:
+    video.status === 404 &&
+    video.headers.get("cache-control")?.includes("no-store") &&
+    (await video.text()) === "",
+});
+const correction = await fetch(origin + "/api/reports", {
+  method: "POST",
+  headers: { origin, "content-type": "application/json" },
+  body: "{}",
+});
+const ownerQueue = await fetch(origin + "/api/ops/corrections");
+for (const [path, response] of [
+  ["POST /api/reports (unconfigured)", correction],
+  ["GET /api/ops/corrections (unconfigured)", ownerQueue],
+]) {
+  results.push({
+    path,
+    status: response.status,
+    passed:
+      response.status === 503 &&
+      response.headers.get("cache-control")?.includes("no-store"),
+  });
+}
 // Public launch policy must fail closed even without database/payment credentials.
 for (const path of ["/api/billing/checkout", "/api/verification"]) {
   const response = await fetch(origin + path, {

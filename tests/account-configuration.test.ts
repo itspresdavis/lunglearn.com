@@ -63,6 +63,17 @@ describe("production account release gate", () => {
       ).toBe("1");
   });
 
+  it("lets the editorial catalog check lesson video availability without accounts or a database", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ACCOUNTS_ENABLED", "false");
+    vi.stubEnv("DATABASE_URL", "");
+    const response = middleware(
+      new NextRequest("https://lunglearn.com/api/lesson-video"),
+    );
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("cache-control")).toContain("no-store");
+  });
+
   it("requires both the exact enable flag and required configuration", () => {
     validConfiguration();
     for (const value of ["TRUE", "1", "false", ""]) {
