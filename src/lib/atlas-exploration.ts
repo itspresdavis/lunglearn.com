@@ -86,6 +86,26 @@ export function revealStructure(
 export function isSelectionGesture(
   start: { x: number; y: number },
   end: { x: number; y: number },
+  pointerType?: string,
 ) {
-  return Math.hypot(end.x - start.x, end.y - start.y) <= 5;
+  return (
+    Math.hypot(end.x - start.x, end.y - start.y) <=
+    (pointerType === "touch" ? 10 : 5)
+  );
+}
+
+/** Perspective fit for half-extents measured in the camera's own axes. */
+export function atlasFitDistance(
+  halfWidth: number,
+  halfHeight: number,
+  halfDepth: number,
+  aspect: number,
+  fieldOfViewRadians: number,
+) {
+  const slope = Math.tan(fieldOfViewRadians / 2);
+  const screenDistance = Math.max(
+    halfWidth / (Math.max(0.1, aspect) * slope),
+    halfHeight / slope,
+  );
+  return Math.max(0.025, halfDepth + Math.max(0.015, screenDistance * 1.2));
 }

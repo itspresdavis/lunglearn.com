@@ -9,6 +9,7 @@ import { AtlasRecords } from "@/components/atlas-records";
 import { topicContexts } from "@/content/topic-paths";
 import { lessons } from "@/content/curriculum";
 import { anatomyRecords } from "@/content/anatomy";
+import { findAtlasRecords } from "@/lib/atlas-directory";
 
 const location = vi.hoisted(() => ({ pathname: "/atlas/fma-7394", query: "" }));
 vi.mock("next/navigation", () => ({
@@ -88,9 +89,75 @@ describe("anatomy learning continuity", () => {
       />,
     );
     expect(html).toContain('<option value="all" selected="">');
-    expect(html.match(/<li>/g)).toHaveLength(8);
-    expect(html).toContain(`Showing 8 of ${anatomyRecords.length} structures`);
-    expect(html).toContain("Show 8 more");
+    expect(html.match(/<li>/g)).toHaveLength(4);
+    expect(html).toContain(`Showing 4 of ${anatomyRecords.length} structures`);
+    expect(html).toContain("Show 4 more");
+    expect(links(html)[0].pathname).toBe("/atlas/fma-7394");
+  });
+
+  it("ranks an exact alternate name before longer matches and accepts a formal structure ID", () => {
+    const records = [
+      {
+        id: "example",
+        name: "Lower end of windpipe",
+        mesh: null,
+        synonyms: [],
+        respiratory: true,
+      },
+      {
+        id: "fma-7394",
+        name: "Trachea",
+        mesh: "FMA7394",
+        synonyms: ["Windpipe"],
+        respiratory: true,
+      },
+    ];
+    expect(
+      findAtlasRecords(records, { query: "windpipe", group: "all" }).map(
+        ({ record }) => record.id,
+      ),
+    ).toEqual(["fma-7394", "example"]);
+    const [result] = findAtlasRecords(records, {
+      query: "FMA 7394",
+      group: "respiratory",
+    });
+    expect(result.record.name).toBe("Trachea");
+  });
+
+  it("restores the directory search and group on return from a structure", () => {
+    location.pathname = "/atlas";
+    location.query = "atlasQuery=windpipe&atlasGroup=respiratory";
+    const [recordLink] = links(
+      renderToStaticMarkup(
+        <AtlasRecords
+          records={[
+            {
+              id: "fma-7394",
+              name: "Trachea",
+              synonyms: ["Windpipe"],
+              mesh: "FMA7394",
+              respiratory: true,
+            },
+          ]}
+        />,
+      ),
+    );
+    expect(recordLink.pathname).toBe("/atlas/fma-7394");
+    location.pathname = recordLink.pathname;
+    location.query = recordLink.search;
+    const directory = links(
+      renderToStaticMarkup(
+        <AtlasRecordActions
+          id="fma-7394"
+          name="Trachea"
+          lessonSources={lessonSources}
+          topics={topicContexts}
+        />,
+      ),
+    ).find(({ hash }) => hash === "#records")!;
+    expect(directory.searchParams.get("atlasQuery")).toBe("windpipe");
+    expect(directory.searchParams.get("atlasGroup")).toBe("respiratory");
+    expect(directory.searchParams.get("view")).toBe("text");
   });
   it("keeps ordinary directory record links canonical without context", () => {
     const html = renderToStaticMarkup(
@@ -126,9 +193,10 @@ describe("anatomy learning continuity", () => {
         topics={topicContexts}
       />,
     );
-    const [model, practice, source] = links(html);
+    const [model, practice, source, directory] = links(html);
     expect(model.searchParams.get("view")).toBe("3d");
     expect(model.searchParams.get("structure")).toBe("fma-7394");
+    expect(model.hash).toBe("#atlas-model-workspace");
     expect(practice.searchParams.get("mode")).toBe("practice");
     expect(practice.searchParams.has("structure")).toBe(false);
     for (const url of [model, practice]) {
@@ -138,6 +206,50 @@ describe("anatomy learning continuity", () => {
     }
     expect(source.pathname).toBe(airwaySource.href);
     expect(source.hash).toBe("#key-concepts");
+    expect(directory.hash).toBe("#records");
+  });
+  it("returns to the same guided stop after reading a related record", () => {
+    location.query = new URLSearchParams({
+      mode: "guided",
+      tour: "airway",
+      structure: "fma-7394",
+      topic: "airway-anatomy",
+      from: `${airwaySource.href}#key-concepts`,
+      view: "text",
+    }).toString();
+    const [related] = links(
+      renderToStaticMarkup(
+        <AtlasRelatedRecords
+          records={[
+            { id: "fma-7396", name: "Left main bronchus", available: true },
+          ]}
+          lessonSources={lessonSources}
+          topics={topicContexts}
+        />,
+      ),
+    );
+    location.pathname = related.pathname;
+    location.query = related.search;
+    const html = renderToStaticMarkup(
+      <AtlasRecordActions
+        id="fma-7396"
+        name="Left main bronchus"
+        lessonSources={lessonSources}
+        topics={topicContexts}
+      />,
+    );
+    const [guide] = links(html);
+    expect(html).toContain("Return to guided study");
+    expect(guide.pathname).toBe("/atlas");
+    expect(guide.hash).toBe("#atlas-model-workspace");
+    expect(Object.fromEntries(guide.searchParams)).toEqual({
+      mode: "guided",
+      tour: "airway",
+      structure: "fma-7394",
+      topic: "airway-anatomy",
+      from: `${airwaySource.href}#key-concepts`,
+      view: "text",
+    });
   });
   it("does not render a return destination for external or unknown sources", () => {
     for (const from of [
@@ -159,7 +271,7 @@ describe("anatomy learning continuity", () => {
         />,
       );
       expect(html).not.toContain("Return to");
-      expect(links(html)).toHaveLength(2);
+      expect(links(html)).toHaveLength(3);
       for (const url of links(html)) {
         expect(url.origin).toBe("https://lunglearn.com");
         expect(url.searchParams.has("from")).toBe(false);

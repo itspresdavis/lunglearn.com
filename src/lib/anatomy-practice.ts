@@ -384,7 +384,8 @@ export function advanceAnatomyPractice(
         };
   }
   if (state.phase !== "question") return state;
-  if (action.type === "hint") return { ...state, hint: true, hintUsed: true };
+  if (action.type === "hint")
+    return { ...state, hint: !state.hint, hintUsed: true };
   const prompt = anatomyPracticePrompt(question, state.method);
   const locate = isLocateQuestion(question, state.method);
   if (action.type === "choose")

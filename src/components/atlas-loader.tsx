@@ -40,12 +40,34 @@ import { getAnatomy } from "@/content/anatomy";
 import { alveolarExchange } from "@/content/alveolar-exchange";
 import { isPubliclyReadableItem } from "@/lib/editorial";
 import { anatomyPracticeActivity } from "@/content/anatomy-practice";
-import { isPubliclyReadableTour } from "@/content/atlas-tours";
+import { atlasTours, isPubliclyReadableTour } from "@/content/atlas-tours";
 import { circulationContent } from "@/content/circulation";
 import { hemodynamicsTeaching } from "@/content/hemodynamics";
 
 const NO_LESSONS: readonly LessonSource[] = [];
 const NO_TOPICS: readonly TopicContext[] = [];
+const studyModes = {
+  explore: "Explore",
+  guided: "Guided study",
+  practice: "Practice",
+} as const;
+const pathways = [
+  { tour: "landmarks", summary: "Find the epiglottis, larynx, and trachea." },
+  {
+    tour: "breathing",
+    summary: "See how the breathing muscle sits below the airways.",
+  },
+  {
+    tour: "pulmonary-circulation",
+    summary: "Trace blood between the heart and lungs.",
+  },
+] as const;
+const atlasFragments = new Set([
+  "records",
+  "circulation",
+  "gas-exchange",
+  "hemodynamics",
+]);
 
 const Viewer = dynamic(
   () =>
@@ -85,7 +107,7 @@ class AtlasBoundary extends Component<
           className="btn-quiet"
           onClick={this.props.onLightweight}
         >
-          Use lightweight anatomy
+          Study without 3D
         </button>
       </div>
     ) : (
@@ -166,14 +188,15 @@ export function AtlasLoader({
     },
     [sources, browserSaving, visitStructure],
   );
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(initialView === "3d");
   const [attempt, setAttempt] = useState(0);
   const [preferenceError, setPreferenceError] = useState("");
   useEffect(() => {
     const allow3D = (explicitView: AtlasView | undefined) => {
-      let saved = false;
+      let savedView: AtlasView | undefined;
       try {
-        saved = localStorage.getItem("ll-atlas-lightweight") === "1";
+        const saved = localStorage.getItem("ll-atlas-lightweight");
+        savedView = saved === "1" ? "text" : saved === "0" ? "3d" : undefined;
       } catch {
         /* Optional preference only. */
       }
@@ -184,10 +207,7 @@ export function AtlasLoader({
         explicitView,
         userChoice:
           atlasHistoryView(window.history.state) ?? userChoice.current,
-        preferLightweightOnTouch: window.matchMedia(
-          "(max-width: 760px), (pointer: coarse)",
-        ).matches,
-        savedLightweight: saved,
+        savedView,
         saveData: connection?.saveData === true,
         reducedData: window.matchMedia("(prefers-reduced-data: reduce)")
           .matches,
@@ -224,6 +244,23 @@ export function AtlasLoader({
     sources,
     lessonSources,
   ]);
+  useEffect(() => {
+    const revealSection = () => {
+      const id = window.location.hash.slice(1);
+      if (!atlasFragments.has(id)) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const disclosure = target.closest<HTMLDetailsElement>(
+        "details[data-atlas-expand]",
+      );
+      if (!disclosure || disclosure.open) return;
+      disclosure.open = true;
+      requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+    };
+    revealSection();
+    window.addEventListener("hashchange", revealSection);
+    return () => window.removeEventListener("hashchange", revealSection);
+  }, [loaded, mode, initialView]);
   const navigate = useCallback(
     (nextMode: AtlasMode, nextTour: AtlasTourId = tour) => {
       if (
@@ -263,11 +300,7 @@ export function AtlasLoader({
             topic: current.topic,
             from: current.from,
           },
-          {
-            search: window.location.search,
-            hash: window.location.hash,
-            sources,
-          },
+          { search: window.location.search, sources },
         ),
       );
     },
@@ -276,9 +309,10 @@ export function AtlasLoader({
   const retry3D = () => {
     setFocus(selectionRef.current);
     setAttempt((value) => value + 1);
+    focusWorkspace();
   };
-  const focusWorkspace = () =>
-    document.getElementById("atlas-model-workspace")?.focus();
+  const focusWorkspace = (id = "atlas-model-workspace") =>
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
   const openStudy = (nextMode: AtlasMode, nextTour?: AtlasTourId) => {
     navigate(nextMode, nextTour);
     focusWorkspace();
@@ -302,7 +336,7 @@ export function AtlasLoader({
             current.mode === "practice" ? undefined : current.structure,
           view,
         },
-        { search: window.location.search, hash: window.location.hash, sources },
+        { search: window.location.search, sources },
       ),
     );
     setPreferenceError("");
@@ -313,7 +347,9 @@ export function AtlasLoader({
         "Your browser could not save this preference. It applies to this visit.",
       );
     }
-    focusWorkspace();
+    focusWorkspace(
+      value && mode === "explore" && !current.structure ? "records" : undefined,
+    );
   };
   const recordHref = (id: string) => {
     if (
@@ -323,7 +359,14 @@ export function AtlasLoader({
       return "/atlas";
     const workspace = new URL(
       atlasHref(
-        { topic, from: returnSource?.href, view: loaded ? "3d" : "text" },
+        {
+          structure: mode === "guided" ? id : undefined,
+          mode,
+          tour,
+          topic,
+          from: returnSource?.href,
+          view: loaded ? "3d" : "text",
+        },
         { sources, search: recordSearch },
       ),
       "https://lunglearn.invalid",
@@ -333,8 +376,120 @@ export function AtlasLoader({
   const focusedRecord = getAnatomy(
     manifest.meshes.find((item) => item.mesh === focus)?.id ?? "",
   );
+  const inlineDirectory = mode === "explore" && !loaded;
+  const directory = (
+    <details
+      key="directory"
+      className="atlas-study-directory"
+      data-atlas-expand=""
+      open={inlineDirectory || undefined}
+    >
+      <summary hidden={inlineDirectory}>Structure directory</summary>
+      {children}
+    </details>
+  );
+  const workspace = (
+    <div
+      key="workspace"
+      className="atlas-study-workspace"
+      id="atlas-model-workspace"
+      tabIndex={-1}
+    >
+      {loaded ? (
+        <AtlasBoundary
+          key={attempt}
+          onRetry={retry3D}
+          onLightweight={() => rememberLightweight(true)}
+        >
+          <Viewer
+            practiceSession={practiceSession}
+            onPracticeSessionChange={setPracticeSession}
+            onSelectionChange={rememberSelection}
+            highlight={focus}
+            focusRevision={focusRevision}
+            mode={mode}
+            tour={tour}
+            onTourChange={(next) => navigate("guided", next)}
+            onModeChange={openStudy}
+            recordHref={recordHref}
+            onRetry={retry3D}
+            onLightweight={() => rememberLightweight(true)}
+          />
+        </AtlasBoundary>
+      ) : mode === "explore" ? (
+        <section
+          className="atlas-study-overview"
+          aria-labelledby="atlas-overview-title"
+        >
+          <h2 id="atlas-overview-title">
+            {isPubliclyReadableItem(focusedRecord)
+              ? focusedRecord.name
+              : "Model overview"}
+          </h2>
+          {isPubliclyReadableItem(focusedRecord) && (
+            <div className="atlas-overview-record">
+              <p>{focusedRecord.function ?? focusedRecord.location}</p>
+              <Link href={recordHref(focusedRecord.id)}>
+                Read structure notes
+              </Link>
+            </div>
+          )}
+          <figure>
+            <div className="atlas-study-plate">
+              <Image
+                src="/anatomy/thoracic-plate.webp"
+                alt="Front view of the reference rib cage and branching airways"
+                width={1000}
+                height={750}
+                sizes="(max-width: 760px) 100vw, 560px"
+              />
+            </div>
+            <figcaption>
+              <span>Partial adult male thoracic model</span>
+              <button
+                className="btn-quiet"
+                type="button"
+                onClick={() => rememberLightweight(false)}
+              >
+                Open 3D model <Icon name="arrow" size={16} />
+              </button>
+            </figcaption>
+          </figure>
+        </section>
+      ) : (
+        <div className="atlas-reading-workspace atlas-study-reading">
+          {mode === "practice" ? (
+            <AnatomyPractice
+              recordHref={recordHref}
+              sessionState={practiceSession}
+              onSessionChange={setPracticeSession}
+              selectedMesh={null}
+              selectionRevision={practiceSession?.minimumSelectionRevision ?? 0}
+              modelStatus="unavailable"
+              onPresentationChange={() => {}}
+            />
+          ) : (
+            <AtlasTour
+              selected={focus}
+              tour={tour}
+              onTourChange={(next) => navigate("guided", next)}
+              onModeChange={openStudy}
+              recordHref={recordHref}
+              onSelect={(mesh) => {
+                setFocus(mesh);
+                rememberSelection(mesh);
+              }}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+  const availablePathways = pathways.filter(({ tour: id }) =>
+    isPubliclyReadableTour(id),
+  );
   return (
-    <div className="atlas-entry">
+    <div className="atlas-entry" data-mode={mode}>
       {returnSource && (
         <p className="atlas-return">
           <Link href={returnSource.href}>
@@ -342,8 +497,8 @@ export function AtlasLoader({
           </Link>
         </p>
       )}
-      <div className="atlas-start">
-        <nav className="atlas-modes" aria-label="Anatomy learning mode">
+      <div className="atlas-study-toolbar">
+        <nav className="atlas-study-modes" aria-label="Anatomy learning mode">
           {(["explore", "guided", "practice"] as const)
             .filter(
               (item) =>
@@ -355,163 +510,99 @@ export function AtlasLoader({
                 key={item}
                 type="button"
                 aria-pressed={mode === item}
-                onClick={() => navigate(item)}
+                aria-controls="atlas-model-workspace"
+                onClick={() => {
+                  if (item !== mode) navigate(item);
+                }}
               >
-                {
-                  {
-                    explore: "Explore",
-                    guided: "Guided study",
-                    practice: "Practice",
-                  }[item]
-                }
+                {studyModes[item]}
               </button>
             ))}
         </nav>
-        <a href="#records" className="atlas-records-jump">
-          <Icon name="search" size={17} /> Find a structure
-        </a>
+        <button
+          className="btn-quiet atlas-study-view"
+          type="button"
+          aria-controls="atlas-model-workspace"
+          onClick={() => rememberLightweight(loaded)}
+        >
+          <Icon name={loaded ? "book" : "layers"} size={18} />
+          {loaded ? "Use text study" : "Load 3D model (8 MB)"}
+        </button>
       </div>
-      <div id="atlas-model-workspace" tabIndex={-1}>
-        {loaded ? (
-          <>
-            <div className="atlas-model-actions">
-              <button
-                type="button"
-                className="btn-quiet atlas-lightweight-toggle"
-                onClick={() => rememberLightweight(true)}
-              >
-                Use lightweight mode
-              </button>
-            </div>
-            <AtlasBoundary
-              key={attempt}
-              onRetry={retry3D}
-              onLightweight={() => rememberLightweight(true)}
-            >
-              <Viewer
-                practiceSession={practiceSession}
-                onPracticeSessionChange={setPracticeSession}
-                onSelectionChange={rememberSelection}
-                highlight={focus}
-                focusRevision={focusRevision}
-                mode={mode}
-                tour={tour}
-                onTourChange={(next) => navigate("guided", next)}
-                onModeChange={openStudy}
+      {preferenceError && <p role="status">{preferenceError}</p>}
+      <div className="atlas-study-layout" data-inline={inlineDirectory}>
+        {inlineDirectory ? [directory, workspace] : [workspace, directory]}
+      </div>
+      {mode === "explore" && availablePathways.length > 0 && (
+        <section
+          className="atlas-study-pathways"
+          aria-labelledby="atlas-pathways-heading"
+        >
+          <h2 id="atlas-pathways-heading">Study a pathway</h2>
+          <ul role="list">
+            {availablePathways.map(({ tour: id, summary }) => (
+              <li key={id}>
+                <button type="button" onClick={() => openStudy("guided", id)}>
+                  <span>
+                    <strong>{atlasTours[id].title}</strong>
+                    <span>{summary}</span>
+                  </span>
+                  <Icon name="arrow" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section
+        className="atlas-study-resources"
+        aria-label="Anatomy and physiology resources"
+      >
+        <Link className="atlas-physiology-link" href="/atlas/physiology">
+          <Icon name="lungs" size={26} />
+          <span>
+            <strong>Respiratory physiology</strong>
+            <span>Study breathing, gas exchange, and blood flow.</span>
+          </span>
+          <Icon name="arrow" size={18} />
+        </Link>
+        {(isPubliclyReadableItem(alveolarExchange) ||
+          isPubliclyReadableItem(circulationContent) ||
+          isPubliclyReadableItem(hemodynamicsTeaching)) && (
+          <details className="atlas-study-diagrams" data-atlas-expand="">
+            <summary>Interactive diagrams</summary>
+            <nav aria-label="Go to a diagram">
+              {isPubliclyReadableItem(alveolarExchange) && (
+                <a href="#gas-exchange">Alveolar gas exchange</a>
+              )}
+              {isPubliclyReadableItem(circulationContent) && (
+                <a href="#circulation">Blood flow</a>
+              )}
+              {isPubliclyReadableItem(hemodynamicsTeaching) && (
+                <a href="#hemodynamics">Pressure, flow and resistance</a>
+              )}
+            </nav>
+            <AlveolarExchange />
+            {isPubliclyReadableItem(circulationContent) && (
+              <CirculationExplorer
                 recordHref={recordHref}
-                onRetry={retry3D}
-              />
-            </AtlasBoundary>
-          </>
-        ) : (
-          <div className="atlas-lightweight atlas-reading-workspace">
-            {mode === "explore" && (
-              <section className="atlas-explore-intro">
-                <h2>Lightweight anatomy</h2>
-                {!focusedRecord && (
-                  <p>
-                    Search the directory by name or choose Guided study to
-                    follow a sequence.
-                  </p>
-                )}
-              </section>
-            )}
-            {mode === "explore" && isPubliclyReadableItem(focusedRecord) && (
-              <section className="atlas-lightweight-record" aria-live="polite">
-                <h3>{focusedRecord.name}</h3>
-                <p>{focusedRecord.function ?? focusedRecord.location}</p>
-                <Link href={recordHref(focusedRecord.id)}>
-                  Read anatomy and sources
-                </Link>
-              </section>
-            )}
-            {mode === "practice" && (
-              <AnatomyPractice
-                recordHref={recordHref}
-                sessionState={practiceSession}
-                onSessionChange={setPracticeSession}
-                selectedMesh={null}
-                selectionRevision={
-                  practiceSession?.minimumSelectionRevision ?? 0
-                }
-                modelStatus="unavailable"
-                onPresentationChange={() => {}}
-              />
-            )}
-            {mode === "guided" && (
-              <AtlasTour
-                selected={focus}
-                tour={tour}
-                onTourChange={(next) => navigate("guided", next)}
-                onModeChange={openStudy}
-                recordHref={recordHref}
-                onSelect={(mesh) => {
-                  setFocus(mesh);
-                  rememberSelection(mesh);
+                onSelect={(id) => {
+                  const mesh = manifest.meshes.find((item) => item.id === id);
+                  if (!mesh) return;
+                  selectionRef.current = mesh.mesh;
+                  setFocusRevision((value) => value + 1);
+                  navigate("explore");
+                  if (browserSaving && visitStructure) visitStructure(id);
+                  focusWorkspace();
                 }}
               />
             )}
-            <div className="atlas-model-option">
-              <button
-                className="btn-quiet"
-                type="button"
-                onClick={() => rememberLightweight(false)}
-              >
-                Load 3D model (8 MB)
-              </button>
-              <span>Optional. Study and practice work without it.</span>
-            </div>
-          </div>
+            {isPubliclyReadableItem(hemodynamicsTeaching) && (
+              <HemodynamicsExplorer />
+            )}
+          </details>
         )}
-      </div>
-      {preferenceError && <p role="status">{preferenceError}</p>}
-      {children}
-      <details className="atlas-further-study">
-        <summary>More anatomy and physiology</summary>
-        <nav className="atlas-topic-links" aria-label="Cardiopulmonary study">
-          {isPubliclyReadableTour("pulmonary-circulation") && (
-            <button
-              type="button"
-              onClick={() => openStudy("guided", "pulmonary-circulation")}
-            >
-              Study pulmonary circulation
-            </button>
-          )}
-          {isPubliclyReadableTour("heart-chambers") && (
-            <button
-              type="button"
-              onClick={() => openStudy("guided", "heart-chambers")}
-            >
-              Study the four heart chambers
-            </button>
-          )}
-          {isPubliclyReadableItem(circulationContent) && (
-            <a href="#circulation">Blood-flow diagram</a>
-          )}
-          {isPubliclyReadableItem(alveolarExchange) && (
-            <a href="#gas-exchange">Alveolar gas exchange</a>
-          )}
-          {isPubliclyReadableItem(hemodynamicsTeaching) && (
-            <a href="#hemodynamics">Pressure, flow & resistance</a>
-          )}
-        </nav>
-      </details>
-      <AlveolarExchange />
-      {isPubliclyReadableItem(circulationContent) && (
-        <CirculationExplorer
-          recordHref={recordHref}
-          onSelect={(id) => {
-            const mesh = manifest.meshes.find((item) => item.id === id);
-            if (!mesh) return;
-            selectionRef.current = mesh.mesh;
-            setFocusRevision((value) => value + 1);
-            navigate("explore");
-            if (browserSaving && visitStructure) visitStructure(id);
-            focusWorkspace();
-          }}
-        />
-      )}
-      {isPubliclyReadableItem(hemodynamicsTeaching) && <HemodynamicsExplorer />}
+      </section>
     </div>
   );
 }

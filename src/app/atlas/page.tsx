@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AtlasRecords } from "@/components/atlas-records";
 import { AtlasLoader } from "@/components/atlas-loader";
+import { Icon } from "@/components/ui/icon";
 import { parseAtlasLocation } from "@/lib/atlas-location";
 import { lessonReturnSource } from "@/lib/topic-navigation";
 import { anatomyManifest, anatomyRecords } from "@/content/anatomy";
@@ -11,6 +11,7 @@ import { isPubliclyReadableTour } from "@/content/atlas-tours";
 import { lessons } from "@/content/curriculum";
 import { topicContexts } from "@/content/topic-paths";
 import { isPubliclyReadableItem } from "@/lib/editorial";
+import "@/styles/atlas-study-workspace.css";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
@@ -41,16 +42,14 @@ export default async function AtlasPage({
   )
     notFound();
   return (
-    <section className="section wrap-wide atlas-page">
+    <section className="section wrap-wide atlas-page atlas-study-page">
       <header className="atlas-page-heading">
         <div>
-          <h1>Cardiopulmonary anatomy</h1>
-          <p>
-            Follow a guided study, look up a structure, or practice from memory.
-          </p>
+          <h1>Anatomy atlas</h1>
+          <p>Study the airways, breathing muscles, heart, and vessels.</p>
         </div>
         <p className="review-caption">
-          Educational draft · Clinical review pending
+          <Icon name="info" size={16} /> Clinical review pending
         </p>
       </header>
       <AtlasLoader
@@ -67,14 +66,25 @@ export default async function AtlasPage({
           topics={topicContexts}
           records={anatomyRecords
             .filter(isPubliclyReadableItem)
-            .map(({ id, name, synonyms, mesh, layers }) => ({
-              id,
-              name,
-              synonyms,
-              mesh,
-              respiratory: layers.includes("respiratory"),
-              cardiovascular: layers.includes("cardiovascular"),
-            }))}
+            .map(
+              ({
+                id,
+                name,
+                synonyms,
+                mesh,
+                layers,
+                function: role,
+                location,
+              }) => ({
+                id,
+                name,
+                synonyms,
+                mesh,
+                respiratory: layers.includes("respiratory"),
+                cardiovascular: layers.includes("cardiovascular"),
+                description: role ?? location,
+              }),
+            )}
         />
       </AtlasLoader>
       <details className="atlas-attribution">
@@ -95,19 +105,6 @@ export default async function AtlasPage({
           .
         </p>
       </details>
-      <p className="actions">
-        <Link className="btn-quiet" href="/atlas/physiology">
-          Physiological diagrams
-        </Link>
-        {anatomyRecords.some(
-          (record) =>
-            record.id === "fma-7394" && isPubliclyReadableItem(record),
-        ) && (
-          <Link className="btn-quiet" href="/atlas/fma-7394">
-            Trachea record
-          </Link>
-        )}
-      </p>
     </section>
   );
 }

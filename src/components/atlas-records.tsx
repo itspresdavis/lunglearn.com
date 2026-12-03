@@ -4,26 +4,26 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import {
+  atlasDirectoryGroups,
+  atlasDirectorySelection,
+  directoryQueryLimit,
+  findAtlasRecords,
+  withAtlasDirectorySelection,
+  type AtlasRecordSummary,
+} from "@/lib/atlas-directory";
 import { atlasHref, parseAtlasLocation } from "@/lib/atlas-location";
 import type { LessonSource, TopicContext } from "@/lib/topic-navigation";
 import styles from "./atlas-records.module.css";
 
-const RESULT_BATCH = 8;
+const RESULT_BATCH = 4;
 
-type RecordSummary = {
-  id: string;
-  name: string;
-  synonyms: string[];
-  mesh: string | null;
-  respiratory: boolean;
-  cardiovascular?: boolean;
-};
 export function AtlasRecords({
   records,
   lessonSources = [],
   topics = [],
 }: {
-  records: RecordSummary[];
+  records: AtlasRecordSummary[];
   lessonSources?: readonly LessonSource[];
   topics?: readonly TopicContext[];
 }) {
@@ -35,30 +35,25 @@ export function AtlasRecords({
     from: location.from,
     view: location.view,
   };
-  const options = { search: params.toString(), sources };
+  const [{ query, group }, setSelection] = useState(() =>
+    atlasDirectorySelection(params),
+  );
+  const options = {
+    search: withAtlasDirectorySelection(params.toString(), { query, group }),
+    sources,
+  };
   const recordSearch = new URL(
     atlasHref(context, options),
     "https://lunglearn.invalid",
   ).search;
-  const [query, setQuery] = useState("");
-  const [group, setGroup] = useState("all");
   const [limit, setLimit] = useState(RESULT_BATCH);
   const searchField = useRef<HTMLInputElement>(null);
   const nextResult = useRef<string | null>(null);
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = records.filter((record) => {
-    const inGroup =
-      group === "all" ||
-      (group === "text" && !record.mesh) ||
-      (group === "cardiovascular" && record.cardiovascular) ||
-      (group === "respiratory" && record.respiratory);
-    const searchable = [record.name, ...record.synonyms]
-      .join(" ")
-      .toLowerCase();
-    return inGroup && terms.every((term) => searchable.includes(term));
-  });
+  const matches = findAtlasRecords(records, { query, group });
+  const showDescriptions = Boolean(query.trim()) || group !== "all";
   const visible = matches.slice(0, limit);
-  const nextCount = Math.min(RESULT_BATCH, matches.length - visible.length);
+  const remaining = matches.length - visible.length;
+  const nextCount = Math.min(RESULT_BATCH, remaining);
 
   useEffect(() => {
     if (nextResult.current) {
@@ -68,13 +63,18 @@ export function AtlasRecords({
   }, [limit]);
 
   function updateQuery(value: string) {
-    setQuery(value);
+    setSelection((previous) => ({ ...previous, query: value }));
     setLimit(RESULT_BATCH);
   }
 
   function clearSearch() {
     updateQuery("");
     searchField.current?.focus();
+  }
+
+  function showResults(count: number) {
+    nextResult.current = matches[limit].record.id;
+    setLimit(limit + count);
   }
 
   return (
@@ -86,8 +86,7 @@ export function AtlasRecords({
     >
       <h2 id="records-title">Find a structure</h2>
       <p className={styles.intro}>
-        Open an anatomy record for its explanation and sources, or view the
-        structure in 3D when available.
+        Search by name, alternate name, or structure ID.
       </p>
       <search className={styles.filters} aria-label="Search anatomy records">
         <div className={styles.field}>
@@ -100,7 +99,10 @@ export function AtlasRecords({
               type="search"
               value={query}
               onChange={(event) => updateQuery(event.target.value)}
-              placeholder="Try trachea or pleura"
+              maxLength={directoryQueryLimit}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Try windpipe or pleura"
             />
             {query && (
               <button
@@ -119,14 +121,23 @@ export function AtlasRecords({
             id="anatomy-directory-group"
             value={group}
             onChange={(event) => {
-              setGroup(event.target.value);
+              const value = event.target.value;
+              const next = atlasDirectoryGroups.find(
+                (item) => item.value === value,
+              );
+              if (next)
+                setSelection((previous) => ({
+                  ...previous,
+                  group: next.value,
+                }));
               setLimit(RESULT_BATCH);
             }}
           >
-            <option value="all">All structures</option>
-            <option value="respiratory">Respiratory anatomy</option>
-            <option value="cardiovascular">Heart & pulmonary vessels</option>
-            <option value="text">Text & diagrams only</option>
+            {atlasDirectoryGroups.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
       </search>
@@ -139,16 +150,27 @@ export function AtlasRecords({
       </p>
       {matches.length ? (
         <ul className={styles.results} role="list">
-          {visible.map((record) => (
+          {visible.map(({ record, matchedName }) => (
             <li key={record.id}>
-              <Link
-                className={styles.record}
-                id={`directory-${record.id}`}
-                href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
-              >
-                {record.name}
-                {record.mesh ? null : <span>Text record</span>}
-              </Link>
+              <div className={styles.recordBody}>
+                <Link
+                  className={styles.record}
+                  id={`directory-${record.id}`}
+                  href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
+                >
+                  {record.name}
+                </Link>
+                {matchedName && (
+                  <p className={styles.recordMatch}>Matched {matchedName}</p>
+                )}
+                {showDescriptions && record.description ? (
+                  <p className={styles.recordDescription}>
+                    {record.description}
+                  </p>
+                ) : !record.mesh ? (
+                  <p className={styles.recordMatch}>Text record</p>
+                ) : null}
+              </div>
               {record.mesh && (
                 <Link
                   className={styles.model}
@@ -171,8 +193,9 @@ export function AtlasRecords({
             className="btn-quiet"
             type="button"
             onClick={() => {
-              setGroup("all");
-              clearSearch();
+              setSelection({ query: "", group: "all" });
+              setLimit(RESULT_BATCH);
+              searchField.current?.focus();
             }}
           >
             Reset filters
@@ -180,16 +203,24 @@ export function AtlasRecords({
         </div>
       )}
       {nextCount > 0 && (
-        <button
-          className={`btn-quiet ${styles.more}`}
-          type="button"
-          onClick={() => {
-            nextResult.current = matches[limit].id;
-            setLimit(limit + RESULT_BATCH);
-          }}
-        >
-          Show {nextCount} more
-        </button>
+        <div className={styles.more}>
+          <button
+            className="btn-quiet"
+            type="button"
+            onClick={() => showResults(nextCount)}
+          >
+            Show {nextCount} more
+          </button>
+          {remaining > nextCount && (
+            <button
+              className="btn-quiet"
+              type="button"
+              onClick={() => showResults(remaining)}
+            >
+              Show all {matches.length}
+            </button>
+          )}
+        </div>
       )}
     </section>
   );
