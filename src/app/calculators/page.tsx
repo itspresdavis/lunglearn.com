@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import { ResourceLibrary } from "@/components/learning/resource-library";
 import { calculators } from "@/content/tools";
 
@@ -20,7 +21,7 @@ export default function CalculatorsPage() {
         </p>
       </header>
       <ResourceLibrary
-        items={calculators.map((item) => ({
+        items={calculators.filter(isPubliclyReadableItem).map((item) => ({
           href: `/calculators/${item.slug}`,
           title: item.title,
           description: `Result in ${item.unit}`,

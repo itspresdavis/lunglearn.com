@@ -36,14 +36,22 @@ export default function AcademyPage() {
             className="audience-feature student-study-panel"
             aria-labelledby="library-start-title"
           >
-            <h2 id="library-start-title">Start with the foundations</h2>
-            <p>Begin with {firstLesson.title}.</p>
-            <Link
-              className="btn"
-              href={`/academy/${firstLesson.course}/${firstLesson.slug}`}
-            >
-              Start the first lesson <Icon name="arrow" size={18} />
-            </Link>
+            <h2 id="library-start-title">
+              {firstLesson
+                ? "Start with the foundations"
+                : "Your course progress"}
+            </h2>
+            {firstLesson && (
+              <>
+                <p>Begin with {firstLesson.title}.</p>
+                <Link
+                  className="btn"
+                  href={`/academy/${firstLesson.course}/${firstLesson.slug}`}
+                >
+                  Start the first lesson <Icon name="arrow" size={18} />
+                </Link>
+              </>
+            )}
             <StudentCourseProgress
               headingAs="h3"
               courses={courses.map((course) => ({

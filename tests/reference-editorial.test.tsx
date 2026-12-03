@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PatientAirwayFigure } from "@/components/education/patient-airway-figure";
+import { EditorialNote } from "@/components/prose";
 import { patientGuides } from "@/content/patient-guides";
 import { diseases } from "@/content/diseases";
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, type Publishable } from "@/lib/editorial";
 import { publicationRecords } from "@/lib/publication-records";
 import PatientsPage from "@/app/patients/page";
 import DiseasesPage from "@/app/diseases/page";
@@ -16,6 +17,92 @@ import DiseasePage, {
   generateMetadata as diseaseMetadata,
   generateStaticParams as diseaseParams,
 } from "@/app/diseases/[slug]/page";
+
+const approvedFixture: Publishable = {
+  editorial: {
+    contentClass: "clinical_education",
+    status: "published",
+    author: "Test fixture",
+    version: 2,
+    reviewedVersion: 2,
+    reviewer: {
+      name: "Fixture reviewer",
+      credentials: "Test credentials",
+      verifiedOn: "2020-01-01",
+    },
+    reviewedOn: "2020-01-01",
+    reviewDueOn: "2099-01-01",
+    reviewEvidenceUrl: "https://example.org/test-review",
+    publishedOn: "2020-02-01",
+    corrections: [],
+  },
+  references: [
+    {
+      title: "Fixture citation",
+      source: "Test source",
+      url: "https://example.org/test-source",
+    },
+  ],
+};
+
+describe("public review attribution", () => {
+  it("shows a dated reviewer credit only after the recorded version passes the publication checks", () => {
+    expect(isIndexable(approvedFixture)).toBe(true);
+    const html = renderToStaticMarkup(<EditorialNote item={approvedFixture} />);
+    expect(html).toContain("Published 2020-02-01");
+    expect(html).toContain(
+      "Reviewed by Fixture reviewer, Test credentials on 2020-01-01",
+    );
+  });
+
+  it("distinguishes a documented approval from publication", () => {
+    const item: Publishable = {
+      ...approvedFixture,
+      editorial: {
+        ...approvedFixture.editorial,
+        status: "approved",
+        publishedOn: null,
+      },
+    };
+    const html = renderToStaticMarkup(<EditorialNote item={item} />);
+    expect(isIndexable(item)).toBe(false);
+    expect(html).toContain("Approved for publication");
+    expect(html).not.toContain("Published");
+  });
+
+  it.each([
+    { editorial: { ...approvedFixture.editorial, version: 3 } },
+    {
+      editorial: { ...approvedFixture.editorial, reviewEvidenceUrl: undefined },
+    },
+    {
+      editorial: {
+        ...approvedFixture.editorial,
+        status: "approved" as const,
+        reviewer: null,
+      },
+    },
+    { references: [] },
+  ])("withholds review credit for incomplete evidence", (patch) => {
+    const item = { ...approvedFixture, ...patch };
+    const html = renderToStaticMarkup(<EditorialNote item={item} />);
+    expect(isIndexable(item)).toBe(false);
+    expect(html).toContain("Clinical review required");
+    expect(html).not.toContain("Fixture reviewer");
+    expect(html).not.toContain("Published");
+  });
+
+  it("withdraws the positive review badge when the scheduled review is due", () => {
+    const item = {
+      ...approvedFixture,
+      editorial: { ...approvedFixture.editorial, reviewDueOn: "2021-01-01" },
+    };
+    const html = renderToStaticMarkup(<EditorialNote item={item} />);
+    expect(isIndexable(item)).toBe(false);
+    expect(html).toContain("Review overdue");
+    expect(html).not.toContain("Fixture reviewer");
+  });
+});
 
 describe("educational reference integrity", () => {
   it("provides an accessible, explicitly schematic asthma illustration", () => {

@@ -27,6 +27,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import manifest from "@/content/generated/anatomy-meshes.json";
 import { getAnatomy } from "@/content/anatomy";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import {
   atlasViews,
   airwayStops,
@@ -1277,7 +1278,7 @@ export function AtlasViewer({
                   }}
                 />
               )}
-              {record ? (
+              {isPubliclyReadableItem(record) ? (
                 <section className="atlas-detail" aria-live="polite">
                   <h2>{record.name}</h2>
                   <p className="review-caption">

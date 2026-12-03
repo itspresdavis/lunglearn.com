@@ -1,4 +1,4 @@
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimulationRunner } from "@/components/practice/simulation-runner";
@@ -8,7 +8,9 @@ import { getSimulation, simulations } from "@/content/simulation-cases";
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return simulations.map((simulation) => ({ id: simulation.id }));
+  return simulations
+    .filter(isPubliclyReadableItem)
+    .map((simulation) => ({ id: simulation.id }));
 }
 
 export async function generateMetadata({
@@ -18,7 +20,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const simulation = getSimulation(id);
-  if (!simulation) return {};
+  if (!isPubliclyReadableItem(simulation)) return {};
   return {
     title: simulation.title,
     alternates: { canonical: `/simulations/${simulation.id}` },
@@ -33,14 +35,14 @@ export default async function SimulationPage({
 }) {
   const { id } = await params;
   const simulation = getSimulation(id);
-  if (!simulation) notFound();
+  if (!isPubliclyReadableItem(simulation)) notFound();
 
   return (
     <article className="section wrap reading">
       <p className="kicker">Fictional case · {simulation.minutes} minutes</p>
       <h1>{simulation.title}</h1>
       <p className="lede">{simulation.description}</p>
-      <EditorialNote editorial={simulation.editorial} />
+      <EditorialNote item={simulation} />
       <h2>Case context</h2>
       <p>{simulation.setting}</p>
       <details className="simulation-history">

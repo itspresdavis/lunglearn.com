@@ -1,6 +1,10 @@
 import { abgLesson } from "@/content/abg-lesson";
 import type { LessonCheckItem } from "@/lib/lesson-feedback";
-import type { EditorialRecord, Reference } from "@/lib/editorial";
+import {
+  isPubliclyReadableItem,
+  type EditorialRecord,
+  type Reference,
+} from "@/lib/editorial";
 import type { Block } from "@/content/career";
 
 const openstax: Reference = {
@@ -1117,7 +1121,9 @@ export function getCourse(slug: string) {
 }
 
 export function lessonsIn(course: string) {
-  return lessons.filter((lesson) => lesson.course === course);
+  return lessons
+    .filter(isPubliclyReadableItem)
+    .filter((lesson) => lesson.course === course);
 }
 
 export function getLesson(course: string, slug: string) {

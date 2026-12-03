@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 import { indexablePaths } from "@/lib/catalog";
+import { isPreviewDeployment, publicSiteOrigin } from "@/lib/site-origin";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com";
+  if (isPreviewDeployment()) return [];
+  const base = publicSiteOrigin();
   return indexablePaths().map((path) => ({
     url: `${base}${path}`,
     changeFrequency: "weekly" as const,

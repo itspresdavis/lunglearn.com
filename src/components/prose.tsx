@@ -2,7 +2,12 @@ import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import type { Block } from "@/content/career";
-import type { EditorialRecord, Reference } from "@/lib/editorial";
+import {
+  displayedEditorialStatus,
+  type EditorialStatus,
+  type Publishable,
+  type Reference,
+} from "@/lib/editorial";
 import { parseInline } from "@/lib/rich-text";
 
 export function Rich({ text }: { text: string }) {
@@ -112,32 +117,53 @@ export function Blocks({
   );
 }
 
-const STATUS_LABEL: Record<EditorialRecord["status"], string> = {
-  draft: "Draft",
-  source_verification_required: "Source verification required",
-  clinical_review_required: "Clinical review required",
-  changes_requested: "Changes requested",
-  approved: "Approved",
-  published: "Published",
-  review_overdue: "Review overdue",
-  archived: "Archived",
+const UNPUBLISHED_STATUS: Record<
+  Exclude<EditorialStatus, "approved" | "published">,
+  { label: string; message: string }
+> = {
+  draft: {
+    label: "Draft",
+    message: "This resource is being prepared for review.",
+  },
+  source_verification_required: {
+    label: "Source verification required",
+    message: "The resource is awaiting source verification.",
+  },
+  clinical_review_required: {
+    label: "Clinical review required",
+    message:
+      "Educational draft. Clinical review is pending. For care decisions, follow your care team’s guidance or applicable local protocols.",
+  },
+  changes_requested: {
+    label: "Changes requested",
+    message: "The resource is awaiting revision and further review.",
+  },
+  review_overdue: {
+    label: "Review overdue",
+    message:
+      "A new clinical review is due. Use this resource as an educational draft.",
+  },
+  archived: { label: "Archived", message: "This resource has been withdrawn." },
 };
 
-export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
-  if (editorial.status === "published") {
+export function EditorialNote({ item }: { item: Publishable }) {
+  const { editorial } = item;
+  const status = displayedEditorialStatus(item);
+  if (status === "published" || status === "approved") {
     return (
       <p className="meta">
-        <span>Published {editorial.publishedOn}</span>
+        <span>
+          {status === "published"
+            ? `Published ${editorial.publishedOn}`
+            : "Approved for publication"}
+        </span>
         <span>Version {editorial.version}</span>
         <span>{editorial.author}</span>
-        {editorial.reviewer ? (
+        {editorial.contentClass !== "career_fact" && editorial.reviewer && (
           <span>
             Reviewed by {editorial.reviewer.name},{" "}
-            {editorial.reviewer.credentials}
-            {editorial.reviewedOn ? ` on ${editorial.reviewedOn}` : ""}
+            {editorial.reviewer.credentials} on {editorial.reviewedOn}
           </span>
-        ) : (
-          <span>No named clinical reviewer on this item</span>
         )}
       </p>
     );
@@ -146,11 +172,8 @@ export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
     <aside className="editorial-note" aria-label="Editorial status">
       <Icon name="info" size={20} />
       <div>
-        <strong>{STATUS_LABEL[editorial.status]}</strong>
-        <p>
-          Educational draft. Clinical review is pending; this is not a clinical
-          protocol.
-        </p>
+        <strong>{UNPUBLISHED_STATUS[status].label}</strong>
+        <p>{UNPUBLISHED_STATUS[status].message}</p>
         <details>
           <summary>About this draft</summary>Author: {editorial.author} ·
           Version {editorial.version}

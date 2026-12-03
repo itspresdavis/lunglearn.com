@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/content/career";
 import { Blocks, EditorialNote, References } from "@/components/prose";
 import { BookmarkButton } from "@/components/learning/study-actions";
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 
 type Params = { slug: string };
 
 export function generateStaticParams() {
-  return articles.map((article) => ({ slug: article.slug }));
+  return articles
+    .filter(isPubliclyReadableItem)
+    .map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({
@@ -19,7 +21,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = articles.find((item) => item.slug === slug);
-  if (!article) return {};
+  if (!isPubliclyReadableItem(article)) return {};
   return {
     title: article.title,
     description: article.description,
@@ -35,15 +37,15 @@ export default async function CareerArticlePage({
 }) {
   const { slug } = await params;
   const article = articles.find((item) => item.slug === slug) ?? null;
-  if (!article) notFound();
+  if (!isPubliclyReadableItem(article)) notFound();
   const related = article.related
     .map((item) => getArticle(item))
-    .filter((item) => item !== undefined);
+    .filter(isPubliclyReadableItem);
   return (
     <article className="section wrap reading">
       <p className="kicker">{article.kicker}</p>
       <h1>{article.title}</h1>
-      <EditorialNote editorial={article.editorial} />
+      <EditorialNote item={article} />
       <BookmarkButton href={`/explore/${article.slug}`} title={article.title} />
       <Blocks blocks={article.blocks} />
       {related.length ? (

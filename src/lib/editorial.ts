@@ -203,12 +203,35 @@ export function transition(
 }
 
 export function isIndexable(item: Publishable, now = new Date()): boolean {
-  return (
-    item.editorial.status === "published" &&
-    publishBlockers(item, now).length === 0
-  );
+  return displayedEditorialStatus(item, now) === "published";
+}
+
+export function displayedEditorialStatus(
+  item: Publishable,
+  now = new Date(),
+): EditorialStatus {
+  const { status, contentClass, reviewedVersion, version, reviewDueOn } =
+    item.editorial;
+  if (status !== "approved" && status !== "published") return status;
+  if (publishBlockers(item, now).length === 0) return status;
+  if (contentClass === "career_fact") return "source_verification_required";
+  if (
+    reviewedVersion === version &&
+    isDate(reviewDueOn) &&
+    Number.isFinite(now.getTime()) &&
+    reviewDueOn <= now.toISOString().slice(0, 10)
+  ) {
+    return "review_overdue";
+  }
+  return "clinical_review_required";
 }
 
 export function isPubliclyReadable(status: EditorialStatus): boolean {
   return status !== "archived" && status !== "draft";
+}
+
+export function isPubliclyReadableItem<Item extends Publishable>(
+  item: Item | null | undefined,
+): item is Item {
+  return Boolean(item && isPubliclyReadable(item.editorial.status));
 }

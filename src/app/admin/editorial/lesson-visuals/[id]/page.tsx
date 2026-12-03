@@ -28,7 +28,7 @@ export default async function LessonVisualPreview({
   return (
     <article className="reading">
       <h1>Quiet-breath teaching figure review</h1>
-      <EditorialNote editorial={quietBreathVisual.editorial} />
+      <EditorialNote item={quietBreathVisual} />
       <p>
         Intended placement: immediately after “From muscle contraction to
         airflow.”

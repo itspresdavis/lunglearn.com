@@ -1,4 +1,4 @@
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,7 +59,7 @@ export default async function DiseasePage({
         <p className="reference-intro">{disease.definition}</p>
       </header>
 
-      <EditorialNote editorial={disease.editorial} />
+      <EditorialNote item={disease} />
 
       <div className="reference-columns">
         <aside className="reference-rail" aria-label="Reference navigation">
@@ -194,7 +194,7 @@ export default async function DiseasePage({
               <ul className="reference-related" role="list">
                 {disease.anatomy.map((item) => {
                   const record = getAnatomy(item);
-                  if (!record) return null;
+                  if (!isPubliclyReadableItem(record)) return null;
                   return (
                     <li key={item}>
                       <Link href={"/atlas/" + item}>
@@ -206,7 +206,7 @@ export default async function DiseasePage({
                 })}
                 {disease.medications.map((item) => {
                   const medication = getMedication(item);
-                  if (!medication) return null;
+                  if (!isPubliclyReadableItem(medication)) return null;
                   return (
                     <li key={item}>
                       <Link href={"/pharmacology/" + item}>
@@ -218,7 +218,7 @@ export default async function DiseasePage({
                 })}
                 {disease.lessons.map((item) => {
                   const lesson = findLesson(item);
-                  if (!lesson) return null;
+                  if (!isPubliclyReadableItem(lesson)) return null;
                   return (
                     <li key={item}>
                       <Link

@@ -1,17 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { courses, lessonsIn } from "@/content/curriculum";
 import { TopicIndex } from "@/components/topic-index";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
 import { Icon } from "@/components/ui/icon";
+import { audienceMetadata } from "@/lib/audience-metadata";
 import "@/styles/student-learning.css";
 
-export const metadata: Metadata = {
-  title: "Respiratory therapy students",
-  description:
-    "Free respiratory therapy lessons, anatomy and practice. Start with the foundations, study a topic or return to reading saved in this browser.",
-  alternates: { canonical: "/students" },
-};
+export const metadata = audienceMetadata(
+  "/students",
+  "Respiratory therapy students",
+  "Free respiratory therapy lessons, anatomy and practice. Start with the foundations, study a topic or return to reading saved in this browser.",
+);
 
 const studyTools = [
   ["/atlas", "Anatomy atlas"],
@@ -34,12 +33,14 @@ export default function StudentsPage() {
             Start with the foundations or choose the subject you are studying.
           </p>
           <div className="actions">
-            <Link
-              className="btn"
-              href={`/academy/${first.course}/${first.slug}`}
-            >
-              Start the first lesson <Icon name="arrow" size={18} />
-            </Link>
+            {first && (
+              <Link
+                className="btn"
+                href={`/academy/${first.course}/${first.slug}`}
+              >
+                Start the first lesson <Icon name="arrow" size={18} />
+              </Link>
+            )}
             <Link className="btn-quiet" href="/academy">
               Browse courses and lessons
             </Link>

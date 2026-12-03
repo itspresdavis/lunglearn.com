@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { AtlasRecords } from "@/components/atlas-records";
 import { AtlasLoader } from "@/components/atlas-loader";
 import { parseAtlasLocation } from "@/lib/atlas-location";
 import { lessonReturnSource } from "@/lib/topic-navigation";
 import { anatomyManifest, anatomyRecords } from "@/content/anatomy";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
+import { isPubliclyReadableTour } from "@/content/atlas-tours";
 import { lessons } from "@/content/curriculum";
 import { topicContexts } from "@/content/topic-paths";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
@@ -20,14 +24,22 @@ export default async function AtlasPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const lessonSources = lessons.map(({ course, slug, title }) => ({
-    href: `/academy/${course}/${slug}`,
-    title,
-  }));
+  const lessonSources = lessons
+    .filter(isPubliclyReadableItem)
+    .map(({ course, slug, title }) => ({
+      href: `/academy/${course}/${slug}`,
+      title,
+    }));
   const location = parseAtlasLocation(await searchParams, {
     lessons: lessonSources,
     topics: topicContexts,
   });
+  if (
+    (location.mode === "practice" &&
+      !isPubliclyReadableItem(anatomyPracticeActivity)) ||
+    (location.mode === "guided" && !isPubliclyReadableTour(location.tour))
+  )
+    notFound();
   return (
     <section className="section wrap-wide atlas-page">
       <header className="atlas-page-heading">
@@ -53,16 +65,16 @@ export default async function AtlasPage({
         <AtlasRecords
           lessonSources={lessonSources}
           topics={topicContexts}
-          records={anatomyRecords.map(
-            ({ id, name, synonyms, mesh, layers }) => ({
+          records={anatomyRecords
+            .filter(isPubliclyReadableItem)
+            .map(({ id, name, synonyms, mesh, layers }) => ({
               id,
               name,
               synonyms,
               mesh,
               respiratory: layers.includes("respiratory"),
               cardiovascular: layers.includes("cardiovascular"),
-            }),
-          )}
+            }))}
         />
       </AtlasLoader>
       <details className="atlas-attribution">
@@ -87,9 +99,14 @@ export default async function AtlasPage({
         <Link className="btn-quiet" href="/atlas/physiology">
           Physiological diagrams
         </Link>
-        <Link className="btn-quiet" href="/atlas/fma-7394">
-          Trachea record
-        </Link>
+        {anatomyRecords.some(
+          (record) =>
+            record.id === "fma-7394" && isPubliclyReadableItem(record),
+        ) && (
+          <Link className="btn-quiet" href="/atlas/fma-7394">
+            Trachea record
+          </Link>
+        )}
       </p>
     </section>
   );

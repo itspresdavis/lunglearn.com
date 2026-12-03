@@ -11,7 +11,7 @@ vi.mock("@/lib/session", () => ({ currentSession }));
 describe("clinical review assignment", () => {
   it("shows the assignment in the editorial queue while the resource awaits approval", async () => {
     currentSession.mockResolvedValueOnce({ user: { role: "reviewer" } });
-    const queue = renderToStaticMarkup(await EditorialPage());
+    const queue = renderToStaticMarkup(await EditorialPage({}));
     expect(queue).toContain("P. Davis, RRT");
     expect(queue).toContain("Credential verification");
     expect(queue).toContain("decisions for the specific versions are pending");
@@ -32,8 +32,24 @@ describe("clinical review assignment", () => {
 
   it("denies the assignment queue to a learner", async () => {
     currentSession.mockResolvedValueOnce({ user: { role: "learner" } });
-    await expect(EditorialPage()).rejects.toThrow(
+    await expect(EditorialPage({})).rejects.toThrow(
       "NEXT_HTTP_ERROR_FALLBACK;404",
     );
+  });
+
+  it("filters to a matching resource type without changing its review status", async () => {
+    currentSession.mockResolvedValueOnce({ user: { role: "editor" } });
+    const html = renderToStaticMarkup(
+      await EditorialPage({
+        searchParams: Promise.resolve({
+          group: "patients",
+          state: "pending",
+          q: "asthma",
+        }),
+      }),
+    );
+    expect(html).toContain("Showing 1–1 of 1 resources");
+    expect(html).toContain("No reviewer sign-off recorded");
+    expect(html).toContain("requirements to resolve");
   });
 });

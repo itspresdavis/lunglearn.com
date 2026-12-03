@@ -34,7 +34,7 @@ export default function ShiftPage() {
         hospital protocol and the clinician responsible for the person outrank
         this page.
       </p>
-      <EditorialNote editorial={editorial} />
+      <EditorialNote item={{ editorial, references: [] }} />
       <h2>Numbers</h2>
       <ul className="rows notes">
         {shiftTools.map((tool) => {

@@ -1,19 +1,28 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { EducatorPanel } from "@/components/account/educator-panel";
 import { InquiryForm } from "@/components/account/inquiry-form";
+import { audienceMetadata } from "@/lib/audience-metadata";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable } from "@/server/runtime-store";
 import styles from "./educators.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Educator resources",
-  description:
-    "Plan a respiratory care class with free teaching outlines, fictional case discussions, and practice activities to share with learners.",
-  robots: { index: false, follow: true },
-};
+const publicMetadata = audienceMetadata(
+  "/educators",
+  "Respiratory care teaching resources",
+  "Plan a respiratory care class with free teaching outlines, fictional case discussions, and practice activities to share with learners.",
+);
+
+export async function generateMetadata() {
+  if (accountsAvailable() && (await currentSession())) {
+    return {
+      ...publicMetadata,
+      robots: { index: false, follow: false },
+    };
+  }
+  return publicMetadata;
+}
 
 const teachingSteps = [
   {

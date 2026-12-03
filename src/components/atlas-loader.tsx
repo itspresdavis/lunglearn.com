@@ -38,7 +38,11 @@ import {
 import manifest from "@/content/generated/anatomy-meshes.json";
 import { getAnatomy } from "@/content/anatomy";
 import { alveolarExchange } from "@/content/alveolar-exchange";
-import { isPubliclyReadable } from "@/lib/editorial";
+import { isPubliclyReadableItem } from "@/lib/editorial";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
+import { isPubliclyReadableTour } from "@/content/atlas-tours";
+import { circulationContent } from "@/content/circulation";
+import { hemodynamicsTeaching } from "@/content/hemodynamics";
 
 const NO_LESSONS: readonly LessonSource[] = [];
 const NO_TOPICS: readonly TopicContext[] = [];
@@ -222,6 +226,12 @@ export function AtlasLoader({
   ]);
   const navigate = useCallback(
     (nextMode: AtlasMode, nextTour: AtlasTourId = tour) => {
+      if (
+        (nextMode === "practice" &&
+          !isPubliclyReadableItem(anatomyPracticeActivity)) ||
+        (nextMode === "guided" && !isPubliclyReadableTour(nextTour))
+      )
+        return;
       if (nextMode === "guided") setFocusRevision((value) => value + 1);
       setMode(nextMode);
       setTour(nextTour);
@@ -306,7 +316,11 @@ export function AtlasLoader({
     focusWorkspace();
   };
   const recordHref = (id: string) => {
-    if (!manifest.meshes.some((item) => item.id === id)) return "/atlas";
+    if (
+      !manifest.meshes.some((item) => item.id === id) ||
+      !isPubliclyReadableItem(getAnatomy(id))
+    )
+      return "/atlas";
     const workspace = new URL(
       atlasHref(
         { topic, from: returnSource?.href, view: loaded ? "3d" : "text" },
@@ -330,22 +344,28 @@ export function AtlasLoader({
       )}
       <div className="atlas-start">
         <nav className="atlas-modes" aria-label="Anatomy learning mode">
-          {(["explore", "guided", "practice"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={mode === item}
-              onClick={() => navigate(item)}
-            >
-              {
+          {(["explore", "guided", "practice"] as const)
+            .filter(
+              (item) =>
+                item !== "practice" ||
+                isPubliclyReadableItem(anatomyPracticeActivity),
+            )
+            .map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={mode === item}
+                onClick={() => navigate(item)}
+              >
                 {
-                  explore: "Explore",
-                  guided: "Guided study",
-                  practice: "Practice",
-                }[item]
-              }
-            </button>
-          ))}
+                  {
+                    explore: "Explore",
+                    guided: "Guided study",
+                    practice: "Practice",
+                  }[item]
+                }
+              </button>
+            ))}
         </nav>
         <a href="#records" className="atlas-records-jump">
           <Icon name="search" size={17} /> Find a structure
@@ -396,7 +416,7 @@ export function AtlasLoader({
                 )}
               </section>
             )}
-            {mode === "explore" && focusedRecord && (
+            {mode === "explore" && isPubliclyReadableItem(focusedRecord) && (
               <section className="atlas-lightweight-record" aria-live="polite">
                 <h3>{focusedRecord.name}</h3>
                 <p>{focusedRecord.function ?? focusedRecord.location}</p>
@@ -449,39 +469,49 @@ export function AtlasLoader({
       <details className="atlas-further-study">
         <summary>More anatomy and physiology</summary>
         <nav className="atlas-topic-links" aria-label="Cardiopulmonary study">
-          <button
-            type="button"
-            onClick={() => openStudy("guided", "pulmonary-circulation")}
-          >
-            Study pulmonary circulation
-          </button>
-          <button
-            type="button"
-            onClick={() => openStudy("guided", "heart-chambers")}
-          >
-            Study the four heart chambers
-          </button>
-          <a href="#circulation">Blood-flow diagram</a>
-          {isPubliclyReadable(alveolarExchange.editorial.status) && (
+          {isPubliclyReadableTour("pulmonary-circulation") && (
+            <button
+              type="button"
+              onClick={() => openStudy("guided", "pulmonary-circulation")}
+            >
+              Study pulmonary circulation
+            </button>
+          )}
+          {isPubliclyReadableTour("heart-chambers") && (
+            <button
+              type="button"
+              onClick={() => openStudy("guided", "heart-chambers")}
+            >
+              Study the four heart chambers
+            </button>
+          )}
+          {isPubliclyReadableItem(circulationContent) && (
+            <a href="#circulation">Blood-flow diagram</a>
+          )}
+          {isPubliclyReadableItem(alveolarExchange) && (
             <a href="#gas-exchange">Alveolar gas exchange</a>
           )}
-          <a href="#hemodynamics">Pressure, flow & resistance</a>
+          {isPubliclyReadableItem(hemodynamicsTeaching) && (
+            <a href="#hemodynamics">Pressure, flow & resistance</a>
+          )}
         </nav>
       </details>
       <AlveolarExchange />
-      <CirculationExplorer
-        recordHref={recordHref}
-        onSelect={(id) => {
-          const mesh = manifest.meshes.find((item) => item.id === id);
-          if (!mesh) return;
-          selectionRef.current = mesh.mesh;
-          setFocusRevision((value) => value + 1);
-          navigate("explore");
-          if (browserSaving && visitStructure) visitStructure(id);
-          focusWorkspace();
-        }}
-      />
-      <HemodynamicsExplorer />
+      {isPubliclyReadableItem(circulationContent) && (
+        <CirculationExplorer
+          recordHref={recordHref}
+          onSelect={(id) => {
+            const mesh = manifest.meshes.find((item) => item.id === id);
+            if (!mesh) return;
+            selectionRef.current = mesh.mesh;
+            setFocusRevision((value) => value + 1);
+            navigate("explore");
+            if (browserSaving && visitStructure) visitStructure(id);
+            focusWorkspace();
+          }}
+        />
+      )}
+      {isPubliclyReadableItem(hemodynamicsTeaching) && <HemodynamicsExplorer />}
     </div>
   );
 }

@@ -43,7 +43,7 @@ export default async function QuestionPage({
     <article className="section wrap reading">
       <p className="kicker">{question.topic}</p>
       <h1>Practice item</h1>
-      <EditorialNote editorial={question.editorial} />
+      <EditorialNote item={question} />
       <p className="muted">
         Choose an answer, then select <strong>Finish &amp; review</strong> to
         see the answer key and explanation. Selecting an option alone does not

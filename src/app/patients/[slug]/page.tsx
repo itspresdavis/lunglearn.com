@@ -98,7 +98,7 @@ export default async function PatientGuidePage({
         </p>
       )}
 
-      <EditorialNote editorial={guide.editorial} />
+      <EditorialNote item={guide} />
 
       <div className={`reference-columns ${styles.readingColumns}`}>
         <aside

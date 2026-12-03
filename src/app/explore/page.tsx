@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import Link from "next/link";
 import { articles, specialties } from "@/content/career";
 import { statisticReleases, money } from "@/content/statistics";
@@ -37,7 +38,7 @@ export default function ExplorePage() {
       </div>
       <h2>Guides</h2>
       <ul className="rows notes">
-        {articles.map((article) => (
+        {articles.filter(isPubliclyReadableItem).map((article) => (
           <li key={article.slug}>
             <Link href={`/explore/${article.slug}`}>
               <span className="row-title">{article.title}</span>
@@ -48,7 +49,7 @@ export default function ExplorePage() {
       </ul>
       <h2>Practice settings</h2>
       <ul className="rows">
-        {specialties.map((article) => (
+        {specialties.filter(isPubliclyReadableItem).map((article) => (
           <li key={article.slug}>
             <Link href={`/explore/specialties/${article.slug}`}>
               <span className="row-title">{article.title}</span>

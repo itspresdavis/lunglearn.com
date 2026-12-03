@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { getAnatomy } from "@/content/anatomy";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
+import { hemodynamicsTeaching } from "@/content/hemodynamics";
 import {
+  atlasTourIds,
   atlasTours,
   atlasTourPosition,
   isCirculationTour,
+  isPubliclyReadableTour,
 } from "@/content/atlas-tours";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import type { AtlasMode, AtlasTourId } from "@/lib/atlas-location";
 export function AtlasTour({
   selected,
@@ -48,7 +53,7 @@ export function AtlasTour({
         value={Math.max(0, index + 1)}
         aria-label={`Current ${unit.toLowerCase()}: ${Math.max(0, index + 1)} of ${current.stops.length}`}
       />
-      {record && (
+      {isPubliclyReadableItem(record) && (
         <div className="atlas-tour-current">
           <h3>{selectedChoice?.label ?? stop?.label}</h3>
           <p role="status" className="sr-only">
@@ -125,9 +130,11 @@ export function AtlasTour({
           {current.takeaway && <p>{current.takeaway}</p>}
           {circulatory ? (
             <>
-              <a className="btn" href="#hemodynamics">
-                Explore pressure and flow
-              </a>
+              {isPubliclyReadableItem(hemodynamicsTeaching) && (
+                <a className="btn" href="#hemodynamics">
+                  Explore pressure and flow
+                </a>
+              )}
               {onModeChange ? (
                 <button
                   type="button"
@@ -144,13 +151,15 @@ export function AtlasTour({
             </>
           ) : onModeChange ? (
             <>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => onModeChange("practice")}
-              >
-                Try anatomy practice
-              </button>
+              {isPubliclyReadableItem(anatomyPracticeActivity) && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => onModeChange("practice")}
+                >
+                  Try anatomy practice
+                </button>
+              )}
               <button
                 type="button"
                 className="btn-quiet"
@@ -161,9 +170,11 @@ export function AtlasTour({
             </>
           ) : (
             <>
-              <Link className="btn" href="/atlas?mode=practice">
-                Try anatomy practice
-              </Link>
+              {isPubliclyReadableItem(anatomyPracticeActivity) && (
+                <Link className="btn" href="/atlas?mode=practice">
+                  Try anatomy practice
+                </Link>
+              )}
               <Link className="btn-quiet" href="/atlas">
                 Return to Explore
               </Link>
@@ -209,14 +220,18 @@ export function AtlasTour({
             value={tour}
             onChange={(event) => {
               const next = event.target.value as AtlasTourId;
-              if (!Object.hasOwn(atlasTours, next)) return;
+              if (
+                !Object.hasOwn(atlasTours, next) ||
+                !isPubliclyReadableTour(next)
+              )
+                return;
               onTourChange?.(next);
               onSelect(atlasTours[next].stops[0].mesh);
             }}
           >
-            {Object.entries(atlasTours).map(([id, item]) => (
+            {atlasTourIds.filter(isPubliclyReadableTour).map((id) => (
               <option key={id} value={id}>
-                {item.title}
+                {atlasTours[id].title}
               </option>
             ))}
           </select>

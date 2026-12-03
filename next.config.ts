@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
+import { isPreviewDeployment, publicSiteOrigin } from "./src/lib/site-origin";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
+    const hostname = new URL(publicSiteOrigin()).hostname;
     return [
       {
         source: "/:path*",
@@ -25,6 +27,33 @@ const nextConfig: NextConfig = {
             value: "max-age=63072000; includeSubDomains; preload",
           },
         ],
+      },
+      {
+        source: "/:path*",
+        ...(isPreviewDeployment()
+          ? {}
+          : {
+              missing: [
+                {
+                  type: "host" as const,
+                  value: hostname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                },
+              ],
+            }),
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
+  async redirects() {
+    const origin = publicSiteOrigin();
+    if (isPreviewDeployment() || new URL(origin).hostname !== "lunglearn.com")
+      return [];
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.lunglearn\\.com" }],
+        destination: `${origin}/:path*`,
+        permanent: true,
       },
     ];
   },

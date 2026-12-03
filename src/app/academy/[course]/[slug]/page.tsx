@@ -1,4 +1,4 @@
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,7 +40,7 @@ import {
 type Params = { course: string; slug: string };
 
 export function generateStaticParams() {
-  return lessons.map((lesson) => ({
+  return lessons.filter(isPubliclyReadableItem).map((lesson) => ({
     course: lesson.course,
     slug: lesson.slug,
   }));
@@ -53,7 +53,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
-  if (!lesson) return {};
+  if (!isPubliclyReadableItem(lesson)) return {};
   return {
     title: lesson.title,
     alternates: { canonical: `/academy/${lesson.course}/${lesson.slug}` },
@@ -89,7 +89,7 @@ export default async function LessonPage({
 }) {
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
-  if (!lesson) notFound();
+  if (!isPubliclyReadableItem(lesson)) notFound();
   const lessonId = `${course}/${slug}`;
   if (
     quietBreathVisual.lessonId === lessonId &&
@@ -203,7 +203,7 @@ export default async function LessonPage({
             </ol>
           </nav>
         </details>
-        <EditorialNote editorial={lesson.editorial} />
+        <EditorialNote item={lesson} />
         {!airwayStudy && bookmark}
         {lesson.prerequisites?.length ? (
           <section className="lesson-prerequisites">
@@ -212,7 +212,7 @@ export default async function LessonPage({
             <ul>
               {lesson.prerequisites.map((id) => {
                 const prerequisite = findLesson(id);
-                return prerequisite ? (
+                return isPubliclyReadableItem(prerequisite) ? (
                   <li key={id}>
                     <Link
                       href={`/academy/${prerequisite.course}/${prerequisite.slug}`}
@@ -392,10 +392,11 @@ export default async function LessonPage({
         <ul className="rows">
           {lesson.anatomy.map((item) => {
             const record = getAnatomy(item);
+            if (!isPubliclyReadableItem(record)) return null;
             return (
               <li key={item}>
                 <Link href={`/atlas/${item}`}>
-                  <span className="row-title">{record?.name ?? item}</span>
+                  <span className="row-title">{record.name}</span>
                   <span className="row-meta">Anatomy</span>
                 </Link>
               </li>
@@ -403,7 +404,7 @@ export default async function LessonPage({
           })}
           {lesson.related.map((item) => {
             const related = findLesson(item);
-            if (!related) return null;
+            if (!isPubliclyReadableItem(related)) return null;
             return (
               <li key={item}>
                 <Link href={`/academy/${related.course}/${related.slug}`}>

@@ -14,7 +14,9 @@ import {
 } from "@/content/ventilation-lab";
 import { lessonFeedback } from "@/lib/lesson-feedback";
 import { isIndexable } from "@/lib/editorial";
-import VentilationPage, { metadata } from "@/app/practice/ventilation/page";
+import VentilationPage, {
+  generateMetadata,
+} from "@/app/practice/ventilation/page";
 import { getLesson } from "@/content/curriculum";
 import { getCalculator } from "@/content/tools";
 import { getTopicPath } from "@/content/topic-paths";
@@ -351,7 +353,7 @@ describe("ventilation teaching content and accessible rendering", () => {
     expect(isIndexable(ventilationLab)).toBe(false);
     expect(ventilationLab.editorial.version).toBe(2);
     expect(ventilationLab.editorial.reviewer).toBeNull();
-    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(generateMetadata().robots).toEqual({ index: false, follow: true });
     expect(
       ventilationLab.references.every(
         (reference) =>

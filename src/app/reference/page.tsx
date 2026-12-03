@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import Link from "next/link";
 import { referenceArticles } from "@/content/tools";
 
@@ -17,7 +18,7 @@ export default function ReferencePage() {
         does not claim continuing-education credit.
       </p>
       <ul className="rows notes">
-        {referenceArticles.map((article) => (
+        {referenceArticles.filter(isPubliclyReadableItem).map((article) => (
           <li key={article.slug}>
             <Link href={`/reference/${article.slug}`}>
               <span className="row-title">{article.title}</span>

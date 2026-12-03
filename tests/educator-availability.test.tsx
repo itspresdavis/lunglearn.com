@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import EducatorsPage, { metadata } from "@/app/educators/page";
+import EducatorsPage, { generateMetadata } from "@/app/educators/page";
 import TeachingResourcesPage from "@/app/educators/resources/page";
 import { courses, lessons } from "@/content/curriculum";
 import { isPubliclyReadable } from "@/lib/editorial";
@@ -33,7 +33,19 @@ describe("honest free educator entrypoints", () => {
     expect(html).not.toContain('href="/sign-in');
     expect(html).not.toContain('href="/sign-up');
     expect(currentSession).not.toHaveBeenCalled();
-    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect((await generateMetadata()).alternates?.canonical).toBe("/educators");
+    expect((await generateMetadata()).robots).toBeUndefined();
+    expect(currentSession).not.toHaveBeenCalled();
+  });
+  it("keeps the authenticated classroom workspace out of search results", async () => {
+    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(currentSession).mockResolvedValue({
+      user: { id: "educator-fixture" },
+    } as NonNullable<Awaited<ReturnType<typeof currentSession>>>);
+    expect((await generateMetadata()).robots).toEqual({
+      index: false,
+      follow: false,
+    });
   });
   it("offers a returning sign-in path when the account service is available", async () => {
     vi.mocked(accountsAvailable).mockReturnValue(true);

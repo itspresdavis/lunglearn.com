@@ -22,7 +22,7 @@ import { isIndexable, publishBlockers } from "@/lib/editorial";
 import { indexablePaths, queryCatalog } from "@/lib/catalog";
 import { publicationRecords } from "@/lib/publication-records";
 import { getTopicPath } from "@/content/topic-paths";
-import { metadata } from "@/app/practice/abg/page";
+import { generateMetadata } from "@/app/practice/abg/page";
 import { getCalculator } from "@/content/tools";
 import { calculate } from "@/lib/calculator-session";
 
@@ -406,7 +406,7 @@ describe("ABG practice state and teaching integrity", () => {
       expect(publishBlockers(content).length).toBeGreaterThan(0);
       expect(content.editorial.reviewer).toBeNull();
     }
-    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(generateMetadata().robots).toEqual({ index: false, follow: true });
     expect(indexablePaths()).not.toContain(abgLab.href);
     expect(
       publicationRecords().some((record) => record.href === abgLab.href),

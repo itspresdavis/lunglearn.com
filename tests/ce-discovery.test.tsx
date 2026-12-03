@@ -94,7 +94,7 @@ describe("public CE finder", () => {
       'href="https://academy.vapotherm.com/p/hyperact-a-randomized-controlled-trial"',
     );
     expect(html).toContain(
-      'aria-label="View HYPERACT: Hypercapnia, A Randomized Controlled Trial course details"',
+      'aria-label="View course details for HYPERACT: Hypercapnia, A Randomized Controlled Trial"',
     );
     expect(html).toContain("not cover every course");
     expect(html).toContain("not updated in");
@@ -110,7 +110,7 @@ describe("public CE finder", () => {
     expect(html).toContain("state board and credential requirements");
     expect(html).toContain("does not award credit");
     expect(html).toContain(
-      'aria-label="View Hamilton Medical e-Academy provider details"',
+      'aria-label="View provider details for Hamilton Medical e-Academy"',
     );
     expect(html).not.toContain('href="/sign-in');
     expect(metadata.robots).toEqual({ index: false, follow: true });

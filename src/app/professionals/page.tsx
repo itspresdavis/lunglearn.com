@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { audienceMetadata } from "@/lib/audience-metadata";
 import { Icon } from "@/components/ui/icon";
 import { referenceArticles, calculators } from "@/content/tools";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import "@/styles/professionals.css";
 
-export const metadata: Metadata = {
-  title: "Healthcare professionals",
-  description:
-    "Browse free respiratory care references and calculators, prepare teaching discussions and find continuing education providers.",
-  alternates: { canonical: "/professionals" },
-};
+export const metadata = audienceMetadata(
+  "/professionals",
+  "Healthcare professionals",
+  "Browse free respiratory care references and calculators, prepare teaching discussions and find continuing education providers.",
+);
 
 const calculatorSlugs = [
   "predicted-body-weight",
@@ -117,7 +117,7 @@ export default function ProfessionalsPage() {
           <h2 id="professional-references-title">Concept references</h2>
           <p>Short, source-linked overviews of respiratory care concepts.</p>
           <ul className="audience-list">
-            {referenceArticles.map((item) => (
+            {referenceArticles.filter(isPubliclyReadableItem).map((item) => (
               <li key={item.slug}>
                 <Link href={`/reference/${item.slug}`}>
                   {item.title}
@@ -144,6 +144,7 @@ export default function ProfessionalsPage() {
           <p>See the formula, units, worked example and limitations.</p>
           <ul className="audience-list">
             {calculators
+              .filter(isPubliclyReadableItem)
               .filter((item) => calculatorSlugs.includes(item.slug))
               .map((item) => (
                 <li key={item.slug}>

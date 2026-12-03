@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { audienceMetadata } from "@/lib/audience-metadata";
 import { Icon } from "@/components/ui/icon";
 import {
   publicPatientGuides,
@@ -7,12 +7,11 @@ import {
 } from "@/content/patient-guides";
 import styles from "./patient-layout.module.css";
 
-export const metadata: Metadata = {
-  title: "Patients & families",
-  description:
-    "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.",
-  alternates: { canonical: "/patients" },
-};
+export const metadata = audienceMetadata(
+  "/patients",
+  "Patients & families",
+  "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.",
+);
 
 const categories = [
   { title: "Lung conditions", id: "lung-conditions" },

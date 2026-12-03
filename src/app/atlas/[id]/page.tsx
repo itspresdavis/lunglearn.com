@@ -17,12 +17,14 @@ import {
 } from "@/components/learning/study-actions";
 import { EditorialNote, References } from "@/components/prose";
 import { anatomyRecords, getAnatomy } from "@/content/anatomy";
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 
 type Params = { id: string };
 
 export function generateStaticParams() {
-  return anatomyRecords.map((record) => ({ id: record.id }));
+  return anatomyRecords
+    .filter(isPubliclyReadableItem)
+    .map((record) => ({ id: record.id }));
 }
 
 export async function generateMetadata({
@@ -32,10 +34,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const record = getAnatomy(id);
-  if (!record) return {};
+  if (!isPubliclyReadableItem(record)) return {};
   return {
     title: record.name,
     description: record.location,
+    alternates: { canonical: `/atlas/${record.id}` },
     robots: isIndexable(record) ? undefined : { index: false, follow: true },
   };
 }
@@ -47,14 +50,19 @@ export default async function AnatomyPage({
 }) {
   const { id } = await params;
   const record = getAnatomy(id);
-  if (!record) notFound();
+  if (!isPubliclyReadableItem(record)) notFound();
   const relatedDiseases = record.diseases
     .map(getDisease)
     .filter((disease) => disease !== undefined);
-  const lessonSources = lessons.map((lesson) => ({
-    href: `/academy/${lesson.course}/${lesson.slug}`,
-    title: lesson.title,
-  }));
+  const lessonSources = lessons
+    .filter(isPubliclyReadableItem)
+    .map((lesson) => ({
+      href: `/academy/${lesson.course}/${lesson.slug}`,
+      title: lesson.title,
+    }));
+  const relatedRecords = record.related
+    .map(getAnatomy)
+    .filter(isPubliclyReadableItem);
   const fields: [string, string | null][] = [
     ["Location", record.location],
     ["Composition", record.composition],
@@ -70,7 +78,7 @@ export default async function AnatomyPage({
     <article className="section wrap reading">
       <p className="kicker">{record.system}</p>
       <h1>{record.name}</h1>
-      <EditorialNote editorial={record.editorial} />
+      <EditorialNote item={record} />
       <p className="meta">
         {record.latin ? <span>Latin: {record.latin}</span> : null}
         {record.fma ? <span>{record.fma}</span> : null}
@@ -142,38 +150,26 @@ export default async function AnatomyPage({
           </ul>
         </section>
       ) : null}
-      {record.related.length ? (
+      {relatedRecords.length ? (
         <section>
           <h2>Related structures</h2>
           <Suspense
             fallback={
               <ul>
-                {record.related.map((item) => {
-                  const related = getAnatomy(item);
-                  return (
-                    <li key={item}>
-                      {related ? (
-                        <Link href={`/atlas/${related.id}`}>
-                          {related.name}
-                        </Link>
-                      ) : (
-                        item
-                      )}
-                    </li>
-                  );
-                })}
+                {relatedRecords.map(({ id, name }) => (
+                  <li key={id}>
+                    <Link href={`/atlas/${id}`}>{name}</Link>
+                  </li>
+                ))}
               </ul>
             }
           >
             <AtlasRelatedRecords
-              records={record.related.map((id) => {
-                const related = getAnatomy(id);
-                return {
-                  id,
-                  name: related?.name ?? id,
-                  available: Boolean(related),
-                };
-              })}
+              records={relatedRecords.map(({ id, name }) => ({
+                id,
+                name,
+                available: true,
+              }))}
               lessonSources={lessonSources}
               topics={topicContexts}
             />
