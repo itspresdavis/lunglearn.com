@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
+import { Icon } from "@/components/ui/icon";
 import { courses, getLesson, lessons, lessonsIn } from "@/content/curriculum";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
@@ -14,58 +15,93 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+const learningLinks = [
+  ["/academy", "Explore courses"],
+  ["/board-prep", "Practice questions"],
+  ["/atlas", "Explore anatomy"],
+  ["/calculators", "Open calculators"],
+] as const;
+
 export default async function LearnPage() {
   const session = await currentSession();
   if (!session) {
+    const accounts = accountsAvailable();
     return (
-      <section className="section wrap">
-        <h1>My learning</h1>
-        <p className="lede">
-          Continue a course, practice a topic, or explore the anatomy atlas. You
-          can save your reading progress on this device.
-        </p>
-        <StudentCourseProgress
-          courses={courses.map(({ slug, title }) => ({
-            slug,
-            title,
-            lessons: lessonsIn(slug).map(({ slug, title }) => ({
-              slug,
-              title,
-            })),
-          }))}
-        />
-        <nav className="resource-grid" aria-label="Choose a learning activity">
-          <Link className="resource-link" href="/academy">
-            Explore courses →
-          </Link>
-          <Link className="resource-link" href="/board-prep">
-            Practice questions →
-          </Link>
-          <Link className="resource-link" href="/atlas">
-            Explore anatomy →
-          </Link>
-          <Link className="resource-link" href="/calculators">
-            Open calculators →
-          </Link>
-        </nav>
-        <p className="muted">
-          {accountsAvailable()
-            ? "Sign in to save notes, flashcards, and lesson progress."
-            : "Account syncing is not available yet. You can explore the free learning library without an account."}
-        </p>
-        {accountsAvailable() && (
-          <p className="actions">
-            <Link className="btn" href="/sign-in">
-              Sign in
-            </Link>
-            <Link className="btn-quiet" href="/sign-up">
-              Create an account
-            </Link>
-          </p>
-        )}
+      <section className="section wrap-wide audience-hub student-workspace">
+        <header className="audience-hero">
+          <div>
+            <h1>My learning</h1>
+            <p>
+              Continue a course, practice a topic or revisit the anatomy atlas.
+              All learning resources are free.
+            </p>
+          </div>
+          <section
+            className="audience-feature student-study-panel"
+            aria-labelledby="browser-learning-title"
+          >
+            <h2 id="browser-learning-title">Study on this device</h2>
+            <p>
+              Save your place to return to reading and course progress in this
+              browser.
+            </p>
+            <StudentCourseProgress
+              headingAs="h3"
+              courses={courses.map(({ slug, title }) => ({
+                slug,
+                title,
+                lessons: lessonsIn(slug).map(({ slug, title }) => ({
+                  slug,
+                  title,
+                })),
+              }))}
+            />
+          </section>
+        </header>
+        <div className="audience-grid student-workspace-grid">
+          <section
+            className="audience-section"
+            aria-labelledby="choose-activity-title"
+          >
+            <h2 id="choose-activity-title">Choose a learning activity</h2>
+            <nav aria-label="Learning activities">
+              <ul className="audience-list">
+                {learningLinks.map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href}>
+                      {label} <Icon name="arrow" size={18} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </section>
+          <section
+            className="audience-section"
+            aria-labelledby="learning-account-title"
+          >
+            <h2 id="learning-account-title">Learning account</h2>
+            <p>
+              {accounts
+                ? "Sign in to save notes, flashcards, and lesson progress."
+                : "Account syncing is not available yet. You can explore the free learning library without an account."}
+            </p>
+            {accounts && (
+              <div className="actions">
+                <Link className="btn" href="/sign-in">
+                  Sign in
+                </Link>
+                <Link className="btn-quiet" href="/sign-up">
+                  Create an account
+                </Link>
+              </div>
+            )}
+          </section>
+        </div>
       </section>
     );
   }
+
   const store = getStore();
   const [progress, cards, miss] = await Promise.all([
     store.progressFor(session.user.id),
@@ -83,61 +119,83 @@ export default async function LearnPage() {
     ? getLesson(missLink.course, missLink.slug)
     : undefined;
   return (
-    <section className="section wrap">
-      <p className="kicker">Your learning workspace</p>
-      <h1>My learning</h1>
-      <p className="lede">
-        Pick up a lesson, revisit a concept, or review your flashcards.
-      </p>
-      <p className="muted">{session.user.email} · Free access</p>
-      <ul className="rows">
-        <li>
+    <section className="section wrap-wide audience-hub student-workspace">
+      <header className="audience-hero">
+        <div>
+          <h1>My learning</h1>
+          <p>Pick up a lesson, revisit a concept or review your flashcards.</p>
+          <p className="student-account-context">
+            {session.user.email} · Free access
+          </p>
+        </div>
+        <section
+          className="audience-feature student-study-panel"
+          aria-labelledby="next-lesson-title"
+        >
+          <h2 id="next-lesson-title">
+            {next ? "Next unfinished lesson" : "Course lessons"}
+          </h2>
           {next ? (
-            <Link href={`/academy/${next.course}/${next.slug}`}>
-              <span className="row-title">Next unfinished lesson</span>
-              <span className="row-meta">{next.title}</span>
+            <Link
+              className="student-text-action"
+              href={`/academy/${next.course}/${next.slug}`}
+            >
+              {next.title} <Icon name="arrow" size={18} />
             </Link>
           ) : (
-            <Link href="/academy">
-              <span className="row-title">Lessons</span>
-              <span className="row-meta">
-                Every lesson on your list is marked complete
-              </span>
-            </Link>
+            <>
+              <p>Every lesson on your list is marked complete.</p>
+              <Link className="student-text-action" href="/academy">
+                Browse lessons <Icon name="arrow" size={18} />
+              </Link>
+            </>
           )}
-        </li>
-        <li>
-          <Link href="/study">
-            <span className="row-title">
-              {due.length === 0
-                ? "No cards are due"
-                : due.length === 1
-                  ? "1 card is due"
-                  : `${due.length} cards are due`}
-            </span>
-            <span className="row-meta">Study desk</span>
+        </section>
+      </header>
+      <div className="audience-grid student-workspace-grid">
+        <section
+          className="audience-section"
+          aria-labelledby="study-desk-title"
+        >
+          <h2 id="study-desk-title">Study desk</h2>
+          <p>
+            {due.length === 0
+              ? "No cards are due"
+              : due.length === 1
+                ? "1 card is due"
+                : `${due.length} cards are due`}
+          </p>
+          <Link className="student-text-action" href="/study">
+            Open study desk <Icon name="arrow" size={18} />
           </Link>
-        </li>
-        <li>
+        </section>
+        <section
+          className="audience-section"
+          aria-labelledby="practice-review-title"
+        >
+          <h2 id="practice-review-title">Practice review</h2>
           {missLesson ? (
-            <Link href={`/academy/${missLesson.course}/${missLesson.slug}`}>
-              <span className="row-title">Revisit {miss?.topic}</span>
-              <span className="row-meta">
-                From saved practice · {missLesson.title}
-              </span>
-            </Link>
+            <>
+              <p>From saved practice · {missLesson.title}</p>
+              <Link
+                className="student-text-action"
+                href={`/academy/${missLesson.course}/${missLesson.slug}`}
+              >
+                Revisit {miss?.topic} <Icon name="arrow" size={18} />
+              </Link>
+            </>
           ) : (
-            <Link href="/board-prep">
-              <span className="row-title">Explore a practice set</span>
-              <span className="row-meta">
-                No missed topic in your saved history
-              </span>
-            </Link>
+            <>
+              <p>No missed topic in your saved history</p>
+              <Link className="student-text-action" href="/board-prep">
+                Explore a practice set <Icon name="arrow" size={18} />
+              </Link>
+            </>
           )}
-        </li>
-      </ul>
+        </section>
+      </div>
       <section
-        className="learning-courses"
+        className="audience-section learning-courses"
         aria-labelledby="learning-courses-heading"
       >
         <h2 id="learning-courses-heading">Your course library</h2>
@@ -146,9 +204,7 @@ export default async function LearnPage() {
           measure clinical competence.
         </p>
         {courses.map((course) => {
-          const courseLessons = lessons.filter(
-            (lesson) => lesson.course === course.slug,
-          );
+          const courseLessons = lessonsIn(course.slug);
           const completed = courseLessons.filter((lesson) =>
             done.has(`${lesson.course}/${lesson.slug}`),
           ).length;
@@ -178,9 +234,10 @@ export default async function LearnPage() {
               {nextInCourse ? (
                 <p>
                   <Link
+                    className="student-text-action"
                     href={`/academy/${nextInCourse.course}/${nextInCourse.slug}`}
                   >
-                    Next: {nextInCourse.title} →
+                    Next: {nextInCourse.title} <Icon name="arrow" size={18} />
                   </Link>
                 </p>
               ) : (
@@ -216,12 +273,15 @@ export default async function LearnPage() {
           );
         })}
       </section>
-      <p className="muted">
-        <Link href="/study">Study desk</Link> ·{" "}
-        <Link href="/account">Account & security</Link> ·{" "}
-        <Link href="/account/billing">Billing</Link> ·{" "}
+      <nav
+        className="student-account-links"
+        aria-label="Study and account settings"
+      >
+        <Link href="/study">Study desk</Link>
+        <Link href="/account">Account &amp; security</Link>
+        <Link href="/account/billing">Billing</Link>
         <Link href="/account/verification">Verification</Link>
-      </p>
+      </nav>
       <SignOutButton />
     </section>
   );

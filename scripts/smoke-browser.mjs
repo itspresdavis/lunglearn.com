@@ -20,6 +20,48 @@ async function open(width) {
   return page;
 }
 
+async function checkHomepageJourneys() {
+  const page = await open(320);
+  await page.goto(new URL("/", origin).href);
+  const audiences = page.getByRole("navigation", {
+    name: "Find your starting point",
+  });
+  for (const [label, href] of [
+    [/^Students/, "/students"],
+    [/^Professionals/, "/professionals"],
+    [/^Patients & families/, "/patients"],
+    [/^Educators/, "/educators"],
+  ]) {
+    assert.equal(
+      await audiences.getByRole("link", { name: label }).getAttribute("href"),
+      href,
+    );
+  }
+
+  await page.getByRole("link", { name: "Choose a topic" }).click();
+  await page.waitForURL((url) => url.hash === "#learning-paths");
+  const topic = page.getByRole("button", { name: "Blood gases", exact: true });
+  await topic.press("Enter");
+  const preview = page.getByRole("region", {
+    name: "Blood gases",
+    exact: true,
+  });
+  const firstStep = preview.getByRole("link", { name: "Start learning" });
+  assert.equal(await topic.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await firstStep.getAttribute("href"),
+    "/academy/gases-and-ventilation/arterial-blood-gas-framework?topic=blood-gases",
+  );
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+    "The homepage and its active subject must fit at 320 px.",
+  );
+  await page.close();
+}
+
 async function checkAcidBaseCalculator() {
   const page = await open(320);
   const features = page.waitForResponse("**/api/features");
@@ -400,6 +442,7 @@ try {
   await savedPractice.getByText(/Practice results saved/).waitFor();
   assert.equal(submissions, 2);
   await savedPractice.close();
+  await checkHomepageJourneys();
   await checkAcidBaseCalculator();
   await checkAbgReplay();
   await checkVentilationReset();

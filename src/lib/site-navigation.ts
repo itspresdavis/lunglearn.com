@@ -15,10 +15,14 @@ export const primaryNavigation: {
 ];
 
 export const audienceNavigation = [
-  { href: "/patients", label: "Patients & families" },
-  { href: "/students", label: "Students" },
-  { href: "/professionals", label: "Healthcare professionals" },
-  { href: "/educators", label: "Educators" },
+  { href: "/students", label: "Students", shortLabel: "Students" },
+  {
+    href: "/professionals",
+    label: "Healthcare professionals",
+    shortLabel: "Professionals",
+  },
+  { href: "/patients", label: "Patients & families", shortLabel: "Patients" },
+  { href: "/educators", label: "Educators", shortLabel: "Educators" },
 ];
 
 export function isNavigationPath(pathname: string, href: string) {

@@ -8,3 +8,4 @@ Lung Learn subset: adult male thoracic cage, airway, diaphragm, selected pulmona
 Individual OBJ files distributed in that archive still contain a 2013 header naming CC BY-SA 2.1 Japan. That header points at the database license URL, which the Database Center for Life Science updated on 2025-02-27 to CC BY 4.0. Lung Learn follows the current license statement and keeps this notice with the derivative.
 Some dense muscle meshes were simplified by vertex clustering. The millimeter cell, when used, is stored in anatomy-meshes.json. Clustering changes surface detail; it does not add anatomy.
 This file is not a complete male body and it is not a female body.
+The homepage thoracic-plate.webp is a static rendering of the same licensed subset, showing selected skeletal and airway meshes with display colors and lighting.
