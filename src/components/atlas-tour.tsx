@@ -34,24 +34,6 @@ export function AtlasTour({
   const unit = circulatory ? "Study step" : "Structure";
   return (
     <section className="atlas-tour" aria-label="Guided anatomy study">
-      <label className="field">
-        Study module
-        <select
-          value={tour}
-          onChange={(event) => {
-            const next = event.target.value as AtlasTourId;
-            if (!Object.hasOwn(atlasTours, next)) return;
-            onTourChange?.(next);
-            onSelect(atlasTours[next].stops[0].mesh);
-          }}
-        >
-          {Object.entries(atlasTours).map(([id, item]) => (
-            <option key={id} value={id}>
-              {item.title}
-            </option>
-          ))}
-        </select>
-      </label>
       <h2>{current.title}</h2>
       <p>{current.objective}</p>
       {current.scope && <p className="muted">{current.scope}</p>}
@@ -66,34 +48,13 @@ export function AtlasTour({
         value={Math.max(0, index + 1)}
         aria-label={`Current ${unit.toLowerCase()}: ${Math.max(0, index + 1)} of ${current.stops.length}`}
       />
-      <nav
-        className="atlas-tour-steps"
-        aria-label={
-          circulatory
-            ? "Steps in this circulation study"
-            : "Structures in this study module"
-        }
-      >
-        <ol>
-          {current.stops.map((step, stepIndex) => {
-            return (
-              <li key={step.mesh}>
-                <button
-                  type="button"
-                  aria-current={stepIndex === index ? "step" : undefined}
-                  onClick={() => onSelect(step.mesh)}
-                >
-                  <span>{stepIndex + 1}</span>
-                  {step.label}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
       {record && (
         <div className="atlas-tour-current">
           <h3>{selectedChoice?.label ?? stop?.label}</h3>
+          <p role="status" className="sr-only">
+            {unit} {index + 1} of {current.stops.length}.{" "}
+            {selectedChoice?.label ?? stop?.label}
+          </p>
           <p>{stop?.explanation ?? record.function ?? record.location}</p>
           {stop?.choices && (
             <nav
@@ -126,7 +87,7 @@ export function AtlasTour({
           </Link>
         </div>
       )}
-      <div className="atlas-camera">
+      <div className="atlas-tour-controls">
         <button
           className="btn-quiet"
           type="button"
@@ -210,6 +171,57 @@ export function AtlasTour({
           )}
         </div>
       )}
+      <details className="atlas-tour-index">
+        <summary>
+          {circulatory
+            ? "See all study steps"
+            : "See all structures in this study"}
+        </summary>
+        <nav
+          className="atlas-tour-steps"
+          aria-label={
+            circulatory
+              ? "Steps in this circulation study"
+              : "Structures in this study module"
+          }
+        >
+          <ol>
+            {current.stops.map((step, stepIndex) => (
+              <li key={step.mesh}>
+                <button
+                  type="button"
+                  aria-current={stepIndex === index ? "step" : undefined}
+                  onClick={() => onSelect(step.mesh)}
+                >
+                  <span>{stepIndex + 1}</span>
+                  {step.label}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+      <details className="atlas-tour-index">
+        <summary>Choose a different guided study</summary>
+        <label className="field">
+          Study module
+          <select
+            value={tour}
+            onChange={(event) => {
+              const next = event.target.value as AtlasTourId;
+              if (!Object.hasOwn(atlasTours, next)) return;
+              onTourChange?.(next);
+              onSelect(atlasTours[next].stops[0].mesh);
+            }}
+          >
+            {Object.entries(atlasTours).map(([id, item]) => (
+              <option key={id} value={id}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </details>
       <p className="muted">
         Uses the available reference geometry. Teaching notes await clinical
         review;{" "}

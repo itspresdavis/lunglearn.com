@@ -8,6 +8,7 @@ import { TopicTrail } from "@/components/learning/topic-trail";
 import { AtlasRecords } from "@/components/atlas-records";
 import { topicContexts } from "@/content/topic-paths";
 import { lessons } from "@/content/curriculum";
+import { anatomyRecords } from "@/content/anatomy";
 
 const location = vi.hoisted(() => ({ pathname: "/atlas/fma-7394", query: "" }));
 vi.mock("next/navigation", () => ({
@@ -63,6 +64,8 @@ describe("anatomy learning continuity", () => {
     expect(model.pathname).toBe("/atlas");
     expect(model.searchParams.get("view")).toBe("3d");
     expect(model.searchParams.get("structure")).toBe("fma-7394");
+    expect(model.hash).toBe("#atlas-model-workspace");
+    expect(html).toContain('aria-label="Open in 3D: Trachea"');
     for (const url of [record, model]) {
       expect(url.searchParams.get("topic")).toBe("airway-anatomy");
       expect(url.searchParams.get("from")).toBe(
@@ -70,6 +73,24 @@ describe("anatomy learning continuity", () => {
       );
       expect(url.searchParams.get("panel")).toBe("anatomy");
     }
+  });
+  it("starts with a manageable set across all structure groups", () => {
+    const html = renderToStaticMarkup(
+      <AtlasRecords
+        records={anatomyRecords.map(({ id, name, synonyms, mesh, layers }) => ({
+          id,
+          name,
+          synonyms,
+          mesh,
+          respiratory: layers.includes("respiratory"),
+          cardiovascular: layers.includes("cardiovascular"),
+        }))}
+      />,
+    );
+    expect(html).toContain('<option value="all" selected="">');
+    expect(html.match(/<li>/g)).toHaveLength(8);
+    expect(html).toContain(`Showing 8 of ${anatomyRecords.length} structures`);
+    expect(html).toContain("Show 8 more");
   });
   it("keeps ordinary directory record links canonical without context", () => {
     const html = renderToStaticMarkup(

@@ -62,6 +62,50 @@ async function checkHomepageJourneys() {
   await page.close();
 }
 
+async function checkAirwayLessonJourney() {
+  const page = await open(320);
+  let modelRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/anatomy/adult-male-thoracic.glb")
+      modelRequests++;
+  });
+
+  // A first visit on a narrow display can use the atlas without model bytes.
+  await page.goto(new URL("/atlas", origin).href);
+  await page.getByRole("heading", { name: "Lightweight anatomy" }).waitFor();
+
+  const lesson = "/academy/cardiopulmonary/airway-nose-to-alveolus";
+  await page.goto(new URL(lesson, origin).href);
+  await page.getByRole("link", { name: "Use the atlas", exact: true }).click();
+  await page.getByRole("link", { name: "Start guided study" }).click();
+  const study = page.getByRole("region", { name: "Guided anatomy study" });
+  await study.getByRole("heading", { name: "Trachea", exact: true }).waitFor();
+  await study.getByRole("button", { name: "Next structure" }).press("Enter");
+  await study
+    .getByRole("heading", { name: "Right main bronchus", exact: true })
+    .waitFor();
+  await study
+    .getByRole("button", { name: "Previous structure" })
+    .press("Enter");
+  await study.getByRole("heading", { name: "Trachea", exact: true }).waitFor();
+  assert.equal(modelRequests, 0);
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+
+  await page
+    .getByRole("link", { name: "Return to The airway from nose to alveolus" })
+    .click();
+  await page.waitForURL(
+    (url) => url.pathname === lesson && url.hash === "#knowledge-check",
+  );
+  await page.getByRole("heading", { name: "Check yourself" }).waitFor();
+  await page.close();
+}
+
 async function checkAcidBaseCalculator() {
   const page = await open(320);
   const features = page.waitForResponse("**/api/features");
@@ -443,13 +487,14 @@ try {
   assert.equal(submissions, 2);
   await savedPractice.close();
   await checkHomepageJourneys();
+  await checkAirwayLessonJourney();
   await checkAcidBaseCalculator();
   await checkAbgReplay();
   await checkVentilationReset();
   await checkAtlasRecovery();
   await checkGuestLearning();
   assert.deepEqual(errors, []);
-  console.log("8 browser smoke workflows passed");
+  console.log("9 browser smoke workflows passed");
 } finally {
   await browser.close();
 }

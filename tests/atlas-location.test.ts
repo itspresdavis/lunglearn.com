@@ -81,12 +81,13 @@ describe("atlas navigation and preferences", () => {
       "/atlas?mode=practice&view=text",
     );
   });
-  it("automatically loads only when no data-saving preference applies", () => {
+  it("automatically loads only on a larger fine-pointer display without data-saving preferences", () => {
     const base = {
       explicitLightweight: false,
       savedLightweight: false,
       saveData: false,
       reducedData: false,
+      preferLightweightOnTouch: false,
     };
     expect(shouldLoadAtlas(base)).toBe(true);
     for (const key of Object.keys(base))
@@ -97,6 +98,7 @@ describe("atlas navigation and preferences", () => {
       savedLightweight: true,
       saveData: true,
       reducedData: true,
+      preferLightweightOnTouch: true,
     };
     expect(
       shouldLoadAtlas({
