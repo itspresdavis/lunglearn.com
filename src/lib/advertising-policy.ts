@@ -14,18 +14,40 @@ export const AD_DELIVERY_ENABLED = false;
  */
 const AD_APPROVED_PATHS: ReadonlySet<string> = new Set();
 
-export type AdvertisingConsent = "unknown" | "denied" | "contextual-permitted";
+export type AdvertisingConsent =
+  "unknown" | "denied" | "revoked" | "contextual-permitted";
 
 export type AdvertisingBlocker =
   | "delivery-disabled"
   | "not-a-candidate"
   | "not-approved-for-ads"
   | "consent-unavailable"
+  | "owner-approval-required"
+  | "provider-not-ready"
+  | "delivery-environment"
+  | "fresh-document-required"
   | "print";
 
 export type AdvertisingDecision = {
   eligible: boolean;
   blockers: AdvertisingBlocker[];
+};
+
+type AdvertisingView = {
+  pathname: string;
+  consent: AdvertisingConsent;
+  print: boolean;
+};
+
+export type AdvertisingMockConfig = {
+  enabled: boolean;
+  approvedPaths: ReadonlySet<string>;
+  ownerAuthorized: boolean;
+  providerConfigured: boolean;
+  siteApproved: boolean;
+  environment: "production" | "preview" | "development" | "test";
+  automation: boolean;
+  navigation: "document" | "client" | "restored";
 };
 
 /**
@@ -61,18 +83,48 @@ export function isAdvertisingPageCandidate(pathname: string): boolean {
  * "contextual-permitted" represents a future verified consent decision; it is
  * not a consent banner or a claim that contextual ads need no consent.
  */
-export function advertisingEligibility(input: {
-  pathname: string;
-  consent: AdvertisingConsent;
-  print: boolean;
-}): AdvertisingDecision {
+export function advertisingEligibility(
+  input: AdvertisingView,
+): AdvertisingDecision {
+  return evaluate(input, {
+    enabled: AD_DELIVERY_ENABLED,
+    approvedPaths: AD_APPROVED_PATHS,
+    ownerAuthorized: false,
+    providerConfigured: false,
+    siteApproved: false,
+    environment: "production",
+    automation: false,
+    navigation: "document",
+  });
+}
+
+/** Simulates a single reading-break placement without DOM, IDs or network I/O. */
+export function mockAdvertisingPlacement(
+  input: AdvertisingView,
+  fixture: AdvertisingMockConfig,
+) {
+  const decision = evaluate(input, fixture);
+  return { ...decision, placement: decision.eligible ? "reading-break" : null };
+}
+
+function evaluate(
+  input: AdvertisingView,
+  config: AdvertisingMockConfig,
+): AdvertisingDecision {
   const blockers: AdvertisingBlocker[] = [];
-  if (!AD_DELIVERY_ENABLED) blockers.push("delivery-disabled");
+  if (!config.enabled) blockers.push("delivery-disabled");
+  if (!config.ownerAuthorized) blockers.push("owner-approval-required");
+  if (!config.providerConfigured || !config.siteApproved)
+    blockers.push("provider-not-ready");
+  if (config.environment !== "production" || config.automation)
+    blockers.push("delivery-environment");
+  if (config.navigation !== "document")
+    blockers.push("fresh-document-required");
   if (input.print) blockers.push("print");
   if (!isAdvertisingPageCandidate(input.pathname)) {
     blockers.push("not-a-candidate");
   }
-  if (!AD_APPROVED_PATHS.has(input.pathname)) {
+  if (!config.approvedPaths.has(input.pathname)) {
     blockers.push("not-approved-for-ads");
   }
   if (input.consent !== "contextual-permitted") {
