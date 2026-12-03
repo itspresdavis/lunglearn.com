@@ -146,7 +146,13 @@ const UNPUBLISHED_STATUS: Record<
   archived: { label: "Archived", message: "This resource has been withdrawn." },
 };
 
-export function EditorialNote({ item }: { item: Publishable }) {
+export function EditorialNote({
+  item,
+  compact = false,
+}: {
+  item: Publishable;
+  compact?: boolean;
+}) {
   const { editorial } = item;
   const status = displayedEditorialStatus(item);
   if (status === "published" || status === "approved") {
@@ -168,15 +174,26 @@ export function EditorialNote({ item }: { item: Publishable }) {
       </p>
     );
   }
+  const { label, message } = UNPUBLISHED_STATUS[status];
   return (
-    <aside className="editorial-note" aria-label="Editorial status">
-      <Icon name="info" size={20} />
+    <aside
+      className={
+        compact ? "editorial-note editorial-note-compact" : "editorial-note"
+      }
+      aria-label="Editorial status"
+    >
+      <Icon name="info" size={compact ? 16 : 20} />
       <div>
-        <strong>{UNPUBLISHED_STATUS[status].label}</strong>
-        <p>{UNPUBLISHED_STATUS[status].message}</p>
+        {!compact && (
+          <>
+            <strong>{label}</strong>
+            <p>{message}</p>
+          </>
+        )}
         <details>
-          <summary>About this draft</summary>Author: {editorial.author} ·
-          Version {editorial.version}
+          <summary>{compact ? label : "About this draft"}</summary>
+          {compact && <p>{message}</p>}
+          Author: {editorial.author} · Version {editorial.version}
         </details>
       </div>
     </aside>

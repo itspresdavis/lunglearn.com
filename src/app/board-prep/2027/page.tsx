@@ -90,15 +90,21 @@ export default function Exam2027GuidePage() {
           CRT-to-Registry admission policy does not apply to the new exam.
         </p>
         <p>
-          The NBRC lists December 31, 2026 as the last day to take the TMC and
-          December 15, 2026 as the last day to apply. It also describes a
-          limited CSE transition through December 31, 2027 for candidates who
-          achieved the TMC high cut score before December 31, 2026. If you plan
-          to take the TMC on December 31, confirm directly with the NBRC whether
-          that sitting would qualify you for the CSE.
+          The NBRC lists December 31, 2026 as the last day to take the TMC. Its
+          two published FAQs give different application deadlines. The{" "}
+          <a href="https://www.nbrc.org/rt/#exam-faqs">RT examination FAQ</a>{" "}
+          lists December 15, 2026. The{" "}
+          <a href="https://www.nbrc.org/resources/#toggle-id-62">
+            NBRC Resources FAQ
+          </a>{" "}
+          lists December 17, 2026. Use December 15 for planning and confirm the
+          cutoff directly with the NBRC.
         </p>
         <p>
-          <a href="https://www.nbrc.org/rt/">Read the NBRC transition FAQs</a>
+          The NBRC describes a limited CSE transition through December 31, 2027
+          for candidates who achieved the TMC high cut score before December 31,
+          2026. If you plan to take the TMC on December 31, confirm directly
+          with the NBRC whether that sitting would qualify you for the CSE.
         </p>
       </section>
       <section aria-labelledby="exam-breadth">

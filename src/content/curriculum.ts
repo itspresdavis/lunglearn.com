@@ -1,4 +1,5 @@
 import { abgLesson } from "@/content/abg-lesson";
+import { ventilationPressureLesson } from "@/content/ventilation-pressure-lesson";
 import type { LessonCheckItem } from "@/lib/lesson-feedback";
 import {
   isPubliclyReadableItem,
@@ -1042,6 +1043,7 @@ export const lessons: Lesson[] = [
       ],
     },
   },
+  ventilationPressureLesson,
   {
     slug: "professional-ethics",
     course: "foundations",

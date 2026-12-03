@@ -13,6 +13,7 @@ export const editorialGroups = {
   practice: "Labs",
   reference: "Clinical references",
   simulations: "Cases",
+  simulator: "Respiratory simulator",
 } as const;
 
 export const publicationStates = {

@@ -43,7 +43,13 @@ describe("2027 RT examination orientation", () => {
     expect(html).toContain("independent of the NBRC");
     expect(html).toContain("limited CSE transition");
     expect(html).toContain("TMC high cut score before December 31, 2026");
-    expect(html).toContain("December 15, 2026 as the last day to apply");
+    expect(html).toContain('href="https://www.nbrc.org/rt/#exam-faqs"');
+    expect(html).toContain(
+      'href="https://www.nbrc.org/resources/#toggle-id-62"',
+    );
+    expect(html).toContain("lists December 15, 2026");
+    expect(html).toContain("lists December 17, 2026");
+    expect(html).toContain("Use December 15 for planning");
     expect(html).toContain("on December 31, confirm directly with the NBRC");
     expect(html).toContain(
       "18 years old and hold an associate degree or higher",

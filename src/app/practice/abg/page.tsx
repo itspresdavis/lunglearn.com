@@ -5,6 +5,7 @@ import { AbgLaboratory } from "@/components/learning/abg-laboratory";
 import { EditorialNote, References } from "@/components/prose";
 import { abgCases, abgLab } from "@/content/abg-lab";
 import { abgLesson } from "@/content/abg-lesson";
+import { bloodGasSimulation } from "@/content/simulator/blood-gas";
 import { getCalculator } from "@/content/tools";
 import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 
@@ -56,6 +57,13 @@ export default function AbgPage() {
         </p>
       </aside>
       <References references={abgLab.references} />
+      {isPubliclyReadableItem(bloodGasSimulation) && (
+        <p>
+          <Link href={bloodGasSimulation.href}>
+            Simulate how an arterial blood gas changes over time
+          </Link>
+        </p>
+      )}
       <p>
         {isPubliclyReadableItem(getCalculator("acid-base")) && (
           <>

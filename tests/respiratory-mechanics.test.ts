@@ -411,7 +411,10 @@ describe("ventilation teaching content and accessible rendering", () => {
         );
         expect(location.mode).toBe("guided");
         expect(location.tour).toBe("breathing");
-      } else expect(["/practice", "/report"]).toContain(url.pathname);
+      } else
+        expect(["/practice", "/report", "/simulator/ventilator"]).toContain(
+          url.pathname,
+        );
     }
   });
 

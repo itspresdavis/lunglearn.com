@@ -16,6 +16,7 @@ import {
   LessonVisual,
 } from "@/components/learning/lesson-supplements";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
+import { VentilationPressureFigure } from "@/components/learning/ventilation-pressure-figure";
 import { LessonChecks } from "@/components/lesson-check";
 import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { TopicTrail } from "@/components/learning/topic-trail";
@@ -26,6 +27,7 @@ import {
   quietBreathVisual,
 } from "@/content/lesson-visuals";
 import { topicContexts } from "@/content/topic-paths";
+import { ventilationPressureLesson } from "@/content/ventilation-pressure-lesson";
 import { publicVideosForLesson } from "@/lib/video-catalog";
 import { atlasHref } from "@/lib/atlas-location";
 import {
@@ -70,10 +72,23 @@ const lessonSections = [
   ["references", "Sources"],
 ] as const;
 
-function LessonContents({ label }: { label: string }) {
+function LessonContents({
+  label,
+  simulatorPractice,
+}: {
+  label: string;
+  simulatorPractice: boolean;
+}) {
+  const sections = simulatorPractice
+    ? [
+        ...lessonSections.slice(0, 2),
+        ["practice", "Try the simulator"],
+        ...lessonSections.slice(2),
+      ]
+    : lessonSections;
   return (
     <nav aria-label={label}>
-      {lessonSections.map(([id, title]) => (
+      {sections.map(([id, title]) => (
         <a key={id} href={`#${id}`}>
           {title}
         </a>
@@ -103,6 +118,7 @@ export default async function LessonPage({
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
   const lessonHref = `/academy/${lessonId}`;
+  const ventilationStudy = lesson === ventilationPressureLesson;
   const airwayStudy =
     lessonId === "cardiopulmonary/airway-nose-to-alveolus"
       ? atlasHref(
@@ -145,6 +161,7 @@ export default async function LessonPage({
         <p className="meta">
           <span>{courseRecord?.title ?? "Academy"}</span>
           <span>{lesson.level}</span>
+          {ventilationStudy && <span>{lesson.minutes} min to study</span>}
           {airwayStudy && (
             <>
               <span>
@@ -180,7 +197,10 @@ export default async function LessonPage({
           </summary>
           <div className="mobile-lesson-contents">
             <p>In this lesson</p>
-            <LessonContents label="Lesson sections" />
+            <LessonContents
+              label="Lesson sections"
+              simulatorPractice={ventilationStudy}
+            />
           </div>
           <nav aria-label="Lessons in this course">
             <p className="mobile-lesson-contents-label">In this course</p>
@@ -241,6 +261,9 @@ export default async function LessonPage({
             blocks={lesson.blocks}
             afterBlock={(id) => (
               <>
+                {ventilationStudy && id === "constant-flow-example" ? (
+                  <VentilationPressureFigure />
+                ) : null}
                 {visual && id === quietBreathVisual.afterBlockId ? (
                   <LessonVisual />
                 ) : null}
@@ -421,7 +444,10 @@ export default async function LessonPage({
       </article>
       <aside className="lesson-rail">
         <h2>In this lesson</h2>
-        <LessonContents label="Lesson contents" />
+        <LessonContents
+          label="Lesson contents"
+          simulatorPractice={ventilationStudy}
+        />
         <p>
           Lesson {place.index + 1} of {place.total}
           <br />

@@ -1,0 +1,85 @@
+.plot {
+  padding: 0.75rem clamp(1rem, 2vw, 1.5rem) 1rem;
+}
+
+.scale {
+  position: relative;
+  margin-inline-start: 6rem;
+  min-height: 1rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale > span {
+  position: absolute;
+}
+
+.scale > span:nth-child(2) {
+  inset-inline-start: calc(100% / 3);
+  transform: translateX(-50%);
+}
+
+.scale > span:nth-child(3) {
+  inset-inline-start: calc(200% / 3);
+  transform: translateX(-50%);
+}
+
+.scale > span:last-child {
+  inset-inline-end: 0;
+}
+
+.scenario {
+  padding-block: 0.75rem;
+}
+
+.scenario + .scenario {
+  border-top: 1px solid var(--line);
+}
+
+.scenario > h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.94rem;
+}
+
+.reading {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.65rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  display: block;
+  min-width: 0;
+  background: var(--line);
+  border-radius: 1rem;
+}
+
+.peak,
+.plateau {
+  display: block;
+  height: 0.625rem;
+  border-radius: inherit;
+}
+
+.peak {
+  background: #ab7757;
+}
+
+.plateau {
+  background: #528984;
+}
+
+@media print {
+  .plot {
+    break-inside: avoid;
+  }
+
+  .track {
+    print-color-adjust: exact;
+  }
+}

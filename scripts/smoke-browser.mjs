@@ -62,6 +62,157 @@ async function checkHomepageJourneys() {
   await page.close();
 }
 
+async function checkSimulatorJourney() {
+  const page = await open(320);
+  const viewport = { width: 320, height: 720 };
+  await page.setViewportSize(viewport);
+  const writes = [];
+  page.on("request", (request) => {
+    if (!["GET", "HEAD", "OPTIONS"].includes(request.method()))
+      writes.push(request.url());
+  });
+  await page.goto(new URL("/", origin).href);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const drawer = page.getByRole("dialog", { name: "Learning navigation" });
+  await drawer.getByRole("link", { name: "Simulator", exact: true }).click();
+  await page.getByRole("heading", { name: "Respiratory simulator" }).waitFor();
+  const labs = page.getByRole("navigation", { name: "Simulator labs" });
+  for (const [name, href] of [
+    ["Open ventilator", "/simulator/ventilator"],
+    ["Open blood gas lab", "/simulator/blood-gas"],
+  ]) {
+    const link = labs.getByRole("link", { name, exact: true });
+    assert.equal(await link.getAttribute("href"), href);
+    const bounds = await link.boundingBox();
+    assert.ok(
+      bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height,
+      `${name} must fit in the first mobile viewport.`,
+    );
+  }
+  await labs
+    .getByRole("link", { name: "Open ventilator", exact: true })
+    .click();
+  const scenario = page.getByRole("combobox", {
+    name: "Scenario",
+    exact: true,
+  });
+  const start = page.getByRole("button", {
+    name: "Start simulation",
+    exact: true,
+  });
+  const load = page.getByRole("button", { name: "Load scenario", exact: true });
+  await scenario.selectOption("high-resistance");
+  await page
+    .getByText(
+      "Baseline mechanics is loaded. Choose Load scenario to switch.",
+      {
+        exact: true,
+      },
+    )
+    .waitFor();
+  assert.equal(await start.isDisabled(), true);
+  await load.click();
+  await page.waitForFunction(
+    () => document.activeElement?.textContent?.trim() === "Start simulation",
+  );
+  assert.equal(await start.isEnabled(), true);
+  await scenario.selectOption("baseline");
+  await load.click();
+  const sample = page.getByRole("button", { name: "Take a blood gas sample" });
+  assert.equal(await sample.isDisabled(), true);
+  await start.click();
+  await sample.click();
+  await page.getByText("Modeled pH", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: "Pin result for comparison" }).click();
+  await page.getByText(/^Pinned result: Baseline mechanics/).waitFor();
+  await page.getByText("Timing and trigger settings", { exact: true }).click();
+  await page.getByLabel(/^Pressure limit/).fill("12");
+  await page.getByRole("button", { name: "Apply ventilator settings" }).click();
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
+  const acknowledgment = page.getByRole("button", {
+    name: "Acknowledge pressure-limited breath",
+  });
+  await acknowledgment.click();
+  await page
+    .getByText("Acknowledged · still active", { exact: true })
+    .first()
+    .waitFor();
+  const save = page.getByRole("button", { name: "Save settings", exact: true });
+  assert.equal(await save.isVisible(), false);
+  await page.getByText("Save, replay and print", { exact: true }).click();
+  await save.click();
+  await page
+    .getByText("Settings saved in this browser.", { exact: true })
+    .waitFor();
+  await scenario.selectOption("high-resistance");
+  const pause = page.getByRole("button", { name: "Pause", exact: true });
+  assert.equal(await pause.isEnabled(), true);
+  await pause.click();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Resume", exact: true })
+      .isDisabled(),
+    true,
+  );
+  await load.click();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  assert.deepEqual(writes, []);
+  await page.close();
+}
+
+async function checkBloodGasSimulator() {
+  const unhydrated = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await unhydrated.goto(new URL("/simulator/blood-gas", origin).href);
+    await unhydrated
+      .getByText("Create a fictional starting sample", { exact: true })
+      .click();
+    for (const label of [
+      "Start selected case",
+      "Start custom case",
+      "Apply breath pattern",
+    ]) {
+      assert.equal(
+        await unhydrated.getByRole("button", { name: label }).isDisabled(),
+        true,
+      );
+    }
+    await unhydrated.goto(new URL("/simulator/ventilator", origin).href);
+    assert.equal(
+      await unhydrated
+        .getByRole("button", { name: "Apply ventilator settings" })
+        .isDisabled(),
+      true,
+    );
+  } finally {
+    await unhydrated.close();
+  }
+
+  const page = await open(390);
+  await page.goto(new URL("/simulator/blood-gas", origin).href);
+  await page.getByRole("button", { name: "Start selected case" }).click();
+  await page
+    .getByRole("button", { name: "An increase in arterial CO₂" })
+    .click();
+  await page.getByRole("button", { name: "Apply breath pattern" }).click();
+  await page.getByRole("button", { name: "+2 minutes", exact: true }).click();
+  await page.getByRole("button", { name: "Draw a blood gas" }).click();
+  await page.getByRole("button", { name: "Keep as sample B" }).last().click();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  await page.close();
+}
+
 async function checkAirwayLessonJourney() {
   const page = await open(320);
   let modelRequests = 0;
@@ -582,8 +733,10 @@ try {
   await checkAtlasRecovery();
   await checkGuestLearning();
   await checkGuestPracticeContinuation();
+  await checkSimulatorJourney();
+  await checkBloodGasSimulator();
   assert.deepEqual(errors, []);
-  console.log("10 browser smoke workflows passed");
+  console.log("12 browser smoke workflows passed");
 } finally {
   await browser.close();
 }

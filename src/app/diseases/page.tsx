@@ -19,6 +19,11 @@ export default function DiseasesPage() {
         patterns, not a description of every patient. None of these entries is
         clinically approved.
       </p>
+      <p>
+        <Link href="/simulator">
+          Explore respiratory mechanics in the simulator
+        </Link>
+      </p>
       {systems.map((system) => (
         <section key={system}>
           <h2>{system}</h2>

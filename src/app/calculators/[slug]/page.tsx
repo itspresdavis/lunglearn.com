@@ -6,6 +6,8 @@ import { EditorialNote, References } from "@/components/prose";
 import { getLesson } from "@/content/curriculum";
 import { calculators, getCalculator } from "@/content/tools";
 import { abgLab } from "@/content/abg-lab";
+import { bloodGasSimulation } from "@/content/simulator/blood-gas";
+import { ventilatorWorkstation } from "@/content/simulator/workstation";
 import { calculatorLessons } from "@/lib/study-links";
 import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 
@@ -79,6 +81,26 @@ export default async function CalculatorPage({
           </Link>
         </p>
       ) : null}
+      {(slug === "acid-base" || slug === "winters-formula") &&
+        isPubliclyReadableItem(bloodGasSimulation) && (
+          <p>
+            <Link href={bloodGasSimulation.href}>
+              Compare fictional blood gases over simulated time
+            </Link>
+          </p>
+        )}
+      {[
+        "static-compliance",
+        "airway-resistance",
+        "minute-ventilation",
+      ].includes(slug) &&
+        isPubliclyReadableItem(ventilatorWorkstation) && (
+          <p>
+            <Link href={ventilatorWorkstation.href}>
+              Find the measurement in a simulated breath
+            </Link>
+          </p>
+        )}
       <References references={calculator.references} />
     </article>
   );

@@ -1,4 +1,5 @@
 import { abgLab } from "@/content/abg-lab";
+import { simulatorModules } from "@/content/simulator/modules";
 import { alveolarExchange } from "@/content/alveolar-exchange";
 import { circulationContent } from "@/content/circulation";
 import { circulationTourActivities } from "@/content/atlas-tours";
@@ -24,6 +25,11 @@ export type PublicationRecord = {
 /** One inventory drives editorial review and public sitemap eligibility. */
 export function publicationRecords(): PublicationRecord[] {
   return [
+    ...simulatorModules.map(({ item }) => ({
+      title: item.title,
+      href: item.href,
+      item,
+    })),
     {
       title: alveolarExchange.title,
       href: "/atlas#gas-exchange",

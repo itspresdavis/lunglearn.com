@@ -1,6 +1,7 @@
 import type { Block } from "@/content/career";
 import { abgLab } from "@/content/abg-lab";
 import { ventilationLab } from "@/content/ventilation-lab";
+import { simulatorModules } from "@/content/simulator/modules";
 import { circulationContent } from "@/content/circulation";
 import { topicPaths } from "@/content/topic-paths";
 import { patientGuides } from "@/content/patient-guides";
@@ -37,6 +38,17 @@ function buildDocuments(): SearchDocument[] {
     text: `${topic.summary} ${topic.steps.map((step) => step.title).join(" ")} Educational drafts awaiting clinical review.`,
     access: "free",
   }));
+  docs.push(
+    ...simulatorModules.map(({ id, item, keywords }) => ({
+      id,
+      type: "Simulation",
+      title: item.title,
+      href: item.href,
+      text: item.description,
+      keywords,
+      access: "free" as const,
+    })),
+  );
   docs.push(
     {
       id: "continuing-education-finder",

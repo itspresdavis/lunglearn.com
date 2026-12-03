@@ -5,6 +5,7 @@ export const primaryNavigation: {
   label: string;
   icon: IconName;
 }[] = [
+  { href: "/simulator", label: "Simulator", icon: "pulse" },
   { href: "/topics", label: "Study by topic", icon: "book" },
   { href: "/academy", label: "Courses & lessons", icon: "layers" },
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
@@ -43,6 +44,12 @@ const titles: Record<string, string> = {
   "/diseases": "Disease library",
   "/pharmacology": "Medication library",
   "/simulations": "Case simulations",
+  "/simulator/ventilator": "Ventilator workstation",
+  "/simulator/blood-gas": "Blood gas laboratory",
+  "/simulator/scenarios": "Guided scenarios",
+  "/simulator/challenges": "Waveform challenges",
+  "/simulator/modes": "Ventilator mode guide",
+  "/simulator/equipment": "Ventilator equipment reference",
   "/schools": "Find a school",
   "/educators": "For educators",
   "/educators/resources": "Printable teaching resources",

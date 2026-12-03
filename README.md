@@ -1,6 +1,6 @@
 # Lung Learn
 
-Lung Learn offers free respiratory education and learning tools for patients, students, educators, and healthcare professionals. The application includes courses, a thoracic anatomy atlas, question practice, calculators, and a workspace for returning learners.
+Lung Learn offers free respiratory education and learning tools for patients, students, educators, and healthcare professionals. The application includes courses, a thoracic anatomy atlas, a respiratory simulator, question practice, calculators, and a workspace for returning learners.
 
 ## Get started
 
@@ -23,6 +23,7 @@ Install Chromium once with `npx playwright-core install chromium`, then run `npm
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lesson, question, or reference | [Content files](src/content) · [Content accuracy policy](CONTENT_ACCURACY_POLICY.md) · [Medical review workflow](MEDICAL_REVIEW_WORKFLOW.md) |
 | Page or interactive feature    | [Route entry points](src/app) · [Engineering guide](docs/architecture.md)                                                                    |
+| Simulator model or activity    | [Simulation engines](src/lib/simulator) · [Simulator review candidate](docs/audits/SIMULATOR_READINESS.md)                                     |
 | Data access or schema          | [Server adapters](src/server) · [Database README](db/README.md)                                                                              |
 | Hosting or release             | [Deployment runbook](DEPLOYMENT.md) · [Production readiness](docs/audits/PRODUCTION_READINESS.md)                                            |
 

@@ -14,12 +14,13 @@ describe("free practice discovery", () => {
       "/atlas?mode=practice",
       "/board-prep",
       "/simulations",
+      "/simulator",
       ...practiceForms.map((form) => `/board-prep/forms/${form.id}`),
     ])
       expect(html).toContain(`href="${href}"`);
     expect(html).toContain("No account is required.");
     expect(html).toContain("Anatomy practice offers optional saving in");
-    expect(html).toContain("Other activities keep answers on the current page");
+    expect(html).toContain("save its settings on this device");
     expect(html).toContain('href="/practice/ventilation"');
     expect(html.indexOf('href="/practice/abg"')).toBeLessThan(
       html.indexOf('href="/practice/ventilation"'),
@@ -31,7 +32,7 @@ describe("free practice discovery", () => {
 
   it("offers direct practice, ABG and atlas entrypoints from the student page", () => {
     const html = renderToStaticMarkup(<StudentsPage />);
-    for (const href of ["/practice", "/practice/abg", "/atlas"])
+    for (const href of ["/practice", "/practice/abg", "/atlas", "/simulator"])
       expect(html).toContain(`href="${href}"`);
     expect(html).not.toContain('href="/sign-up"');
   });

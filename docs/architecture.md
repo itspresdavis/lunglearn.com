@@ -12,6 +12,9 @@ account-dependent requests resolve sessions. Three.js is confined to atlas route
   have been replaced with feature files.
 - `src/styles`: shared tokens, base elements, content styles, and application layout.
 - `src/lib`: pure calculations, entitlement policy, search, rich text, and utilities.
+- `src/lib/simulator`: deterministic adult respiratory mechanics, blood-gas
+  integration and alarm transitions. The simulator client owns its run clock,
+  bounded waveform history and deliberate browser-local configuration saves.
 - `src/server/store-model.ts`: persisted types and empty state shape.
 - `src/server/store.ts`: domain rules, independent of database queries.
 - `src/server/file-persistence.ts`: development-only persistence.

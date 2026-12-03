@@ -15,6 +15,7 @@ export const metadata = audienceMetadata(
 const studyTools = [
   ["/atlas", "Anatomy atlas"],
   ["/practice", "Practice activities"],
+  ["/simulator", "Respiratory simulator"],
   ["/practice/abg", "ABG interpretation lab"],
   ["/practice/ventilation", "Ventilation mechanics lab"],
   ["/calculators", "Respiratory calculators"],
