@@ -1,27 +1,25 @@
 # Privacy and data retention
 
-Lung Learn stores the least that lets an account, a subscription, and a study desk work.
+The [public privacy notice](https://lunglearn.com/legal/privacy) describes the policies shown to learners. This document records the relevant storage behavior and operational limits.
 
-## Account data
+## Account and study records
 
-Email, password hash, role, and the study records the person creates (notes, bookmarks, flashcards, lesson completions) stay until the person asks for the account to be removed. Session rows expire after 14 days and are dropped on logout. There is no public self-serve account deletion screen yet. An administrator can remove the row from the store.
+Accounts store an email address, password hash, role and study records the learner chooses to create. Sign-out removes the current session. Sessions expire after 14 days and are rejected after expiry. Session revocation and physical cleanup are separate. The account-wide sign-out action invalidates sessions immediately, while expired or invalidated records can remain in the database. A scheduled cleanup policy for session, rate-limit and audit records is pending.
 
-## Student verification
+Self-service data export and account deletion are pending. Before enabling hosted accounts, the [operations runbook](docs/operations.md) requires a verified lifecycle process that preserves applicable historical billing and classroom records and accounts for backup retention.
 
-A student may upload a JPEG, PNG, or PDF, or submit an attestation with a school, an email, and term dates. The upload path asks the student to redact account numbers, full birth dates, and government identifiers. Government ID is not required. Biometrics are not collected.
+## Browser storage and search
 
-The file is encrypted and is not placed in a public bucket, an analytics event, or an AI request. A reviewer with a current authenticator check can open it through a link that expires in 60 seconds and is single-use. Fourteen days after a decision the ciphertext is deleted. The decision, the method, and the enrollment dates remain so the subscription price can be explained later.
+Optional browser learning history includes recent lessons, completion marks, study goals, anatomy history and anatomy practice. The controls on the homepage and anatomy practice page clear that history and turn off further history saving. Separate preferences such as theme, atlas settings and local study desk options can be removed in browser site-data settings. Learning history stays in the browser even after the learner signs in.
 
-An ID card with no enrollment dates cannot be approved.
+Search terms can appear in the page address, browser history and host access records. Search API responses prevent shared caching. Learners should keep personal and medical information out of searches, notes and submissions. The account-based tutor searches the LungLearn catalog on the server and returns resource links. Its implementation has no generative AI integration.
 
-## Payments
+## Historical verification and billing
 
-Card numbers are not stored. Stripe, once configured, holds the payment method. The local record keeps the plan, the status, the price in cents, and the consent timestamp for a move from the student price to the standard price.
+Free education is available without enrollment verification. The verification submission and new checkout endpoints are closed. Historical verification files are encrypted at rest. Reviewed ciphertext becomes eligible for removal after 14 days and pending ciphertext after 30 days. Decision metadata has a separate lifecycle. The purge endpoint requires explicit activation and an authorized job, described in the [operations runbook](docs/operations.md#retention-schedule-prepared-not-enabled).
 
-## Tutor
+Stripe may retain historical payment records. LungLearn stores billing references and relevant historical subscription metadata, including status, price and consent timestamps. Card numbers are held by Stripe for Stripe-managed payments.
 
-The retrieval tutor searches Lung Learn records. If a model endpoint is configured, the question and the matching titles are sent there. Verification files are not. The route allows 20 questions per account per hour.
+## Advertising
 
-## Analytics
-
-No third-party analytics script is installed. Pages that should not be indexed send a noindex robots directive. That is not a substitute for a privacy review when analytics are added later.
+Current application code loads no advertising network. Future advertising requires its own privacy and consent review. Current calculator values and private study data are outside the scope of advertising.

@@ -24,11 +24,14 @@ export default function TopicsPage() {
       <TopicIndex />
       <p className="path-footnote">
         New to the profession?{" "}
-        <Link href="/academy#foundations">
+        <Link className="underline" href="/academy#foundations">
           Start with the foundations course
         </Link>
         . Looking for patient information?{" "}
-        <Link href="/patients">Visit Patients & families</Link>.
+        <Link className="underline" href="/patients">
+          Visit Patients & families
+        </Link>
+        .
       </p>
     </section>
   );

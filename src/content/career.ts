@@ -1,7 +1,7 @@
 import { careerEditorial, statisticReferences } from "@/content/statistics";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 
-export type Block =
+export type Block = (
   | { type: "p"; text: string }
   | { type: "h"; text: string }
   | { type: "ul"; items: string[] }
@@ -12,7 +12,8 @@ export type Block =
       type: "process";
       title: string;
       items: { title: string; text: string }[];
-    };
+    }
+) & { id?: string };
 
 export type Article = {
   slug: string;

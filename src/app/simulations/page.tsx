@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import Link from "next/link";
 import { simulations } from "@/content/simulation-cases";
 
@@ -17,7 +18,7 @@ export default function SimulationsPage() {
         teaching values. It does not predict a real outcome.
       </p>
       <ul className="rows">
-        {simulations.map((simulation) => (
+        {simulations.filter(isPubliclyReadableItem).map((simulation) => (
           <li key={simulation.id}>
             <Link href={`/simulations/${simulation.id}`}>
               <span className="row-title">{simulation.title}</span>

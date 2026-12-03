@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
+import { isPreviewDeployment, publicSiteOrigin } from "@/lib/site-origin";
 
 export default function robots(): MetadataRoute.Robots {
+  if (isPreviewDeployment()) {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
   return {
     rules: {
       userAgent: "*",
@@ -16,6 +20,6 @@ export default function robots(): MetadataRoute.Robots {
         "/report",
       ],
     },
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com"}/sitemap.xml`,
+    sitemap: `${publicSiteOrigin()}/sitemap.xml`,
   };
 }

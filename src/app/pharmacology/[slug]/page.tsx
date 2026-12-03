@@ -1,4 +1,4 @@
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EditorialNote, References } from "@/components/prose";
@@ -7,7 +7,9 @@ import { getMedication, medications } from "@/content/medications";
 type Params = { slug: string };
 
 export function generateStaticParams() {
-  return medications.map((medication) => ({ slug: medication.slug }));
+  return medications
+    .filter(isPubliclyReadableItem)
+    .map((medication) => ({ slug: medication.slug }));
 }
 
 export async function generateMetadata({
@@ -17,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const medication = getMedication(slug);
-  if (!medication) return {};
+  if (!isPubliclyReadableItem(medication)) return {};
   return {
     title: medication.generic,
     alternates: { canonical: `/pharmacology/${medication.slug}` },
@@ -32,12 +34,12 @@ export default async function MedicationPage({
 }) {
   const { slug } = await params;
   const medication = getMedication(slug);
-  if (!medication) notFound();
+  if (!isPubliclyReadableItem(medication)) notFound();
   return (
     <article className="section wrap reading">
       <p className="kicker">{medication.className}</p>
       <h1>{medication.generic}</h1>
-      <EditorialNote editorial={medication.editorial} />
+      <EditorialNote item={medication} />
       <p>
         Brand names people may see:{" "}
         {medication.brands.join(", ") || "none stored"}.

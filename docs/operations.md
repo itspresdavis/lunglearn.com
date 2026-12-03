@@ -1,5 +1,27 @@
 # Production operations and release gates
 
+## Check the deployed public surface
+
+Run this after a deployment to record the anonymous experience on the exact
+origin. Verify the serving commit in the hosting dashboard separately.
+
+```sh
+node scripts/check-hosted-public.mjs https://lunglearn.com --expect-accounts=disabled
+```
+
+For the clinical education launch, also pass `--require-corrections`. This fails
+if the anonymous correction form is unavailable or the owner queue fails to
+require authentication. It verifies the public configuration signals. Confirm
+submission, owner review, resolution and monitoring with a synthetic correction
+in the intended isolated environment before opening the service.
+
+The script sends anonymous GET requests without following redirects. Its JSON
+report records HTTP outcomes without saving response bodies or credentials.
+For a managed environment that requires a network proxy, use Node 22.21 or
+later with `NODE_USE_ENV_PROXY=1`. Use the canonical HTTPS origin, or an HTTP
+loopback origin for a local production build. Keep authenticated preview checks
+separate to preserve deployment protection.
+
 ## Ownership and isolation
 
 Repository: itspresdavis/lunglearn.com. Vercel target: anlos / lunglearn.com,
@@ -34,7 +56,11 @@ before migration. Do not use RWN.
    this custom-session app does not use Supabase Auth or per-user JWT policies.
 6. Set pooled server DATABASE_URL, strong SESSION_SECRET, and a 32-byte base64
    APP_ENCRYPTION_KEY in the correct Vercel environment. Never print them in logs.
-   The app pool uses at most 3 connections per instance, prepare:false and TLS.
+   The app pool uses at most three connections per instance with prepared
+   statements disabled. It verifies the remote TLS certificate and host name.
+   Confirm the provider chain is trusted in the deployed runtime before enabling
+   accounts or opening correction intake. This transport also serves the
+   separately gated historical Stripe webhook and retention job.
 7. Verify registration, login, logout, restart persistence, two-user isolation, MFA,
    study saves, and cancellation in staging before enabling production accounts.
 
@@ -61,6 +87,49 @@ is not implemented as self-service: do not advertise it as complete. Before laun
 define identity verification, billing-record preservation, classroom ownership,
 backup aging, and an audited deletion transaction; test concurrent writes and
 cross-user preservation. Do not delete real customer records during verification.
+
+## Correction intake and triage
+
+The correction form can accept anonymous reports independently of public account
+activation. Before enabling it, verify the dedicated database connection and the
+existing records schema in staging, assign an owner and backup reviewer, and agree
+on a review cadence. Check an isolated submission from acknowledgement through
+resolution. Generate a dedicated 32-byte random secret encoded as unpadded
+base64url and store it in the protected deployment environment and the owner's
+credential store as `CORRECTION_REVIEW_SECRET`. Set `CORRECTION_INTAKE_ENABLED=true`
+only once a reviewer is actively monitoring the queue. Missing configuration or
+a paused intake produces an unavailable form and HTTP 503. This switch verifies
+configuration shape. Check database access separately.
+
+Operators can list up to 50 open reports, oldest first, with
+`GET /api/ops/corrections`. Send the secret in an `Authorization: Bearer …`
+header using an approved client with protected header storage. Keep response
+content and credentials out of logs, tickets and screenshots. The same route
+accepts an authorized JSON `POST` containing the report receipt as `id` to mark
+it resolved. This operation is safe to retry. Admin, editor and reviewer accounts
+can use `/admin/reports` when account tools are available. The queue remains
+accessible with the review credential when intake is paused. Rotate the secret
+in its protected stores if access changes or a credential is exposed.
+
+Review reports on each agreed shift. Open an editorial work item using the
+receipt, canonical resource path, version and redacted issue summary. Escalate a
+potentially harmful clinical issue to the owner and the appropriate qualified
+reviewer on discovery. Withdraw the affected version if continued exposure
+could cause harm, and verify the withdrawal on the direct route, links, search
+and the sitemap after deploying. Record the corrected claim and source, the
+new resource version, qualified review and next review date before republishing.
+Close the queue item after the fix is verified in production or the editorial
+disposition is documented. Keep any inadvertently submitted private data within
+the restricted queue and handle removal through the approved data process.
+
+New reports record only the issue category, public pathname, message, receipt,
+and timestamps. They do not attach a learner account. The rate limit uses a
+keyed digest of the request's network identifier. Production operators must
+validate the proxy that supplies the client identifier. An unchanged retry in
+the same form keeps its receipt and does not create a second item. Owners still
+need to set and validate storage retention and their monitoring schedule. No
+email, automatic notifications, or hosted intake activation is configured by
+this change.
 
 ## Monitoring and rollback
 

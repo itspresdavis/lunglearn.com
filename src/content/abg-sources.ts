@@ -16,22 +16,22 @@ export const abgReferences: Reference[] = [
     source: "Merck Manual Professional Edition",
     url: "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-regulation",
     published: "Updated October 2026",
-    accessed: "2026-12-01",
+    accessed: "2026-12-02",
     note: "Buffer physiology and Henderson–Hasselbalch relationship. Source review is not approval of LungLearn's teaching material.",
   },
   {
     title: "Acid-Base Disorders",
     source: "Merck Manual Professional Edition",
     url: "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
-    published: "Updated September 2026",
-    accessed: "2026-12-01",
+    published: "Updated October 2026",
+    accessed: "2026-12-02",
     note: "Terminology, mixed processes and interpretation limitations.",
   },
   {
     title: "Primary Changes and Compensations in Simple Acid-Base Disorders",
     source: "Merck Manual Professional Edition",
     url: "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders",
-    accessed: "2026-11-30",
+    accessed: "2026-12-02",
     note: "Approximate compensation relationships. The 0.03 pH consistency tolerance is a LungLearn teaching policy, not a threshold from this source.",
   },
   {
@@ -39,8 +39,8 @@ export const abgReferences: Reference[] = [
     source: "Kidney360, 2022; 3:1458–1466",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/",
     published: "2022",
-    accessed: "2026-11-30",
-    note: "Bicarbonate calculation, measurement differences and interpretation limitations.",
+    accessed: "2026-12-03",
+    note: "Equation 2 and the arterial blood gas validation section support the bicarbonate calculation and the distinction from measured chemistry total CO2.",
   },
   {
     title:

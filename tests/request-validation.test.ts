@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sameOrigin } from "@/lib/http";
+import { safeNext, sameOrigin } from "@/lib/http";
 import { readBody } from "@/server/request-body";
 import { localHref, schemas } from "@/server/request-schemas";
 
@@ -26,6 +26,13 @@ describe("request boundaries", () => {
     expect(localHref.parse("/academy?topic=airway")).toBe(
       "/academy?topic=airway",
     ));
+  it("uses a default sign-in destination for repeated parameters or malformed paths", () => {
+    expect(safeNext(["/account", "/academy"])).toBe("/learn");
+    expect(safeNext("/academy\n")).toBe("/learn");
+    expect(safeNext("/academy?topic=airway#courses")).toBe(
+      "/academy?topic=airway#courses",
+    );
+  });
   it("rejects wrong primitive types instead of throwing in handlers", async () => {
     const result = await readBody(
       request(JSON.stringify({ action: "note", title: 123, body: "text" })),

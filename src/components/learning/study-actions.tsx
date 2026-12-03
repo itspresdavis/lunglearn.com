@@ -114,13 +114,18 @@ export function AddTermsButton({
 export function CompleteLessonButton({ slug }: { slug: string }) {
   const accounts = useAccountAvailability();
   const [course, lessonSlug] = slug.split("/");
-  if (!accounts && course && lessonSlug)
-    return <GuestCompleteLesson course={course} slug={lessonSlug} />;
   return (
-    <StudyAction
-      label="Mark complete"
-      payload={{ action: "complete", lessonSlug: slug }}
-      success={() => "Lesson marked complete."}
-    />
+    <>
+      {course && lessonSlug && (
+        <GuestCompleteLesson course={course} slug={lessonSlug} />
+      )}
+      {accounts && (
+        <StudyAction
+          label="Mark complete in my account"
+          payload={{ action: "complete", lessonSlug: slug }}
+          success={() => "Lesson marked complete in your account."}
+        />
+      )}
+    </>
   );
 }

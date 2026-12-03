@@ -1,21 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReportPage, { metadata } from "@/app/report/page";
-import { accountsAvailable } from "@/server/runtime-store";
+import { correctionsAvailable } from "@/server/correction-configuration";
+import { correctionHref } from "@/lib/corrections";
 
 const store = vi.hoisted(() =>
   vi.fn(() => {
     throw new Error("Rendering report availability must not open the database");
   }),
 );
+vi.mock("@/server/correction-configuration", () => ({
+  correctionsAvailable: vi.fn(),
+}));
 vi.mock("@/server/runtime-store", () => ({
-  accountsAvailable: vi.fn(),
   getStore: store,
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(accountsAvailable).mockReturnValue(false);
+  vi.mocked(correctionsAvailable).mockReturnValue(false);
 });
 
 describe("correction report availability", () => {
@@ -28,6 +31,8 @@ describe("correction report availability", () => {
     expect(html).toContain("Online reporting is not available yet");
     expect(html).toContain("cannot submit a report");
     expect(html).toContain('href="/patients/asthma"');
+    expect(html).toContain("Resource version");
+    expect(html).toContain("Copy page details");
     expect(html).not.toContain("<form");
     expect(html).not.toContain("<textarea");
     expect(html).not.toContain("Send report");
@@ -35,8 +40,15 @@ describe("correction report availability", () => {
     expect(store).not.toHaveBeenCalled();
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
+  it("preserves a correction pathname while discarding private routes and state", () => {
+    expect(correctionHref("/atlas?example=private#hemodynamics")).toBe(
+      "/report?href=%2Fatlas",
+    );
+    expect(correctionHref("/account/profile?example=private")).toBe("/report");
+    expect(correctionHref("/report?href=/atlas")).toBe("/report");
+  });
   it("preserves anonymous reporting when the backing service is configured", async () => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({
         searchParams: Promise.resolve({
@@ -53,7 +65,7 @@ describe("correction report availability", () => {
     expect(store).not.toHaveBeenCalled();
   });
   it("does not include query or fragment data that may contain personal details", async () => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({
         searchParams: Promise.resolve({ href: "/search?q=private#detail" }),
@@ -64,7 +76,7 @@ describe("correction report availability", () => {
     expect(html).toContain("do not include a patient");
   });
   it("falls back safely when a page path exceeds the report limit", async () => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({
         searchParams: Promise.resolve({ href: `/${"a".repeat(300)}` }),
@@ -80,7 +92,7 @@ describe("correction report availability", () => {
     "/\\external.test",
     "/atlas\n",
   ])("safely handles repeated or unsafe page query %s", async (href) => {
-    vi.mocked(accountsAvailable).mockReturnValue(true);
+    vi.mocked(correctionsAvailable).mockReturnValue(true);
     const html = renderToStaticMarkup(
       await ReportPage({ searchParams: Promise.resolve({ href }) }),
     );

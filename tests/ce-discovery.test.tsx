@@ -19,6 +19,55 @@ describe("continuing education discovery", () => {
       "CEU Finder",
     );
   });
+
+  it("keeps the professional directory's resources and separates discovery from account records", () => {
+    const html = renderToStaticMarkup(<ProfessionalsPage />);
+    for (const href of [
+      "/reference/ventilator-modes",
+      "/reference/waveforms",
+      "/reference/oxygen-devices",
+      "/reference/reference-intervals",
+      "/pharmacology",
+      "/calculators/predicted-body-weight",
+      "/calculators/minute-ventilation",
+      "/calculators/oxygen-content",
+      "/calculators/static-compliance",
+      "/calculators/acid-base",
+      "/calculators",
+      "/topics",
+      "/simulations",
+      "/atlas",
+      "/patients",
+      "/educators",
+      "/editorial",
+      "/resources",
+      "/professionals/ce-finder",
+      "/professionals/organizer",
+      "https://www.aarc.org/resource/clinical-practice-guidelines/",
+      "https://www.nhlbi.nih.gov/health/lungs",
+      "https://medlineplus.gov/lungdiseases.html",
+    ]) {
+      expect(html, href).toContain(`href="${href}"`);
+    }
+    for (const section of [
+      "references",
+      "calculations",
+      "teaching",
+      "continuing-education",
+    ]) {
+      expect(html).toContain(`href="#${section}"`);
+      expect(html).toContain(`id="${section}"`);
+    }
+    expect(html).toContain('action="/search"');
+    expect(html).toContain('name="q"');
+    expect(html).toContain("Clinical review pending.");
+    expect(html).toContain("eligibility conditions");
+    expect(html).toContain("saving depends on availability");
+    expect(html).toContain(
+      "does not award accredited continuing education credit",
+    );
+    expect(html).not.toContain('href="/sign-in');
+  });
 });
 
 import CeFinderPage, { metadata } from "@/app/professionals/ce-finder/page";
@@ -45,7 +94,7 @@ describe("public CE finder", () => {
       'href="https://academy.vapotherm.com/p/hyperact-a-randomized-controlled-trial"',
     );
     expect(html).toContain(
-      'aria-label="View HYPERACT: Hypercapnia, A Randomized Controlled Trial course details"',
+      'aria-label="View course details for HYPERACT: Hypercapnia, A Randomized Controlled Trial"',
     );
     expect(html).toContain("not cover every course");
     expect(html).toContain("not updated in");
@@ -61,7 +110,7 @@ describe("public CE finder", () => {
     expect(html).toContain("state board and credential requirements");
     expect(html).toContain("does not award credit");
     expect(html).toContain(
-      'aria-label="View Hamilton Medical e-Academy provider details"',
+      'aria-label="View provider details for Hamilton Medical e-Academy"',
     );
     expect(html).not.toContain('href="/sign-in');
     expect(metadata.robots).toEqual({ index: false, follow: true });

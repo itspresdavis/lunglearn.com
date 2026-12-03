@@ -1,7 +1,8 @@
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Blocks, EditorialNote, References } from "@/components/prose";
 import {
@@ -10,12 +11,23 @@ import {
   CompleteLessonButton,
 } from "@/components/learning/study-actions";
 import { Icon } from "@/components/ui/icon";
+import {
+  LessonVideo,
+  LessonVisual,
+} from "@/components/learning/lesson-supplements";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
 import { LessonChecks } from "@/components/lesson-check";
 import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { TopicTrail } from "@/components/learning/topic-trail";
 import { getAnatomy } from "@/content/anatomy";
+import { educationalVideos } from "@/content/educational-videos";
+import {
+  isLessonVisualPublic,
+  quietBreathVisual,
+} from "@/content/lesson-visuals";
 import { topicContexts } from "@/content/topic-paths";
+import { publicVideosForLesson } from "@/lib/video-catalog";
+import { atlasHref } from "@/lib/atlas-location";
 import {
   coursePlace,
   findLesson,
@@ -28,7 +40,7 @@ import {
 type Params = { course: string; slug: string };
 
 export function generateStaticParams() {
-  return lessons.map((lesson) => ({
+  return lessons.filter(isPubliclyReadableItem).map((lesson) => ({
     course: lesson.course,
     slug: lesson.slug,
   }));
@@ -41,7 +53,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
-  if (!lesson) return {};
+  if (!isPubliclyReadableItem(lesson)) return {};
   return {
     title: lesson.title,
     alternates: { canonical: `/academy/${lesson.course}/${lesson.slug}` },
@@ -77,26 +89,88 @@ export default async function LessonPage({
 }) {
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
-  if (!lesson) notFound();
+  if (!isPubliclyReadableItem(lesson)) notFound();
+  const lessonId = `${course}/${slug}`;
+  if (
+    quietBreathVisual.lessonId === lessonId &&
+    quietBreathVisual.editorial.status === "published"
+  ) {
+    // Enforce the review date on requests for a published figure.
+    await connection();
+  }
+  const visual = isLessonVisualPublic(quietBreathVisual, lesson);
+  const videos = publicVideosForLesson(educationalVideos, lesson);
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
+  const lessonHref = `/academy/${lessonId}`;
+  const airwayStudy =
+    lessonId === "cardiopulmonary/airway-nose-to-alveolus"
+      ? atlasHref(
+          {
+            mode: "guided",
+            tour: "airway",
+            view: "text",
+            from: `${lessonHref}#knowledge-check`,
+          },
+          { sources: { lessons: [{ href: lessonHref, title: lesson.title }] } },
+        )
+      : null;
+  const bookmark = (
+    <p className="actions">
+      <BookmarkButton href={lessonHref} title={lesson.title} />
+    </p>
+  );
+  const objectives = (
+    <ul>
+      {lesson.objectives.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className="section wrap lesson-layout">
-      <article className="reading">
+      <article className={airwayStudy ? "reading airway-lesson" : "reading"}>
         <GuestLessonTracker course={course} slug={slug} />
         <Link className="back-link" href={`/academy#${course}`}>
           <Icon name="back" size={16} />
           Back to course
         </Link>
-        <p className="kicker">
-          Lesson {place.index + 1} of {place.total}
-        </p>
+        {!airwayStudy && (
+          <p className="kicker">
+            Lesson {place.index + 1} of {place.total}
+          </p>
+        )}
         <h1>{lesson.title}</h1>
         <p className="meta">
           <span>{courseRecord?.title ?? "Academy"}</span>
           <span>{lesson.level}</span>
+          {airwayStudy && (
+            <>
+              <span>
+                Lesson {place.index + 1} of {place.total}
+              </span>
+              <span>{lesson.minutes} min to read</span>
+              <span>Version {lesson.editorial.version}</span>
+            </>
+          )}
         </p>
+        {airwayStudy && (
+          <>
+            <p className="lede airway-lesson-intro">
+              Follow a breath from the nose or mouth to the alveoli. Then use
+              the atlas to find the landmarks and check what you remember.
+            </p>
+            <nav
+              className="airway-lesson-jump"
+              aria-label="Airway lesson steps"
+            >
+              <a href="#key-concepts">Read</a>
+              <a href="#atlas-study">Use the atlas</a>
+              <a href="#knowledge-check">Check your understanding</a>
+            </nav>
+          </>
+        )}
         <details className="course-outline">
           <summary>
             <span className="course-outline-desktop-label">Course outline</span>
@@ -129,13 +203,8 @@ export default async function LessonPage({
             </ol>
           </nav>
         </details>
-        <EditorialNote editorial={lesson.editorial} />
-        <p className="actions">
-          <BookmarkButton
-            href={`/academy/${lesson.course}/${lesson.slug}`}
-            title={lesson.title}
-          />
-        </p>
+        <EditorialNote item={lesson} />
+        {!airwayStudy && bookmark}
         {lesson.prerequisites?.length ? (
           <section className="lesson-prerequisites">
             <h2>Before you begin</h2>
@@ -143,7 +212,7 @@ export default async function LessonPage({
             <ul>
               {lesson.prerequisites.map((id) => {
                 const prerequisite = findLesson(id);
-                return prerequisite ? (
+                return isPubliclyReadableItem(prerequisite) ? (
                   <li key={id}>
                     <Link
                       href={`/academy/${prerequisite.course}/${prerequisite.slug}`}
@@ -156,15 +225,63 @@ export default async function LessonPage({
             </ul>
           </section>
         ) : null}
-        <h2 id="objectives">Objectives</h2>
-        <ul>
-          {lesson.objectives.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <div id="key-concepts">
-          <Blocks blocks={lesson.blocks} />
+        {airwayStudy ? (
+          <details id="objectives" className="airway-objectives">
+            <summary>What you’ll learn</summary>
+            {objectives}
+          </details>
+        ) : (
+          <>
+            <h2 id="objectives">Objectives</h2>
+            {objectives}
+          </>
+        )}
+        <div id="key-concepts" tabIndex={airwayStudy ? -1 : undefined}>
+          <Blocks
+            blocks={lesson.blocks}
+            afterBlock={(id) => (
+              <>
+                {visual && id === quietBreathVisual.afterBlockId ? (
+                  <LessonVisual />
+                ) : null}
+                {videos
+                  .filter((video) =>
+                    video.lessonPlacements.some(
+                      (placement) =>
+                        placement.lessonId === lessonId &&
+                        placement.afterBlockId === id,
+                    ),
+                  )
+                  .map((video) => (
+                    <LessonVideo
+                      key={video.id}
+                      videoId={video.id}
+                      lessonId={lessonId}
+                      blockId={id}
+                    />
+                  ))}
+              </>
+            )}
+          />
         </div>
+        {airwayStudy && (
+          <section
+            className="airway-atlas-study"
+            id="atlas-study"
+            tabIndex={-1}
+            aria-labelledby="airway-atlas-title"
+          >
+            <h2 id="airway-atlas-title">Trace the airway in the atlas</h2>
+            <p>
+              Follow the landmarks one at a time. The guided study opens in
+              text, with an option to load the 3D model. Return here for two
+              short questions.
+            </p>
+            <Link className="btn" href={airwayStudy}>
+              Start guided study <Icon name="arrow" size={17} />
+            </Link>
+          </section>
+        )}
         {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
         <h2 id="terms">Terms</h2>
         <p className="actions">
@@ -219,7 +336,9 @@ export default async function LessonPage({
             </ul>
           </section>
         ) : null}
-        <h2 id="knowledge-check">Check yourself</h2>
+        <h2 id="knowledge-check" tabIndex={airwayStudy ? -1 : undefined}>
+          Check yourself
+        </h2>
         <LessonChecks checks={lesson.checks} />
         {lesson.tools.length ? (
           <>
@@ -244,6 +363,7 @@ export default async function LessonPage({
           <p>
             Continue through the course when you’re ready. No account is needed.
           </p>
+          {airwayStudy && bookmark}
           <nav className="actions lesson-actions" aria-label="Lesson order">
             {place.previous ? (
               <Link
@@ -272,10 +392,11 @@ export default async function LessonPage({
         <ul className="rows">
           {lesson.anatomy.map((item) => {
             const record = getAnatomy(item);
+            if (!isPubliclyReadableItem(record)) return null;
             return (
               <li key={item}>
                 <Link href={`/atlas/${item}`}>
-                  <span className="row-title">{record?.name ?? item}</span>
+                  <span className="row-title">{record.name}</span>
                   <span className="row-meta">Anatomy</span>
                 </Link>
               </li>
@@ -283,7 +404,7 @@ export default async function LessonPage({
           })}
           {lesson.related.map((item) => {
             const related = findLesson(item);
-            if (!related) return null;
+            if (!isPubliclyReadableItem(related)) return null;
             return (
               <li key={item}>
                 <Link href={`/academy/${related.course}/${related.slug}`}>

@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/ui/icon";
 import { atlasHref, parseAtlasLocation } from "@/lib/atlas-location";
 import type { LessonSource, TopicContext } from "@/lib/topic-navigation";
-import { useState } from "react";
+import styles from "./atlas-records.module.css";
+
+const RESULT_BATCH = 8;
 
 type RecordSummary = {
   id: string;
@@ -37,91 +41,155 @@ export function AtlasRecords({
     "https://lunglearn.invalid",
   ).search;
   const [query, setQuery] = useState("");
-  const [group, setGroup] = useState("respiratory");
-  const matches = records.filter(
-    (record) =>
-      (group === "all" ||
-        (group === "text"
-          ? !record.mesh
-          : group === "cardiovascular"
-            ? record.cardiovascular
-            : record.respiratory)) &&
-      [record.name, ...record.synonyms]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const [group, setGroup] = useState("all");
+  const [limit, setLimit] = useState(RESULT_BATCH);
+  const searchField = useRef<HTMLInputElement>(null);
+  const nextResult = useRef<string | null>(null);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = records.filter((record) => {
+    const inGroup =
+      group === "all" ||
+      (group === "text" && !record.mesh) ||
+      (group === "cardiovascular" && record.cardiovascular) ||
+      (group === "respiratory" && record.respiratory);
+    const searchable = [record.name, ...record.synonyms]
+      .join(" ")
+      .toLowerCase();
+    return inGroup && terms.every((term) => searchable.includes(term));
+  });
+  const visible = matches.slice(0, limit);
+  const nextCount = Math.min(RESULT_BATCH, matches.length - visible.length);
+
+  useEffect(() => {
+    if (nextResult.current) {
+      document.getElementById(`directory-${nextResult.current}`)?.focus();
+      nextResult.current = null;
+    }
+  }, [limit]);
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    setLimit(RESULT_BATCH);
+  }
+
+  function clearSearch() {
+    updateQuery("");
+    searchField.current?.focus();
+  }
+
   return (
     <section
       id="records"
-      className="anatomy-directory"
+      className={styles.directory}
       aria-labelledby="records-title"
+      tabIndex={-1}
     >
-      <div className="section-heading">
-        <div>
-          <h2 id="records-title">Find a structure</h2>
-          <p>Read anatomy and respiratory-care context without loading 3D.</p>
+      <h2 id="records-title">Find a structure</h2>
+      <p className={styles.intro}>
+        Open an anatomy record for its explanation and sources, or view the
+        structure in 3D when available.
+      </p>
+      <search className={styles.filters} aria-label="Search anatomy records">
+        <div className={styles.field}>
+          <label htmlFor="anatomy-directory-query">Search anatomy</label>
+          <div className={styles.searchField}>
+            <Icon name="search" size={19} />
+            <input
+              id="anatomy-directory-query"
+              ref={searchField}
+              type="search"
+              value={query}
+              onChange={(event) => updateQuery(event.target.value)}
+              placeholder="Try trachea or pleura"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label="Clear search"
+              >
+                <Icon name="close" size={18} />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-      <div className="anatomy-filters">
-        <label className="field">
-          Search anatomy
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Try trachea, mainstem, or pleura"
-          />
-        </label>
-        <label className="field">
-          Show
+        <div className={styles.field}>
+          <label htmlFor="anatomy-directory-group">Structure group</label>
           <select
+            id="anatomy-directory-group"
             value={group}
-            onChange={(event) => setGroup(event.target.value)}
+            onChange={(event) => {
+              setGroup(event.target.value);
+              setLimit(RESULT_BATCH);
+            }}
           >
+            <option value="all">All structures</option>
             <option value="respiratory">Respiratory anatomy</option>
             <option value="cardiovascular">Heart & pulmonary vessels</option>
-            <option value="all">All structures</option>
             <option value="text">Text & diagrams only</option>
           </select>
-        </label>
-      </div>
-      <p role="status" className="muted">
-        {matches.length} {matches.length === 1 ? "structure" : "structures"} ·
-        Educational drafts awaiting human review
+        </div>
+      </search>
+      <p role="status" className={styles.resultCount}>
+        {matches.length === 0
+          ? "No structures match."
+          : visible.length < matches.length
+            ? `Showing ${visible.length} of ${matches.length} structures`
+            : `${matches.length} ${matches.length === 1 ? "structure" : "structures"}`}
       </p>
       {matches.length ? (
-        <ul className="anatomy-results">
-          {matches.map((record) => (
+        <ul className={styles.results} role="list">
+          {visible.map((record) => (
             <li key={record.id}>
               <Link
+                className={styles.record}
+                id={`directory-${record.id}`}
                 href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
               >
-                <strong>{record.name}</strong>
-                <span>
-                  {record.mesh
-                    ? "Read anatomy and sources"
-                    : "Text / diagram · no 3D mesh"}
-                </span>
+                {record.name}
+                {record.mesh ? null : <span>Text record</span>}
               </Link>
               {record.mesh && (
                 <Link
-                  className="anatomy-open-model"
+                  className={styles.model}
+                  aria-label={`Open in 3D: ${record.name}`}
                   href={atlasHref(
                     { ...context, structure: record.id, view: "3d" },
-                    options,
+                    { ...options, hash: "#atlas-model-workspace" },
                   )}
                 >
-                  Open in 3D
+                  Open in 3D <Icon name="arrow" size={15} />
                 </Link>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p>
-          No structures match. Try a shorter term or choose “All structures.”
-        </p>
+        <div className={styles.empty}>
+          <p>Try a shorter name or search across all structures.</p>
+          <button
+            className="btn-quiet"
+            type="button"
+            onClick={() => {
+              setGroup("all");
+              clearSearch();
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      )}
+      {nextCount > 0 && (
+        <button
+          className={`btn-quiet ${styles.more}`}
+          type="button"
+          onClick={() => {
+            nextResult.current = matches[limit].id;
+            setLimit(limit + RESULT_BATCH);
+          }}
+        >
+          Show {nextCount} more
+        </button>
       )}
     </section>
   );

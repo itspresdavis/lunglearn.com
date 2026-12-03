@@ -321,6 +321,7 @@ export function indexablePaths(): string[] {
       "/students",
       "/resources",
       "/professionals",
+      "/educators",
       "/editorial",
       "/explore",
       "/schools",
@@ -328,7 +329,7 @@ export function indexablePaths(): string[] {
       "/pricing",
       ...schools.map((school) => `/schools/${school.slug}`),
       ...publicationRecords()
-        .filter((record) => isIndexable(record.item))
+        .filter(({ href, item }) => !/[?#]/.test(href) && isIndexable(item))
         .map((record) => record.href),
     ]),
   ];

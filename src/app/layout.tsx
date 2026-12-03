@@ -6,6 +6,7 @@ import { Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { FeatureAvailability } from "@/components/feature-availability";
 import { GuestLearningProvider } from "@/components/learning/guest-learning";
+import { publicSiteOrigin } from "@/lib/site-origin";
 import { accountsAvailable } from "@/server/runtime-store";
 import "./globals.css";
 
@@ -16,9 +17,7 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com",
-  ),
+  metadataBase: new URL(publicSiteOrigin()),
   title: { default: "Lung Learn", template: "%s · Lung Learn" },
   description:
     "Free respiratory education: connected lessons, anatomy, practice and reference resources.",

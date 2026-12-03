@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SiteHeader } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import {
+  audienceNavigation,
   isNavigationPath,
   manageMobileNavigation,
   primaryNavigation,
@@ -45,6 +46,12 @@ describe("site orientation", () => {
     expect(siteNavigationLocation("/patients/asthma")).toMatchObject({
       title: "Patient guide",
       primaryHref: undefined,
+      section: { href: "/patients", label: "Patients & families" },
+    });
+    expect(siteNavigationLocation("/educators/resources")).toMatchObject({
+      title: "Printable teaching resources",
+      primaryHref: undefined,
+      section: { href: "/educators", label: "Educators" },
     });
     expect(siteNavigationLocation("/missing-resource")).toMatchObject({
       title: "Lung Learn",
@@ -58,7 +65,7 @@ describe("site orientation", () => {
       /<nav aria-label="Primary"[^>]*>(.*?)<\/nav>/s,
     )![1];
     const breadcrumb = html.match(
-      /<nav class="toolbar-location" aria-label="Breadcrumb">(.*?)<\/nav>/s,
+      /<nav class="toolbar-location no-print" aria-label="Breadcrumb">(.*?)<\/nav>/s,
     )![1];
     expect(primary.match(/aria-current=/g)).toHaveLength(1);
     const active = primary.match(/<a[^>]*aria-current="location"[^>]*>/)![0];
@@ -66,21 +73,36 @@ describe("site orientation", () => {
     expect(breadcrumb).toContain('href="/practice">Practice</a>');
     expect(breadcrumb).toContain('aria-current="page">ABG laboratory');
   });
-  it("keeps the direct learning destinations and a single labelled GET search", () => {
+  it("keeps all learning destinations in the desktop Tools menu and mobile navigation", () => {
     const html = renderToStaticMarkup(<SiteHeader />);
-    const primary = html.match(
-      /<nav aria-label="Primary"[^>]*>(.*?)<\/nav>/s,
-    )![1];
-    expect(
-      [...primary.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
-    ).toEqual(primaryNavigation.map((item) => item.href));
+    for (const label of ["Learning tools", "Primary"]) {
+      const group = html.match(
+        new RegExp(`<nav aria-label="${label}"[^>]*>(.*?)</nav>`, "s"),
+      )![1];
+      expect(
+        [...group.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
+      ).toEqual(primaryNavigation.map((item) => item.href));
+    }
     expect(primaryNavigation).toHaveLength(7);
-    expect(html.match(/role="search"/g)).toHaveLength(1);
-    expect(html).toContain('action="/search" method="get"');
-    expect(html).toContain('for="site-search">Search Lung Learn</label>');
     expect(html).toContain('aria-controls="site-navigation"');
-    expect(html).toContain('aria-label="Tool guide"');
+    expect(html).toContain('href="/resources"');
+  });
+  it("offers clear global search and guest learning links without adding a second search form", () => {
+    const html = renderToStaticMarkup(<SiteHeader />);
+    expect(html).toMatch(/<a[^>]*class="site-search-link"[^>]*href="\/search"/);
+    expect(html).toMatch(
+      /<a[^>]*class="site-learning-link"[^>]*href="\/learn"/,
+    );
+    expect(html).not.toContain('role="search"');
     expect(html).not.toContain('href="/sign-up"');
+  });
+  it("keeps the current search route and its query when invoking search again", () => {
+    route.pathname = "/search";
+    const html = renderToStaticMarkup(<SiteHeader />);
+    expect(html).toMatch(
+      /<a[^>]*class="site-search-link"[^>]*aria-current="page"[^>]*href="#library-query"/,
+    );
+    expect(html).not.toContain('href="/search"');
   });
   it("provides a direct CEU Finder link and marks it as the current page", () => {
     route.pathname = "/professionals/ce-finder";
@@ -98,18 +120,34 @@ describe("site orientation", () => {
   it("keeps audience entry points visible and marks the current audience", () => {
     route.pathname = "/patients/asthma";
     const html = renderToStaticMarkup(<SiteHeader />);
-    const audience = html.match(
-      /<nav aria-label="Browse by audience">(.*?)<\/nav>/s,
-    )![1];
-    expect(audience).toContain('href="/patients"');
-    expect(audience).toContain('aria-current="location"');
-    expect(audience).toContain('href="/students"');
-    expect(audience).toContain('href="/professionals"');
-    expect(html.indexOf('aria-label="Browse by audience"')).toBeLessThan(
-      html.indexOf('aria-label="More resources"'),
+    for (const label of ["Audiences", "Browse by audience"]) {
+      const audience = html.match(
+        new RegExp(`<nav [^>]*aria-label="${label}"[^>]*>(.*?)</nav>`, "s"),
+      )![1];
+      expect(
+        [...audience.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
+      ).toEqual(audienceNavigation.map(({ href }) => href));
+      expect(audience).toMatch(
+        /<a[^>]*aria-current="location"[^>]*href="\/patients"/,
+      );
+    }
+    const drawer = html.split('id="site-navigation"')[1];
+    expect(drawer.indexOf('aria-label="Browse by audience"')).toBeLessThan(
+      drawer.indexOf('aria-label="Primary"'),
     );
     expect(html).toContain('class="mobile-nav-search"');
     expect(html).toContain('href="/search"');
+  });
+  it("keeps feedback, editorial, access and policy destinations available from the footer", () => {
+    const html = renderToStaticMarkup(<SiteFooter />);
+    for (const href of [
+      "/editorial",
+      "/report",
+      "/pricing",
+      "/legal/terms",
+      "/legal/privacy",
+    ])
+      expect(html).toContain(`href="${href}"`);
   });
 });
 

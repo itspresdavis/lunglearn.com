@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { VentilationLaboratory } from "@/components/learning/ventilation-laboratory";
 import { EditorialNote, References } from "@/components/prose";
 import { ventilationLab } from "@/content/ventilation-lab";
-import { isIndexable } from "@/lib/editorial";
+import { getLesson } from "@/content/curriculum";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import "@/styles/ventilation.css";
 
-export const metadata: Metadata = {
-  title: ventilationLab.title,
-  description: ventilationLab.description,
-  alternates: { canonical: ventilationLab.href },
-  robots: { index: isIndexable(ventilationLab), follow: true },
-};
+export function generateMetadata(): Metadata {
+  if (!isPubliclyReadableItem(ventilationLab)) return {};
+  return {
+    title: ventilationLab.title,
+    description: ventilationLab.description,
+    alternates: { canonical: ventilationLab.href },
+    robots: { index: isIndexable(ventilationLab), follow: true },
+  };
+}
 
 export default function VentilationPage() {
+  if (!isPubliclyReadableItem(ventilationLab)) notFound();
   return (
     <article className="section wrap-wide ventilation-page">
       <nav className="reference-breadcrumb" aria-label="Breadcrumb">
@@ -25,18 +31,25 @@ export default function VentilationPage() {
         <p className="reference-eyebrow">Free learning laboratory</p>
         <h1>Understand pressure, flow and volume.</h1>
         <p>
-          Change a model input, compare the waveforms, then explain what
-          changed. This is a passive, single-compartment teaching model of one
-          volume-controlled breath.
+          Compare pressure, flow and volume in a passive one-compartment model.
+          Explore one volume-controlled breath or follow the volume that carries
+          into subsequent breaths in two fixed examples.
         </p>
-        <Link href="/academy/gases-and-ventilation/introduction-to-invasive-ventilation">
-          New to ventilation? Read the introductory lesson
-        </Link>
+        {isPubliclyReadableItem(
+          getLesson(
+            "gases-and-ventilation",
+            "introduction-to-invasive-ventilation",
+          ),
+        ) && (
+          <Link href="/academy/gases-and-ventilation/introduction-to-invasive-ventilation">
+            New to ventilation? Read the introductory lesson
+          </Link>
+        )}
       </header>
-      <EditorialNote editorial={ventilationLab.editorial} />
+      <EditorialNote item={ventilationLab} />
       <VentilationLaboratory />
       <section className="vent-method" aria-labelledby="vent-method-title">
-        <h2 id="vent-method-title">How the model works</h2>
+        <h2 id="vent-method-title">How the one-breath model works</h2>
         <p>
           Inspiratory flow is constant. Delivered volume rises at that rate.
           Airway pressure combines the selected PEEP, an elastic term and a
@@ -89,9 +102,9 @@ export default function VentilationPage() {
               functional residual capacity.
             </li>
             <li>
-              The line ends at the next scheduled breath. Any remaining volume
-              is retained on the curve. Repeated breaths, cumulative air
-              trapping and steady-state intrinsic PEEP are not simulated.
+              The single-breath curve ends at the next scheduled breath. In the
+              consecutive-breath comparison, this final volume becomes the
+              starting volume of the next inspiration.
             </li>
             <li>
               The model omits recruitment, flow limitation, regional

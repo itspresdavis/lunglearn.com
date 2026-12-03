@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { abgCases } from "@/content/abg-lab";
+import { abgCases, abgLab } from "@/content/abg-lab";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
+import { ventilationLab } from "@/content/ventilation-lab";
 import {
   questions,
   practiceForms,
@@ -8,6 +10,7 @@ import {
   publicPracticeForms,
 } from "@/content/questions";
 import { simulations } from "@/content/simulation-cases";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 
 export const metadata: Metadata = {
   title: "Respiratory care practice",
@@ -20,6 +23,7 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   const availableQuestions = publicQuestions(questions);
   const availableForms = publicPracticeForms(questions, practiceForms);
+  const simulationCount = simulations.filter(isPubliclyReadableItem).length;
   return (
     <section className="section wrap-wide practice-hub">
       <header className="practice-hub-header">
@@ -37,51 +41,62 @@ export default function PracticePage() {
       <section aria-labelledby="practice-activities-heading">
         <h2 id="practice-activities-heading">Choose an activity</h2>
         <div className="practice-hub-activities">
-          <article className="practice-hub-activity">
-            <p className="practice-hub-format">Guided or independent</p>
-            <div>
-              <h3>Blood-gas interpretation</h3>
-              <p>
-                Work from pH to compensation using {abgCases.length} fictional
-                samples. Compare your reasoning with an explanation for each
-                choice.
+          {isPubliclyReadableItem(abgLab) && (
+            <article className="practice-hub-activity">
+              <p className="practice-hub-format">Guided or independent</p>
+              <div>
+                <h3>Blood-gas interpretation</h3>
+                <p>
+                  Work from pH to compensation using {abgCases.length} fictional
+                  samples. Compare your reasoning with an explanation for each
+                  choice.
+                </p>
+                <Link className="practice-hub-action" href="/practice/abg">
+                  Open the ABG laboratory <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </article>
+          )}
+          {isPubliclyReadableItem(ventilationLab) && (
+            <article className="practice-hub-activity">
+              <p className="practice-hub-format">
+                Explore, compare and explain
               </p>
-              <Link className="practice-hub-action" href="/practice/abg">
-                Open the ABG laboratory <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </article>
-          <article className="practice-hub-activity">
-            <p className="practice-hub-format">Explore, compare and explain</p>
-            <div>
-              <h3>Pressure, flow and volume</h3>
-              <p>
-                Change resistance, compliance and timing in a passive teaching
-                model. Compare the calculated waveforms and explain the
-                differences.
-              </p>
-              <Link
-                className="practice-hub-action"
-                href="/practice/ventilation"
-              >
-                Open the ventilation laboratory{" "}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </article>
-          <article className="practice-hub-activity">
-            <p className="practice-hub-format">Anatomy</p>
-            <div>
-              <h3>Respiratory structures</h3>
-              <p>
-                Practice identifying structures and explaining their function.
-                Use the available 3D model or the text-based activities.
-              </p>
-              <Link className="practice-hub-action" href="/atlas?mode=practice">
-                Start anatomy practice <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </article>
+              <div>
+                <h3>Pressure, flow and volume</h3>
+                <p>
+                  Change resistance, compliance and timing in a passive teaching
+                  model. Compare the calculated waveforms and explain the
+                  differences.
+                </p>
+                <Link
+                  className="practice-hub-action"
+                  href="/practice/ventilation"
+                >
+                  Open the ventilation laboratory{" "}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </article>
+          )}
+          {isPubliclyReadableItem(anatomyPracticeActivity) && (
+            <article className="practice-hub-activity">
+              <p className="practice-hub-format">Anatomy</p>
+              <div>
+                <h3>Respiratory structures</h3>
+                <p>
+                  Practice identifying structures and explaining their function.
+                  Use the available 3D model or the text-based activities.
+                </p>
+                <Link
+                  className="practice-hub-action"
+                  href="/atlas?mode=practice"
+                >
+                  Start anatomy practice <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </article>
+          )}
           <article className="practice-hub-activity">
             <p className="practice-hub-format">
               Questions, with an optional timer
@@ -110,20 +125,22 @@ export default function PracticePage() {
               </Link>
             </div>
           </article>
-          <article className="practice-hub-activity">
-            <p className="practice-hub-format">Case decisions</p>
-            <div>
-              <h3>Clinical reasoning</h3>
-              <p>
-                {simulations.length} fictional cases with defined assumptions.
-                Choose an action, read the reasoning, and reconsider a decision
-                before continuing.
-              </p>
-              <Link className="practice-hub-action" href="/simulations">
-                Choose a case <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </article>
+          {simulationCount > 0 && (
+            <article className="practice-hub-activity">
+              <p className="practice-hub-format">Case decisions</p>
+              <div>
+                <h3>Clinical reasoning</h3>
+                <p>
+                  {simulationCount} fictional cases with defined assumptions.
+                  Choose an action, read the reasoning, and reconsider a
+                  decision before continuing.
+                </p>
+                <Link className="practice-hub-action" href="/simulations">
+                  Choose a case <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </article>
+          )}
         </div>
       </section>
 
@@ -156,7 +173,10 @@ export default function PracticePage() {
       <p className="practice-hub-editorial">
         Clinical teaching material awaits qualified review. These activities
         support learning and do not assess clinical competence or predict an
-        examination result. <Link href="/editorial">About content review</Link>
+        examination result.{" "}
+        <Link className="underline" href="/editorial">
+          About content review
+        </Link>
       </p>
     </section>
   );

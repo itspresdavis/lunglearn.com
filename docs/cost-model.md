@@ -1,5 +1,36 @@
 # Monthly operating-cost model
 
+## Phase 2 free public service — December 3, 2026
+
+The [anonymous workload model](capacity-plan.md) defines the traffic and
+transfer assumptions. Checkout is closed and the approved ad inventory is
+empty. Revenue from this candidate is unavailable as a measured figure.
+
+| Page views per month | Modeled edge requests | Modeled transfer | Pro + Flat Rate CDN, if eligible | Illustrative Pro + on-demand CDN |
+| ---: | ---: | ---: | ---: | ---: |
+| 500,000 | 2.04 million | 157 GB | $40/month | $48–81/month |
+| 1,000,000 | 4.08 million | 314 GB | $40/month | $75–143/month |
+| 2,000,000 | 8.16 million | 629 GB | $40/month | $131–266/month |
+
+The flat-rate column uses one $20 Pro platform fee plus the listed $20 tier
+for 10 million requests and 50 TB. The on-demand column adds the published
+regional endpoint rates of $0.15–0.35/GB and $2.00–3.20 per million CDN
+requests to the $20 fee, before allowances and usage credits. Both columns
+exclude function compute, origin transfer, logs, storage, tax and additional
+seats. The modeled full atlas downloads account for roughly half of transfer,
+so Vercel must confirm project eligibility before any flat-rate assumption is
+used for budgeting. [Pro pricing](https://vercel.com/docs/plans/pro-plan) ·
+[Flat Rate CDN terms](https://vercel.com/docs/pricing/flat-rate-cdn) ·
+[Regional pricing](https://vercel.com/docs/pricing/regional-pricing)
+
+The locally tested public service needs no hosted account database. A separately
+approved account rollout would require measured database and backup usage. The
+Supabase public estimator lists a $25 starting Pro scenario. Provider invoices,
+actual hosting tiers, cache metrics and usage remain unverified.
+[Supabase pricing](https://supabase.com/pricing)
+
+## Historical November 29 estimate
+
 Planning estimates checked 2026-11-29, not observed invoices or capacity certification.
 No paid resource, upgrade, or new billing agreement was activated. The new Supabase
 organization is free. Production reliability and backups still need verification.
@@ -47,7 +78,7 @@ At the modeled 100k MAU this is about $340/month before compute and the platform
 fee; the corresponding total planning range becomes roughly $610–1,160/month.
 Region-specific rates, actual compression/cache hits and plan credits can change it.
 
-## Payments and exclusions
+## Historical payment scenario and exclusions
 
 Student Plus is $45/year, or $3.75 monthly equivalent revenue, never $45 MRR.
 Using [Stripe's US published pricing](https://stripe.com/us/pricing), domestic
@@ -65,7 +96,7 @@ Before 100k MAU claims, run the isolated staging workload in capacity-plan.md,
 measure database bytes/user and write rate, test backup restore, and set cost
 alerts with approved thresholds. A 100k-row local fixture is not a 100k-user load test.
 
-## Two-plan planning update — 2026-11-29
+## Historical two-plan planning update — 2026-11-29
 
 Professional Plus is $20/year ($1.67 monthly equivalent before costs), with roughly
 $1.02 annual domestic card + Billing fees at the same published assumptions.

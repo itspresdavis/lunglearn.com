@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { hashToken } from "@/server/crypto";
+import { CORRECTION_QUEUE_LIMIT } from "@/lib/corrections";
 import {
   emptyDatabase,
   type Database,
@@ -255,7 +256,23 @@ export async function loadOperation(
       );
       break;
     }
-    case "addReport":
+    case "submitReport": {
+      const { id, rateKey } = args[0] as Parameters<Store["submitReport"]>[0];
+      await lock([`report:${id}`, `rate:${rateKey}`]);
+      await byId("reports", id);
+      await rates(rateKey);
+      break;
+    }
+    case "listReports":
+      persistence.add(
+        await sql<
+          RecordRow[]
+        >`SELECT id, collection, data FROM lung_learn.records
+        WHERE collection = 'reports' AND data->>'status' = ${first}
+        ORDER BY ${first === "open" ? sql`created_at ASC` : sql`COALESCE(data->>'resolvedAt', data->>'at') DESC`}, id
+        LIMIT ${CORRECTION_QUEUE_LIMIT}`,
+      );
+      break;
     case "addInquiry":
     case "setExpense":
     case "addNote":
@@ -331,7 +348,6 @@ export async function loadOperation(
     case "enrollmentsFor":
       await load("enrollments", "classroom_id", [first]);
       break;
-    case "listReports":
     case "listInquiries":
     case "expenses":
     case "audits":
@@ -339,11 +355,7 @@ export async function loadOperation(
     case "verifications":
     case "subscriptions": {
       const collection: Collection =
-        method === "listReports"
-          ? "reports"
-          : method === "listInquiries"
-            ? "inquiries"
-            : method;
+        method === "listInquiries" ? "inquiries" : method;
       // Administrative exports are deliberately bounded; cursor pagination is
       // required before using these views as a complete financial ledger.
       persistence.add(

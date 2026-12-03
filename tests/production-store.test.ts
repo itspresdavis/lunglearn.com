@@ -1,4 +1,11 @@
 import { readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { POST as submitCorrection } from "@/app/api/reports/route";
+import {
+  GET as reviewCorrections,
+  POST as closeCorrection,
+} from "@/app/api/ops/corrections/route";
+import { POST as registerAccount } from "@/app/api/auth/register/route";
 import { decryptBytes, hotp } from "@/server/crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
@@ -102,6 +109,132 @@ describe("durable production store", () => {
       await getStore().register({ email: "LEARNER@example.test", password }),
     ).toHaveProperty("error");
     expect(await getStore().users()).toHaveLength(1);
+  });
+
+  it("commits exactly one anonymous correction before acknowledgement and permits retry at the rate limit", async () => {
+    const secret = "t".repeat(43);
+    const payload = {
+      id: randomUUID(),
+      category: "accuracy",
+      href: "/atlas?mode=guided#explore",
+      message: "Check the label in the circulation figure.",
+    };
+    const submit = (body = payload) =>
+      submitCorrection(
+        new Request("http://localhost/api/reports", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": "192.0.2.88",
+          },
+          body: JSON.stringify(body),
+        }),
+      );
+    const queue = (method = "GET") =>
+      new Request("http://localhost/api/ops/corrections", {
+        method,
+        headers: {
+          authorization: `Bearer ${secret}`,
+          "content-type": "application/json",
+        },
+        ...(method === "POST"
+          ? { body: JSON.stringify({ id: payload.id }) }
+          : {}),
+      });
+    vi.stubEnv("CORRECTION_INTAKE_ENABLED", "true");
+    vi.stubEnv("CORRECTION_REVIEW_SECRET", secret);
+    try {
+      for (const response of await Promise.all([submit(), submit()])) {
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({
+          ok: true,
+          receipt: payload.id,
+        });
+      }
+      expect(
+        (await submit({ ...payload, message: "This is a different report." }))
+          .status,
+      ).toBe(409);
+      for (let index = 0; index < 7; index += 1)
+        expect((await submit({ ...payload, id: randomUUID() })).status).toBe(
+          200,
+        );
+      expect((await submit({ ...payload, id: randomUUID() })).status).toBe(429);
+      expect((await submit()).status).toBe(200);
+
+      const records = await db.query<{
+        data: { userId: string | null; href: string };
+      }>(
+        "SELECT data FROM lung_learn.records WHERE collection = 'reports' AND entity_id = $1",
+        [payload.id],
+      );
+      expect(records.rows).toHaveLength(1);
+      expect(records.rows[0]?.data).toMatchObject({
+        href: "/atlas",
+        userId: null,
+      });
+
+      vi.stubEnv("CORRECTION_INTAKE_ENABLED", "false");
+      const open = await (await reviewCorrections(queue())).json();
+      expect(open.reports).toHaveLength(8);
+      expect(open.reports[0]).toMatchObject({ id: payload.id, href: "/atlas" });
+      expect(open.reports[0]).not.toHaveProperty("userId");
+      expect((await closeCorrection(queue("POST"))).status).toBe(200);
+      expect((await closeCorrection(queue("POST"))).status).toBe(200);
+      expect(await getStore().listReports("resolved")).toEqual([
+        expect.objectContaining({ id: payload.id, status: "resolved" }),
+      ]);
+      const audits = await db.query(
+        "SELECT data FROM lung_learn.records WHERE collection = 'audits' AND data->>'action' = 'report_resolved' AND data->>'detail' = $1",
+        [payload.id],
+      );
+      expect(audits.rows).toHaveLength(1);
+    } finally {
+      vi.stubEnv("CORRECTION_INTAKE_ENABLED", "");
+      vi.stubEnv("CORRECTION_REVIEW_SECRET", "");
+    }
+  });
+
+  it("registers and starts a durable session independently of the sign-in failure budget", async () => {
+    const ip = "192.0.2.121";
+    const credentials = { email: "signup@example.test", password };
+    const store = getStore();
+    const now = new Date().toISOString();
+    await db.query(
+      `INSERT INTO lung_learn.records (id, collection, data)
+       SELECT gen_random_uuid(), 'rates', jsonb_build_object('key', $1::text, 'at', $2::text)
+       FROM generate_series(1, 10)`,
+      [`login:${ip}`, now],
+    );
+    const submit = () =>
+      registerAccount(
+        new Request("http://localhost/api/auth/register", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": ip,
+          },
+          body: JSON.stringify(credentials),
+        }),
+      );
+
+    const response = await submit();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    const sessionToken = response.headers
+      .get("set-cookie")
+      ?.match(/^ll_session=([^;]+)/)?.[1];
+    if (!sessionToken)
+      throw new Error("Registration did not return a session.");
+    expect(await store.userForToken(sessionToken)).toMatchObject({
+      user: { email: credentials.email, role: "learner" },
+    });
+    expect(await store.login({ ...credentials, ip })).toMatchObject({
+      status: 429,
+    });
+    const duplicate = await submit();
+    expect(duplicate.status).toBe(400);
+    expect(duplicate.headers.get("set-cookie")).toBeNull();
   });
 
   it("records a retried practice attempt once and rejects changed answers", async () => {

@@ -14,6 +14,17 @@ export const primaryNavigation: {
   { href: "/reference", label: "Clinical references", icon: "book" },
 ];
 
+export const audienceNavigation = [
+  { href: "/students", label: "Students", shortLabel: "Students" },
+  {
+    href: "/professionals",
+    label: "Healthcare professionals",
+    shortLabel: "Professionals",
+  },
+  { href: "/patients", label: "Patients & families", shortLabel: "Patients" },
+  { href: "/educators", label: "Educators", shortLabel: "Educators" },
+];
+
 export function isNavigationPath(pathname: string, href: string) {
   return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 }
@@ -34,6 +45,7 @@ const titles: Record<string, string> = {
   "/simulations": "Case simulations",
   "/schools": "Find a school",
   "/educators": "For educators",
+  "/educators/resources": "Printable teaching resources",
   "/shift": "Quick reference",
   "/editorial": "Editorial standards",
   "/account": "Account",
@@ -64,6 +76,9 @@ export function siteNavigationLocation(pathname: string) {
   const section = primaryNavigation.find((item) =>
     isNavigationPath(primaryPath, item.href),
   );
+  const audience = audienceNavigation.find(
+    ({ href }) => pathname !== href && isNavigationPath(pathname, href),
+  );
   const fallback = [
     ["/academy", pathname.split("/").length === 3 ? "Course" : "Lesson"],
     ["/atlas", "Anatomy record"],
@@ -82,7 +97,7 @@ export function siteNavigationLocation(pathname: string) {
       (pathname === section?.href ? section.label : fallback) ??
       section?.label ??
       "Lung Learn",
-    section: section && pathname !== section.href ? section : undefined,
+    section: section && pathname !== section.href ? section : audience,
     primaryHref: section?.href,
   };
 }
@@ -109,7 +124,7 @@ export function manageMobileNavigation({
   });
   const frame = requestAnimationFrame(() => {
     const current = panel.querySelector<HTMLElement>(
-      'nav [aria-current="page"], nav [aria-current="location"]',
+      'nav [aria-current], .mobile-nav-search[aria-current="page"]',
     );
     (current ?? panel.querySelector<HTMLElement>("nav a"))?.focus();
   });

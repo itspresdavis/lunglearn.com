@@ -27,12 +27,12 @@ export default async function SearchPage({
   const params = await searchParams;
   const q = (typeof params.q === "string" ? params.q : "").slice(0, 160).trim();
   const allHits = q ? queryCatalog(q, Infinity) : [];
-  const types = [...new Set(allHits.map((hit) => hit.type))].sort();
+  const byType = Map.groupBy(allHits, (hit) => hit.type);
   const type =
-    typeof params.type === "string" && types.includes(params.type)
+    typeof params.type === "string" && byType.has(params.type)
       ? params.type
       : "";
-  const matches = type ? allHits.filter((hit) => hit.type === type) : allHits;
+  const matches = byType.get(type) ?? allHits;
   const results = paginateSearch(matches, params.page);
   const hits = results.items;
   const publications = new Map(
@@ -55,6 +55,7 @@ export default async function SearchPage({
           Search topic
         </label>
         <input
+          key={q}
           id="library-query"
           type="search"
           name="q"
@@ -71,19 +72,23 @@ export default async function SearchPage({
           <Link href={hrefFor("")} aria-current={!type ? "page" : undefined}>
             All ({allHits.length})
           </Link>
-          {types.map((category) => (
+          {[...byType.keys()].sort().map((category) => (
             <Link
               key={category}
               href={hrefFor(category)}
               aria-current={type === category ? "page" : undefined}
             >
-              {category} (
-              {allHits.filter((hit) => hit.type === category).length})
+              {category} ({byType.get(category)?.length})
             </Link>
           ))}
         </nav>
       )}
-      <p className="muted" role="status">
+      <p
+        className="muted search-status"
+        id="search-results"
+        role="status"
+        tabIndex={-1}
+      >
         {q
           ? matches.length
             ? `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${q}”${type ? ` · ${type}` : ""}.${results.pages > 1 ? ` Showing ${results.start}–${results.end}.` : ""}`
@@ -122,6 +127,7 @@ export default async function SearchPage({
                     <Link
                       className="search-atlas-action"
                       href={atlasHref({ structure: anatomy.id, view: "3d" })}
+                      aria-label={`Open in 3D atlas: ${anatomy.name}`}
                     >
                       Open in 3D atlas
                     </Link>
@@ -133,7 +139,10 @@ export default async function SearchPage({
           {results.pages > 1 && (
             <nav className="search-pagination" aria-label="Search result pages">
               {results.page > 1 ? (
-                <Link href={searchHref(q, type, results.page - 1)} rel="prev">
+                <Link
+                  href={`${searchHref(q, type, results.page - 1)}#search-results`}
+                  rel="prev"
+                >
                   ← Previous results
                 </Link>
               ) : (
@@ -143,7 +152,10 @@ export default async function SearchPage({
                 Page {results.page} of {results.pages}
               </span>
               {results.page < results.pages ? (
-                <Link href={searchHref(q, type, results.page + 1)} rel="next">
+                <Link
+                  href={`${searchHref(q, type, results.page + 1)}#search-results`}
+                  rel="next"
+                >
                   Next results →
                 </Link>
               ) : (

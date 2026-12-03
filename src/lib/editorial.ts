@@ -76,13 +76,50 @@ export type Publishable = {
   editorial: EditorialRecord;
 };
 
+function isDate(value: string | null | undefined): value is string {
+  return Boolean(
+    value &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value,
+  );
+}
+
+function isHttpsUrl(value: string | undefined): boolean {
+  if (!value || !/^https:\/\/[^/]/i.test(value) || /[\s\\]/.test(value))
+    return false;
+  try {
+    const url = new URL(value);
+    return !!url.hostname && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export function publishBlockers(item: Publishable, now = new Date()): string[] {
+  if (!Number.isFinite(now.getTime())) return ["The current date is invalid."];
   const reasons: string[] = [];
+  const { publishedOn, reviewedOn, reviewer, reviewDueOn, reviewEvidenceUrl } =
+    item.editorial;
+  const day = now.toISOString().slice(0, 10);
+  if (item.editorial.status === "published") {
+    if (!isDate(publishedOn) || publishedOn > day) {
+      reasons.push("Publication needs a valid date on or before today.");
+    } else if (
+      item.editorial.contentClass !== "career_fact" &&
+      ((isDate(reviewedOn) && publishedOn < reviewedOn) ||
+        (isDate(reviewer?.verifiedOn) && publishedOn < reviewer.verifiedOn))
+    ) {
+      reasons.push(
+        "Clinical publication must follow human review and credential verification.",
+      );
+    }
+  }
   if (item.references.length === 0) {
     reasons.push("A published item needs at least one real source.");
   }
   for (const reference of item.references) {
-    if (!reference.url.startsWith("https://")) {
+    if (!isHttpsUrl(reference.url)) {
       reasons.push(`Reference “${reference.title}” needs an https source URL.`);
     }
   }
@@ -108,37 +145,24 @@ export function publishBlockers(item: Publishable, now = new Date()): string[] {
         "Clinical content cannot be published until a named reviewer approves it.",
       );
     }
-    const { reviewedOn, reviewDueOn, reviewEvidenceUrl, reviewer } =
-      item.editorial;
-    const day = now.toISOString().slice(0, 10);
-    const validDate = (value: string | null | undefined): value is string =>
-      Boolean(
-        value &&
-        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-        Number.isFinite(Date.parse(value)) &&
-        new Date(value).toISOString().slice(0, 10) === value,
-      );
-    if (!validDate(reviewedOn) || reviewedOn > day)
+    if (!isDate(reviewedOn) || reviewedOn > day)
       reasons.push(
         "A completed human review needs a valid review date, not a future date.",
       );
     if (
-      !validDate(reviewDueOn) ||
+      !isDate(reviewDueOn) ||
       reviewDueOn <= day ||
-      (reviewedOn && reviewDueOn <= reviewedOn)
+      (isDate(reviewedOn) && reviewDueOn <= reviewedOn)
     )
       reasons.push(
         "The next clinical review must be scheduled and not overdue.",
       );
     const verifiedOn = reviewer?.verifiedOn;
-    if (!validDate(verifiedOn) || verifiedOn > day)
+    if (!isDate(verifiedOn) || verifiedOn > day)
       reasons.push(
         "Reviewer credentials must be verified and dated by an editor.",
       );
-    try {
-      const evidence = new URL(reviewEvidenceUrl ?? "");
-      if (evidence.protocol !== "https:") throw new Error();
-    } catch {
+    if (!isHttpsUrl(reviewEvidenceUrl)) {
       reasons.push(
         "Link the human review approval evidence using an HTTPS URL.",
       );
@@ -166,25 +190,48 @@ export function transition(
       reasons: [`Cannot move from ${item.editorial.status} to ${to}.`],
     };
   }
-  if (to === "published" || to === "approved") {
-    const reasons = publishBlockers(item);
-    if (reasons.length) return { ok: false, reasons };
-  }
   const editorial: EditorialRecord = {
     ...item.editorial,
     status: to,
     publishedOn: to === "published" ? on : item.editorial.publishedOn,
-    reviewedOn: item.editorial.reviewedOn,
   };
+  if (to === "published" || to === "approved") {
+    const reasons = publishBlockers({ ...item, editorial });
+    if (reasons.length) return { ok: false, reasons };
+  }
   return { ok: true, editorial };
 }
 
-export function isIndexable(item: Publishable): boolean {
-  return (
-    item.editorial.status === "published" && publishBlockers(item).length === 0
-  );
+export function isIndexable(item: Publishable, now = new Date()): boolean {
+  return displayedEditorialStatus(item, now) === "published";
+}
+
+export function displayedEditorialStatus(
+  item: Publishable,
+  now = new Date(),
+): EditorialStatus {
+  const { status, contentClass, reviewedVersion, version, reviewDueOn } =
+    item.editorial;
+  if (status !== "approved" && status !== "published") return status;
+  if (publishBlockers(item, now).length === 0) return status;
+  if (contentClass === "career_fact") return "source_verification_required";
+  if (
+    reviewedVersion === version &&
+    isDate(reviewDueOn) &&
+    Number.isFinite(now.getTime()) &&
+    reviewDueOn <= now.toISOString().slice(0, 10)
+  ) {
+    return "review_overdue";
+  }
+  return "clinical_review_required";
 }
 
 export function isPubliclyReadable(status: EditorialStatus): boolean {
   return status !== "archived" && status !== "draft";
+}
+
+export function isPubliclyReadableItem<Item extends Publishable>(
+  item: Item | null | undefined,
+): item is Item {
+  return Boolean(item && isPubliclyReadable(item.editorial.status));
 }

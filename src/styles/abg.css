@@ -209,6 +209,20 @@
 .abg-review p {
   font-size: 14px;
 }
+.abg-session-review {
+  margin-block: 28px;
+}
+.abg-session-review h3 {
+  font-size: 18px;
+  margin: 0;
+}
+.abg-session-review ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
 .abg-limits {
   border-block: 1px solid var(--line);
   margin: 44px 0 30px;

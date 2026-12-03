@@ -6,10 +6,12 @@ A successful local build is not evidence of a public deployment.
 
 ## Release checks
 
-Run `npm run format:check`, `npm run lint`, `npm test`, `npm run build`, and `npm run typecheck`.
-The integration suite uses an ephemeral PGlite database over the PostgreSQL wire
-protocol. Also verify a staged Vercel deployment with its actual database, TLS,
-and connection pool before calling persistent accounts production-ready.
+Run `npm run verify` after the [test setup](TESTING.md). The integration suite
+uses an ephemeral PGlite database over the PostgreSQL wire protocol. For a
+hosted release, verify the serving commit and run the [read-only deployment
+checks](docs/operations.md#check-the-deployed-public-surface). Verify the staged
+deployment with its actual database, TLS and connection pool before enabling
+persistent accounts.
 
 ## Production database
 
@@ -31,8 +33,11 @@ before migration. A code-only rollback to the snapshot adapter is unsafe after n
 record writes; restore a consistent database backup and matching code together.
 Use a provider pooler, test hosted TLS and backup restore, and run the staged workload
 in `docs/capacity-plan.md`. Local integration evidence is not a 100k-MAU certification.
-Production never falls back to temporary disk. Loopback SQL transport is available
-only outside Vercel for isolated local fixtures; remote SQL always requires TLS.
+Production never falls back to temporary disk. Plain loopback SQL is available
+outside Vercel for isolated local fixtures. All remote connections verify the
+TLS certificate and host name through the runtime's trust store. If the provider
+uses a private certificate authority, configure its public CA certificate in
+the runtime and confirm connectivity before enabling any database-backed service.
 
 ## Environment
 

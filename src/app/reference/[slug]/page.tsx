@@ -1,4 +1,4 @@
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Blocks, EditorialNote, References } from "@/components/prose";
@@ -7,7 +7,9 @@ import { getReferenceArticle, referenceArticles } from "@/content/tools";
 type Params = { slug: string };
 
 export function generateStaticParams() {
-  return referenceArticles.map((article) => ({ slug: article.slug }));
+  return referenceArticles
+    .filter(isPubliclyReadableItem)
+    .map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({
@@ -17,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = getReferenceArticle(slug);
-  if (!article) return {};
+  if (!isPubliclyReadableItem(article)) return {};
   return {
     title: article.title,
     alternates: { canonical: `/reference/${article.slug}` },
@@ -32,11 +34,11 @@ export default async function ReferenceArticlePage({
 }) {
   const { slug } = await params;
   const article = getReferenceArticle(slug);
-  if (!article) notFound();
+  if (!isPubliclyReadableItem(article)) notFound();
   return (
     <article className="section wrap reading">
       <h1>{article.title}</h1>
-      <EditorialNote editorial={article.editorial} />
+      <EditorialNote item={article} />
       <Blocks blocks={article.blocks} />
       <References references={article.references} />
     </article>

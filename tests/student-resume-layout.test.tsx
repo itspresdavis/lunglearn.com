@@ -27,7 +27,7 @@ describe("student continuation", () => {
     const firstLesson = lessonsIn("foundations")[0];
     const html = renderToStaticMarkup(StudentsPage());
     const resume = html.indexOf("Continue studying");
-    const outline = html.indexOf("A starting course");
+    const outline = html.indexOf('id="student-first-course-title"');
     expect(resume).toBeGreaterThan(-1);
     expect(outline).toBeGreaterThan(resume);
     expect(html).toContain(

@@ -16,6 +16,11 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/api/") &&
     pathname !== "/api/search" &&
     pathname !== "/api/features" &&
+    // Reviewed video metadata uses only the public editorial catalog.
+    pathname !== "/api/lesson-video" &&
+    // Correction endpoints enforce their own database, monitoring and intake gates.
+    pathname !== "/api/reports" &&
+    pathname !== "/api/ops/corrections" &&
     // Closed launch endpoints return their own 410 without account/database work.
     pathname !== "/api/billing/checkout" &&
     pathname !== "/api/verification" &&

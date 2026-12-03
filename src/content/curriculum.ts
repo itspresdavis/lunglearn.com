@@ -1,6 +1,10 @@
 import { abgLesson } from "@/content/abg-lesson";
 import type { LessonCheckItem } from "@/lib/lesson-feedback";
-import type { EditorialRecord, Reference } from "@/lib/editorial";
+import {
+  isPubliclyReadableItem,
+  type EditorialRecord,
+  type Reference,
+} from "@/lib/editorial";
 import type { Block } from "@/content/career";
 
 const openstax: Reference = {
@@ -15,6 +19,32 @@ const lungs: Reference = {
   source: "OpenStax",
   url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs",
   accessed: "2026-11-23",
+};
+
+const airwayStructures: Reference = {
+  title: "22.1 Organs and Structures of the Respiratory System",
+  source: "OpenStax, Anatomy and Physiology 2e",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system",
+  accessed: "2026-12-03",
+  note: "The conducting and respiratory zone sections describe the upper airway, tracheal wall, bronchial branching and where gas exchange begins.",
+};
+
+const adultMainBronchi: Reference = {
+  title: "Anatomy, Thorax, Bronchial",
+  source: "StatPearls, NCBI Bookshelf",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK537353/",
+  accessed: "2026-12-03",
+  note: "Compares the direction, length and diameter of the adult main bronchi and describes the bronchopulmonary segments.",
+};
+
+const endobronchialIntubation: Reference = {
+  title:
+    "Endobronchial intubation detected by insertion depth of endotracheal tube, bilateral auscultation, or observation of chest movements: randomised trial",
+  source: "Sitzwohl C, et al. BMJ",
+  url: "https://pubmed.ncbi.nlm.nih.gov/21062875/",
+  published: "2010",
+  accessed: "2026-12-03",
+  note: "In elective adult surgery, each bedside sign missed some of the right mainstem placements when used on its own.",
 };
 
 const ardsnet: Reference = {
@@ -326,32 +356,54 @@ export const lessons: Lesson[] = [
     course: "cardiopulmonary",
     title: "The airway from nose to alveolus",
     level: "beginner",
-    minutes: 30,
+    minutes: 10,
     access: "free",
     objectives: [
-      "Trace conducting airways separately from gas-exchange regions.",
-      "Name the carina and the two main bronchi without inventing a depth for a tube.",
+      "Follow a breath from the nose or mouth to the alveoli.",
+      "Locate the carina and compare the two main bronchi.",
+      "Identify where the conducting zone ends and gas exchange begins.",
     ],
     blocks: [
       {
         type: "p",
-        text: "Air enters through the nose or the mouth. The nose warms, humidifies, and filters. The pharynx is a shared corridor for air and food. The larynx guards the opening to the trachea and holds the vocal folds. Below the cricoid cartilage, the trachea is a stack of C-shaped cartilages with a soft posterior wall against the esophagus.",
+        text: `Follow a breath in through the nose or mouth. The nasal passages warm, moisten and filter incoming air. Farther down, parts of the pharynx carry both air and food. Air continues through the larynx, which contains the vocal folds, and enters the trachea. C-shaped cartilage supports the trachea. A flexible wall closes the open ends of the cartilage on the side next to the esophagus. [OpenStax’s upper airway and trachea diagrams](${airwayStructures.url}) show these landmarks.`,
       },
+      { type: "h", text: "Where the airway branches" },
       {
         type: "p",
-        text: "The trachea ends at the carina, where it divides. The right main bronchus is wider, shorter, and more vertical. The left is longer and more horizontal. Lobar bronchi, then segmental bronchi, then smaller bronchi and bronchioles follow. Gas exchange begins as alveoli appear, in respiratory bronchioles and alveolar ducts, and it is the work of the alveolar region. Cartilage disappears as the airways get small. Smooth muscle does not, which is why a bronchiole can narrow.",
+        text: `The carina is the ridge where the trachea splits into the right and left main bronchi. In most adults, the right main bronchus is shorter, wider and more vertical than the left. Each main bronchus branches into lobar bronchi and then segmental bronchi. The [StatPearls chapter on bronchial anatomy](${adultMainBronchi.url}) explains how these branches enter and divide within the lungs.`,
       },
-      { type: "h", text: "What the model on this site actually contains" },
+      { type: "h", text: "Where gas exchange begins" },
       {
         type: "p",
-        text: "The thoracic model includes a trachea, both main bronchi, many segmental bronchi, laryngeal cartilages, and the diaphragm, taken from BodyParts3D. It does not include lung tissue, pleura, or alveoli. Those structures have text records. A schematic of an alveolus is labeled as a schematic. Treating the bronchial tree as if it were the lung would be a mistake the site is built to avoid.",
+        text: `After the smaller bronchi come the bronchioles. Bronchioles have smooth muscle in their walls, which can narrow the opening. Terminal bronchioles are the last branches that only conduct air. Beyond them, alveoli start appearing along the walls of respiratory bronchioles. These branches lead to alveolar ducts and sacs. Oxygen and carbon dioxide pass between the air and nearby capillaries across the thin alveolar walls. See the [respiratory zone diagram in OpenStax](${airwayStructures.url}#fig-ch23_01_09) to trace that transition.`,
+      },
+      { type: "h", text: "Why the carina matters in clinical practice" },
+      {
+        type: "p",
+        text: `An endotracheal tube that enters the right main bronchus can leave the left lung with little or no ventilation from the tube. In a [randomized study of adults undergoing elective surgery](${endobronchialIntubation.url}), checking breath sounds, looking at chest movement and reading tube depth each missed some mainstem placements when used alone.`,
+      },
+      { type: "h", text: "Find the branches in the atlas" },
+      {
+        type: "p",
+        text: "Start the guided study below to follow the trachea to the two main bronchi. The optional 3D view shows selected structures from an adult male BodyParts3D reference model. Use the atlas records for [lung tissue](/atlas/text-lung), the [pleura](/atlas/text-pleura) and the [alveoli](/atlas/text-alveolus).",
       },
     ],
     terms: [
-      { term: "Carina", definition: "The ridge at the split of the trachea." },
+      {
+        term: "Carina",
+        definition:
+          "The ridge where the trachea divides into the main bronchi.",
+      },
       {
         term: "Conducting zone",
-        definition: "Airways that move air and do not exchange gas.",
+        definition:
+          "The air passages that carry air as far as the terminal bronchioles.",
+      },
+      {
+        term: "Respiratory zone",
+        definition:
+          "The gas-exchange region that begins at the respiratory bronchioles and includes the alveoli.",
       },
       {
         term: "Bronchopulmonary segment",
@@ -360,34 +412,66 @@ export const lessons: Lesson[] = [
       },
     ],
     clinical: [
-      "A tube past the carina into the right main bronchus leaves the left lung unventilated. Listen and look. Do not trust a centimeter mark alone.",
+      "For an oral endotracheal tube, the centimeter mark at the teeth describes insertion depth. The carina is an internal landmark used to describe where the tip sits.",
     ],
     example: {
-      title: "Why the right side",
+      title: "Tracing the two main bronchi",
       steps: [
-        "The right main bronchus continues the line of the trachea more closely than the left.",
-        "An object that falls down the airway, or a tube that is pushed too far, more often follows that line.",
-        "More often is a statement about anatomy, not a guarantee about the person in front of you.",
+        "On a front view of a typical adult airway, follow the trachea down to the carina.",
+        "Compare the angles of the two branches. The right main bronchus follows the line of the trachea more closely.",
+        "Follow each main bronchus to its first lobar branch and see which one you reach sooner.",
       ],
     },
     misconceptions: [
       {
         myth: "The entire lung is visible once the bronchi are on the screen.",
         correction:
-          "Bronchi are airways. The lung parenchyma and the pleura are separate structures, and they are absent from the current mesh set.",
+          "The model shows selected air passages. The lung tissue around those airways and the thin pleural membranes are covered in the atlas’s text records.",
       },
     ],
     checks: [
       {
-        question: "Which description of the main bronchi is the usual one?",
+        question: "How do the two main bronchi usually compare in adults?",
         choices: [
           "The left is shorter and more vertical.",
           "The right is shorter, wider, and more vertical.",
-          "They are symmetrical.",
+          "They have the same length and angle.",
         ],
         answer: 1,
         explanation:
-          "The right main bronchus is the shorter, wider, more vertical of the two.",
+          "The right main bronchus is usually shorter and wider. Its direction stays closer to the line of the trachea.",
+        choiceRationales: [
+          "The left main bronchus is typically longer and more horizontal.",
+          "Correct. The right main bronchus follows the downward direction of the trachea more closely.",
+          "The two branches differ in length and direction in a typical adult airway.",
+        ],
+        reference: {
+          href: adultMainBronchi.url,
+          label: "StatPearls, Anatomy, Thorax, Bronchial",
+        },
+        version: 2,
+      },
+      {
+        question:
+          "In a diagram, you have followed the conducting airways to the terminal bronchioles. Where will you first see alveoli opening from an airway wall?",
+        choices: [
+          "Along the wall of a main bronchus.",
+          "Along the wall of a terminal bronchiole.",
+          "Along the wall of a respiratory bronchiole.",
+        ],
+        answer: 2,
+        explanation:
+          "The respiratory bronchioles come just after the terminal bronchioles. Small openings into alveoli along their walls mark the start of the respiratory zone.",
+        choiceRationales: [
+          "A main bronchus branches early in the conducting zone. It carries air toward the smaller airways.",
+          "The terminal bronchiole is the last branch that only conducts air.",
+          "This is where alveoli first appear along the wall of the airway. Alveoli provide a surface for gas exchange with nearby capillaries.",
+        ],
+        reference: {
+          href: `${airwayStructures.url}#fig-ch23_01_09`,
+          label: "OpenStax, Figure 22.10, Respiratory Zone",
+        },
+        version: 1,
       },
     ],
     related: ["mechanics-of-breathing"],
@@ -399,8 +483,17 @@ export const lessons: Lesson[] = [
       "text-alveolus",
     ],
     tools: [],
-    references: [lungs, openstax],
-    editorial: teaching,
+    references: [airwayStructures, adultMainBronchi, endobronchialIntubation],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-03",
+          note: "Clarified where gas exchange begins and replaced an oversimplified tube-placement instruction with a study-backed explanation of the limits of individual bedside signs.",
+        },
+      ],
+    },
   },
   {
     slug: "mechanics-of-breathing",
@@ -429,6 +522,7 @@ export const lessons: Lesson[] = [
       { type: "h", text: "How air moves during a quiet breath" },
       {
         type: "process",
+        id: "quiet-breath-pressure-gradient",
         title: "From muscle contraction to airflow",
         items: [
           {
@@ -1027,7 +1121,9 @@ export function getCourse(slug: string) {
 }
 
 export function lessonsIn(course: string) {
-  return lessons.filter((lesson) => lesson.course === course);
+  return lessons
+    .filter(isPubliclyReadableItem)
+    .filter((lesson) => lesson.course === course);
 }
 
 export function getLesson(course: string, slug: string) {

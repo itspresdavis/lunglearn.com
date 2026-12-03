@@ -10,6 +10,7 @@ import {
   startAbgCase,
   type AbgAction,
   type AbgMode,
+  type AbgSession,
 } from "@/lib/abg-session";
 import { lessonFeedback } from "@/lib/lesson-feedback";
 
@@ -18,8 +19,18 @@ type PendingChange =
   | { type: "case"; item: AbgCase }
   | { type: "mode"; mode: AbgMode };
 
+type LaboratoryState = {
+  session: AbgSession;
+  missedByMode: Record<AbgMode, Record<string, number | undefined>>;
+};
+
 export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
-  const [session, setSession] = useState(() => startAbgCase(cases[0]));
+  const [{ session, missedByMode }, setLaboratory] = useState<LaboratoryState>(
+    () => ({
+      session: startAbgCase(cases[0]),
+      missedByMode: { guided: {}, independent: {} },
+    }),
+  );
   const [pendingChange, setPendingChange] = useState<PendingChange | null>(
     null,
   );
@@ -50,11 +61,33 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
   function act(action: AbgAction) {
     setPendingChange(null);
     focusRequested.current = action.type !== "answer";
-    setSession((current) => advanceAbg(item, current, action));
+    setLaboratory((current) => {
+      const next = advanceAbg(item, current.session, action);
+      if (next === current.session) return current;
+      if (!next.complete || current.session.complete)
+        return { ...current, session: next };
+
+      const missed = item.steps.filter(
+        (question, index) => next.answers[index] !== question.answer,
+      ).length;
+      return {
+        session: next,
+        missedByMode: {
+          ...current.missedByMode,
+          [next.mode]: {
+            ...current.missedByMode[next.mode],
+            [item.id]: missed,
+          },
+        },
+      };
+    });
   }
   function chooseCase(next: AbgCase, mode: AbgMode = session.mode) {
     focusRequested.current = true;
-    setSession(startAbgCase(next, mode));
+    setLaboratory((current) => ({
+      ...current,
+      session: startAbgCase(next, mode),
+    }));
   }
   function applyChange(change: PendingChange) {
     setPendingChange(null);
@@ -69,6 +102,10 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
     } else applyChange(change);
   }
   const answered = session.answers.filter((answer) => answer !== null).length;
+  const modeResults = missedByMode[session.mode];
+  const completedCount = cases.filter(
+    (sample) => modeResults[sample.id] !== undefined,
+  ).length;
   return (
     <section className="abg-lab" aria-label="ABG practice workspace">
       <div className="abg-controls">
@@ -117,9 +154,10 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
       <p className="abg-storage">
         {session.mode === "guided"
           ? "Review the reasoning after each answer."
-          : "Answer all four questions, then review the reasoning together."}{" "}
+          : "Answer every question, then review the reasoning together."}{" "}
         Answers last only on this page. Changing the sample or mode starts a new
-        attempt.
+        attempt. Your latest completed result for each sample stays in this
+        page’s review.
       </p>
       {pendingChange && (
         <section
@@ -230,8 +268,9 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
               </h2>
               <p className="abg-takeaway">{item.takeaway}</p>
               <p>
-                Compare each choice with its explanation. This activity does not
-                measure clinical competence.
+                {item.steps.length - (modeResults[item.id] ?? 0)} of{" "}
+                {item.steps.length} choices fit the reasoning. Compare each
+                choice with its explanation below.
               </p>
               <ol className="abg-review">
                 {item.steps.map((question, index) => {
@@ -262,6 +301,44 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
                   ) : null;
                 })}
               </ol>
+              <section
+                className="abg-session-review"
+                aria-label="Practice summary"
+              >
+                <h3>
+                  {session.mode === "guided" ? "Guided" : "Independent"}{" "}
+                  practice summary
+                </h3>
+                <p>
+                  You finished {completedCount} of {cases.length} samples in
+                  this mode.
+                </p>
+                {cases.some((sample) => (modeResults[sample.id] ?? 0) > 0) && (
+                  <>
+                    <p>Revisit samples with choices to review.</p>
+                    <ul>
+                      {cases.map((sample, index) => {
+                        const missed = modeResults[sample.id];
+                        if (!missed) return null;
+                        return (
+                          <li key={sample.id}>
+                            <button
+                              className="btn-quiet"
+                              type="button"
+                              onClick={() => chooseCase(sample)}
+                            >
+                              Revisit{" "}
+                              {session.mode === "independent"
+                                ? `sample ${index + 1}`
+                                : sample.title}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+              </section>
               <div className="actions">
                 {cases.indexOf(item) < cases.length - 1 ? (
                   <button

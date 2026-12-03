@@ -12,6 +12,7 @@ export async function postJson(url: string, body: unknown) {
       ok?: boolean;
       mfaRequired?: boolean;
       challenge?: string;
+      receipt?: string;
       added?: number;
       skipped?: number;
       card?: { dueOn: string };
@@ -25,6 +26,7 @@ export async function postJson(url: string, body: unknown) {
       error: data.error,
       mfaRequired: data.mfaRequired,
       challenge: data.challenge,
+      receipt: data.receipt,
       added: data.added,
       skipped: data.skipped,
     };

@@ -1,10 +1,11 @@
+import { createHmac } from "node:crypto";
 import { apiHandler } from "@/server/api-handler";
 import { readBody } from "@/server/request-body";
 import { schemas } from "@/server/request-schemas";
 import { NextResponse } from "next/server";
 import { clientIp, sameOrigin } from "@/lib/http";
-import { internalLearningUrl } from "@/lib/topic-navigation";
-import { currentSession } from "@/lib/session";
+import { correctionSource, hasContactDetails } from "@/lib/corrections";
+import { correctionIntakeSecret } from "@/server/correction-configuration";
 import { getStore } from "@/server/runtime-store";
 
 export const POST = apiHandler(async function POST(request: Request) {
@@ -13,36 +14,47 @@ export const POST = apiHandler(async function POST(request: Request) {
       { error: "Cross-site request rejected." },
       { status: 403 },
     );
+  const secret = correctionIntakeSecret();
+  if (!secret)
+    return NextResponse.json(
+      {
+        error:
+          "Online correction reporting is unavailable. Keep your description and try again later.",
+      },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   const parsed = await readBody(request, schemas.reports);
   if (parsed.response) return parsed.response;
   const body = parsed.data;
-  const source = internalLearningUrl(body.href);
-  if (
-    !source ||
-    source.pathname.length > 300 ||
-    !body.message ||
-    body.message.trim().length < 12
-  ) {
+  const source = correctionSource(body.href);
+  if (!source) {
     return NextResponse.json(
-      { error: "Name the page and describe the problem in a sentence." },
+      { error: "Use a LungLearn page path such as /atlas." },
       { status: 400 },
     );
   }
-  const session = await currentSession();
-  const store = getStore();
-  if (
-    !(await store.consumeRate(`report:${clientIp(request)}`, 8, 60 * 60 * 1000))
-  ) {
+  if (hasContactDetails(body.message)) {
     return NextResponse.json(
-      { error: "Too many reports from this network. Wait and try again." },
-      { status: 429 },
+      {
+        error:
+          "Remove email addresses and phone numbers before sending your report.",
+      },
+      { status: 400 },
     );
   }
-  await store.addReport({
-    // Strip query strings and fragments even for requests that bypass the UI.
-    href: source.pathname,
-    message: body.message.slice(0, 4000),
-    userId: session?.user.id ?? null,
+  const networkKey = createHmac("sha256", secret)
+    .update(clientIp(request))
+    .digest("hex");
+  const result = await getStore().submitReport({
+    ...body,
+    // Query strings and fragments can carry user-entered text.
+    href: source,
+    rateKey: `report:${networkKey}`,
   });
-  return NextResponse.json({ ok: true });
+  if ("error" in result)
+    return NextResponse.json(
+      { error: result.error },
+      { status: result.status },
+    );
+  return NextResponse.json({ ok: true, receipt: result.receipt });
 });

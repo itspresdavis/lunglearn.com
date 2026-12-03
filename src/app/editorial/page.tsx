@@ -53,8 +53,10 @@ export default function EditorialStandards() {
         version and reviewed before republication.
       </p>
       <p>
-        <Link href="/report">Report an error or accessibility problem</Link>.
-        Please do not include medical records or other private health
+        <Link className="underline" href="/report">
+          Report an error or accessibility problem
+        </Link>
+        . Please do not include medical records or other private health
         information.
       </p>
       <h2>Editorial independence</h2>

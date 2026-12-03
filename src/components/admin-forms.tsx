@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { postJson } from "@/lib/client-api";
 
 export function ReviewDecision({ id }: { id: string }) {
   const [message, setMessage] = useState("");
@@ -83,22 +85,39 @@ export function FileLink({ id }: { id: string }) {
 }
 
 export function ResolveReport({ id }: { id: string }) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   return (
-    <button
-      type="button"
-      className="btn-quiet"
-      onClick={async () => {
-        const response = await fetch("/api/admin/report", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ id }),
-        });
-        if (response.ok) setDone(true);
-      }}
-    >
-      {done ? "Resolved" : "Resolve"}
-    </button>
+    <div>
+      <button
+        type="button"
+        className="btn-quiet"
+        disabled={pending || done}
+        onClick={async () => {
+          setPending(true);
+          setError("");
+          const result = await postJson("/api/admin/report", { id });
+          if (result.ok && result.confirmed) {
+            setDone(true);
+            router.refresh();
+          } else {
+            setError(
+              result.error || "Resolution was not confirmed. Try again.",
+            );
+          }
+          setPending(false);
+        }}
+      >
+        {done ? "Resolved" : pending ? "Resolving…" : "Mark resolved"}
+      </button>
+      {error ? (
+        <p role="alert" className="banner">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

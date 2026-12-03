@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CopyCorrectionDetails } from "@/components/copy-correction-details";
 import { ReportForm } from "@/components/report-form";
-import { internalLearningUrl } from "@/lib/topic-navigation";
-import { accountsAvailable } from "@/server/runtime-store";
+import { correctionSource } from "@/lib/corrections";
+import { publicationRecords } from "@/lib/publication-records";
+import { correctionsAvailable } from "@/server/correction-configuration";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +19,10 @@ export default async function ReportPage({
   searchParams: Promise<{ href?: string | string[] }>;
 }) {
   const { href } = await searchParams;
-  const source = internalLearningUrl(href);
-  // Query strings can contain search terms or learner-entered values. The
-  // correction queue only needs the resource path; users can name a section.
-  const safe = source && source.pathname.length <= 300 ? source.pathname : "/";
-  const available = accountsAvailable();
+  const safe = correctionSource(href) ?? "/";
+  const available = correctionsAvailable();
+  const record = publicationRecords().find((item) => item.href === safe);
+  const version = record?.item.editorial.version;
   return (
     <section className="section wrap schema">
       <h1>Report an error</h1>
@@ -37,8 +38,8 @@ export default async function ReportPage({
       {available ? (
         <>
           <p>
-            Reports are saved to the correction queue. They do not unpublish a
-            page by themselves. You do not need to sign in to report a problem.
+            Send an anonymous report to the correction queue. You do not need to
+            sign in or provide contact information.
           </p>
           <ReportForm href={safe} />
         </>
@@ -59,8 +60,21 @@ export default async function ReportPage({
                 <code>{safe}</code>
               </dd>
             </div>
+            {record && version && (
+              <div>
+                <dt>Resource version</dt>
+                <dd>
+                  {record.title}, version {version}
+                </dd>
+              </div>
+            )}
           </dl>
           <p className="actions">
+            <CopyCorrectionDetails
+              path={safe}
+              title={record?.title}
+              version={version}
+            />
             <Link className="btn-quiet" href={safe}>
               Return to the resource
             </Link>

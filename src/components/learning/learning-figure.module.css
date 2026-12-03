@@ -1,0 +1,42 @@
+.figure {
+  margin: 1.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raise);
+}
+.header {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.header > h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 500;
+}
+.header > p,
+.caption {
+  color: var(--muted);
+}
+.header > p {
+  margin: 0;
+}
+.caption {
+  padding: 0.9rem clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.caption a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media print {
+  .figure {
+    background: white;
+    color: black;
+  }
+  .header > p,
+  .caption {
+    color: black;
+  }
+}

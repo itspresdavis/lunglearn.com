@@ -56,6 +56,24 @@ export type GuestLearningRead = {
 export type GuestStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export type GuestCodec<T> = (value: unknown) => T | null;
 
+/** Export reading marks and activity summaries without internal checkpoint data. */
+export function exportGuestLearning(data: GuestLearning) {
+  return {
+    version: 1,
+    lessons: data.lessons,
+    goals: data.goals,
+    recentStructures: data.recentStructures,
+    recentAnatomyPractice: data.recentPractice.map(
+      ({ updatedAt, total, correct, missedIds }) => ({
+        updatedAt,
+        total,
+        correct,
+        missedIds,
+      }),
+    ),
+  };
+}
+
 function empty(): GuestLearning {
   return {
     version: 1,
@@ -225,7 +243,7 @@ export function saveGuestStructure(
   }));
 }
 export function readGuestAnatomy<T>(
-  data: GuestLearning | null,
+  data: Pick<GuestLearning, "anatomyCheckpoint"> | null,
   validate: GuestCodec<T>,
 ): T | null {
   if (!data?.anatomyCheckpoint) return null;

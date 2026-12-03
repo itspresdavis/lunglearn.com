@@ -1,7 +1,13 @@
 import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
 import type { Block } from "@/content/career";
-import type { EditorialRecord, Reference } from "@/lib/editorial";
+import {
+  displayedEditorialStatus,
+  type EditorialStatus,
+  type Publishable,
+  type Reference,
+} from "@/lib/editorial";
 import { parseInline } from "@/lib/rich-text";
 
 export function Rich({ text }: { text: string }) {
@@ -27,101 +33,137 @@ export function Rich({ text }: { text: string }) {
   );
 }
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+function BlockContent({ block }: { block: Block }) {
+  const { id } = block;
+  switch (block.type) {
+    case "h":
+      return <h2 id={id}>{block.text}</h2>;
+    case "equation":
+      return (
+        <figure className="lesson-equation" id={id}>
+          <strong>{block.title}</strong>
+          <p>{block.text}</p>
+          <figcaption>{block.caption}</figcaption>
+        </figure>
+      );
+    case "worked":
+      return (
+        <section className="lesson-worked" id={id}>
+          <h3>{block.title}</h3>
+          <ol>
+            {block.steps.map((step) => (
+              <li key={step}>
+                <Rich text={step} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    case "process":
+      return (
+        <section id={id}>
+          <h3>{block.title}</h3>
+          <ol className="lesson-process">
+            {block.items.map((item) => (
+              <li key={item.title}>
+                <strong>{item.title}</strong>
+                <p>{item.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    case "ul":
+      return (
+        <ul id={id}>
+          {block.items.map((item) => (
+            <li key={item}>
+              <Rich text={item} />
+            </li>
+          ))}
+        </ul>
+      );
+    case "note":
+      return (
+        <p id={id} className="banner">
+          <Rich text={block.text} />
+        </p>
+      );
+    default:
+      return (
+        <p id={id}>
+          <Rich text={block.text} />
+        </p>
+      );
+  }
+}
+
+export function Blocks({
+  blocks,
+  afterBlock,
+}: {
+  blocks: Block[];
+  afterBlock?: (id: string) => ReactNode;
+}) {
   return (
     <div className="prose">
-      {blocks.map((block, index) => {
-        if (block.type === "h") return <h2 key={index}>{block.text}</h2>;
-        if (block.type === "equation")
-          return (
-            <figure className="lesson-equation" key={index}>
-              <strong>{block.title}</strong>
-              <p>{block.text}</p>
-              <figcaption>{block.caption}</figcaption>
-            </figure>
-          );
-        if (block.type === "worked")
-          return (
-            <section className="lesson-worked" key={index}>
-              <h3>{block.title}</h3>
-              <ol>
-                {block.steps.map((step) => (
-                  <li key={step}>
-                    <Rich text={step} />
-                  </li>
-                ))}
-              </ol>
-            </section>
-          );
-        if (block.type === "process")
-          return (
-            <section key={index}>
-              <h3>{block.title}</h3>
-              <ol className="lesson-process">
-                {block.items.map((item) => (
-                  <li key={item.title}>
-                    <strong>{item.title}</strong>
-                    <p>{item.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          );
-
-        if (block.type === "ul") {
-          return (
-            <ul key={index}>
-              {block.items.map((item) => (
-                <li key={item}>
-                  <Rich text={item} />
-                </li>
-              ))}
-            </ul>
-          );
-        }
-        if (block.type === "note") {
-          return (
-            <p key={index} className="banner">
-              <Rich text={block.text} />
-            </p>
-          );
-        }
-        return (
-          <p key={index}>
-            <Rich text={block.text} />
-          </p>
-        );
-      })}
+      {blocks.map((block, index) => (
+        <Fragment key={block.id ?? index}>
+          <BlockContent block={block} />
+          {block.id ? afterBlock?.(block.id) : null}
+        </Fragment>
+      ))}
     </div>
   );
 }
 
-const STATUS_LABEL: Record<EditorialRecord["status"], string> = {
-  draft: "Draft",
-  source_verification_required: "Source verification required",
-  clinical_review_required: "Clinical review required",
-  changes_requested: "Changes requested",
-  approved: "Approved",
-  published: "Published",
-  review_overdue: "Review overdue",
-  archived: "Archived",
+const UNPUBLISHED_STATUS: Record<
+  Exclude<EditorialStatus, "approved" | "published">,
+  { label: string; message: string }
+> = {
+  draft: {
+    label: "Draft",
+    message: "This resource is being prepared for review.",
+  },
+  source_verification_required: {
+    label: "Source verification required",
+    message: "The resource is awaiting source verification.",
+  },
+  clinical_review_required: {
+    label: "Clinical review required",
+    message:
+      "Educational draft. Clinical review is pending. For care decisions, follow your care team’s guidance or applicable local protocols.",
+  },
+  changes_requested: {
+    label: "Changes requested",
+    message: "The resource is awaiting revision and further review.",
+  },
+  review_overdue: {
+    label: "Review overdue",
+    message:
+      "A new clinical review is due. Use this resource as an educational draft.",
+  },
+  archived: { label: "Archived", message: "This resource has been withdrawn." },
 };
 
-export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
-  if (editorial.status === "published") {
+export function EditorialNote({ item }: { item: Publishable }) {
+  const { editorial } = item;
+  const status = displayedEditorialStatus(item);
+  if (status === "published" || status === "approved") {
     return (
       <p className="meta">
-        <span>Published {editorial.publishedOn}</span>
+        <span>
+          {status === "published"
+            ? `Published ${editorial.publishedOn}`
+            : "Approved for publication"}
+        </span>
         <span>Version {editorial.version}</span>
         <span>{editorial.author}</span>
-        {editorial.reviewer ? (
+        {editorial.contentClass !== "career_fact" && editorial.reviewer && (
           <span>
             Reviewed by {editorial.reviewer.name},{" "}
-            {editorial.reviewer.credentials}
-            {editorial.reviewedOn ? ` on ${editorial.reviewedOn}` : ""}
+            {editorial.reviewer.credentials} on {editorial.reviewedOn}
           </span>
-        ) : (
-          <span>No named clinical reviewer on this item</span>
         )}
       </p>
     );
@@ -130,11 +172,8 @@ export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
     <aside className="editorial-note" aria-label="Editorial status">
       <Icon name="info" size={20} />
       <div>
-        <strong>{STATUS_LABEL[editorial.status]}</strong>
-        <p>
-          Educational draft. Clinical review is pending; this is not a clinical
-          protocol.
-        </p>
+        <strong>{UNPUBLISHED_STATUS[status].label}</strong>
+        <p>{UNPUBLISHED_STATUS[status].message}</p>
         <details>
           <summary>About this draft</summary>Author: {editorial.author} ·
           Version {editorial.version}

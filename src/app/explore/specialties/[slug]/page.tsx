@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticle, specialties } from "@/content/career";
 import { Blocks, EditorialNote, References } from "@/components/prose";
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 
 type Params = { slug: string };
 
 export function generateStaticParams() {
-  return specialties.map((article) => ({ slug: article.slug }));
+  return specialties
+    .filter(isPubliclyReadableItem)
+    .map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({
@@ -18,7 +20,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = specialties.find((item) => item.slug === slug);
-  if (!article) return {};
+  if (!isPubliclyReadableItem(article)) return {};
   return {
     title: article.title,
     description: article.description,
@@ -34,17 +36,17 @@ export default async function SpecialtyPage({
 }) {
   const { slug } = await params;
   const article = specialties.find((item) => item.slug === slug);
-  if (!article) notFound();
+  if (!isPubliclyReadableItem(article)) notFound();
   return (
     <article className="section wrap reading">
       <p className="kicker">Specialty</p>
       <h1>{article.title}</h1>
-      <EditorialNote editorial={article.editorial} />
+      <EditorialNote item={article} />
       <Blocks blocks={article.blocks} />
       <ul>
         {article.related.map((item) => {
           const related = getArticle(item);
-          if (!related) return null;
+          if (!isPubliclyReadableItem(related)) return null;
           const href =
             related.kicker === "Specialty"
               ? `/explore/specialties/${related.slug}`

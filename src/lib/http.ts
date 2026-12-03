@@ -18,12 +18,12 @@ export function sameOrigin(request: Request): boolean {
   }
 }
 
-export function safeNext(value: string | null | undefined): string {
+export function safeNext(value: string | string[] | null | undefined): string {
   if (
-    !value ||
+    typeof value !== "string" ||
     !value.startsWith("/") ||
     value.startsWith("//") ||
-    value.includes("\\") ||
+    /[\\\x00-\x20]/.test(value) ||
     value.includes("://")
   )
     return "/learn";

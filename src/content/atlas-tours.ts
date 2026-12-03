@@ -1,4 +1,8 @@
-import type { EditorialRecord, Reference } from "@/lib/editorial";
+import {
+  isPubliclyReadable,
+  type EditorialRecord,
+  type Reference,
+} from "@/lib/editorial";
 
 export const atlasTourIds = [
   "airway",
@@ -203,6 +207,11 @@ export function isCirculationTour(tour: AtlasTourId) {
   return tour === "pulmonary-circulation" || tour === "heart-chambers";
 }
 
+export function isPubliclyReadableTour(tour: AtlasTourId) {
+  const editorial = atlasTours[tour].editorial;
+  return !editorial || isPubliclyReadable(editorial.status);
+}
+
 /** Register these independently reviewable teaching units in the editorial queue. */
 export const circulationTourActivities = atlasTourIds
   .filter(isCirculationTour)
@@ -210,7 +219,7 @@ export const circulationTourActivities = atlasTourIds
     title: atlasTours[id].title,
     href: `/atlas?mode=guided&tour=${id}`,
     references: [...circulationTourReferences],
-    editorial: circulationTourEditorial,
+    editorial: atlasTours[id].editorial ?? circulationTourEditorial,
   }));
 
 export function atlasTourPosition(tour: AtlasTourId, selected?: string) {

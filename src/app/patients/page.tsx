@@ -1,13 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { patientGuides } from "@/content/patient-guides";
+import { audienceMetadata } from "@/lib/audience-metadata";
+import { Icon } from "@/components/ui/icon";
+import {
+  publicPatientGuides,
+  type PatientGuide,
+} from "@/content/patient-guides";
+import styles from "./patient-layout.module.css";
 
-export const metadata: Metadata = {
-  title: "Patients & families",
-  description:
-    "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.",
-  alternates: { canonical: "/patients" },
-};
+export const metadata = audienceMetadata(
+  "/patients",
+  "Patients & families",
+  "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.",
+);
 
 const categories = [
   { title: "Lung conditions", id: "lung-conditions" },
@@ -15,91 +19,114 @@ const categories = [
   { title: "Living well", id: "living-well" },
 ] as const;
 
-export default function PatientsPage() {
+function GuideDirectorySection({
+  id,
+  title,
+  guides,
+}: {
+  id: string;
+  title: string;
+  guides: PatientGuide[];
+}) {
+  if (guides.length === 0) return null;
+
   return (
-    <section className="section wrap-wide reference-library">
-      <header className="reference-hero reference-library-hero">
-        <p className="reference-eyebrow">Patients and families</p>
-        <h1>Understand your lungs.</h1>
-        <p className="reference-intro">
-          Clear explanations of lung conditions, tests, and equipment. Find
-          questions to bring to your care team, without creating an account.
-        </p>
+    <section id={id} className={`audience-section ${styles.directorySection}`}>
+      <h2>{title}</h2>
+      <ul className={`audience-list ${styles.guideList}`} role="list">
+        {guides.map((guide) => (
+          <li key={guide.slug}>
+            <Link href={`/patients/${guide.slug}`}>
+              <span className={styles.guideListText}>
+                <strong>{guide.title}</strong>
+                <span>{guide.summary}</span>
+              </span>
+              <Icon name="arrow" size={18} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function PatientsPage() {
+  const guides = publicPatientGuides();
+  const featuredGuide = guides.find((guide) => guide.handout);
+  const sections = categories.map((category) => ({
+    ...category,
+    guides: guides.filter((guide) => guide.category === category.title),
+  }));
+  const [conditions, ...otherSections] = sections;
+
+  return (
+    <section className={`section wrap-wide audience-hub ${styles.directory}`}>
+      <header className="audience-hero">
+        <div>
+          <h1>Lung health guides</h1>
+          <p>
+            Learn about lung conditions, breathing tests, and equipment. Find
+            questions to bring to your care team.
+          </p>
+        </div>
+        {featuredGuide && (
+          <aside className="audience-feature">
+            <h2>Prepare for a visit</h2>
+            <p>
+              Read the {featuredGuide.title} guide for questions to ask your
+              care team, then print a copy to bring along.
+            </p>
+            <Link className="btn" href={`/patients/${featuredGuide.slug}`}>
+              Open {featuredGuide.title} guide <Icon name="arrow" size={17} />
+            </Link>
+          </aside>
+        )}
       </header>
 
-      <nav
-        className="reference-library-jumps"
-        aria-label="Browse patient guides"
-      >
-        {categories.map((category) => (
-          <a key={category.id} href={"#" + category.id}>
-            {category.title}
-          </a>
-        ))}
+      <nav className="audience-jump" aria-label="Browse patient guides">
+        {sections
+          .filter((section) => section.guides.length > 0)
+          .map((section) => (
+            <a key={section.id} href={`#${section.id}`}>
+              {section.title}
+            </a>
+          ))}
         <a href="#more-patient-resources">Medicines and anatomy</a>
       </nav>
 
-      <aside className="reference-library-disclosure">
-        These are educational drafts awaiting qualified clinical review. Check
-        original sources and discuss personal health questions with your care
-        team.
-        <Link href="/editorial">How we review content</Link>
+      <aside className={styles.directoryNotice}>
+        <Icon name="info" size={19} />
+        <p>
+          These guides are educational drafts awaiting qualified clinical
+          review. Check the original sources and discuss personal health
+          questions with your care team.{" "}
+          <Link href="/editorial">How we review content</Link>
+        </p>
       </aside>
 
-      {categories.map((category) => (
-        <section
-          id={category.id}
-          key={category.id}
-          className="reference-library-section"
-        >
-          <div className="reference-library-heading">
-            <h2>{category.title}</h2>
-            <span>
-              {
-                patientGuides.filter(
-                  (guide) => guide.category === category.title,
-                ).length
-              }{" "}
-              guides
-            </span>
-          </div>
-          <ol className="reference-library-list" role="list">
-            {patientGuides
-              .filter((guide) => guide.category === category.title)
-              .map((guide, index) => (
-                <li key={guide.slug}>
-                  <Link href={"/patients/" + guide.slug}>
-                    <span
-                      className="reference-library-number"
-                      aria-hidden="true"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="reference-library-description">
-                      <strong>{guide.title}</strong>
-                      <span>{guide.summary}</span>
-                    </span>
-                    <span className="reference-library-open" aria-hidden="true">
-                      Read guide
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ol>
-        </section>
-      ))}
-
-      <section id="more-patient-resources" className="reference-library-more">
-        <h2>Explore a little further</h2>
-        <p>
-          Looking for information about medicines or how the lungs work? These
-          free references are also available.
-        </p>
-        <div>
-          <Link href="/pharmacology">Medication library</Link>
-          <Link href="/atlas">Respiratory anatomy</Link>
+      <div className="audience-grid">
+        <GuideDirectorySection {...conditions} />
+        <div className={styles.directorySecondary}>
+          {otherSections.map((section) => (
+            <GuideDirectorySection key={section.id} {...section} />
+          ))}
+          <section id="more-patient-resources" className="audience-section">
+            <h2>Medicines and anatomy</h2>
+            <ul className="audience-list" role="list">
+              <li>
+                <Link href="/pharmacology">
+                  Medication library <Icon name="arrow" size={18} />
+                </Link>
+              </li>
+              <li>
+                <Link href="/atlas">
+                  Respiratory anatomy <Icon name="arrow" size={18} />
+                </Link>
+              </li>
+            </ul>
+          </section>
         </div>
-      </section>
+      </div>
     </section>
   );
 }

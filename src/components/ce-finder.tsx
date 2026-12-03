@@ -93,7 +93,11 @@ export function CeFinder() {
       <p className="ce-finder-course-search">
         In provider catalogs, price and format may vary by course. Looking for
         individual courses?{" "}
-        <a href="https://courses.cebroker.com/search" rel="noreferrer">
+        <a
+          className="underline"
+          href="https://courses.cebroker.com/search"
+          rel="noreferrer"
+        >
           Search CE Broker by state and profession ↗
         </a>{" "}
         for participating boards. It does not cover every state or course.
@@ -145,7 +149,7 @@ export function CeFinder() {
                 <div className="ce-finder-result-footer">
                   <a
                     href={item.url}
-                    aria-label={`View ${item.name} ${item.kind === "course" ? "course" : "provider"} details`}
+                    aria-label={`View ${item.kind === "course" ? "course" : "provider"} details for ${item.name}`}
                   >
                     View {item.kind === "course" ? "course" : "provider"}{" "}
                     details <span aria-hidden="true">↗</span>

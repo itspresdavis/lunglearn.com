@@ -52,7 +52,9 @@ describe("cardiopulmonary circulation practice", () => {
       const question = getQuestion(id)!;
       expect(question.references.length).toBeGreaterThan(0);
       expect(question.editorial.status).toBe("clinical_review_required");
-      expect(question.editorial.version).toBe(1);
+      expect(question.editorial.version).toBe(
+        id === "q14" || id === "q15" ? 2 : 1,
+      );
       expect(question.editorial.reviewer).toBeNull();
       expect(isIndexable(question)).toBe(false);
       expect(publishBlockers(question)).toContain(

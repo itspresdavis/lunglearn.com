@@ -27,6 +27,26 @@ describe("learning search", () => {
     expect(searchDocuments(docs, "CO₂")[0]?.id).toBe("co2");
     expect(searchDocuments(docs, "right mainstem")[0]?.id).toBe("bronchus");
   });
+  it("matches curated regional spellings without dropping other terms", () => {
+    const docs = [
+      document("child", "Pediatric nebulizer technique"),
+      document("adult", "Adult nebulizer technique"),
+      document("blood-flow", "Haemodynamics"),
+    ];
+    expect(
+      searchDocuments(docs, "paediatric nebuliser").map(({ id }) => id),
+    ).toEqual(["child"]);
+    expect(searchDocuments(docs, "hemodynamics").map(({ id }) => id)).toEqual([
+      "blood-flow",
+    ]);
+  });
+  it("searches literal words even when their names match built-in properties", () => {
+    const docs = [document("word", "Constructor")];
+    expect(searchDocuments(docs, "constructor").map(({ id }) => id)).toEqual([
+      "word",
+    ]);
+    expect(searchDocuments([], "constructor")).toEqual([]);
+  });
   it("ranks exact titles first without rewarding repeated query words", () => {
     const docs = [
       document("long", "Oxygen transport and oxygen delivery"),

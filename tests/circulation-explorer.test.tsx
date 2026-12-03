@@ -175,7 +175,10 @@ describe("accessible circulation explorer", () => {
     );
     expect(html).toContain("Select in atlas");
     expect(html).toContain(
-      'aria-label="Select Right ventricular cavity in the atlas"',
+      'aria-label="Select in atlas (Right ventricular cavity)"',
+    );
+    expect(html).toContain(
+      'aria-label="Read record for Right ventricular cavity"',
     );
     expect(html).toContain(
       'href="/atlas/fma-9291?view=text&amp;from=circulation"',

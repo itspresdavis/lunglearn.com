@@ -1095,76 +1095,6 @@
   }
 }
 
-/* Audience routes reuse the platform's typography, surfaces, and focus treatment. */
-.audience-home {
-  max-width: 1240px;
-}
-.audience-hero {
-  max-width: 790px;
-  padding: 16px 0 44px;
-}
-.audience-hero h1 {
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
-  line-height: 1.12;
-  letter-spacing: -0.045em;
-  margin: 16px 0 22px;
-}
-.access-note {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.audience-paths {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-block: 1px solid var(--line);
-}
-.audience-paths > a {
-  display: flex;
-  gap: 20px;
-  padding: 30px 24px;
-  text-decoration: none;
-  color: inherit;
-}
-.audience-paths > a + a {
-  border-left: 1px solid var(--line);
-}
-.audience-paths > a:hover {
-  background: var(--bg-raise);
-}
-.audience-paths h2 {
-  font-size: 1.22rem;
-  margin: 0 0 14px;
-}
-.audience-paths p {
-  font-size: 0.93rem;
-  line-height: 1.7;
-  color: var(--muted);
-}
-.path-number {
-  color: var(--muted);
-  font-size: 0.8rem;
-  padding-top: 4px;
-}
-.path-action {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.86rem;
-  font-weight: 650;
-  margin-top: 24px;
-}
-.library-shelf {
-  margin: 42px 0;
-}
-.library-shelf h2 {
-  font-size: 1.25rem;
-}
-.library-shelf > div {
-  display: flex;
-  gap: 12px 28px;
-  flex-wrap: wrap;
-}
 .resource-rows article {
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
@@ -1176,53 +1106,6 @@
 .resource-rows p {
   margin: 0;
   color: var(--muted);
-}
-.patient-sections > section {
-  scroll-margin-top: 30px;
-  padding-block: 8px;
-}
-.patient-sections h2 {
-  font-size: 1.3rem;
-}
-.patient-index {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 30px;
-  padding: 0;
-  list-style: none;
-}
-.patient-index li {
-  border-bottom: 1px solid var(--line);
-  padding: 16px 0;
-}
-.patient-index a {
-  display: block;
-  font-weight: 600;
-}
-.patient-index small {
-  display: block;
-  color: var(--muted);
-  margin-top: 5px;
-}
-@media (max-width: 1000px) {
-  .audience-paths {
-    grid-template-columns: 1fr;
-  }
-  .audience-paths > a + a {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .audience-paths > a {
-    padding-inline: 8px;
-  }
-}
-@media (max-width: 600px) {
-  .patient-index {
-    grid-template-columns: 1fr;
-  }
-  .audience-hero {
-    padding-bottom: 24px;
-  }
 }
 @media print {
   .app-sidebar,

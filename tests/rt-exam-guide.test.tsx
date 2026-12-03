@@ -43,6 +43,14 @@ describe("2027 RT examination orientation", () => {
     expect(html).toContain("independent of the NBRC");
     expect(html).toContain("limited CSE transition");
     expect(html).toContain("TMC high cut score before December 31, 2026");
+    expect(html).toContain("December 15, 2026 as the last day to apply");
+    expect(html).toContain("on December 31, confirm directly with the NBRC");
+    expect(html).toContain(
+      "18 years old and hold an associate degree or higher",
+    );
+    expect(html).toContain(
+      "Commission on Accreditation for Respiratory Care (CoARC)",
+    );
     expect(html).toContain("December 31, 2027");
     expect(html).toContain("own free practice examination");
     expect(html).not.toContain("clinical-guidance-2024");
