@@ -11,7 +11,7 @@ const choices: Record<string, Record<string, string>> = {
   sex: { male: "Male", female: "Female" },
   cylinder: { E: "E", H: "H" },
   bicarbonateSource: {
-    "blood-gas": "Bicarbonate from the same arterial blood gas",
+    "blood-gas": "Same arterial blood gas",
     chemistry: "Chemistry total CO₂",
     unknown: "Other or unknown source",
   },
@@ -40,6 +40,7 @@ export function CalculatorForm({ spec }: { spec: CalculatorSpec }) {
           {input.unit ? ` (${input.unit})` : ""}
           {choices[input.name] ? (
             <select
+              style={{ minWidth: 0, maxWidth: "100%" }}
               value={values[input.name] ?? ""}
               required
               onChange={(event) =>

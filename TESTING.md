@@ -16,6 +16,7 @@ uses software WebGL and a production build on the loopback interface.
 - A long search query fits at 320 px.
 - Timed practice handles expiration and retries unanswered questions.
 - Practice save feedback handles a simulated malformed acknowledgement and retry.
+- The acid-base calculator fits at 320 px, withholds interpretation for chemistry total CO₂, and clears the result when the source changes.
 - ABG practice preserves a canceled reset, clears a confirmed reset, and updates missed-case review after replay.
 - The ventilation lab updates calculated pressure and waveforms, clears invalid output, and resets to its starting values.
 - The atlas starts in text mode without loading the GLB, recovers after an injected HTTP 503 and a real software WebGL context loss, and retains the selected structure.

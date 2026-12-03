@@ -20,6 +20,45 @@ async function open(width) {
   return page;
 }
 
+async function checkAcidBaseCalculator() {
+  const page = await open(320);
+  const features = page.waitForResponse("**/api/features");
+  await page.goto(new URL("/calculators/acid-base", origin).href);
+  await features;
+  const form = page.locator("form").filter({
+    has: page.getByRole("button", { name: "Calculate", exact: true }),
+  });
+  const source = form.getByLabel("Bicarbonate source", { exact: true });
+  const calculate = form.getByRole("button", {
+    name: "Calculate",
+    exact: true,
+  });
+  const result = form.getByRole("status");
+
+  await form.getByLabel("pH", { exact: true }).fill("7.26");
+  await form.getByLabel("PaCO2 (mm Hg)", { exact: true }).fill("60");
+  await form.getByLabel("Bicarbonate (mEq/L)", { exact: true }).fill("26");
+  await source.selectOption("chemistry");
+  await calculate.click();
+  await result
+    .getByText("Reconcile these inputs before assigning an acid-base pattern.")
+    .waitFor();
+  await source.selectOption("blood-gas");
+  assert.equal(await result.getByRole("heading").count(), 0);
+  await calculate.click();
+  await result
+    .getByText(/fits a respiratory acidosis teaching pattern/)
+    .waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+    "The acid-base source selector and results must fit at 320 px.",
+  );
+  await page.close();
+}
+
 async function checkAbgReplay() {
   const page = await open(390);
   const workspace = page.getByRole("region", {
@@ -361,12 +400,13 @@ try {
   await savedPractice.getByText(/Practice results saved/).waitFor();
   assert.equal(submissions, 2);
   await savedPractice.close();
+  await checkAcidBaseCalculator();
   await checkAbgReplay();
   await checkVentilationReset();
   await checkAtlasRecovery();
   await checkGuestLearning();
   assert.deepEqual(errors, []);
-  console.log("7 browser smoke workflows passed");
+  console.log("8 browser smoke workflows passed");
 } finally {
   await browser.close();
 }
