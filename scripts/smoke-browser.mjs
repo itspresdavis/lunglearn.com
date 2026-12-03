@@ -28,7 +28,7 @@ async function checkAcidBaseCalculator() {
   const form = page.locator("form").filter({
     has: page.getByRole("button", { name: "Calculate", exact: true }),
   });
-  const source = form.getByLabel("Bicarbonate source", { exact: true });
+  const source = form.getByRole("combobox", { name: /Bicarbonate source/ });
   const calculate = form.getByRole("button", {
     name: "Calculate",
     exact: true,
@@ -44,7 +44,7 @@ async function checkAcidBaseCalculator() {
     .getByText("Reconcile these inputs before assigning an acid-base pattern.")
     .waitFor();
   await source.selectOption("blood-gas");
-  assert.equal(await result.getByRole("heading").count(), 0);
+  await result.getByRole("heading").waitFor({ state: "detached" });
   await calculate.click();
   await result
     .getByText(/fits a respiratory acidosis teaching pattern/)
