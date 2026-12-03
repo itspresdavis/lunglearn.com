@@ -41,7 +41,7 @@ export default async function EditorialPage({
   return (
     <div>
       <h1>Editorial review queue</h1>
-      <section aria-labelledby="assigned-review">
+      <section aria-labelledby="assigned-review" className={styles.assignment}>
         <h2 id="assigned-review">Assigned review</h2>
         <p>
           Assigned to <strong>P. Davis, RRT</strong>. Credential verification

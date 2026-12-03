@@ -1,3 +1,7 @@
+.assignment a {
+  text-decoration: underline;
+}
+
 .inventory {
   margin-block-start: 1.75rem;
   border-top: 1px solid var(--line);
