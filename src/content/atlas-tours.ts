@@ -1,4 +1,8 @@
-import type { EditorialRecord, Reference } from "@/lib/editorial";
+import {
+  isPubliclyReadable,
+  type EditorialRecord,
+  type Reference,
+} from "@/lib/editorial";
 
 export const atlasTourIds = [
   "airway",
@@ -201,6 +205,11 @@ export const atlasTours: Record<AtlasTourId, AtlasTourDefinition> = {
 
 export function isCirculationTour(tour: AtlasTourId) {
   return tour === "pulmonary-circulation" || tour === "heart-chambers";
+}
+
+export function isPubliclyReadableTour(tour: AtlasTourId) {
+  const editorial = atlasTours[tour].editorial;
+  return !editorial || isPubliclyReadable(editorial.status);
 }
 
 /** Register these independently reviewable teaching units in the editorial queue. */

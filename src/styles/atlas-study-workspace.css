@@ -1,0 +1,410 @@
+.atlas-study-page {
+  --atlas-paper: #fbfaf7;
+  --atlas-sage: #e7eee8;
+  --atlas-divider: #c9d5d2;
+  --atlas-accent: #0d4d4a;
+  padding-block-start: clamp(18px, 2.75vw, 34px);
+}
+
+:root[data-theme="dark"] .atlas-study-page {
+  --atlas-paper: #121a20;
+  --atlas-sage: #203635;
+  --atlas-divider: #3a5154;
+  --atlas-accent: #a4d9d2;
+}
+
+.atlas-study-page .atlas-return {
+  margin: 0;
+}
+
+.atlas-study-page .atlas-return a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--atlas-accent);
+  text-decoration: underline;
+}
+
+.atlas-reading-workspace {
+  padding: clamp(14px, 3vw, 26px);
+  background: var(--atlas-paper);
+  border: 1px solid var(--atlas-divider);
+  border-radius: 11px;
+}
+
+.atlas-reading-workspace .atlas-tour {
+  max-width: 72ch;
+}
+
+.atlas-reading-workspace h2 {
+  font: 600 clamp(26px, 3.1vw, 35px) / 1.13 var(--display);
+}
+
+.atlas-study-page .atlas-page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  max-width: none;
+  margin: 0 0 clamp(16px, 2.5vw, 26px);
+}
+
+.atlas-study-page .atlas-page-heading h1 {
+  margin: 0;
+  font: 760 clamp(2rem, 5vw, 3.55rem) / 1.05 var(--sans);
+  letter-spacing: -0.05em;
+}
+
+.atlas-study-page .atlas-page-heading div > p {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.atlas-study-page:has(
+    .atlas-entry[data-mode="guided"],
+    .atlas-entry[data-mode="practice"]
+  )
+  .atlas-page-heading
+  div
+  > p {
+  display: none;
+}
+
+.atlas-study-page .review-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.atlas-study-page .review-caption svg {
+  color: var(--link);
+}
+
+.atlas-study-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px 16px;
+  margin-block-end: clamp(14px, 2vw, 22px);
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--sidebar);
+}
+
+.atlas-study-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  width: min(100%, 448px);
+}
+
+.atlas-study-modes button {
+  min-height: 44px;
+  padding: 6px clamp(5px, 1vw, 11px);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: 680 0.89rem / 1.2 var(--sans);
+  cursor: pointer;
+}
+
+.atlas-study-modes button[aria-pressed="true"] {
+  background: var(--button-bg);
+  color: white;
+}
+
+.atlas-study-modes button[aria-pressed="false"]:hover {
+  background: var(--accent-soft);
+}
+
+.atlas-study-toolbar .atlas-study-view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 8px;
+  flex-shrink: 0;
+  color: var(--link);
+  background: var(--bg-raise);
+}
+
+.atlas-study-view svg,
+.atlas-study-pathways svg,
+.atlas-physiology-link svg {
+  flex-shrink: 0;
+}
+
+.atlas-study-layout {
+  display: grid;
+  align-items: start;
+  gap: clamp(14px, 2.2vw, 24px);
+}
+
+.atlas-study-layout[data-inline="true"] {
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+}
+
+.atlas-study-workspace,
+.atlas-study-directory {
+  min-width: 0;
+}
+
+.atlas-study-workspace,
+.atlas-study-page [id="records"],
+.atlas-study-resources [id] {
+  scroll-margin-block-start: 14px;
+}
+
+.atlas-study-directory > summary[hidden] {
+  display: none;
+}
+
+.atlas-study-layout[data-inline="true"] .atlas-study-directory {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+
+.atlas-study-overview {
+  display: grid;
+  gap: 12px;
+  padding: clamp(13px, 2.2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-raise);
+}
+
+.atlas-study-overview h2,
+.atlas-study-pathways h2 {
+  margin: 0;
+  font: 730 clamp(1.22rem, 2.1vw, 1.55rem) / 1.18 var(--sans);
+  letter-spacing: -0.025em;
+}
+
+.atlas-overview-record p {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.atlas-overview-record a,
+.atlas-study-diagrams nav a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.atlas-study-overview figure {
+  margin: 0;
+}
+
+.atlas-study-plate {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 1.62;
+  padding: 8px;
+  border-radius: 9px;
+  background: #103136;
+}
+
+.atlas-study-plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.atlas-study-overview figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-block-start: 9px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.atlas-study-overview figcaption button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding-inline: 0.72rem;
+  color: var(--link);
+}
+
+.atlas-study-reading {
+  padding: clamp(14px, 2.5vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-raise);
+}
+
+.atlas-study-pathways,
+.atlas-study-resources {
+  margin-block-start: clamp(18px, 3vw, 32px);
+}
+
+.atlas-study-pathways ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 11px;
+}
+
+.atlas-study-pathways li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+.atlas-study-pathways button,
+.atlas-physiology-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  width: 100%;
+  padding: 9px 14px;
+  text-align: start;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.atlas-study-pathways button {
+  border: 0;
+  background: var(--bg-raise);
+  cursor: pointer;
+}
+
+.atlas-study-pathways button:hover,
+.atlas-physiology-link:hover {
+  background: var(--accent-soft);
+}
+
+.atlas-study-pathways button:focus-visible,
+.atlas-physiology-link:focus-visible {
+  outline-offset: -3px;
+}
+
+.atlas-study-pathways button > span,
+.atlas-physiology-link > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.atlas-study-pathways button > span > span,
+.atlas-physiology-link > span > span {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.atlas-study-pathways svg,
+.atlas-physiology-link svg,
+.atlas-physiology-link strong {
+  color: var(--link);
+}
+
+.atlas-physiology-link {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--sidebar);
+}
+
+.atlas-physiology-link > span {
+  flex: 1;
+}
+
+.atlas-study-resources {
+  display: grid;
+  gap: 10px;
+}
+
+.atlas-study-layout[data-inline="false"] .atlas-study-directory,
+.atlas-study-diagrams {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding-inline: 13px;
+  background: var(--bg-raise);
+}
+
+.atlas-study-layout[data-inline="false"] .atlas-study-directory[open] {
+  padding-block-end: 12px;
+}
+
+.atlas-study-directory > summary:not([hidden]),
+.atlas-study-diagrams > summary {
+  cursor: pointer;
+  padding-block: 11px;
+  min-height: 44px;
+  font-weight: 650;
+}
+
+.atlas-study-diagrams nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block: 3px 14px;
+}
+
+.atlas-study-page .atlas-attribution {
+  margin-block-start: 13px;
+  color: var(--muted);
+}
+
+.atlas-study-page .atlas-attribution summary {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .atlas-study-layout[data-inline="true"] {
+    grid-template-columns: 1fr;
+  }
+
+  .atlas-study-toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .atlas-study-modes {
+    width: 100%;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--sidebar);
+  }
+
+  .atlas-study-toolbar .atlas-study-view {
+    width: 100%;
+  }
+
+  .atlas-study-plate {
+    aspect-ratio: 1.28;
+  }
+}
+
+@media (max-width: 360px) {
+  .atlas-study-modes button {
+    padding-inline: 3px;
+    font-size: 0.81rem;
+    white-space: nowrap;
+  }
+}

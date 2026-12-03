@@ -26,6 +26,9 @@ const paths = [
     "/atlas?mode=practice",
     "/atlas?mode=practice&view=text",
     "/atlas?structure=unknown&mode=unknown",
+    "/atlas/physiology?study=breathing",
+    "/atlas/physiology?study=gas-exchange",
+    "/atlas/physiology?study=blood-flow",
     "/learn",
     "/study",
     "/resources",
@@ -50,6 +53,10 @@ for (let offset = 0; offset < paths.length; offset += 6) {
         (response.headers.get("content-type")?.includes("text/html")
           ? body.includes("<h1") || path === "/opengraph-image"
           : body.length > 0) &&
+        (path !== "/atlas" ||
+          (body.includes("Find a structure") &&
+            body.includes("Load 3D model (8 MB)") &&
+            /name="robots" content="[^"]*noindex/.test(body))) &&
         (path !== "/professionals/organizer" ||
           (body.includes("Organizer not yet available") &&
             /name="robots" content="[^"]*noindex/.test(body))) &&

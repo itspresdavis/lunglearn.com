@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import manifest from "@/content/generated/anatomy-meshes.json";
 import { anatomyRecords } from "@/content/anatomy";
 import {
+  atlasFitDistance,
   atlasViews,
   airwayStops,
   revealStructure,
@@ -100,6 +101,22 @@ describe("respiratory exploration", () => {
     expect(isSelectionGesture({ x: 100, y: 100 }, { x: 180, y: 200 })).toBe(
       false,
     );
+  });
+  it("accepts normal touch jitter without interpreting a drag as a selection", () => {
+    const hit = { x: 100, y: 100 };
+    expect(isSelectionGesture(hit, { x: 106, y: 106 }, "touch")).toBe(true);
+    expect(isSelectionGesture(hit, { x: 110, y: 106 }, "touch")).toBe(false);
+    expect(isSelectionGesture(hit, { x: 106, y: 106 }, "mouse")).toBe(false);
+  });
+  it("fits the closest edge of wide geometry within a portrait camera", () => {
+    const fieldOfView = Math.PI * (40 / 180);
+    const halfWidth = 0.24;
+    const halfDepth = 0.09;
+    const fit = atlasFitDistance(halfWidth, 0.13, halfDepth, 0.75, fieldOfView);
+    expect(
+      (fit - halfDepth) * Math.tan(fieldOfView / 2) * 0.75,
+    ).toBeGreaterThan(halfWidth);
+    expect(atlasFitDistance(0, 0, 0, 1, fieldOfView)).toBe(0.025);
   });
 });
 

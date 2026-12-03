@@ -188,3 +188,9 @@ export function isIndexable(item: Publishable): boolean {
 export function isPubliclyReadable(status: EditorialStatus): boolean {
   return status !== "archived" && status !== "draft";
 }
+
+export function isPubliclyReadableItem<Item extends Publishable>(
+  item: Item | null | undefined,
+): item is Item {
+  return Boolean(item && isPubliclyReadable(item.editorial.status));
+}

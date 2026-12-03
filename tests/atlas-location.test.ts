@@ -81,20 +81,21 @@ describe("atlas navigation and preferences", () => {
       "/atlas?mode=practice&view=text",
     );
   });
-  it("automatically loads only when no data-saving preference applies", () => {
-    const base = {
-      explicitLightweight: false,
-      savedLightweight: false,
-      saveData: false,
-      reducedData: false,
-    };
-    expect(shouldLoadAtlas(base)).toBe(true);
-    for (const key of Object.keys(base))
-      expect(shouldLoadAtlas({ ...base, [key]: true })).toBe(false);
+  it("starts in text on a first visit and respects data saving after a remembered 3D choice", () => {
+    const base = { saveData: false, reducedData: false };
+    expect(shouldLoadAtlas(base)).toBe(false);
+    expect(shouldLoadAtlas({ ...base, savedView: "text" })).toBe(false);
+    expect(shouldLoadAtlas({ ...base, savedView: "3d" })).toBe(true);
+    expect(shouldLoadAtlas({ ...base, savedView: "3d", saveData: true })).toBe(
+      false,
+    );
+    expect(
+      shouldLoadAtlas({ ...base, savedView: "3d", reducedData: true }),
+    ).toBe(false);
   });
   it("honors explicit URL view before in-visit choice and data preferences", () => {
     const preferences = {
-      savedLightweight: true,
+      savedView: "text" as const,
       saveData: true,
       reducedData: true,
     };
@@ -115,7 +116,7 @@ describe("atlas navigation and preferences", () => {
     expect(shouldLoadAtlas({ ...preferences, userChoice: "3d" })).toBe(true);
     expect(
       shouldLoadAtlas({
-        savedLightweight: false,
+        savedView: "3d",
         saveData: false,
         reducedData: false,
         userChoice: "text",

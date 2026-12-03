@@ -10,10 +10,7 @@ import {
   type SetStateAction,
 } from "react";
 import manifest from "@/content/generated/anatomy-meshes.json";
-import {
-  anatomyPracticeQuestions,
-  anatomySelectionDescription,
-} from "@/content/anatomy-practice";
+import { anatomySelectionDescription } from "@/content/anatomy-practice";
 import {
   GuestLearningControls,
   readGuestAnatomy,
@@ -409,10 +406,11 @@ export function AnatomyPractice({
     ["visual", "locate"].includes(question.kind),
   );
   const waiting = modelNeeded && modelStatus !== "ready";
-  const total = anatomyPracticeQuestions.filter(
-    (item) => topic === "mixed" || item.topic === topic,
-  ).length;
   const sessionSize = normalizeAnatomyPracticeSize(count, topic);
+  const resumable =
+    savedSession && savedSession.sessionId !== session?.sessionId
+      ? savedSession
+      : null;
   const missed = session ? missedAnatomyQuestions(session) : [];
   const answered = session ? Object.keys(session.results).length : 0;
   const reviewIds =
@@ -434,14 +432,15 @@ export function AnatomyPractice({
     <section className="anatomy-practice" aria-label="Anatomy practice">
       {!session || editingSetup ? (
         <>
-          <p className="anatomy-practice-kicker">Anatomy practice</p>
-          <h2 ref={heading} tabIndex={-1}>
-            Learn the airways and breathing muscles
-          </h2>
-          <p>
-            Identify structures, follow their relationships, and explain what
-            they do. Each answer includes a teaching explanation.
-          </p>
+          <header className="anatomy-practice-intro">
+            <h2 ref={heading} tabIndex={-1}>
+              Practice anatomy
+            </h2>
+            <p>
+              Test what you remember about the airways and breathing muscles.
+              Check your reasoning after each answer.
+            </p>
+          </header>
           {session && (
             <div className="anatomy-practice-setup-return">
               <p role="status">
@@ -459,6 +458,42 @@ export function AnatomyPractice({
                 {session.phase === "summary"
                   ? "Return to your review"
                   : "Return to current question"}
+              </button>
+            </div>
+          )}
+          {resumable && (
+            <div className="anatomy-practice-resume">
+              <div>
+                <strong>
+                  {resumable.phase === "summary"
+                    ? "Saved review"
+                    : "Session in progress"}
+                </strong>
+                <p>
+                  {resumable.phase === "summary"
+                    ? `${resumable.questionIds.length} questions answered`
+                    : `Question ${resumable.position + 1} of ${resumable.questionIds.length}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-quiet"
+                onClick={() => {
+                  activity.current++;
+                  focusRequested.current = true;
+                  setMethod(resumable.method);
+                  setTopic(resumable.topic);
+                  setEditingSetup(false);
+                  previousQuestions.current = resumable.questionIds;
+                  setSession({
+                    ...resumable,
+                    minimumSelectionRevision: selectionRevision,
+                  });
+                }}
+              >
+                {resumable.phase === "summary"
+                  ? "Review saved session"
+                  : "Resume saved session"}
               </button>
             </div>
           )}
@@ -492,61 +527,38 @@ export function AnatomyPractice({
               </select>
             </label>
           </div>
-          <fieldset className="anatomy-practice-method">
-            <legend>How would you like to practice?</legend>
-            <label>
-              <input
-                type="radio"
-                name={`${id}-method`}
-                checked={method === "model"}
-                disabled={modelStatus === "unavailable"}
-                onChange={() => changeMethod("model")}
-              />{" "}
-              With the 3D model
-            </label>
-            <label>
-              <input
-                type="radio"
-                name={`${id}-method`}
-                checked={method === "text"}
-                onChange={() => changeMethod("text")}
-              />{" "}
-              With text questions
-            </label>
-          </fieldset>
-          <p className="anatomy-practice-note">
-            {total} original questions are available for this focus. Text
-            questions assess the same anatomical concepts without requiring
-            vision or 3D controls.
-          </p>
-          <button type="button" className="btn" onClick={() => begin()}>
+          {modelStatus === "unavailable" ? (
+            <p className="anatomy-practice-format">With text questions</p>
+          ) : (
+            <fieldset className="anatomy-practice-method">
+              <legend>Question format</legend>
+              <label>
+                <input
+                  type="radio"
+                  name={`${id}-method`}
+                  checked={method === "model"}
+                  onChange={() => changeMethod("model")}
+                />{" "}
+                With the 3D model
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name={`${id}-method`}
+                  checked={method === "text"}
+                  onChange={() => changeMethod("text")}
+                />{" "}
+                With text questions
+              </label>
+            </fieldset>
+          )}
+          <button
+            type="button"
+            className="btn anatomy-practice-start"
+            onClick={() => begin()}
+          >
             Start {sessionSize}-question practice
           </button>
-          {savedSession &&
-            (!session || savedSession.sessionId !== session.sessionId) && (
-              <p>
-                <button
-                  type="button"
-                  className="btn-quiet"
-                  onClick={() => {
-                    activity.current++;
-                    focusRequested.current = true;
-                    setMethod(savedSession.method);
-                    setTopic(savedSession.topic);
-                    setEditingSetup(false);
-                    previousQuestions.current = savedSession.questionIds;
-                    setSession({
-                      ...savedSession,
-                      minimumSelectionRevision: selectionRevision,
-                    });
-                  }}
-                >
-                  {savedSession.phase === "summary"
-                    ? "Review saved session"
-                    : "Resume saved session"}
-                </button>
-              </p>
-            )}
           {browserSaving && guest?.data?.anatomyCheckpoint && !savedSession ? (
             <p role="status" className="anatomy-practice-note">
               The saved anatomy session could not be resumed. Its content or
@@ -555,8 +567,8 @@ export function AnatomyPractice({
             </p>
           ) : null}
           {browserSaving && guest?.data?.recentPractice.length ? (
-            <section aria-label="Recent anatomy practice">
-              <h3>Recent practice in this browser</h3>
+            <details className="anatomy-practice-session-options">
+              <summary>Recent practice in this browser</summary>
               <p className="anatomy-practice-note">
                 First responses to each question. Formats may vary. These
                 summaries do not measure mastery.
@@ -581,12 +593,12 @@ export function AnatomyPractice({
                   </li>
                 ))}
               </ul>
-            </section>
+            </details>
           ) : null}
         </>
       ) : session.phase === "summary" ? (
         <>
-          <p className="anatomy-practice-kicker">Session complete</p>
+          <p className="anatomy-practice-progress">Practice complete</p>
           <h2 ref={heading} tabIndex={-1}>
             Review your answers
           </h2>
@@ -706,10 +718,14 @@ export function AnatomyPractice({
       ) : question && prompt ? (
         <>
           <div className="anatomy-practice-progress">
-            <span>
+            <strong>
               Question {session.position + 1} of {session.questionIds.length}
+            </strong>
+            <span>
+              {question.kind === "locate" && !locate
+                ? kinds.visual
+                : kinds[question.kind]}
             </span>
-            <span>{kinds[question.kind]}</span>
           </div>
           <progress
             max={session.questionIds.length}
@@ -721,10 +737,22 @@ export function AnatomyPractice({
           </h2>
           {session.phase === "question" ? (
             <>
+              {session.method === "model" || modelStatus === "ready" ? (
+                <button
+                  type="button"
+                  className="anatomy-practice-text-link anatomy-practice-format-switch"
+                  onClick={() =>
+                    changeMethod(session.method === "model" ? "text" : "model")
+                  }
+                >
+                  {session.method === "model"
+                    ? "Use a text question instead"
+                    : "Use the 3D model instead"}
+                </button>
+              ) : null}
               {waiting && (
                 <p role="status" className="anatomy-practice-notice">
-                  The 3D model is loading. You can wait or continue with a text
-                  question.
+                  The 3D model is loading.
                 </p>
               )}
               {locate ? (
@@ -755,6 +783,11 @@ export function AnatomyPractice({
                   ))}
                 </fieldset>
               )}
+              {session.hint && (
+                <p id={`${id}-hint`} className="anatomy-practice-hint">
+                  {question.hint}
+                </p>
+              )}
               <div className="anatomy-practice-actions">
                 <button
                   type="button"
@@ -768,30 +801,12 @@ export function AnatomyPractice({
                   type="button"
                   className="btn-quiet"
                   aria-expanded={session.hint}
-                  aria-controls={`${id}-hint`}
+                  aria-controls={session.hint ? `${id}-hint` : undefined}
                   onClick={() => act({ type: "hint" })}
                 >
-                  Show a hint
+                  {session.hint ? "Hide hint" : "Show a hint"}
                 </button>
               </div>
-              {session.hint && (
-                <p id={`${id}-hint`} className="anatomy-practice-hint">
-                  {question.hint}
-                </p>
-              )}
-              {session.method === "model" || modelStatus === "ready" ? (
-                <button
-                  type="button"
-                  className="anatomy-practice-text-link"
-                  onClick={() =>
-                    changeMethod(session.method === "model" ? "text" : "model")
-                  }
-                >
-                  {session.method === "model"
-                    ? "Use a text question instead"
-                    : "Use the 3D model instead"}
-                </button>
-              ) : null}
             </>
           ) : result ? (
             <div
@@ -805,59 +820,36 @@ export function AnatomyPractice({
                   ? "Correct answer"
                   : "Review the explanation"}
               </h3>
-              <p>
-                {locate
-                  ? result.lastCorrect
-                    ? `You selected ${meshName(result.lastAnswer)}.`
-                    : `You selected ${meshName(result.lastAnswer)}. The requested structure is ${meshName(question.targetMesh)}.`
-                  : prompt.choices.find(
-                      (choice) => choice.id === result.lastAnswer,
-                    )?.rationale}
-              </p>
-              <p>{question.explanation}</p>
-              {locate &&
-              !result.lastCorrect &&
-              anatomySelectionDescription(result.lastAnswer) ? (
+              <dl className="anatomy-practice-feedback-answers">
+                <div>
+                  <dt>Your answer</dt>
+                  <dd>
+                    {answerLabel(question, session.method, result.lastAnswer)}
+                  </dd>
+                </div>
+                {!result.lastCorrect && (
+                  <div>
+                    <dt>Correct answer</dt>
+                    <dd>
+                      {answerLabel(
+                        question,
+                        session.method,
+                        locate ? question.targetMesh : prompt.answer,
+                      )}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {!locate && (
                 <p>
-                  <strong>About your selection:</strong>{" "}
-                  {anatomySelectionDescription(result.lastAnswer)}{" "}
-                  <Link
-                    href={anatomyRecordHref(
-                      `/atlas/${result.lastAnswer.replace("FMA", "fma-")}`,
-                      recordHref,
-                    )}
-                  >
-                    Read its anatomy record
-                  </Link>
-                  .
+                  {
+                    prompt.choices.find(
+                      (choice) => choice.id === result.lastAnswer,
+                    )?.rationale
+                  }
                 </p>
-              ) : null}
-              {result.byMethod[session.method]?.feedbackSeenBeforeFirst ? (
-                <p className="anatomy-practice-note">
-                  You reviewed this question in another format first. This
-                  response is recorded separately.
-                </p>
-              ) : null}
-              <div className="anatomy-practice-sources">
-                <Link
-                  href={anatomyRecordHref(question.related[0].href, recordHref)}
-                >
-                  {question.related[0].label}
-                </Link>
-                {question.references.map((reference) => (
-                  <a
-                    key={reference.url}
-                    href={reference.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Read the source
-                    <span className="sr-only">
-                      : {reference.title} (opens in a new tab)
-                    </span>
-                  </a>
-                ))}
-              </div>
+              )}
+              <p>{question.explanation}</p>
               <div className="anatomy-practice-actions">
                 <button
                   type="button"
@@ -882,6 +874,53 @@ export function AnatomyPractice({
                   </button>
                 )}
               </div>
+              {locate &&
+              !result.lastCorrect &&
+              anatomySelectionDescription(result.lastAnswer) ? (
+                <p>
+                  <strong>About your selection:</strong>{" "}
+                  {anatomySelectionDescription(result.lastAnswer)}{" "}
+                  <Link
+                    href={anatomyRecordHref(
+                      `/atlas/${result.lastAnswer.replace("FMA", "fma-")}`,
+                      recordHref,
+                    )}
+                  >
+                    Read its anatomy record
+                  </Link>
+                  .
+                </p>
+              ) : null}
+              {result.byMethod[session.method]?.feedbackSeenBeforeFirst ? (
+                <p className="anatomy-practice-note">
+                  You reviewed this question in another format first. This
+                  response is recorded separately.
+                </p>
+              ) : null}
+              <details className="anatomy-practice-session-options">
+                <summary>Related anatomy and sources</summary>
+                <div className="anatomy-practice-sources">
+                  <Link
+                    href={anatomyRecordHref(
+                      question.related[0].href,
+                      recordHref,
+                    )}
+                  >
+                    {question.related[0].label}
+                  </Link>
+                  {question.references.map((reference) => (
+                    <a
+                      key={reference.url}
+                      href={reference.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {reference.title}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ))}
+                </div>
+              </details>
             </div>
           ) : null}
           <details className="anatomy-practice-session-options">
