@@ -1,5 +1,46 @@
 # Current release manifest and production readiness
 
+## Phase 2 clinical review follow-up — December 3, 2026
+
+Draft PR #34 remains the integration candidate. This follow-up starts from
+`173c1ac7008c956a6cb516e5c833c9b895f37b9c`. The reviewable application source
+is anchored at `f1c47dff3b9ff0ebddbfabc9d50a8c61ea62dd17`.
+
+The protected editorial queue assigns the current review to **P. Davis, RRT**.
+Credential verification and the case-by-case decisions remain pending. The
+assignment changes neither the clinical approval records nor publication
+eligibility. The [review handoff](CLINICAL_REVIEW_HANDOFF.md) gives exact
+versions, original citations and the sign-off format.
+
+- Asthma handout v4 states two independent triggers for immediate emergency
+  help. The source ledger records the NHLBI callout and U.S. context.
+- Quiet-breath figure v2 explains the external intercostals and distinguishes
+  equal-pressure transition frames from a timed pause. The ventilation
+  packet records an independent consecutive-breath derivation and clarifies
+  the modeled airway pressure at set PEEP.
+- The acid-base calculator now requires the user to identify the
+  bicarbonate source before it displays an interpretation. Entering chemistry
+  total CO₂ or an unknown source withholds interpretation. The worked
+  examples identify the input source behind their interpretation.
+- Calculator corrections preserve exact P/F cutoff and RSBI landmark ties, address near-zero A–a gradient equality, and use more
+  specific formula sources and assumptions. The 2027 NBRC guide was checked
+  against its official FAQ and outline. Eleven practice questions were
+  versioned with corrected inputs, explanations, or source context.
+
+Local Node 22 verification passed formatting, ESLint, TypeScript, production
+build, 786 tests across 77 files, 278 public HTTP checks, eight Chromium
+smoke workflows, 67 isolated account checks, and the production dependency
+audit. An earlier integration run found one fixture that relied on implicit
+ABG provenance. Its fictional arterial source is now explicit, with separate
+tests for withheld interpretations. The browser check found overflow in the
+new source selector at 320 px. The selector now fits, and the browser suite
+checks the layout and result reset. The first smoke run used an exact text
+match that included native select options. The corrected role-based locator
+passed all eight workflows. Clinical review and hosted deployment
+conditions remain as described below.
+
+---
+
 ## Phase 2 integration candidate — December 3, 2026
 
 Repository `itspresdavis/lunglearn.com`, branch `codex/phase-2-launch-2026-12-03`.

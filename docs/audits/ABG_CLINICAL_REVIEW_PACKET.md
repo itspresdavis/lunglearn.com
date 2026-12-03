@@ -1,5 +1,55 @@
 # ABG review packet — November 30, 2026
 
+## December 3, 2026 calculation and source follow-up
+
+Starting revision `173c1ac7008c956a6cb516e5c833c9b895f37b9c`. The acid-base
+calculator is now version 5 and the linked lesson is version 3. All retain
+their existing `clinical_review_required` and noindex status. The four
+fictional lab scenarios, answer keys and version identifiers are unchanged.
+
+- Read the complete Merck compensation table and its companion articles.
+  The calculator uses Merck's rounded Winter rule, `1.5 × HCO₃⁻ + 8 ± 2 mm Hg`.
+  Its acute and chronic respiratory estimates use the Merck ranges for each
+  10 mm Hg change from PaCO₂ 40, with bicarbonate 24 as the teaching baseline.
+  Its metabolic alkalosis estimate uses Merck's 0.6–0.75 coefficient range.
+  The upper bound may cross 55 mm Hg before the lower bound does. The calculator
+  then withholds the extrapolated estimate as a teaching policy.
+- Read the full Kidney360 article, including Equation 2, arterial blood gas
+  validation and Table 3. Equation 2 uses a coefficient of 0.0301. The
+  calculator uses 0.03 as an explicitly rounded 37°C teaching approximation.
+  Table 3 reports a more precise Winter fit of `1.54 × HCO₃⁻ + 8.36 ± 2.2`.
+  The calculator follows Merck's teaching coefficients throughout. The
+  article explains why chemistry total CO₂ may differ even with concurrent
+  sampling and advises against substituting it for arterial bicarbonate.
+- The public calculator now asks where the entered bicarbonate came from.
+  A chemistry or unknown source shows the arithmetic and a reconciliation
+  message. Pattern and compensation estimates require all three values from
+  the same arterial gas. The 0.03 pH discrepancy guard still applies to a
+  paired sample independently. An indeterminate pH outside the teaching
+  interval now gets its own explanation.
+
+Independent Python `Decimal` calculations used 35 digits of working precision
+and no application imports. The values below are synthetic teaching inputs.
+They verify arithmetic and decision boundaries for this revision.
+
+| pH / PaCO₂ / HCO₃⁻ | Implied pH (six decimals) | Independent expected result |
+| --- | --- | --- |
+| 7.29 / 26 / 12 | 7.287087 | Winter 24–28 mm Hg for a paired arterial sample. No pattern or estimate for chemistry or unknown source. |
+| 7.26 / 60 / 26 | 7.259701 | Respiratory acidosis estimates 26–28 acute and 30–32 chronic in mEq/L. |
+| 7.48 / 30 / 22 | 7.488180 | Respiratory alkalosis estimates 22–23 acute and 19–20 chronic in mEq/L. |
+| 7.50 / 48 / 36 | 7.497940 | Metabolic alkalosis coefficient range 47.2–49 mm Hg. |
+| 7.32 / 24.008 / 12.004 | 7.321849 | Inside exact Winter limits of 24.006–28.006 mm Hg. |
+| 7.25 / 28.008 / 12.004 | 7.254923 | Above the same exact Winter limits. |
+| 7.53 / 55 / 44 | 7.525969 | Metabolic alkalosis range 52–55 mm Hg can be displayed. |
+| 7.53 / 55 / 44.004 | 7.526008 | Upper estimate 55.003 mm Hg exceeds the display limit. |
+| 7.349 / 45 / 24 | 7.349877 | Indeterminate classification with pH below 7.35. |
+
+Source review and these fixtures support the engineering changes. The
+qualified reviewer must still evaluate the exact wording, normal-range and
+mixed-pattern limitations, and suitability of the teaching approximations.
+
+[Merck compensation table](https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders) · [Merck acid-base disorders](https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders) · [Merck acid-base regulation](https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-regulation) · [Kidney360 full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/)
+
 ## December 2, 2026 follow-up
 
 - Baseline `1379d254dc2566bbf7f544ca7cba5e196829edf3` already includes the head of PR #13 (`119bc7f`). The feature branch has zero commits or source diff to integrate on top of this baseline.
