@@ -11,9 +11,11 @@ import {
   CompleteLessonButton,
 } from "@/components/learning/study-actions";
 import { Icon } from "@/components/ui/icon";
-import { EducationalVideo } from "@/components/learning/educational-video";
+import {
+  LessonVideo,
+  LessonVisual,
+} from "@/components/learning/lesson-supplements";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
-import { QuietBreathActivity } from "@/components/learning/quiet-breath-activity";
 import { LessonChecks } from "@/components/lesson-check";
 import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { TopicTrail } from "@/components/learning/topic-trail";
@@ -187,7 +189,7 @@ export default async function LessonPage({
             afterBlock={(id) => (
               <>
                 {visual && id === quietBreathVisual.afterBlockId ? (
-                  <QuietBreathActivity />
+                  <LessonVisual />
                 ) : null}
                 {videos
                   .filter((video) =>
@@ -198,7 +200,7 @@ export default async function LessonPage({
                     ),
                   )
                   .map((video) => (
-                    <EducationalVideo
+                    <LessonVideo
                       key={video.id}
                       videoId={video.id}
                       lessonId={lessonId}
