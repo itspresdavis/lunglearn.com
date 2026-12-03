@@ -39,9 +39,12 @@ export default async function PatientGuidePage({
   const { slug } = await params;
   const guide = getPublicGuide(slug);
   if (!guide) notFound();
+  const handout = guide.handout;
 
   return (
-    <article className="section wrap-wide reference-page patient-reference">
+    <article
+      className={`section wrap-wide reference-page patient-reference${handout ? " patient-handout" : ""}`}
+    >
       <nav className="reference-breadcrumb no-print" aria-label="Breadcrumb">
         <Link href="/patients">Patients & families</Link>
         <span aria-hidden="true">/</span>
@@ -52,12 +55,37 @@ export default async function PatientGuidePage({
         <p className="reference-eyebrow">Patient guide / {guide.category}</p>
         <h1>{guide.title}</h1>
         <p className="reference-intro">{guide.summary}</p>
+        {handout && (
+          <p className="patient-handout-edition">
+            Lung Learn · Version {guide.editorial.version} · Updated{" "}
+            <time dateTime={handout.updatedOn}>
+              {new Intl.DateTimeFormat("en-US", {
+                dateStyle: "long",
+                timeZone: "UTC",
+              }).format(new Date(handout.updatedOn))}
+            </time>
+          </p>
+        )}
       </header>
 
       <div className="reference-actions no-print">
         <PrintButton />
         <Link href="/patients">All patient guides</Link>
+        {handout &&
+          guide.sections.some((section) => section.id === "safety") && (
+            <a href="#safety">When to get emergency help</a>
+          )}
       </div>
+
+      {handout?.spanishSource && (
+        <p className="patient-language-note">
+          This guide is available in English. For information in Spanish, see{" "}
+          <a href={handout.spanishSource.url} hrefLang="es" lang="es">
+            {handout.spanishSource.label}
+          </a>
+          .
+        </p>
+      )}
 
       <EditorialNote editorial={guide.editorial} />
 
@@ -74,6 +102,7 @@ export default async function PatientGuidePage({
               </a>
             ))}
             <a href="#questions">Questions for your care team</a>
+            {handout && <a href="#teach-back">Check your understanding</a>}
             <a href="#references">Sources</a>
           </nav>
           <div className="reference-rail-note">
@@ -99,12 +128,22 @@ export default async function PatientGuidePage({
                     : "reference-chapter"
                 }
               >
-                <span className="reference-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
+                {!handout && (
+                  <span className="reference-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                )}
                 <div>
                   <h2>{section.title}</h2>
                   <p>{section.text}</p>
+                  {section.source && (
+                    <a
+                      className="patient-section-source no-print"
+                      href={section.source.url}
+                    >
+                      {section.source.title}
+                    </a>
+                  )}
                 </div>
               </section>
             ))}
@@ -124,15 +163,32 @@ export default async function PatientGuidePage({
             </ol>
           </section>
 
+          {handout && (
+            <section className="patient-teach-back" id="teach-back">
+              <h2>Check your understanding</h2>
+              <p>{handout.teachBack.prompt}</p>
+              <p>
+                <strong>Check your answer.</strong> {handout.teachBack.check}
+              </p>
+            </section>
+          )}
+
           <section className="reference-source">
             <References references={guide.references} />
           </section>
           <footer className="reference-bottom">
-            <p>
-              Educational draft, version {guide.editorial.version}. Clinical
-              review is pending. Do not change medications or equipment settings
-              based on this guide.
-            </p>
+            {handout ? (
+              <p>
+                Follow your care team’s instructions for medicines and
+                equipment.
+              </p>
+            ) : (
+              <p>
+                Educational draft, version {guide.editorial.version}. Clinical
+                review is pending. Do not change medications or equipment
+                settings based on this guide.
+              </p>
+            )}
             <Link
               href={
                 "/report?href=" + encodeURIComponent("/patients/" + guide.slug)

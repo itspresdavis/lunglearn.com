@@ -1,14 +1,20 @@
 import { isPubliclyReadable } from "@/lib/editorial";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
+
 export type PatientGuide = {
   slug: string;
   title: string;
   category: "Lung conditions" | "Equipment & tests" | "Living well";
   summary: string;
-  sections: { id: string; title: string; text: string }[];
+  sections: { id: string; title: string; text: string; source?: Reference }[];
   questions: string[];
   references: Reference[];
   editorial: EditorialRecord;
+  handout?: {
+    updatedOn: string;
+    teachBack: { prompt: string; check: string };
+    spanishSource?: { url: string; label: string };
+  };
 };
 export const patientDraft: EditorialRecord = {
   status: "clinical_review_required",
@@ -20,6 +26,110 @@ export const patientDraft: EditorialRecord = {
   publishedOn: null,
   corrections: [],
 };
+
+const asthmaSources = {
+  overview: {
+    title: "Asthma overview",
+    source: "National Library of Medicine, MedlinePlus",
+    url: "https://medlineplus.gov/asthma.html",
+    accessed: "2026-12-03",
+  },
+  diagnosis: {
+    title: "Asthma diagnosis",
+    source: "NIH National Heart, Lung, and Blood Institute",
+    url: "https://www.nhlbi.nih.gov/health/asthma/diagnosis",
+    accessed: "2026-12-03",
+  },
+  actionPlan: {
+    title: "Asthma treatment and action plan",
+    source: "NIH National Heart, Lung, and Blood Institute",
+    url: "https://www.nhlbi.nih.gov/health/asthma/treatment-action-plan",
+    accessed: "2026-12-03",
+  },
+  attacks: {
+    title: "Asthma attacks",
+    source: "NIH National Heart, Lung, and Blood Institute",
+    url: "https://www.nhlbi.nih.gov/health/asthma/attacks",
+    accessed: "2026-12-03",
+  },
+} satisfies Record<string, Reference>;
+
+const asthmaGuide: PatientGuide = {
+  slug: "asthma",
+  title: "Asthma",
+  category: "Lung conditions",
+  summary:
+    "Asthma affects the tubes that carry air in and out of your lungs. When these tubes swell or tighten, breathing can get harder.",
+  sections: [
+    {
+      id: "symptoms",
+      title: "How asthma changes breathing",
+      text: "The tubes that carry air are called airways. With asthma, the lining can swell and the muscles around the airways can tighten. That leaves less room for air to move. You may cough, feel short of breath, or feel tightness in your chest. Some people wheeze, which means they make a whistling sound as they breathe out. Symptoms can come and go.",
+      source: asthmaSources.overview,
+    },
+    {
+      id: "causes",
+      title: "Notice when symptoms happen",
+      text: "A trigger is something that can start or worsen symptoms. Smoke, a cold, pollen, or exercise can be triggers for some people. At a visit, tell your care team when you notice changes in your breathing. For example, you can say whether coughing wakes you at night or which activities bring on symptoms.",
+      source: asthmaSources.overview,
+    },
+    {
+      id: "tests",
+      title: "What happens at a breathing test",
+      text: "One common breathing test is called spirometry. A team member asks you to blow into a tube. The test measures how much air you blow out and how fast. The team may compare your results before and after you breathe in medicine that opens your airways.",
+      source: asthmaSources.diagnosis,
+    },
+    {
+      id: "treatment",
+      title: "Find out what each inhaler does",
+      text: "Your care team may use the word reliever for a medicine that helps ease symptoms when they happen. A controller helps prevent symptoms over time. Ask which job each of your inhalers does and when your own plan says to use it. Bring your inhaler so the team can watch how you use it.",
+      source: asthmaSources.actionPlan,
+    },
+    {
+      id: "prevention",
+      title: "Read your asthma action plan",
+      text: "An asthma action plan is a written guide you make with your care team. It explains which changes in breathing to watch for, how to follow your medicine instructions, and when to get help. At your next visit, ask the team to go through the plan with you and anyone who helps with your care.",
+      source: asthmaSources.actionPlan,
+    },
+    {
+      id: "safety",
+      title: "When to get emergency help",
+      text: "Severe or quickly worsening trouble breathing can be an emergency. Follow your asthma action plan’s instructions for getting urgent help. If a severe attack continues after your prescribed relief medicine, seek emergency care right away.",
+      source: asthmaSources.attacks,
+    },
+  ],
+  questions: [
+    "Can you show me which inhaler does each job?",
+    "Can you watch me use my inhaler and check whether I need a spacer to help breathe in the spray?",
+    "What signs in my action plan mean I need emergency help?",
+    "Where should I keep a copy of my plan so someone helping me can find it?",
+  ],
+  references: Object.values(asthmaSources),
+  handout: {
+    updatedOn: "2026-12-03",
+    teachBack: {
+      prompt:
+        "In your own words, what is an asthma action plan? Name two things you would look for in it.",
+      check:
+        "Look for signs that your breathing is getting worse, instructions for your prescribed medicines, and when to get help. Ask your care team to explain any step you’re unsure about.",
+    },
+    spanishSource: {
+      url: "https://medlineplus.gov/spanish/asthma.html",
+      label: "Asma en MedlinePlus",
+    },
+  },
+  editorial: {
+    ...patientDraft,
+    version: 3,
+    corrections: [
+      {
+        on: "2026-12-03",
+        note: "Reorganized the guide around breathing changes, the care visit, and the written asthma action plan. Updated sources and added a printable teach-back exercise.",
+      },
+    ],
+  },
+};
+
 function condition(
   slug: string,
   title: string,
@@ -27,7 +137,6 @@ function condition(
   source: string,
   content: string[],
   questions: string[],
-  editorial: Partial<EditorialRecord> = {},
 ): PatientGuide {
   const headings = [
     "Symptoms",
@@ -58,31 +167,11 @@ function condition(
         accessed: "2026-11-29",
       },
     ],
-    editorial: { ...patientDraft, corrections: [], ...editorial },
+    editorial: { ...patientDraft, corrections: [] },
   };
 }
 export const patientGuides: PatientGuide[] = [
-  condition(
-    "asthma",
-    "Asthma",
-    "Asthma can make the airways swollen and narrow. Symptoms often vary from day to day.",
-    "https://medlineplus.gov/asthma.html",
-    [
-      "Asthma can cause wheezing, coughing, chest tightness, and shortness of breath. Some people notice symptoms mainly at night, early in the morning, or during physical activity. Other people have symptoms more often. The pattern may change over time. Wheezing is not present in every episode, and these symptoms can have causes other than asthma.",
-      "The airways can become inflamed and narrow, making it harder for air to move in and out. Family history and environmental exposures may affect the likelihood of asthma, but no single trigger explains every person's symptoms. Respiratory infections, smoke, allergens, exercise, and cold air can worsen symptoms in some people. Your care team can help you identify patterns without assuming that every exposure is a trigger for you.",
-      "Your healthcare professional will ask about your symptoms and may use breathing tests. Spirometry measures how much air you can blow out and how quickly you can do it. Sometimes testing is repeated after an inhaled medicine, or on another day when symptoms are different. A test result is interpreted together with your history and examination. Ask your care team what the results mean for you.",
-      "Asthma care often involves medicines that reduce airway inflammation and medicines that relieve airway narrowing. Some inhalers combine more than one type of medicine, so the purpose of a particular inhaler depends on the prescription. An effective plan also includes knowing how to use the device correctly. Ask a healthcare professional to demonstrate your inhaler and check your technique. Do not start, stop, or change medicines based on this article.",
-      "A written asthma action plan explains how to recognize changes in symptoms, how to follow your prescribed medicines, and when to seek help. Review that plan with your care team. If specific triggers affect your breathing, ask how to reduce exposure where practical. Inhaler technique, follow-up visits, and discussing symptoms that interrupt sleep or activities are all useful parts of ongoing care.",
-      "Severe or rapidly worsening breathing difficulty can be an emergency. Follow your prescribed asthma action plan, including its instructions for seeking urgent help. If a severe attack is not responding to prescribed relief treatment, seek emergency care promptly. Do not wait for a website or an educational calculator to decide whether you need emergency assessment.",
-    ],
-    [
-      "Which inhaler is my reliever, and which helps prevent symptoms?",
-      "What should my written asthma action plan say?",
-      "Can you watch me use my inhaler and check whether I need a spacer?",
-      "What should I do if my usual relief medicine does not help?",
-    ],
-    { version: 2 },
-  ),
+  asthmaGuide,
   condition(
     "copd",
     "COPD",
