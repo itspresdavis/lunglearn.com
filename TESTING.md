@@ -10,9 +10,16 @@ constraint rejects a second write. CI runs it without any hosted credentials.
 For browser smoke tests, install Chromium with `npx playwright-core install chromium`
 and start the production build on port 3101. Run `npm run test:browser`.
 `SMOKE_ORIGIN` can point to a different loopback port. Set
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use a local Chromium executable.
-The suite covers long queries at 320 px, timed practice and saved-results
-feedback with a simulated API response.
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use a local Chromium executable. The suite
+uses software WebGL and a production build on the loopback interface.
+
+- A long search query fits at 320 px.
+- Timed practice handles expiration and retries unanswered questions.
+- Practice save feedback handles a simulated malformed acknowledgement and retry.
+- ABG practice preserves a canceled reset, clears a confirmed reset, and updates missed-case review after replay.
+- The ventilation lab updates calculated pressure and waveforms, clears invalid output, and resets to its starting values.
+- The atlas starts in text mode without loading the GLB, recovers after an injected HTTP 503 and a real software WebGL context loss, and retains the selected structure.
+- The guest desk resumes saved reading, downloads local JSON, and clears progress. With simulated account availability and a blocked storage write, the lesson remains readable and both saving controls stay visible.
 
 ## What the unit tests cover
 
