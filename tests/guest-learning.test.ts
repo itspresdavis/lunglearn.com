@@ -4,6 +4,7 @@ import {
   clearGuestLearning,
   completeGuestLesson,
   enableGuestLearning,
+  exportGuestLearning,
   guestLessonHref,
   readGuestAnatomy,
   readGuestLearning,
@@ -59,6 +60,33 @@ describe("opt-in bounded browser learning", () => {
     expect(guestLessonHref(restored.data!.lessons[0])).toBe(
       "/academy/cardiopulmonary/airway-nose-to-alveolus",
     );
+  });
+  it("exports versioned reading and practice summaries without local checkpoints", () => {
+    const { port, writes } = memory();
+    enableGuestLearning(port);
+    saveGuestLesson(port, { ...lesson, completed: true });
+    saveGuestGoals(port, ["oxygenation"]);
+    saveGuestStructure(port, "fma-7394", 200);
+    saveGuestAnatomy(port, "opaque checkpoint", () => ({ answer: 2 }), {
+      sessionId: "internal-session",
+      updatedAt: 300,
+      total: 2,
+      correct: 1,
+      missedIds: ["fma-7394"],
+    });
+    const { data } = readGuestLearning(port);
+    if (!data) throw new Error("Expected an enabled guest document");
+    const before = writes.length;
+    expect(exportGuestLearning(data)).toEqual({
+      version: 1,
+      lessons: [{ ...lesson, completed: true }],
+      goals: ["oxygenation"],
+      recentStructures: [{ id: "fma-7394", viewedAt: 200 }],
+      recentAnatomyPractice: [
+        { updatedAt: 300, total: 2, correct: 1, missedIds: ["fma-7394"] },
+      ],
+    });
+    expect(writes).toHaveLength(before);
   });
   it("bounds and deduplicates lesson and structure history", () => {
     const { port } = memory();

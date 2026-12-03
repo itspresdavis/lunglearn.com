@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
-import { courses, getLesson, lessons } from "@/content/curriculum";
+import { StudentCourseProgress } from "@/components/learning/student-course-progress";
+import { courses, getLesson, lessons, lessonsIn } from "@/content/curriculum";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable, getStore } from "@/server/runtime-store";
+import "@/styles/student-learning.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -16,13 +18,23 @@ export default async function LearnPage() {
   const session = await currentSession();
   if (!session) {
     return (
-      <section className="section wrap narrow">
+      <section className="section wrap">
         <h1>My learning</h1>
         <p className="lede">
-          Make a little progress every day. Read a lesson, test your
-          understanding, or explore the anatomy atlas.
+          Continue a course, practice a topic, or explore the anatomy atlas. You
+          can save your reading progress on this device.
         </p>
-        <div className="resource-grid">
+        <StudentCourseProgress
+          courses={courses.map(({ slug, title }) => ({
+            slug,
+            title,
+            lessons: lessonsIn(slug).map(({ slug, title }) => ({
+              slug,
+              title,
+            })),
+          }))}
+        />
+        <nav className="resource-grid" aria-label="Choose a learning activity">
           <Link className="resource-link" href="/academy">
             Explore courses →
           </Link>
@@ -35,7 +47,7 @@ export default async function LearnPage() {
           <Link className="resource-link" href="/calculators">
             Open calculators →
           </Link>
-        </div>
+        </nav>
         <p className="muted">
           {accountsAvailable()
             ? "Sign in to save notes, flashcards, and lesson progress."
