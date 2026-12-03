@@ -16,7 +16,7 @@ const nbrc: Reference = {
   title: "Respiratory Therapy Examination",
   source: "National Board for Respiratory Care",
   url: "https://www.nbrc.org/rt/",
-  accessed: "2026-11-23",
+  accessed: "2026-12-03",
   note: "Cited for the public description of the examination. These questions are not NBRC items.",
 };
 
@@ -62,7 +62,7 @@ const oxygenDelivery: Reference = {
   url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3261580/",
   published: "2012",
   accessed: "2026-12-01",
-  note: "The paper describes oxygen delivery as cardiac output multiplied by arterial oxygen content, with a unit-conversion factor of 10.",
+  note: "Defines arterial oxygen content from hemoglobin, saturation, and dissolved oxygen, and oxygen delivery from content and cardiac output.",
 };
 
 const pulmonaryResistance: Reference = {
@@ -86,11 +86,39 @@ const respiratoryMechanics: Reference = {
   title:
     "A novel method to calculate compliance and airway resistance in ventilated patients",
   source: "Gutierrez, Intensive Care Medicine Experimental",
-  url: "https://pubmed.ncbi.nlm.nih.gov/36581716/",
+  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9800666/",
   published: "2022",
-  accessed: "2026-12-02",
-  note: "Describes respiratory-system compliance and resistance measurements under stated conditions.",
+  accessed: "2026-12-03",
+  note: "Describes inspiratory resistance from the peak-to-plateau pressure difference and inspiratory flow under stated conditions.",
 };
+
+const staticCompliance: Reference = {
+  title:
+    "Fifty Years of Research in ARDS. Respiratory Mechanics in Acute Respiratory Distress Syndrome",
+  source:
+    "Henderson, Chen, Amato and Brochard, American Journal of Respiratory and Critical Care Medicine",
+  url: "https://pubmed.ncbi.nlm.nih.gov/28306327/",
+  published: "2017",
+  accessed: "2026-12-03",
+  note: "The end-inspiratory and end-expiratory occlusion discussion and Figure 1 use total PEEP to estimate respiratory-system compliance.",
+};
+
+const peakPlateauPressure: Reference = {
+  title: "Respiratory Mechanics",
+  source: "Gertler, Anesthesiology Clinics",
+  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8360707/",
+  published: "2021",
+  accessed: "2026-12-03",
+  note: "The pressure-measurements section explains passive peak and plateau pressure comparisons, inspiratory resistance, and end-expiratory occlusion.",
+};
+
+function revisedQuestion(note: string): EditorialRecord {
+  return {
+    ...editorial,
+    version: 2,
+    corrections: [{ on: "2026-12-03", note }],
+  };
+}
 
 export const questions: Question[] = [
   {
@@ -150,7 +178,7 @@ export const questions: Question[] = [
     ],
     answer: 1,
     explanation:
-      "The equations use sex and height in centimeters. Actual weight includes tissue that is not lung.",
+      "The adult trial used separate height-based equations for men and women. Predicted body weight was the denominator for comparing tidal volumes in mL/kg. It is an estimate based on height and sex.",
     whyWrong: [
       "Actual weight is the quantity the trial avoided as the denominator.",
       "A visual estimate is not the equation.",
@@ -169,85 +197,107 @@ export const questions: Question[] = [
         published: "2000",
       },
     ],
-    editorial,
+    editorial: revisedQuestion(
+      "Clarified how the trial used predicted body weight to compare tidal volumes.",
+    ),
   },
   {
     id: "q4",
-    stem: "Static compliance uses which pressure difference in the denominator?",
+    stem: "In a passive volume-controlled breath, plateau pressure is measured during an end-inspiratory hold. Which pressure difference is used to estimate static respiratory-system compliance?",
     choices: [
-      "Peak inspiratory pressure minus PEEP",
-      "Plateau pressure minus PEEP",
+      "Peak inspiratory pressure minus total PEEP",
+      "Plateau pressure minus total PEEP",
       "Peak minus plateau",
-      "Mean airway pressure minus PEEP",
+      "Mean airway pressure minus total PEEP",
     ],
     answer: 1,
     explanation:
-      "Plateau pressure is measured with no flow, so it reflects elastic recoil. Compliance is tidal volume divided by plateau minus PEEP.",
+      "Divide tidal volume by plateau pressure minus total PEEP. These are the end-inspiratory and end-expiratory pressures during no-flow measurements. Total PEEP includes any intrinsic PEEP.",
     whyWrong: [
-      "Peak minus PEEP estimates dynamic compliance.",
-      "Peak minus plateau is the numerator of a resistance estimate.",
-      "Mean airway pressure is a different teaching equation.",
+      "Peak pressure includes the pressure needed to overcome resistance while gas is flowing.",
+      "Peak minus plateau is used in an inspiratory resistance estimate during constant-flow ventilation.",
+      "Mean airway pressure averages the whole breath. Static compliance uses the difference between the two no-flow pressures.",
     ],
     topic: "Mechanics",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [staticCompliance],
+    editorial: revisedQuestion(
+      "Specified passive measurements and total PEEP, with a direct mechanics reference.",
+    ),
   },
   {
     id: "q5",
-    stem: "Hemoglobin is 7 g/dL and arterial saturation is 100 percent. Which statement is accurate?",
+    stem: "Two fictional adults have the same arterial oxygen saturation (98%) and PaO₂ (100 mm Hg). One has hemoglobin of 7 g/dL and the other 15 g/dL. What differs in the adult with lower hemoglobin?",
     choices: [
-      "Oxygen content is normal because saturation is normal.",
-      "Oxygen content is reduced because there is less hemoglobin to bind oxygen.",
-      "Dissolved oxygen fully replaces the missing hemoglobin.",
-      "The PaO2 must be low.",
+      "Arterial oxygen content is the same because saturation is the same.",
+      "Arterial oxygen content is lower because there is less hemoglobin to bind oxygen.",
+      "Dissolved oxygen is higher and makes up the difference.",
+      "PaO₂ must be lower.",
     ],
     answer: 1,
     explanation:
-      "Content depends mostly on hemoglobin times saturation. A normal saturation on a small amount of hemoglobin is still a small amount of oxygen. Dissolved oxygen is a minor term at ordinary PaO2.",
+      "Saturation describes the fraction of hemoglobin oxygen-binding sites occupied. With less hemoglobin, the same fraction represents less oxygen. The estimated arterial oxygen content in this example is about 9.5 mL O₂/dL at 7 g/dL and 20.0 mL O₂/dL at 15 g/dL.",
     whyWrong: [
-      "Saturation is not content.",
-      "Dissolved oxygen does not replace a missing 8 g/dL of hemoglobin.",
-      "PaO2 can be normal. The problem is the hemoglobin.",
+      "The fraction of occupied binding sites is the same, but the amount of hemoglobin differs.",
+      "At the same PaO₂, the estimated dissolved oxygen is the same in both examples.",
+      "Both examples have the same PaO₂. Oxygen content differs because the amount of hemoglobin differs.",
     ],
     topic: "Oxygenation",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [oxygenDelivery],
+    editorial: revisedQuestion(
+      "Made the hemoglobin comparison explicit and checked both oxygen-content estimates against the cited equation.",
+    ),
   },
   {
     id: "q6",
-    stem: "pH 7.25, PaCO2 60 mm Hg, bicarbonate 26 mEq/L. Which teaching label fits best?",
+    stem: "A fictional adult arterial blood gas shows pH 7.26, PaCO₂ 60 mm Hg, and bicarbonate 26 mEq/L. Which simple acid–base pattern fits best?",
     choices: [
       "Metabolic acidosis with respiratory compensation",
-      "Respiratory acidosis, with little metabolic compensation yet",
-      "Fully compensated metabolic alkalosis",
+      "Respiratory acidosis with an acute-pattern bicarbonate response",
+      "Metabolic alkalosis with respiratory compensation",
       "Laboratory error, because these values cannot coexist",
     ],
     answer: 1,
     explanation:
-      "The pH is low and the PaCO2 is high, so the leading process is respiratory. The bicarbonate has barely moved, which fits an acute time course better than a chronic one.",
+      "Low pH with high PaCO₂ points to respiratory acidosis. Bicarbonate of 26 mEq/L fits an approximate acute response to this PaCO₂. One blood gas cannot establish how long the process has been present or rule out a mixed disorder.",
     whyWrong: [
-      "The bicarbonate is not the low value that would lead a metabolic acidosis.",
-      "The pH is not normal, so this is not full compensation, and the bicarbonate is not high.",
-      "The values are physiologically compatible.",
+      "In uncomplicated metabolic acidosis, bicarbonate falls and the expected respiratory response lowers PaCO₂.",
+      "Uncomplicated metabolic alkalosis raises pH. Respiratory compensation alone would not shift pH into acidemia.",
+      "At PaCO₂ of 60 mm Hg, bicarbonate of 26 mEq/L gives an estimated pH of 7.26 using the Henderson–Hasselbalch equation.",
     ],
     topic: "Blood gas",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [
+      {
+        title:
+          "Primary Changes and Compensations in Simple Acid-Base Disorders",
+        source: "Merck Manual Professional Edition",
+        url: "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders",
+        accessed: "2026-12-03",
+      },
+      {
+        title: "Fundamentals of Arterial Blood Gas Interpretation",
+        source: "Kidney360",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/",
+        accessed: "2026-12-03",
+      },
+    ],
+    editorial: revisedQuestion(
+      "Reconciled the example’s rounded blood gas values and distinguished an acute compensation pattern from established duration.",
+    ),
   },
   {
     id: "q7",
-    stem: "Through December 31, 2026, how is the CRT credential earned according to the NBRC's public description?",
+    stem: "Under the Therapist Multiple-Choice Examination (TMC) pathway used through December 31, 2026, what is the minimum exam result for an eligible candidate to earn the CRT credential?",
     choices: [
-      "By the lower cut score on the Therapist Multiple-Choice Examination.",
-      "Only by passing the Clinical Simulation Examination.",
-      "By graduating from any college program, without an examination.",
-      "By the high cut score on the 185-item examination that begins in January 2027.",
+      "Reach the lower cut score on the TMC.",
+      "Pass the Clinical Simulation Examination.",
+      "Graduate from any college program without taking an examination.",
+      "Reach the high cut score on the 185-item examination that begins in January 2027.",
     ],
     answer: 0,
     explanation:
@@ -266,10 +316,12 @@ export const questions: Question[] = [
         title: "Certified Respiratory Therapist",
         source: "National Board for Respiratory Care",
         url: "https://www.nbrc.org/examinations/crt/",
-        accessed: "2026-11-23",
+        accessed: "2026-12-03",
       },
     ],
-    editorial,
+    editorial: revisedQuestion(
+      "Clarified that the item asks for the minimum TMC result for an eligible candidate.",
+    ),
   },
   {
     id: "q8",
@@ -296,26 +348,28 @@ export const questions: Question[] = [
   },
   {
     id: "q9",
-    stem: "A ventilator breath shows peak pressure 48 cm H2O and plateau pressure 22 cm H2O. Which problem does that gap point toward?",
+    stem: "In a fictional passive, constant-flow ventilation example, peak pressure rises from 28 to 48 cm H₂O. Plateau pressure during an inspiratory hold remains 22 cm H₂O. Tidal volume, inspiratory flow, and total PEEP are unchanged. What best explains the change?",
     choices: [
-      "A stiff lung",
-      "Increased airway resistance or a problem in the tube",
-      "Not enough PEEP",
+      "Reduced respiratory-system compliance",
+      "Increased resistance along the inspiratory flow path",
+      "An increase in total PEEP",
       "Low cardiac output",
     ],
     answer: 1,
     explanation:
-      "The pressure that disappears when flow stops was spent overcoming resistance. A stiff lung would raise the plateau.",
+      "The peak-to-plateau gap widens at the same inspiratory flow. In this example that points to greater resistive pressure. The comparison does not identify where the resistance increased.",
     whyWrong: [
-      "Stiffness raises plateau pressure.",
-      "PEEP is not diagnosed from the peak-to-plateau gap.",
-      "Cardiac output is not what this pressure gap measures.",
+      "At the same tidal volume and total PEEP, reduced compliance would raise plateau pressure.",
+      "Total PEEP is unchanged in the example.",
+      "The pressure comparison describes respiratory mechanics. It cannot establish cardiac output.",
     ],
     topic: "Ventilation",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [peakPlateauPressure],
+    editorial: revisedQuestion(
+      "Added passive constant-flow conditions, stable measurement inputs, and a specific mechanics source.",
+    ),
   },
   {
     id: "q10",
@@ -328,11 +382,11 @@ export const questions: Question[] = [
     ],
     answer: 1,
     explanation:
-      "Yang and Tobin described frequency divided by tidal volume in liters. A single value does not decide extubation.",
+      "Yang and Tobin used breathing frequency divided by tidal volume in liters. The AARC guideline suggests against requiring RSBI to determine readiness for a spontaneous breathing trial in ventilated adults. An RSBI value alone cannot determine readiness for extubation.",
     whyWrong: [
       "That ratio is inverted.",
       "That is the P/F ratio.",
-      "That resembles a corrected minute ventilation, which is a different teaching equation.",
+      "Neither minute ventilation nor PaCO₂ is an input to the RSBI calculation.",
     ],
     topic: "Ventilation",
     difficulty: "intermediate",
@@ -345,8 +399,18 @@ export const questions: Question[] = [
         url: "https://doi.org/10.1056/NEJM199105233242101",
         published: "1991",
       },
+      {
+        title:
+          "AARC Clinical Practice Guideline: Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
+        source: "American Association for Respiratory Care",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11285503/",
+        published: "2024",
+        accessed: "2026-12-03",
+      },
     ],
-    editorial,
+    editorial: revisedQuestion(
+      "Corrected the distractor explanation and cited the AARC guideline for adult SBT readiness.",
+    ),
   },
   {
     id: "q11",
@@ -391,7 +455,7 @@ export const questions: Question[] = [
   },
   {
     id: "q12",
-    stem: "A large pleural effusion and a completely collapsed lung from an obstructed bronchus shift the mediastinum in which directions?",
+    stem: "Compare two fictional chest radiographs: one with a large unilateral pleural effusion and one with whole-lung volume loss from an obstructed main bronchus. If each finding produces a mediastinal shift without a competing process, which directions are expected?",
     choices: [
       "Both shift it toward the diseased side.",
       "Effusion shifts it away from the fluid. Collapse shifts it toward the collapse.",
@@ -400,17 +464,38 @@ export const questions: Question[] = [
     ],
     answer: 1,
     explanation:
-      "Fluid pushes. Collapse pulls. The direction of the shift is a basic radiograph distinction.",
+      "A large effusion adds volume and can shift the mediastinum away from that side. Obstructive atelectasis that reduces lung volume can shift it toward the affected side. When both processes coexist, the net shift can be small or absent.",
     whyWrong: [
       "They do not behave the same way.",
-      "A large one-sided process does shift the mediastinum.",
+      "A shift can be absent in practice. The question asks about direction when each process produces an observable shift.",
       "The directions in that choice are reversed.",
     ],
     topic: "Imaging concepts",
     difficulty: "advanced",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [
+      {
+        title: "Diseases of the Chest Wall, Pleura, and Diaphragm",
+        source: "Diseases of the Chest, Breast, Heart and Vessels 2019–2022",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK553862/",
+        accessed: "2026-12-03",
+      },
+      {
+        title: "A Systematic Approach to Chest Radiographic Analysis",
+        source: "Diseases of the Chest, Breast, Heart and Vessels 2019–2022",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK553874/",
+        accessed: "2026-12-03",
+      },
+      {
+        title: "Pleural effusion: diagnosis, treatment, and management",
+        source: "Open Access Emergency Medicine",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753987/",
+        accessed: "2026-12-03",
+      },
+    ],
+    editorial: revisedQuestion(
+      "Made the imaging comparison conditional and explained the effect of concurrent volume loss and effusion.",
+    ),
   },
   {
     id: "q13",
@@ -440,13 +525,13 @@ export const questions: Question[] = [
     stem: "Which statement best distinguishes the bronchial circulation from the pulmonary circulation?",
     choices: [
       "The bronchial arteries arise from the pulmonary trunk and return all blood to the right ventricle.",
-      "Bronchial arteries supply lung tissues from the systemic circulation; pulmonary arteries carry blood to lung capillaries for gas exchange.",
+      "Bronchial arteries bring systemic blood to the conducting airways and supporting tissues. Pulmonary arteries carry blood to capillaries for gas exchange.",
       "The pulmonary arteries supply only the chest-wall muscles, while bronchial arteries carry all blood for gas exchange.",
       "The bronchial and pulmonary circulations are completely separate and never share venous drainage.",
     ],
     answer: 1,
     explanation:
-      "The bronchial circulation supplies oxygenated systemic blood to lung tissue. The pulmonary circulation carries blood from the right ventricle to capillaries around alveoli for gas exchange. Some bronchial venous blood drains into pulmonary veins, so the pathways are not completely isolated.",
+      "The bronchial circulation brings oxygenated systemic blood to the conducting airways and supporting tissues. The pulmonary circulation carries blood from the right ventricle to capillaries around alveoli for gas exchange. Some bronchial venous blood drains into pulmonary veins.",
     whyWrong: [
       "Bronchial arteries are systemic vessels, typically arising from the aorta or its branches. They do not originate from the pulmonary trunk.",
       "Pulmonary arterial branches supply capillaries around the alveoli. The chest wall is supplied by systemic branches, including intercostal arteries.",
@@ -455,8 +540,20 @@ export const questions: Question[] = [
     topic: "Cardiopulmonary circulation",
     difficulty: "intermediate",
     access: "free",
-    references: [pulmonaryCirculation],
-    editorial,
+    references: [
+      pulmonaryCirculation,
+      {
+        title: "Lung Circulation",
+        source: "Suresh and Shimoda, Comprehensive Physiology",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7432532/",
+        published: "2016",
+        accessed: "2026-12-03",
+        note: "The bronchial circulation section describes systemic arteries and drainage to the pulmonary veins.",
+      },
+    ],
+    editorial: revisedQuestion(
+      "Clarified which tissues the bronchial circulation supplies and sourced its pulmonary venous connections.",
+    ),
   },
   {
     id: "q15",
@@ -468,13 +565,15 @@ export const questions: Question[] = [
     whyWrong: [
       "The multiplication gives 4,800 mL/min. Converting milliliters to liters requires dividing by 1,000, not 10,000.",
       "The result is 4,800 mL/min. Dividing by 1,000 converts it to 4.8 L/min, not 48 L/min.",
-      "The relationship is multiplication, not a ratio. Seventy-five beats/min multiplied by 64 mL/beat equals 4,800 mL/min.",
+      "At 75 beats/min, an output of 8.5 L/min would require a stroke volume of about 113 mL/beat. The question gives 64 mL/beat.",
     ],
     topic: "Cardiopulmonary circulation",
     difficulty: "intermediate",
     access: "free",
     references: [cardiacOutput],
-    editorial,
+    editorial: revisedQuestion(
+      "Replaced the unexplained final distractor rationale with a numerical comparison.",
+    ),
   },
   {
     id: "q16",
@@ -560,8 +659,10 @@ export const questions: Question[] = [
     topic: "Mechanics",
     difficulty: "intermediate",
     access: "free",
-    references: [respiratoryMechanics],
-    editorial,
+    references: [staticCompliance],
+    editorial: revisedQuestion(
+      "Linked the total-PEEP compliance example to a source that accounts for intrinsic PEEP.",
+    ),
   },
   {
     id: "q20",

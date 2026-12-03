@@ -3,7 +3,7 @@
  * These are exam-specification counts, not LungLearn-authored or approved items.
  * NBRC retains rights to its outline and exam content. We use only factual
  * summary counts and independently authored links, not proprietary questions.
- * Adapted from PR #17. Verified against the NBRC outline on December 1, 2026.
+ * Adapted from PR #17. Rechecked against the NBRC outline and FAQ on December 3, 2026.
  * https://www.nbrc.org/doc/RT-DCO
  */
 export const RT_2027_SOURCE = "https://www.nbrc.org/doc/RT-DCO";

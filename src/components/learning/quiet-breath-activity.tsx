@@ -16,8 +16,9 @@ export function QuietBreathActivity() {
         caption={
           <>
             Original Lung Learn schematic, version {editorial.version}. The
-            diagram shows a simplified resting breath in an adult. Shape, motion
-            and timing are illustrative.{" "}
+            model follows a healthy adult breathing quietly with an open airway.
+            Shape and motion are illustrative. Playback holds each frame for
+            comparison. The two no-flow frames show transition instants.{" "}
             <a href={references[0].url}>Read the physiology source</a>.{" "}
             <Link href="/atlas/fma-13295">
               Explore the diaphragm in the atlas

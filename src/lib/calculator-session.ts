@@ -41,7 +41,12 @@ export function calculate(
   values: Record<string, string>,
 ): CalcResult {
   for (const input of spec.inputs) {
-    if (input.name === "sex" || input.name === "cylinder") continue;
+    if (
+      input.name === "sex" ||
+      input.name === "cylinder" ||
+      input.name === "bicarbonateSource"
+    )
+      continue;
     const value = values[input.name]?.trim();
     if (!value)
       return {
@@ -194,10 +199,13 @@ export function calculate(
       ),
   };
   if (spec.slug === "acid-base") {
+    const source = values.bicarbonateSource;
     const report = interpretAcidBase({
       pH: numberFrom(values, "pH"),
       paCO2: numberFrom(values, "paCO2"),
       bicarbonate: numberFrom(values, "bicarbonate"),
+      bicarbonateSource:
+        source === "blood-gas" || source === "chemistry" ? source : "unknown",
     });
     if (!report.ok) return report;
     else

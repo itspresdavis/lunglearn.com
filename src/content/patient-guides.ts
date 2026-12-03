@@ -82,7 +82,7 @@ const asthmaGuide: PatientGuide = {
     {
       id: "treatment",
       title: "Find out what each inhaler does",
-      text: "Your care team may use the word reliever for a medicine that helps ease symptoms when they happen. A controller helps prevent symptoms over time. Ask which job each of your inhalers does and when your own plan says to use it. Bring your inhaler so the team can watch how you use it.",
+      text: "A reliever is a medicine that can ease asthma symptoms quickly. A controller helps prevent symptoms over time. Ask your care team how each of your inhalers fits into your plan and when to use it. Bring your inhalers so the team can watch how you use them.",
       source: asthmaSources.actionPlan,
     },
     {
@@ -94,12 +94,12 @@ const asthmaGuide: PatientGuide = {
     {
       id: "safety",
       title: "When to get emergency help",
-      text: "Severe or quickly worsening trouble breathing can be an emergency. Follow your asthma action plan’s instructions for getting urgent help. If a severe attack continues after your prescribed relief medicine, seek emergency care right away.",
+      text: "During an asthma attack, get emergency help right away if breathing is very hard or if your prescribed quick-relief medicine is not easing your symptoms. In the United States, call 911. Follow the emergency instructions in your written asthma action plan.",
       source: asthmaSources.attacks,
     },
   ],
   questions: [
-    "Can you show me which inhaler does each job?",
+    "Can you show me what each inhaler does and when to use it?",
     "Can you watch me use my inhaler and check whether I need a spacer to help breathe in the spray?",
     "What signs in my action plan mean I need emergency help?",
     "Where should I keep a copy of my plan so someone helping me can find it?",
@@ -120,11 +120,15 @@ const asthmaGuide: PatientGuide = {
   },
   editorial: {
     ...patientDraft,
-    version: 3,
+    version: 4,
     corrections: [
       {
         on: "2026-12-03",
         note: "Reorganized the guide around breathing changes, the care visit, and the written asthma action plan. Updated sources and added a printable teach-back exercise.",
+      },
+      {
+        on: "2026-12-03",
+        note: "Clarified the two independent reasons to get emergency help during an asthma attack, labeled 911 for the United States, and clarified the care-team discussion about inhaler roles.",
       },
     ],
   },

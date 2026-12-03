@@ -47,7 +47,7 @@ describe("educational reference integrity", () => {
     const urls = guide.references.map((reference) => reference.url);
 
     expect(guide.editorial).toMatchObject({
-      version: 3,
+      version: 4,
       status: "clinical_review_required",
       reviewer: null,
       reviewedOn: null,
@@ -68,6 +68,19 @@ describe("educational reference integrity", () => {
       alternates: { canonical: "/patients/asthma" },
       robots: { index: false, follow: true },
     });
+  });
+
+  it("presents very hard breathing and lack of relief as independent reasons to get emergency help", async () => {
+    const params = { params: Promise.resolve({ slug: "asthma" }) };
+    const html = renderToStaticMarkup(await PatientGuidePage(params));
+
+    expect(html).toContain(
+      "get emergency help right away if breathing is very hard or if your prescribed quick-relief medicine is not easing your symptoms",
+    );
+    expect(html).toContain("In the United States, call 911.");
+    expect(html).toContain(
+      'href="https://www.nhlbi.nih.gov/health/asthma/attacks"',
+    );
   });
 
   it("keeps unreviewed patient and clinical references out of indexing", () => {

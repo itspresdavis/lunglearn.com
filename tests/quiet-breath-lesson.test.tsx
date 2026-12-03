@@ -81,6 +81,16 @@ describe("quiet-breath lesson placement and review", () => {
     expect(isLessonVisualPublic(publicVisual, lesson, now)).toBe(false);
     expect(isLessonVisualPublic(publicVisual, publicLesson, now)).toBe(true);
     expect(
+      isLessonVisualPublic(
+        {
+          ...publicVisual,
+          editorial: { ...publicVisual.editorial, reviewedVersion: 1 },
+        },
+        publicLesson,
+        now,
+      ),
+    ).toBe(false);
+    expect(
       isLessonVisualPublic(publicVisual, { ...publicLesson, blocks: [] }, now),
     ).toBe(false);
     expect(
@@ -154,7 +164,10 @@ describe("quiet-breath teaching activity", () => {
     expect(html).toContain('role="img"');
     expect(html).toContain("Read all four phases");
     expect(html).toContain("The four phases of a quiet breath");
-    expect(html).toContain("Shape, motion and timing are illustrative.");
+    expect(html).toContain("breathing quietly with an open airway");
+    expect(html).toContain("Playback holds each frame for comparison.");
+    expect(html).toContain("The two no-flow frames show transition instants.");
+    expect(html).toContain("The external intercostal muscles help expand");
     for (const stage of quietBreathPhases) expect(html).toContain(stage.label);
     for (const check of quietBreathChecks)
       expect(html).toContain(check.question);
@@ -162,6 +175,10 @@ describe("quiet-breath teaching activity", () => {
 
   it("supplies a source and specific rationales for each original recall choice", () => {
     expect(quietBreathChecks.map(({ answer }) => answer)).toEqual([1, 0, 2]);
+    expect(quietBreathChecks.map(({ version }) => version)).toEqual([2, 2, 1]);
+    expect(quietBreathChecks[0].choices[1]).toBe(
+      "The diaphragm descends and the chest cavity expands.",
+    );
     for (const check of quietBreathChecks) {
       expect(check.reference?.href).toBe(quietBreathVisual.references[0].url);
       for (const index of check.choices.keys()) {

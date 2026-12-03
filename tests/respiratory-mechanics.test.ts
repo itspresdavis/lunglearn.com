@@ -290,6 +290,47 @@ describe("consecutive volume-controlled breaths", () => {
     },
   );
 
+  it("approaches equilibrium when expiration is much longer than the time constant", () => {
+    const breaths = calculateConsecutiveMechanics(
+      {
+        ...common,
+        ratePerMinute: 5,
+        complianceMlPerCmH2O: 10,
+        resistanceCmH2OPerLPerSecond: 2,
+      },
+      8,
+    );
+    // An 11 s expiration over a 0.02 s time constant leaves 500 × exp(−550) mL.
+    const residual = 6.87076283065479e-237;
+    expect(breaths[0].metrics.remainingVolumeMl / residual).toBeCloseTo(1, 12);
+    expect(breaths[7].metrics.remainingVolumeMl / residual).toBeCloseTo(1, 12);
+  });
+
+  it("conserves volume when a positive but very short expiration carries almost all of it", () => {
+    const deliveredMl = 500;
+    const breaths = calculateConsecutiveMechanics(
+      {
+        ...common,
+        ratePerMinute: 30,
+        inspiratoryTimeSeconds: 1.99998,
+        complianceMlPerCmH2O: 100,
+        resistanceCmH2OPerLPerSecond: 40,
+      },
+      8,
+    );
+    const residual = breaths[7].metrics.remainingVolumeMl;
+    // 55-digit Decimal reference for Te = 0.00002 s and RC = 4 s.
+    expect(residual).toBeCloseTo(3999.91000127499, 8);
+    const exhaled = breaths.reduce((sum, breath) => {
+      const startExpiration = breath.points.find(
+        (point) => point.phase === "expiration",
+      )!;
+      return sum + startExpiration.volumeMl - breath.points.at(-1)!.volumeMl;
+    }, 0);
+    expect(exhaled).toBeGreaterThan(0);
+    expect(residual + exhaled).toBeCloseTo(deliveredMl * breaths.length, 10);
+  });
+
   it("rejects invalid timing and unbounded, nonfinite or fractional cycle counts", () => {
     expect(() =>
       calculateConsecutiveMechanics(

@@ -388,10 +388,11 @@ function ConsecutiveBreathComparison() {
         labels={expirationLabels}
       />
       <p className="vent-takeaway">
-        In the shorter example, more volume remains before the next breath. Each
-        breath starts with the volume left by the previous one. As more volume
-        is carried forward, more also leaves during expiration, and the
-        remaining volume approaches a stable value in this model.
+        The airway pressure trace stays at the selected PEEP during both
+        expirations. Compare the volume traces at the end of each cycle to see
+        how much carries into the next breath. In the shorter example, more
+        volume carries forward. The remaining volume approaches a stable value
+        as the volume exhaled per cycle approaches the volume delivered.
       </p>
       <p className="vent-note">
         Absolute lung volume, patient effort, flow limitation, gas exchange and

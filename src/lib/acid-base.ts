@@ -43,6 +43,7 @@ export const EDUCATIONAL_PH_TOLERANCE = 0.03;
 // A conservative display guard based on a common teaching approximation,
 // not a diagnostic cutoff or a claim that values above it are impossible.
 const METABOLIC_ALKALOSIS_DISPLAY_LIMIT = 55;
+const PH_INTERVAL = { low: 7.35, high: 7.45 };
 const LIMITS = [
   "Adult arterial teaching intervals: pH 7.35–7.45, PaCO2 35–45 mm Hg, bicarbonate 22–26 mEq/L. Use a laboratory's own intervals in clinical practice.",
   "These approximate rules do not establish cause, duration, oxygenation, anion gap, or the absence of other disorders. Electrolytes, history, temperature and sample quality matter.",
@@ -78,11 +79,11 @@ export function acidBaseConsistency({ pH, paCO2, bicarbonate }: AcidBaseInput) {
 }
 
 function classify({ pH, paCO2, bicarbonate }: AcidBaseInput): AcidBasePattern {
-  if (pH >= 7.35 && pH <= 7.45)
+  if (pH >= PH_INTERVAL.low && pH <= PH_INTERVAL.high)
     return paCO2 >= 35 && paCO2 <= 45 && bicarbonate >= 22 && bicarbonate <= 26
       ? "within-intervals"
       : "indeterminate";
-  if (pH < 7.35) {
+  if (pH < PH_INTERVAL.low) {
     if (paCO2 > 45 && bicarbonate < 22) return "mixed-acidosis";
     if (bicarbonate < 22) return "metabolic-acidosis";
     if (paCO2 > 45) return "respiratory-acidosis";
@@ -177,23 +178,29 @@ export function interpretAcidBase(
   const error = validateAcidBase(input);
   if (error) return { ok: false, error };
   const consistency = acidBaseConsistency(input);
-  const pattern = consistency.needsReconciliation
-    ? "reconcile-inputs"
-    : classify(input);
+  const pairedBloodGas = input.bicarbonateSource === "blood-gas";
+  const pattern =
+    !pairedBloodGas || consistency.needsReconciliation
+      ? "reconcile-inputs"
+      : classify(input);
   const compensation = compensationFor(pattern, input);
   const details = [
-    `Henderson–Hasselbalch check: entered PaCO2 and bicarbonate imply pH ${consistency.impliedPH}; entered pH and PaCO2 imply bicarbonate about ${consistency.calculatedBicarbonate} mEq/L.`,
+    `Henderson–Hasselbalch calculation: treating the entries as an arterial pair gives an implied pH of ${consistency.impliedPH}. From the entered pH and PaCO2 alone, the estimated bicarbonate is ${consistency.calculatedBicarbonate} mEq/L.`,
   ];
   if (consistency.needsReconciliation) {
     details.push(
       "The pH difference exceeds this tool's 0.03 teaching tolerance. That tolerance is not a validated diagnostic threshold. Check transcription, units, sample timing and bicarbonate source; no primary classification is assigned.",
     );
   }
-  details.push(
-    input.bicarbonateSource === "blood-gas"
-      ? "Blood-gas bicarbonate is generally calculated from pH and PaCO2. Rounding and analyzer conventions can cause small differences."
-      : "Bicarbonate source is not confirmed as the same blood-gas calculation. Chemistry total CO2 is independently measured and is not identical to calculated blood-gas bicarbonate; values from different samples or times may differ.",
-  );
+  if (pairedBloodGas) {
+    details.push(
+      "Blood-gas bicarbonate is generally calculated from pH and PaCO2. Rounding and analyzer conventions can cause small differences.",
+    );
+  } else {
+    details.push(
+      "Use bicarbonate from the same arterial blood gas as pH and PaCO2. Chemistry total CO2 is independently measured and can differ from blood-gas bicarbonate even when the samples are collected together. The calculator withholds a pattern and compensation estimates until the source is confirmed.",
+    );
+  }
   for (const item of compensation)
     details.push(
       `${item.label}: ${round(item.low)}–${round(item.high)} ${item.unit}.`,
@@ -218,11 +225,13 @@ export function interpretAcidBase(
     details.push(
       compensation.length === 0
         ? "No metabolic alkalosis estimate is displayed because the simple calculation extends beyond this tool's conservative 55 mm Hg teaching limit. This is a display policy, not a diagnostic cutoff. Respiratory responses vary; consider other processes and the clinical context."
-        : "These values use two published coefficients, not a validated prediction interval. Respiratory responses vary. PaCO2 above about 55 mm Hg warrants consideration of other processes, but no single value establishes the cause.",
+        : "These values use the endpoints of a teaching coefficient range. They are not a validated prediction interval. Respiratory responses vary. PaCO2 above about 55 mm Hg warrants consideration of other processes, but no single value establishes the cause.",
     );
   if (pattern === "indeterminate")
     details.push(
-      "A pH within 7.35–7.45 does not exclude a compensated or mixed disturbance. Do not infer a timeline or label every value normal from pH alone.",
+      input.pH >= PH_INTERVAL.low && input.pH <= PH_INTERVAL.high
+        ? "A pH within 7.35–7.45 does not exclude a compensated or mixed disturbance. Do not infer a timeline or label every value normal from pH alone."
+        : "The pH falls outside the teaching interval, but this combination does not fit one of the tool's directional patterns. Recheck sample context and laboratory intervals before interpreting it.",
     );
   return {
     ok: true,

@@ -27,7 +27,7 @@ export const abgLesson: Lesson = {
     { type: "h", text: "1. Understand what pH describes" },
     {
       type: "p",
-      text: "pH is a logarithmic expression of hydrogen ion activity. A lower pH means more hydrogen ions, not fewer. Acidemia describes a blood pH below the teaching interval; acidosis describes a process tending to lower pH. The distinction matters when several processes coexist.",
+      text: "pH expresses hydrogen ion activity on a logarithmic scale. As that activity rises, pH falls. Acidemia describes a blood pH below the teaching interval. Acidosis describes a process tending to lower pH. The distinction matters when several processes coexist.",
     },
     {
       type: "equation",
@@ -76,7 +76,7 @@ export const abgLesson: Lesson = {
     { type: "h", text: "3. Check the relationship, not just the label" },
     {
       type: "p",
-      text: "Blood-gas bicarbonate is usually calculated from measured pH and PaCO₂. Chemistry total CO₂ is independently measured and includes more than bicarbonate. Compare sample type, collection time, units and reporting method before treating different reports as one coherent sample. Rounding can explain small differences; an unusual pattern alone is not proof of an error.",
+      text: "Use all three values from the same arterial blood gas for the exercises on this page. The blood-gas analyzer usually calculates bicarbonate from measured pH and PaCO₂. A chemistry panel measures total CO₂, which includes bicarbonate and other forms of CO₂. The values can differ even when the samples are collected at the same time. Check the sample type, timing, units and reporting method. Rounding can explain small differences.",
     },
     {
       type: "note",
@@ -212,11 +212,15 @@ export const abgLesson: Lesson = {
   references: abgReferences,
   editorial: {
     ...abgEditorial,
-    version: 2,
+    version: 3,
     corrections: [
       {
         on: "2026-11-30",
         note: "Added physiology, worked reasoning, source-specific references and linked laboratory; clinical approval remains pending.",
+      },
+      {
+        on: "2026-12-03",
+        note: "Clarified the pH definition and the distinction between same-sample arterial bicarbonate and chemistry total CO₂. Human review remains required.",
       },
     ],
   },

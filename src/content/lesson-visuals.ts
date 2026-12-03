@@ -27,13 +27,18 @@ export const quietBreathVisual: LessonVisualRecord = {
   references: [processOfBreathing],
   editorial: {
     status: "clinical_review_required",
-    version: 1,
+    version: 2,
     contentClass: "clinical_education",
     author: "Lung Learn editorial desk",
     reviewer: null,
     reviewedOn: null,
     publishedOn: null,
-    corrections: [],
+    corrections: [
+      {
+        on: "2026-12-03",
+        note: "Clarified the open-airway assumption, external intercostal contribution, and the distinction between no-flow transition frames and playback timing.",
+      },
+    ],
   },
 };
 
@@ -75,16 +80,16 @@ export const quietBreathPhases: [
     pressure: "Below airway opening pressure",
     diaphragm: "Contracts and descends",
     explanation:
-      "As the diaphragm contracts, the chest cavity expands. Alveolar pressure falls below pressure at the airway opening, so air moves in.",
+      "The diaphragm contracts and descends. The external intercostal muscles help expand the chest cavity. Alveolar pressure falls below pressure at the airway opening, so air moves in.",
   },
   {
     id: "end-inspiration",
     label: "End inspiration",
     flow: "none",
     pressure: "Equal to airway opening pressure",
-    diaphragm: "Low in the chest",
+    diaphragm: "Near its lowest position",
     explanation:
-      "The lungs are expanded. At the moment before flow reverses, pressure at the alveoli and the airway opening is equal and airflow stops.",
+      "The lungs are expanded. At the transition from inhalation to exhalation, alveolar pressure equals pressure at the airway opening and airflow reaches zero.",
   },
   {
     id: "expiration",
@@ -102,7 +107,7 @@ export const quietBreathPhases: [
     pressure: "Equal to airway opening pressure",
     diaphragm: "Higher and more domed",
     explanation:
-      "The lungs still contain air. At the moment before the next inspiration, there is no pressure difference between the alveoli and the airway opening, so there is no airflow.",
+      "The lungs still contain air. At the transition from exhalation to the next inhalation, alveolar pressure equals pressure at the airway opening and airflow reaches zero.",
   },
 ];
 
@@ -119,41 +124,42 @@ const reference = {
 
 export const quietBreathChecks: LessonCheckItem[] = [
   {
-    question: "During a quiet inspiration, what causes air to enter the lungs?",
+    question:
+      "Which change helps lower alveolar pressure during quiet inspiration?",
     choices: [
-      "Alveolar pressure rises above pressure at the airway opening.",
-      "Alveolar pressure falls below pressure at the airway opening.",
-      "The two pressures become equal.",
+      "The diaphragm rises and the chest cavity gets smaller.",
+      "The diaphragm descends and the chest cavity expands.",
+      "The inspiratory muscles relax and lung volume stays fixed.",
     ],
     answer: 1,
     explanation:
-      "Diaphragm contraction expands the chest cavity. As the lungs expand, alveolar pressure decreases briefly relative to pressure at the airway opening, causing inward flow.",
+      "The diaphragm and external intercostal muscles expand the chest cavity. Lung expansion lowers alveolar pressure below pressure at the airway opening, causing inward flow.",
     choiceRationales: [
-      "That gradient directs airflow out of the lungs.",
-      "Air moves from the higher pressure at the opening to the lower alveolar pressure.",
-      "Equal pressures do not produce airflow in this simple model.",
+      "A rise of the diaphragm and a decrease in chest volume accompany quiet expiration.",
+      "Chest expansion allows lung volume to increase. Air moves from the higher pressure at the airway opening to the lower alveolar pressure.",
+      "Muscle contraction and chest expansion are the initial changes in this example. Lung volume increases as air flows in.",
     ],
     reference,
-    version: 1,
+    version: 2,
   },
   {
     question:
-      "At the end of inspiration the lungs are expanded, but air briefly stops moving. Why?",
+      "With the airway open, why does airflow reach zero as inspiration ends?",
     choices: [
       "The airway opening and alveoli have reached equal pressures.",
-      "The lungs no longer contain air.",
-      "Inhalation ends because pressure inside the alveoli must be below airway opening pressure.",
+      "Elastic recoil of the expanded lungs has disappeared.",
+      "Alveolar pressure remains below pressure at the airway opening.",
     ],
     answer: 0,
     explanation:
-      "Airflow depends on the pressure difference. An expanded lung can have zero airflow when the pressures are equal.",
+      "Airflow through an open airway depends on the pressure difference. At this transition the lungs are still expanded, and the equal pressures produce zero airflow.",
     choiceRationales: [
       "The pressure difference that drove inward flow has disappeared.",
-      "The lungs contain more air at the end of inspiration than at the start of that inspiration.",
+      "The lungs are still stretched and have elastic recoil. The airflow comparison uses alveolar and airway opening pressures.",
       "If alveolar pressure were still lower, air would continue to enter.",
     ],
     reference,
-    version: 1,
+    version: 2,
   },
   {
     question: "What drives expiration during quiet breathing in this model?",
