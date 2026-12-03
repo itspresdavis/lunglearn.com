@@ -118,7 +118,9 @@ async function checkSimulatorJourney() {
   assert.equal(await save.isVisible(), false);
   await page.getByText("Save, replay and print", { exact: true }).click();
   await save.click();
-  await page.getByText(/^Settings saved to this browser/).waitFor();
+  await page
+    .getByText("Settings saved in this browser.", { exact: true })
+    .waitFor();
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
