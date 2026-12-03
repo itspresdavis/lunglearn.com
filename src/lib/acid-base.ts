@@ -67,8 +67,12 @@ export function validateAcidBase(input: AcidBaseInput): string | null {
 }
 
 /** Call after validation. Approximate Henderson–Hasselbalch constants at 37°C. */
+export function arterialBufferPH(paCO2: number, bicarbonate: number) {
+  return 6.1 + Math.log10(bicarbonate / (0.03 * paCO2));
+}
+
 export function acidBaseConsistency({ pH, paCO2, bicarbonate }: AcidBaseInput) {
-  const impliedPH = 6.1 + Math.log10(bicarbonate / (0.03 * paCO2));
+  const impliedPH = arterialBufferPH(paCO2, bicarbonate);
   const difference = Math.abs(pH - impliedPH);
   return {
     calculatedBicarbonate: round(0.03 * paCO2 * 10 ** (pH - 6.1)),

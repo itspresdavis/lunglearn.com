@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { VentilationLaboratory } from "@/components/learning/ventilation-laboratory";
 import { EditorialNote, References } from "@/components/prose";
 import { ventilationLab } from "@/content/ventilation-lab";
+import { ventilatorWorkstation } from "@/content/simulator/workstation";
 import { getLesson } from "@/content/curriculum";
 import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import "@/styles/ventilation.css";
@@ -130,6 +131,11 @@ export default function VentilationPage() {
       </aside>
       <References references={ventilationLab.references} />
       <nav className="vent-next" aria-label="Related learning">
+        {isPubliclyReadableItem(ventilatorWorkstation) && (
+          <Link href={ventilatorWorkstation.href}>
+            Watch the ventilator run through several breaths
+          </Link>
+        )}
         <Link href="/topics/mechanical-ventilation">
           Ventilation lessons and practice
         </Link>

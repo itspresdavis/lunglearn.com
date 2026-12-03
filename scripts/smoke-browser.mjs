@@ -62,6 +62,73 @@ async function checkHomepageJourneys() {
   await page.close();
 }
 
+async function checkSimulatorJourney() {
+  const page = await open(320);
+  const writes = [];
+  page.on("request", (request) => {
+    if (!["GET", "HEAD", "OPTIONS"].includes(request.method()))
+      writes.push(request.url());
+  });
+  await page.goto(new URL("/", origin).href);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const drawer = page.getByRole("dialog", { name: "Learning navigation" });
+  await drawer.getByRole("link", { name: "Simulator", exact: true }).click();
+  await page.getByRole("heading", { name: "Respiratory simulator" }).waitFor();
+  await page
+    .getByRole("link", { name: "Open ventilator", exact: true })
+    .click();
+  const sample = page.getByRole("button", { name: "Take a blood gas sample" });
+  assert.equal(await sample.isDisabled(), true);
+  await page
+    .getByRole("button", { name: "Start simulation", exact: true })
+    .click();
+  await sample.click();
+  await page.getByText("Modeled pH", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: "Pin result for comparison" }).click();
+  await page.getByText(/^Pinned result: Baseline mechanics/).waitFor();
+  await page.getByText("Timing and trigger settings", { exact: true }).click();
+  await page.getByLabel(/^Pressure limit/).fill("12");
+  await page.getByRole("button", { name: "Apply ventilator settings" }).click();
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
+  const acknowledgment = page.getByRole("button", {
+    name: "Acknowledge pressure limit reached",
+  });
+  await acknowledgment.click();
+  await page
+    .getByText("Acknowledged · still active", { exact: true })
+    .first()
+    .waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  assert.deepEqual(writes, []);
+  await page.close();
+}
+
+async function checkBloodGasSimulator() {
+  const page = await open(390);
+  await page.goto(new URL("/simulator/blood-gas", origin).href);
+  await page.getByRole("button", { name: "Start selected case" }).click();
+  await page
+    .getByRole("button", { name: "An increase in arterial CO₂" })
+    .click();
+  await page.getByRole("button", { name: "Apply breath pattern" }).click();
+  await page.getByRole("button", { name: "+2 minutes", exact: true }).click();
+  await page.getByRole("button", { name: "Draw a blood gas" }).click();
+  await page.getByRole("button", { name: "Keep as sample B" }).last().click();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  await page.close();
+}
+
 async function checkAirwayLessonJourney() {
   const page = await open(320);
   let modelRequests = 0;
@@ -582,8 +649,10 @@ try {
   await checkAtlasRecovery();
   await checkGuestLearning();
   await checkGuestPracticeContinuation();
+  await checkSimulatorJourney();
+  await checkBloodGasSimulator();
   assert.deepEqual(errors, []);
-  console.log("10 browser smoke workflows passed");
+  console.log("12 browser smoke workflows passed");
 } finally {
   await browser.close();
 }

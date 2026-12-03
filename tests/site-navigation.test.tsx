@@ -83,7 +83,13 @@ describe("site orientation", () => {
         [...group.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
       ).toEqual(primaryNavigation.map((item) => item.href));
     }
-    expect(primaryNavigation).toHaveLength(7);
+    expect(primaryNavigation[0]).toMatchObject({
+      href: "/simulator",
+      label: "Simulator",
+    });
+    expect(html).toMatch(
+      /<a[^>]*class="site-simulator-link"[^>]*href="\/simulator"/,
+    );
     expect(html).toContain('aria-controls="site-navigation"');
     expect(html).toContain('href="/resources"');
   });

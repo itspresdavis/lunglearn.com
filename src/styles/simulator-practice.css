@@ -1,0 +1,439 @@
+.sim-practice-page {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  max-width: 74rem;
+  padding-block-start: clamp(1.25rem, 3vw, 2rem);
+}
+
+.sim-practice-page > .reference-breadcrumb,
+.sim-practice-page > .editorial-note {
+  margin-block: 0;
+}
+
+.sim-practice-page h1,
+.sim-practice-page h2,
+.sim-practice-page h3,
+.sim-practice-page p,
+.sim-practice-page figure {
+  margin-block: 0;
+}
+
+.sim-practice-hero {
+  display: grid;
+  gap: 0.8rem;
+  border-block-end: 1px solid var(--line);
+  padding-block-end: clamp(1.25rem, 3vw, 2rem);
+}
+
+.sim-practice-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.sim-practice-hero > p:last-child,
+.sim-wave-prompt > p:last-child,
+.sim-practice-next p {
+  max-width: 64ch;
+  color: var(--muted);
+}
+
+.sim-practice-section,
+.sim-practice-next {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.sim-practice-section h2,
+.sim-wave-prompt h2,
+.sim-wave-summary h2,
+.sim-practice-next h2 {
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  line-height: 1.25;
+}
+
+.sim-scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: 0.9rem;
+}
+
+.sim-scenario-card {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  padding: clamp(0.9rem, 3vw, 1.35rem);
+  background: var(--bg-raise);
+}
+
+.sim-scenario-card header {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sim-scenario-card h3 {
+  font-size: 1.12rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.sim-scenario-card p {
+  color: var(--muted);
+}
+
+.sim-scenario-card p.sim-scenario-meta,
+.sim-scenario-meta {
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.sim-scenario-card details {
+  border-block-start: 1px solid var(--line);
+}
+
+.sim-scenario-card summary,
+.sim-wave-reading summary {
+  min-height: 44px;
+  padding-block: 0.65rem;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sim-scenario-card details ul {
+  margin-block: 0.6rem;
+  padding-inline-start: 1.2rem;
+}
+
+.sim-scenario-card details li + li {
+  margin-block-start: 0.3rem;
+}
+
+.sim-practice-action,
+.sim-practice-button {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 0;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.sim-practice-action:hover,
+.sim-practice-button.secondary:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.sim-practice-action svg,
+.sim-practice-button svg {
+  flex: 0 0 auto;
+}
+
+.sim-practice-button {
+  color: #fff;
+  background: var(--button-bg);
+  border-color: transparent;
+  cursor: pointer;
+}
+
+.sim-practice-button:hover {
+  background: var(--button-hover);
+}
+
+.sim-practice-button.secondary {
+  color: var(--ink);
+  background: var(--bg-raise);
+  border-color: var(--line);
+}
+
+.sim-practice-button:disabled {
+  color: var(--muted);
+  background: var(--sidebar);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.sim-practice-next a,
+.sim-practice-page > section:last-child a,
+.sim-wave-feedback a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  width: fit-content;
+}
+
+.sim-practice-page > section:last-child ol {
+  margin-block: 0.7rem 0;
+  padding-inline-start: 1.3rem;
+}
+
+.sim-practice-page > section:last-child li + li {
+  margin-block-start: 0.65rem;
+}
+
+.sim-wave-exercise,
+.sim-wave-prompt,
+.sim-wave-summary {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.sim-wave-monitor {
+  --monitor-ink: #e9f4fa;
+  --monitor-muted: #a9c0ce;
+  --monitor-line: #405765;
+  --monitor-first: #89ede3;
+  --monitor-second: #ffce92;
+
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+  border-radius: 0.85rem;
+  padding: clamp(0.75rem, 3vw, 1.35rem);
+  color: var(--monitor-ink);
+  background: #102630;
+}
+
+.sim-wave-monitor figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin: 0;
+  color: inherit;
+}
+
+.sim-wave-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sim-wave-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: var(--monitor-muted);
+  font-size: 0.84rem;
+}
+
+.sim-wave-legend li span {
+  width: 1.25em;
+  height: 0;
+  border-top: 2px solid var(--monitor-first);
+}
+
+.sim-wave-legend li .second {
+  border-color: var(--monitor-second);
+  border-style: dashed;
+}
+
+.sim-wave-axis-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sim-wave-axis-title span,
+.sim-wave-axis-time,
+.sim-wave-y-axis {
+  color: var(--monitor-muted);
+  font-size: 0.77rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-wave-plot {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.sim-wave-plot svg {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: clamp(5.25rem, 12vw, 8.2rem);
+  overflow: visible;
+}
+
+.sim-wave-y-axis {
+  display: grid;
+  align-content: space-between;
+  justify-items: end;
+  padding-inline-end: 0.25rem;
+}
+
+.sim-wave-axis-time {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 2rem 0.2rem;
+}
+
+.sim-wave-grid {
+  stroke: var(--monitor-line);
+}
+
+.sim-wave-grid.zero {
+  stroke: var(--monitor-muted);
+  stroke-dasharray: 3 3;
+}
+
+.sim-wave-line {
+  fill: none;
+  stroke: var(--monitor-first);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sim-wave-line.second {
+  stroke: var(--monitor-second);
+  stroke-dasharray: 6 3;
+}
+
+.sim-wave-mark {
+  fill: #102630;
+  stroke: var(--monitor-ink);
+  stroke-width: 2;
+}
+
+.sim-wave-annotation {
+  color: var(--monitor-muted);
+  font-size: 0.87rem;
+}
+
+.sim-wave-reading {
+  border-block-start: 1px solid var(--monitor-line);
+}
+
+.sim-wave-reading summary {
+  color: var(--monitor-ink);
+}
+
+.sim-wave-readings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.65rem;
+}
+
+.sim-wave-readings-grid h3 {
+  color: var(--monitor-ink);
+}
+
+.sim-wave-readings-grid dl {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 0.4rem;
+}
+
+.sim-wave-readings-grid dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.2rem 0.55rem;
+  font-size: 0.87rem;
+}
+
+.sim-wave-readings-grid dt {
+  color: var(--monitor-muted);
+}
+
+.sim-wave-readings-grid dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.sim-wave-options {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+}
+
+.sim-wave-options legend {
+  margin-block-end: 0.55rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.sim-wave-options label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+
+.sim-wave-options label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sim-wave-options label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sim-wave-options input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.sim-wave-options label > span:first-of-type {
+  flex: 1 1 13rem;
+}
+
+.sim-wave-options:disabled label {
+  cursor: default;
+}
+
+.sim-wave-correct {
+  color: var(--good);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.sim-wave-feedback,
+.sim-wave-summary {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.sim-wave-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}

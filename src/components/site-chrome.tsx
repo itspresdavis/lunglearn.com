@@ -244,6 +244,13 @@ export function SiteHeader() {
               </Link>
             ))}
           </nav>
+          <Link
+            href="/simulator"
+            className="site-simulator-link"
+            aria-current={currentLink(pathname, "/simulator")}
+          >
+            Simulator
+          </Link>
           <details
             className="site-tools"
             ref={tools}

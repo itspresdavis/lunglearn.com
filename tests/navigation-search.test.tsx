@@ -122,7 +122,10 @@ describe("search discovery", () => {
   it("labels a single result accurately", async () => {
     const html = renderToStaticMarkup(
       await SearchPage({
-        searchParams: Promise.resolve({ q: "ABG", type: "Simulation" }),
+        searchParams: Promise.resolve({
+          q: "ventilator workstation",
+          type: "Simulation",
+        }),
       }),
     );
     expect(html).toContain("1 result for");

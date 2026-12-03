@@ -73,6 +73,13 @@ export default async function EditorialPage({
             Massachusetts license lookup
           </a>
         </p>
+        <p>
+          <Link href="/admin/editorial?group=simulator#publication-inventory">
+            Review the simulator modules
+          </Link>{" "}
+          after the airway lesson. The queue shows each module’s version and
+          approval requirements.
+        </p>
         <details>
           <summary>Earlier review assignments</summary>
           <ul>

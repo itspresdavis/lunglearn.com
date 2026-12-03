@@ -57,6 +57,11 @@ export default function BoardPage() {
           </li>
         ))}
       </ul>
+      <p>
+        <Link href="/simulator">
+          Explore ventilator waveforms in the simulator
+        </Link>
+      </p>
       <h2>Practice one topic</h2>
       <p>
         Use the questions available for one subject. These small exercises are

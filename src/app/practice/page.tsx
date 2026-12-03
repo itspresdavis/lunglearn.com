@@ -34,7 +34,8 @@ export default function PracticePage() {
         </p>
         <p className="practice-hub-guest">
           No account is required. Anatomy practice offers optional saving in
-          this browser. Other activities keep answers on the current page.
+          this browser. The <Link href="/simulator">respiratory simulator</Link>{" "}
+          also lets you save its settings on this device.
         </p>
       </header>
 

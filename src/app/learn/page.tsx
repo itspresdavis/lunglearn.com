@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 
 const learningLinks = [
   ["/academy", "Explore courses"],
+  ["/simulator", "Open the respiratory simulator"],
   ["/board-prep", "Practice questions"],
   ["/atlas", "Explore anatomy"],
   ["/calculators", "Open calculators"],

@@ -20,6 +20,7 @@ const calculatorSlugs = [
 ];
 
 const teachingResources = [
+  { href: "/simulator", title: "Respiratory simulator and waveform practice" },
   { href: "/topics", title: "Connected topic sequences" },
   { href: "/simulations", title: "Fictional case discussions" },
   { href: "/atlas", title: "Respiratory anatomy atlas" },

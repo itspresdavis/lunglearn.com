@@ -61,9 +61,10 @@ const tools: HomeLink[] = [
     icon: "flask",
   },
   {
-    href: "/practice/ventilation",
-    label: "Ventilation lab",
-    description: "Explore ventilator settings in a simulation.",
+    href: "/simulator",
+    label: "Respiratory simulator",
+    description:
+      "Run a fictional ventilator and explore breathing and blood gases.",
     icon: "pulse",
   },
   {
@@ -127,6 +128,9 @@ export default function HomePage() {
           <p className="signature-access">
             All learning resources are free. No account required.
           </p>
+          <Link className="home-simulator-link" href="/simulator">
+            <Icon name="pulse" size={19} /> Explore the respiratory simulator
+          </Link>
         </div>
         <figure className="signature-plate">
           <div className="plate-anatomy">

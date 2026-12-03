@@ -624,3 +624,12 @@
     display: none;
   }
 }
+.home-simulator-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 650;
+}

@@ -21,9 +21,20 @@ const request = (path, options) =>
 const manifest = JSON.parse(
   await readFile(".next/prerender-manifest.json", "utf8"),
 );
+const simulatorPaths = [
+  "/simulator",
+  "/simulator/ventilator",
+  "/simulator/ventilator?scenario=high-resistance&lesson=ventilation-pressure-patterns",
+  "/simulator/blood-gas",
+  "/simulator/scenarios",
+  "/simulator/challenges",
+  "/simulator/modes",
+  "/simulator/equipment",
+];
 const paths = [
   ...new Set([
     ...Object.keys(manifest.routes).filter((path) => !path.startsWith("/api/")),
+    ...simulatorPaths,
     "/search?q=oxygen",
     "/atlas",
     "/atlas?structure=fma-7394",
@@ -63,6 +74,9 @@ for (let offset = 0; offset < paths.length; offset += 6) {
         (path !== "/professionals/organizer" ||
           (body.includes("Organizer not yet available") &&
             /name="robots" content="[^"]*noindex/.test(body))) &&
+        (!simulatorPaths.includes(path) ||
+          /name="robots" content="[^"]*noindex/.test(body)) &&
+        (path !== "/sitemap.xml" || !body.includes("/simulator")) &&
         (path !== "/api/features" ||
           (JSON.parse(body).accounts === false &&
             response.headers.get("cache-control")?.includes("no-store")));
