@@ -1,6 +1,50 @@
 # Current release manifest and production readiness
 
-## Phase 2 clinical review follow-up — December 3, 2026
+## Platform audit and integration candidate
+
+The combined candidate is prepared for a controlled preview. The live site serves free guest materials. On December 3, 2026, its public feature endpoint reported accounts disabled and its correction page reported intake unavailable. All 15 anonymous hosted read checks passed. The same probe with correction intake required exited with that requirement unmet. GitHub `main` was `1379d254dc2566bbf7f544ca7cba5e196829edf3`. The serving commit still needs confirmation in the deployment dashboard. The named Vercel and Supabase checks returned permission denials. Hosted verification in this pass was read-only.
+
+The audit starts at `9ee9937e9e6bb5e862b9be7b743f185e0f740b6e` (PR #36), which includes the earlier integration, Phase 2 and audience work in #33–35. The new draft is a single candidate against `main`. The earlier PRs remain a record of the individual workstreams. Review the release audit commits after the starting SHA to isolate this pass.
+
+### Release gates
+
+| Priority | What the audit found | Evidence that closes the gate |
+| --- | --- | --- |
+| P0 · Clinical publication | The catalog has 187 clinical records awaiting review and zero published with current approval. The controlled preview can still render drafts with visible status and noindex. The protected queue assigns the airway lesson v2 to P. Davis, RRT, with credential verification and the version-specific decision pending. | Release only the approved scope. Each clinical item needs contextual source verification, authorized human approval for the exact version, a dated credential check and a next review date. A public nonclinical pilot needs a scope that actually holds pending material out of distribution. [Airway review](AIRWAY_LESSON_REVIEW.md) · [Medical review workflow](../../MEDICAL_REVIEW_WORKFLOW.md) |
+| P1 · Patient and learner corrections | The candidate preserves the resource pathname and can copy the displayed version when the queue is disabled. The live form cannot accept reports. Resolved correction messages currently remain stored. | Verify anonymous intake and operator retrieval with an isolated hosted database. Establish queue coverage and how operators handle and remove personal details entered by mistake. Test a report, receipt, triage decision and recovery under controlled conditions. [Operations](../operations.md) |
+| P1 · Hosted release and recovery | Local synthetic database export and restore are tested. Hosted trust, serving commit, rollback and recovery are still unverified. | Verify the actual deployment source, exact protected preview, public configuration and rollback target. Test hosted database roles, TLS and a restore on an isolated target before enabling a dependent feature. [Deployment](../../DEPLOYMENT.md) |
+| P1 · Educational coverage | Eight lessons across three courses, 13 patient guides, 20 exam-practice questions, 26 calculators, three cases and two labs form an introductory collection. Some staff disease entries still cite a general anatomy chapter for clinical management claims. | Complete and independently review one pathway at a time. Start with airway anatomy, then close remaining gaps in mechanics, oxygenation, blood gases and patient education. Each reviewed pathway needs stated outcomes, explanations, a worked example or guided task, explained practice and a claim-to-source map. [Curriculum](../CURRICULUM_MASTERPLAN.md) · [Earlier review packet](CLINICAL_REVIEW_HANDOFF.md) |
+| P1 · Accessibility and confidence | Scoped Chromium testing covers narrow and wide layouts, keyboard behavior, light and dark appearance, lesson practice, phones’ text-first atlas and print samples. | Complete physical iOS Safari and Android checks, high zoom, screen-reader use and a supervised pilot with students, practicing RTs, educators, and patient or caregiver readers before claiming broad accessibility or teaching effectiveness. |
+| Separate feature gate · Accounts, media and revenue | Guest reading and on-device progress work without an account. Hosted registration, synchronization, the CE organizer and educator records are gated. The public video catalog is empty. Checkout is closed and the app loads no ad network. | Validate password recovery, export, deletion, retention and hosted persistence before account activation. Video, billing and advertising have their own evidence and owner approval requirements. None is needed for a small free pilot. [Security](../../SECURITY.md) · [Video register](VIDEO_SOURCE_REGISTER.md) · [Advertising readiness](ADVERTISING_READINESS.md) |
+
+### What changed in this candidate
+
+| System | Confirmed gap and repair |
+| --- | --- |
+| Editorial | Public credit follows the existing version, evidence and expiry checks. A separate approval and publication state prevents label or credential drift. The protected inventory shows current publication counts, searches and filters records by group and status, and explains unmet requirements. |
+| Content withdrawal | Explicitly archived or unpublished draft records previously remained reachable through some direct routes. The rules now apply at affected detail pages, metadata and static parameters, with library and related-link filtering. Clinical-review-required preview records retain their draft state. Withdrawal needs a source change, rebuild, and verification of the serving paths and caches. Embedded geometry and unregistered teaching such as the quick-reference page need their own policy. |
+| Learner experience | My learning opens a new text practice or resumes/reviews a compatible saved session. An explicit 3D choice remains available. The error screen has a route back to the course library; CE link names and inline link indicators now match the visible controls. |
+| Support | Help links carry the public pathname. When online intake is unavailable, readers can copy the page and known version without sending anything. Receipt, storage and reporting availability remain controlled by the backend. |
+| Discovery | One canonical origin, a production www redirect, a separate preview crawler policy, four audience share cards and the anonymous educator landing in the sitemap. Public clinical drafts and private classrooms retain their noindex treatment. |
+| Engineering | Node 22 setup and one verification command shared by developers and CI. Test fixtures use disposable loopback ports and databases. CI retains reports. The hosted probe makes credential-free GET requests, and remote database connections check server certificates and host names. |
+
+### Source coverage and growth
+
+The editorial registry started with 205 records, including 18 nonclinical career records eligible for indexing. It holds 412 bibliography entries across 109 distinct HTTPS URLs. Those counts measure inventory coverage. Claim-level evidence is recorded for scoped review packets, and the remaining material needs item-by-item source checks. The [source inventory](SOURCE_INVENTORY.tsv) hashes 451 tracked files at software commit `996489d01140b3dac2c10cde0634a83ab841ab35` and identifies the scope of this pass.
+
+Once the approved public scope and correction intake are available, measure first-lesson completion, return to practice and time to triage corrections in a small pilot. Validate the canonical sitemap and indexing in Search Console, then share the approved lessons and handouts with relevant instructors and clinical educators. No ranking, usage, or acquisition funnel has been verified.
+
+### Verification at this checkpoint
+
+- The integrated `npm run verify` passed formatting, lint, typing, the production build, 824 tests in 82 files, 278 public HTTP checks, 67 isolated account checks, ten Chromium workflows, synthetic database recovery and the production dependency audit. The final per-page admin styling was retested separately, and CI runs the full command on the exact integration head.
+- The public browser run checked 28 surfaces at 320, 390, 768 and 1440 px. All 138 checks, 143 distinct same-origin links, a real 404 recovery and the two tagged print exports passed. Axe reported zero findings across those surfaces in both themes. Browser coverage used Chromium and software WebGL. The report records the tested scope and build revision.
+- An isolated account browser session exercised the protected editorial queue, including learner denial, reviewer access, pagination, filtering by title and type, and expanding evidence requirements. A native select overflow and three color-only text links were found during this walk-through. The final admin styles constrain the fields and underline the links.
+- The first integrated verification stopped at formatting. The corrected run reached the build and completed the full suite. The first hosted probe in this workspace received no responses using the default Node connection. The same read-only probe with Node's environment proxy confirmed all 15 reads and the paused correction intake.
+- Loopback workload probes on the shared machine sent up to 10 and 50 requested reads per second over two short stages. The baseline completed 100/100 and 461/500. The candidate sample completed 97/100 and 426/500 with 3 and 74 skipped by the harness concurrency cap and zero errors on sent reads. Concurrent build and browser work affected these samples. The cap is a signal to run an isolated staging load test. Hosted Core Web Vitals and capacity remain open.
+
+---
+
+## Earlier Phase 2 clinical review follow-up — December 3, 2026
 
 Draft PR #34 remains the integration candidate. This follow-up starts from
 `173c1ac7008c956a6cb516e5c833c9b895f37b9c`. The reviewable application source
@@ -41,7 +85,7 @@ conditions remain as described below.
 
 ---
 
-## Phase 2 integration candidate — December 3, 2026
+## Earlier Phase 2 integration candidate — December 3, 2026
 
 Repository `itspresdavis/lunglearn.com`, branch `codex/phase-2-launch-2026-12-03`.
 Starting point `1ef6224c18e2436a62cc51c7e404b6cfe1540c8c`, the verified head

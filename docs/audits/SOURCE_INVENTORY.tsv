@@ -1,20 +1,21 @@
 path	lines	sha256	coverage	responsibility
 .env.example	50	1e255c272816b2655b02f19eba7c56e84ecf0fcdc3e2ed0b711af83e6ae17cf5	Inventoried; current semantic review outstanding	Project configuration or entry point
-.github/workflows/ci.yml	41	53e0067f53e90e38edcd83cd0827e7e2738f62c29c5a74f5c3346f46e6989cf0	Inventoried; current semantic review outstanding	GitHub automation
+.github/workflows/ci.yml	29	58362f3888cf97c8e389c80b7d0729b4a5458bcd8d27bc3a087eb026428f13f6	Changed in current audit; see release verification	GitHub automation
 .gitignore	12	22d8e338f7762ff947373d060824369f8158d3526e010f0915d72ebf3d8bee46	Inventoried; current semantic review outstanding	Project configuration or entry point
+.nvmrc	1	f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56	Changed in current audit; see release verification	Project configuration or entry point
 ANATOMY_COVERAGE_REPORT.md	42	1a8f4604c253e5dd53a8609f03aab4764d9ca8a927d67810c67e53693816597e	Inventoried; current semantic review outstanding	Project documentation
 ANATOMY_DATA_SOURCES.md	30	cd14c35ae2e9cb3d162a2a5c6eeb7b5df3c1bd66647f437d20fce7edcfd714da	Inventoried; current semantic review outstanding	Project documentation
 ARCHITECTURE.md	75	9904747b1937f62bad574d20a9d7a5485db05f32fe59a0a561320822781f2f20	Prior review recorded for matching digest; current semantic review outstanding	Project documentation
 CONTENT_ACCURACY_POLICY.md	37	4e583b81046f48fef2b66606c38ca59ab096c641c50c1d572a808d15ac0b916b	Prior review recorded for matching digest; current semantic review outstanding	Project documentation
-DEPLOYMENT.md	132	e41280704b026025858f9b5b989746ba539cb419dee6999a0f235a549e9f15c2	Inventoried; current semantic review outstanding	Project documentation
+DEPLOYMENT.md	137	45980bc886b1c04acdb11815fc3a2f27a1de8a8a9ddf007f60fa9231efbb1fad	Changed in current audit; see release verification	Project documentation
 IMPLEMENTATION_STATUS.md	81	5c8b159737ec9cbe63a6ffb1be017ac34049f00f8c4a0d1273b46a40a0a684ba	Inventoried; current semantic review outstanding	Project documentation
 MEDICAL_REVIEW_WORKFLOW.md	30	66c43ba481593aabbce85fc7695b511cde6becb203f0df428e56bcf4eb815b1e	Inventoried; current semantic review outstanding	Project documentation
 PRIVACY_AND_DATA_RETENTION.md	25	903a71090e174c68c671a061cbfcc708f3a0d7790518dbe4342b80004cf8dbc3	Inventoried; current semantic review outstanding	Project documentation
 PROFITABILITY_MODEL.md	28	cfc0d15e3a5ba2514ddf5fae2e90eb3069e688948149407805d5845aa7244ddc	Inventoried; current semantic review outstanding	Project documentation
-README.md	27	9e1c10251d448bf8c486753a0047abafbcdb64d5874b0a73419af9b9b59cd876	Inventoried; current semantic review outstanding	Project documentation
+README.md	29	ed3af8c725496972cf5c3b6489d6bbd6a480f327dbc58e119ce33ece223ae569	Changed in current audit; see release verification	Project documentation
 ROADMAP.md	27	c64c0a6cac7c5c84f4e1839f26dc3258cd353b6d8b859676920bdb390b02d70f	Prior review recorded for matching digest; current semantic review outstanding	Project documentation
 SECURITY.md	23	01b08f28cb2bc3b0354f7dfd1eb253631d6e03106e283c10d471dc472247a7d2	Inventoried; current semantic review outstanding	Project documentation
-TESTING.md	53	0dbba6fe021dba0d10bd07bbc022b21e8956a43804d3f0dbeff9e8ff55f59528	Changed behavior reviewed in this milestone; whole-file review outstanding	Project documentation
+TESTING.md	39	953218def5a7d2dd89c459cdd21255daa01c0376f255c7255f58855edbc0b744	Changed in current audit; see release verification	Project documentation
 THIRD_PARTY_LICENSES.md	25	53df0de8d5f3d816d2c7e6b4920f3c7e55c5ad52ff5cea609dc0462471b6be32	Inventoried; current semantic review outstanding	Project documentation
 db/README.md	21	5c9396069813ff5dad87c122261900d879e0beb5ec2431522e7c065c35cae521	Prior review recorded for matching digest; current semantic review outstanding	Database schema, roles or operations
 db/archive/001_initial.sql	170	0bfa654c20ec68d22ba8ac3b30d966acfbeba64c499cb0987be4bc7fb366dbb6	Inventoried; current semantic review outstanding	Database schema, roles or operations
@@ -23,9 +24,10 @@ db/production-store.sql	59	ab611ded5c008b1361e6749992b0d03419ccd80dde41006310607
 db/runtime-role.sql	19	f815d669609c8747890290e67755dd464d4677cc29273bf5997ae5455ac903c0	Inventoried; current semantic review outstanding	Database schema, roles or operations
 docs/CURRICULUM_MASTERPLAN.md	44	3e3e8167f7125ee1b986f83fc7c3cd3c79b5f439e64b3b456c19b45519b43a67	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/DESIGN_SYSTEM.md	78	9ea357226c6a23b94b49e57b614ac572bec042c73e3432607da0c3646d2957f0	Inventoried; current semantic review outstanding	Project documentation or verification evidence
-docs/architecture.md	82	19910500508f7a466fa03b763042a8fbe7c574526ce1480d547cfd56ff7c7a5f	Inventoried; current semantic review outstanding	Project documentation or verification evidence
+docs/architecture.md	79	d796c534c2f383ea6ccc4f07e7593efcdbe3f58c6f949c95a79fec31945bdd72	Changed in current audit; see release verification	Project documentation or verification evidence
 docs/audits/ABG_CLINICAL_REVIEW_PACKET.md	150	6dd1521b063d791d86b85aabdd2a7ab792f8059f8ffc183dfe07a462c6f07951	Current milestone evidence	Project documentation or verification evidence
 docs/audits/ADVERTISING_READINESS.md	52	6ad072ade298ba20f7798a76cdb787ddeb804417f190ae0c1203d1385684d89e	Inventoried; current semantic review outstanding	Project documentation or verification evidence
+docs/audits/AIRWAY_LESSON_REVIEW.md	27	4ce0d3ee0270cb9a4cd8ab9cdd500fccef1334494c311b5fd66d6e75e636854e	Inventoried at the audited revision; semantic coverage varies	Project documentation
 docs/audits/ANATOMY_PRACTICE_REVIEW_PACKET.md	48	28b140594837cb9382c9cb50b484a1b070fdad5441eb92d56ec46dcfccf41b5b	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/audits/ATLAS_TECHNICAL_REVIEW.md	113	ccaf96549072ff0032941d55f7c8d6fde3d3c3ff45c1773cea9799d80de7ec20	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/audits/CALCULATOR_VERIFICATION.md	50	205d1e29af59e20fc877e773dccdd6f9962b06e6d0403bf2b420e70e22e550dc	Current milestone evidence	Project documentation or verification evidence
@@ -50,12 +52,12 @@ docs/audits/practice-browser-checks.json	53	eee67414ffbdb38f64807eef49a8b6cde010
 docs/capacity-plan.md	142	01e5236bb26bf62686e4699d0072ecfe259a462cc5cfdbb28b531b98c2986ebb	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/cost-model.md	116	1189c363d12a2ac5dedba3e8b4926ded29d9637f8b266deb277e12f8a6385189	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/design/README.md	23	9faac8298a6ac2266f2f7551088bb24317c20741d7285752790436181940789c	Inventoried; current semantic review outstanding	Project documentation or verification evidence
-docs/design/home-concept.png		c2eadfd6b016e9f66c56c1979093cb9bf5048d4bfd11e6724e8971397b09658c	Binary inventoried; asset provenance tracked separately	Project documentation or verification evidence
-docs/design/platform-v2/lesson.png		7358e6ffcc2d6ec4c518f44f65829d80defacb07fc626d56db87dd69fbde631f	Binary inventoried; asset provenance tracked separately	Project documentation or verification evidence
-docs/design/platform-v2/overview.png		3d6cd4b45285cb6c633130943f11dfde8e919e10331c88f0cc616af0bdb05b65	Binary inventoried; asset provenance tracked separately	Project documentation or verification evidence
+docs/design/home-concept.png	binary	c2eadfd6b016e9f66c56c1979093cb9bf5048d4bfd11e6724e8971397b09658c	Binary inventoried; asset provenance tracked separately	Project documentation or verification evidence
+docs/design/platform-v2/lesson.png	binary	7358e6ffcc2d6ec4c518f44f65829d80defacb07fc626d56db87dd69fbde631f	Binary inventoried; asset provenance tracked separately	Project documentation or verification evidence
+docs/design/platform-v2/overview.png	binary	3d6cd4b45285cb6c633130943f11dfde8e919e10331c88f0cc616af0bdb05b65	Binary inventoried; asset provenance tracked separately	Project documentation or verification evidence
 docs/design/platform-v2/verification.md	35	a0004554970a380e20c4f459ec16cc28b04165744280adb2bcd38ef254f1ad32	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/launch-verification.md	43	27419be8d3130b8b0545c4b75c4070a3bcf398332b0f1720f3525126c9c1d216	Inventoried; current semantic review outstanding	Project documentation or verification evidence
-docs/operations.md	134	63b1c3f213d1ba590174c1bcd312d5bd861f5a01576c908736caddd1137ccecb	Inventoried; current semantic review outstanding	Project documentation or verification evidence
+docs/operations.md	160	a90d8aaee2021ae786a42af7112a0c486f4afaf3749284ab00a68a9bb05c684c	Changed in current audit; see release verification	Project documentation or verification evidence
 docs/quality/account-http-results.json	341	18db314ae2925e66d0f36a297e6a11e93f45b7367551275fe03e12e0a37f1afc	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/quality/free-access-files.txt	94	674b179f742686ecccab29815db4aaa19da5b656b0703506b4ccf333a7d085e9	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 docs/quality/free-access-release.md	114	5ccf8b0d5827cbef6f66bd1c89655ac7a90c1bcf4a4f200175e236d22e1065de	Inventoried; current semantic review outstanding	Project documentation or verification evidence
@@ -63,27 +65,32 @@ docs/quality/local-public-results.json	1512	2fb1e6f481898d45bceb4d977e6560407392
 docs/quality/platform-overhaul.md	30	fe67ce6fed2fa7b2674bd321389861f262d0bb98fb0cee4b95ff854a554c429d	Inventoried; current semantic review outstanding	Project documentation or verification evidence
 eslint.config.mjs	14	93145d95b866f3c01995be4bcc64ea229a6228da415668d84affee0331e8ca3c	Inventoried; current semantic review outstanding	Project configuration or entry point
 next-env.d.ts	6	85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6	Inventoried; current semantic review outstanding	Project configuration or entry point
-next.config.ts	33	3baee9063bc53525220a9d88fadddeace6b319430e50d45923716ada5748e156	Inventoried; current semantic review outstanding	Project configuration or entry point
+next.config.ts	62	208af20e6f7a1c9cd40f53d66d70c5c30f0d95320a6d161e7090674c5d24e116	Changed in current audit; see release verification	Project configuration or entry point
 package-lock.json	7251	f0974d2aed3f26ee43007e94864065953cc7eea8d418354faf2d2c9f0d1103d2	Inventoried; current semantic review outstanding	Project configuration or entry point
-package.json	60	651d728882fd9ac8c9c56e2fc00d3fdfd4ce27b58a320e3b816d56840461dba4	Inventoried; current semantic review outstanding	Project configuration or entry point
+package.json	63	52c3458c240a416b000e201665f8ccf1c5b8652d130bf326bfd0b647e3f96a83	Changed in current audit; see release verification	Project configuration or entry point
 postcss.config.mjs	7	dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde	Inventoried; current semantic review outstanding	Project configuration or entry point
-public/anatomy/ATTRIBUTION.txt	10	f27d96a4a517c3deaabcd3d3f134d42176214d4ddaed0aeb07e6ed28b7b1748c	Inventoried; current semantic review outstanding	Static asset
-public/anatomy/adult-male-thoracic.glb		62eaf2246ac9e2daf3d35af662ddba81e9923dfd1b9dadfc0a07ed649a58180c	Binary inventoried; asset provenance tracked separately	Static asset
+public/anatomy/ATTRIBUTION.txt	11	1759ed226709c353bdda4d3df32644b5b447e1b1b63595bc3331d6d7efdf12c0	Inventoried at the audited revision; semantic coverage varies	Static asset
+public/anatomy/adult-male-thoracic.glb	binary	62eaf2246ac9e2daf3d35af662ddba81e9923dfd1b9dadfc0a07ed649a58180c	Binary inventoried; asset provenance tracked separately	Static asset
 public/anatomy/mesh-centers.worker.js	13	10754220f3f2e65ef125a32ecab13d8ea217183554a507dfef41f085b4679541	Inventoried; current semantic review outstanding	Static asset
-public/anatomy/thoracic-preview.png		d82fee9dd0f41e988284f37c948695bd043e6e1767be1218f61df673f1e79d2c	Binary inventoried; asset provenance tracked separately	Static asset
+public/anatomy/thoracic-plate.webp	binary	245d46ab15957dad5f2403654f19e023907877c26deb1ef8675ea83a77199afd	Inventoried at the audited revision; semantic coverage varies	Public asset
+public/anatomy/thoracic-preview.png	binary	d82fee9dd0f41e988284f37c948695bd043e6e1767be1218f61df673f1e79d2c	Binary inventoried; asset provenance tracked separately	Static asset
 scripts/build_anatomy_glb.py	531	071678856a54dbb12edacc9758a6937760ab2633d686060cdd82853064613517	Inventoried; current semantic review outstanding	Engineering utility or smoke check
+scripts/check-hosted-public.mjs	190	de27b7305d1d3f6ead379437928a7311fcba3ae7e5e85860c52ef997e916f8cf	Changed in current audit; see release verification	Local verification tooling
+scripts/local-test-server.mjs	89	b89ea80deb935a21914de7000842b93da5fcde537371dc76d9847e2162f872c8	Changed in current audit; see release verification	Local verification tooling
 scripts/measure-local-capacity.mjs	128	0ac5c06fd3a2cf452c179cb9b7227dd37dcffe6e0b7915ee4932da2e87809dd6	Inventoried; current semantic review outstanding	Engineering utility or smoke check
-scripts/smoke-account-flow.mjs	512	7ece3176690e73b045e3c94c3888d373af17bb9ca5718310954294102c2a7cde	Inventoried; current semantic review outstanding	Engineering utility or smoke check
-scripts/smoke-browser.mjs	412	68b57f9ac53883d7482b4b6e75c7831c9479c45e7d807cfb278117b7ef67b9b0	Changed behavior reviewed in this milestone; whole-file review outstanding	Engineering utility or smoke check
-scripts/smoke-public.mjs	175	7b6909e89b2aa4d707f8ec3566a5a0c9460ec1ee97c1fd016fb5fafb646a8258	Inventoried; current semantic review outstanding	Engineering utility or smoke check
+scripts/smoke-account-flow.mjs	482	5554580132161e2574c42ece9c6b113d16beb2a309a0987c9184a80c4e6b99d0	Changed in current audit; see release verification	Engineering utility or smoke check
+scripts/smoke-browser.mjs	589	0997154b57c0e466291a529e27827c8ec66538496d9fd48a5e079bd810918c23	Changed in current audit; see release verification	Engineering utility or smoke check
+scripts/smoke-local.mjs	21	3754ca9e515163a564a84acf4d4c0d2ca42c7be449af016c339b585506f20722	Changed in current audit; see release verification	Local verification tooling
+scripts/smoke-public.mjs	186	a1f2c2565e1487c6274c35c190a34210dd25ceba03f3f60dcd4c02b67512713a	Changed in current audit; see release verification	Engineering utility or smoke check
 scripts/verify-local-recovery.mjs	96	5dfb57ac6f8ede73261eb934ec0fb2dd4cfdde7c5d0910b5f9780763683346ec	Inventoried; current semantic review outstanding	Engineering utility or smoke check
-src/app/academy/[course]/[slug]/page.tsx	361	14b28b68f262c59571425536a4faf640e309ac339d0efcb63a4a2ee67cf59a1e	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/academy/page.tsx	89	29da158216384f574cca7c729a0fc07c282444efa251445389fac8986da40552	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/academy/[course]/[slug]/page.tsx	436	4d188b9978d8b4893a557fc0149dcd8d9c697d798fc95899f45dc2432344c3f9	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/academy/page.tsx	84	4e9ba0974c1cb8abab375066868e87b3b60d3c5fb8afd795b9d3ce85070ede16	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/account/billing/page.tsx	108	a3b6e5a9bd81d2cbaf6cc4cb6248157db013a36f2f6528af65ea5817b45bfdf5	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/account/page.tsx	67	0c0cb34ea3fa954035ab1926b68da73a492704e2101b82d2f57efbcc2becc75f	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/account/verification/page.tsx	29	e0a18174214b8ef488aacae76a5f59311fd06382eff83c8a1ee81da96d568096	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/admin/editorial/lesson-visuals/[id]/page.tsx	46	53802b3a289c98b041e71db32b3928b3de6972cf915a65f1d7bfee1eb50bb48c	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/admin/editorial/page.tsx	94	9eed4f66ef72988c62f32127fd51e280403b4828254586606f7b6aaf0700bb09	Changed behavior reviewed in this milestone; whole-file review outstanding	Route, metadata or HTTP handler
+src/app/admin/editorial/editorial-queue.module.css	84	e6b0806bcb166c3309f1ef7fbea5ca97ee89a877ee947cedeee9bbae32073d2f	Changed in current audit; see release verification	Application code and content
+src/app/admin/editorial/lesson-visuals/[id]/page.tsx	46	6f15e97024933eb8c1229e7423874d7f74f98788906cf36dcc93c6beef033f6f	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/admin/editorial/page.tsx	268	ec04c4b6a55ca99f4afe54f8d4b5ad7a25745b4aaff458ba1b5ddc201d592a7a	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/admin/editorial/videos/page.tsx	76	1491aff48074803f41c2b3d8362add0ae12ce8ac40fd00d32d32ee406ae21a42	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/admin/finance/page.tsx	68	5ebc2809b27453cb19d4a111484c4d375ef607e428b24fa377426e927730943c	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/admin/layout.tsx	32	d788526925a5cff54190989f9b25b5db727917d715364b31b2ccaacda42c71e9	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
@@ -116,64 +123,67 @@ src/app/api/study/route.ts	152	41b3fcfdc9ad00246f64ae185a5034953dd588a3d15c7920e
 src/app/api/tutor/route.ts	54	e4b9e6fc3b8c85546f87a29bca73b4e48ae5b783744373474a7885b10d0da465	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/api/verification/file/route.ts	65	5400ae1a8a12bf71e1161b1ce723c1ff5afc2d4be45e90568813c94e15721e0b	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/api/verification/route.ts	19	12808176696478daf5924888967986d8810082462315feffd1aa84f404b8d9c6	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/atlas/[id]/page.tsx	201	f30e5450ff0fef9f5c25091338a4ddc41ccd6772102fa84a1d945b37c37ca931	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/atlas/page.tsx	92	243fa9b80ee3af9e9678ef87d328983a9abaa66f6545e6b5f41f3abd8fb6288c	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/atlas/[id]/page.tsx	197	bf1cef4e1aa7cb92136930ae0be0b08a1aab0d68697540bf6a9ad803031c1a2a	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/atlas/page.tsx	113	48c946f10f47955e36d6653168369a4543253204e76aa0f954030d0ae8f3bfb4	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/atlas/physiology/page.tsx	63	476060f494f7d8e3df205929bfb6957cd7b74044807e1768beedb14f69ae6142	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/board-prep/2027/page.tsx	189	8f3915b1680dc548e0fc401a090cec98988dfe4a950b3606d673a868d9f3b8fd	Changed behavior reviewed in this milestone; whole-file review outstanding	Route, metadata or HTTP handler
 src/app/board-prep/forms/[id]/page.tsx	65	9c700219a8f5a6142ee21b1e23f2a21c52b8a884d11d744916e65329789bd0ce	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/board-prep/page.tsx	118	c15c4b0e60f0b97c8f1f9da292fedabbb5837a8d5127feae1f861b2b3ff281f3	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/board-prep/questions/[id]/page.tsx	59	d90419c5eaf8c67ade3cb1a5242d2d812429f8c69e136eb491cb1a6bb1310e80	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/board-prep/questions/[id]/page.tsx	59	6685895ba7a31c18c53db52d2d3d6d461a57a3563648469e42c2722284a677f4	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/board-prep/topics/[topic]/page.tsx	63	e62513f4c27aaff21c2b5a50f31f590f786c3ba328ff325988497b9962993541	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/calculators/[slug]/page.tsx	82	40b1a4966d699b7d7458d99e2295e92dfbdd9e64b584064b54fd31c83f3379f2	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/calculators/page.tsx	36	2dd52cad1a70f7b7e1933af1c0785bc70c0adb316ddf9524e0185544a7079e38	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/diseases/[slug]/page.tsx	268	46ca733543e721d7aefc6f04c0b0b4149501ee73ca578f835ab69f4642cf6523	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/calculators/[slug]/page.tsx	87	98b6fa70b1112da3ab057f32d8d4e768a4ff989b06d38e544904b6699282ce8b	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/calculators/page.tsx	37	4a80d2ac86c298db46b175bec9222804391ae88775556c2e883f45149bb974db	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/diseases/[slug]/page.tsx	268	47b743b4941bb8139e526d3f04ad1b1c2652900874c328a14c762e2992b737f0	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/diseases/page.tsx	43	a560ce4f9e09711c3ac284aa4f13eb7c67c1782e6c7ee2490ba7290c77914110	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/editorial/page.tsx	68	b4b717844c57f32d44462fe195322de8215be831f7f1a89b4a087065ea02d95d	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/educators/page.tsx	68	ccaf02a20db7e29878a40d544c696ffb8d80d0984d033d10e3d2146203090c9d	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/educators/resources/page.tsx	39	9326b921a05b1166c5dad8a5605b16faf3c97c6d5e06585f40cbf8c2ddfa6fe7	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/error.tsx	21	849bc7ef2163cf9691c071c1c222fb87f3c19900f3000f33aad477a07527f36f	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/explore/[slug]/page.tsx	72	be1e59248e910e58ad10135acb365c0c04c95bfaf4d486bee79b54d678a1f71b	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/explore/page.tsx	65	3aee4960313e14d29ed0f9ccfa150e9e0db76d6516a2e2491b0cd50840d9ce4d	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/explore/specialties/[slug]/page.tsx	62	6b4dcf7988898e53c44888098d81244427a08da6dd31997fe6aafc34673896cd	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/globals.css	30	7b4860593e856502049eed8c33b2aba8a3a62721d4e984e24d995e25b1de04c0	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/editorial/page.tsx	70	405c3c8150e7ff7b019e49040e8e44e11e4f5b5838a98ff8dc2053a086657f6c	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/educators/educators.module.css	156	807185338cf7c63da5a5e805a2da3d54566172310b8b22a0ce9aee7e9ad8be40	Inventoried at the audited revision; semantic coverage varies	Application code and content
+src/app/educators/page.tsx	178	1caf51830da36978fe56fc0aecf6958fd10315b5dedd120773eff035666727c6	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/educators/resources/page.tsx	97	27b7ce451fb3c81133a3a6daf9bfd3c6793a7ade1dada691af5c188401c24664	Inventoried at the audited revision; semantic coverage varies	Route, metadata or HTTP handler
+src/app/educators/resources/print-outlines.tsx	13	c021d4c0a3b2e91b5673e6717210b8248c1dd674e00e1c8f4b0faa8a0c9d36af	Inventoried at the audited revision; semantic coverage varies	Application code and content
+src/app/error.tsx	28	27338e7ed0f5ba8a7121c19c873ac2ab1d64973ff20aef263711bb90931d8483	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/explore/[slug]/page.tsx	74	68dee823db3b2c1241c5d12fcbdd843e012e42e6f61f59e847991e6c96ba8d6d	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/explore/page.tsx	66	13bd9209cdeb15269729866aba05bfa99a47f037fb067014087d6e7727d5f278	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/explore/specialties/[slug]/page.tsx	64	2637dd0a19c80f13e8ec6b11eacdcc3787c8bc6a03659119fea32f7fae28398e	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/globals.css	34	e147411de0a705eef7901cd887d718405a793a2c52d7e731c96c0d52ef936830	Inventoried at the audited revision; semantic coverage varies	Route, metadata or HTTP handler
 src/app/icon.svg	4	72d535112fc9a2a3cd5817c906b719b51380a053225a84fe8f350b631d2e97b3	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/layout.tsx	63	d4b24f6b5b4c3c5fba9d83aef38ada49bd8bbcf26e65971eaac2806b162347cf	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/learn/page.tsx	228	04abaf969e4e4406fb57f9b3d3bf995b8dddc9b1e0cdfd4c5c41714a4f89edc2	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/legal/privacy/page.tsx	90	b57d8f4da97c530617df7b0a29f36262b81645bfd23fde7bde1f5d4c16f280ad	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/layout.tsx	62	b1f78d982d8eee13c1997d299a5995e12ec6518110e374cb92b2c7c6d429afe0	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/learn/page.tsx	303	d708a8de56624dbc4f38715a07c4347e4382d3a17dc66bfb6095f16c07d6200f	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/legal/privacy/page.tsx	93	cb3e373820997681bdde8dbf3b3848c91b599c8b8210b40f9d965d0a7c137fdd	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/legal/terms/page.tsx	34	a76b8977ce2cc4112806daafa0599fe17ca1c076a18de284e3d56d7d40778732	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/not-found.tsx	18	71d4e3271897f2778ad48788a0165399407db46f455113baf53a414c4255c9db	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/opengraph-image.tsx	40	f0053549947b4118c757e50c3e518a7f3d730b19d872151332ebb326e1bc6569	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/page.tsx	165	792b1b71cb743c5e125a133cddd5208e9e320dbd6db3cc0442057c52bc8c126a	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/patients/[slug]/page.tsx	206	cfada4f566c9321bdee4493acdf75181e2c1556e1dfb685fbb219ba96ea8456c	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/patients/page.tsx	104	8123335de8b924da58422b998c9b678901114f29729a5e7c0874112142a5d1ff	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/pharmacology/[slug]/page.tsx	87	2a6581cc5d2f482439a7d4d2b467334bdaf5ca79633152c094e1c78143ad3543	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/pharmacology/page.tsx	31	6d073c87c7870e2e2dfa19971d76c51f668a33ee5a17484b6188733af97849ff	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/practice/abg/page.tsx	58	81eecb6e640d065faea15433be1ae7c6de7e655336fbde89923d8d6a36617f31	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/practice/page.tsx	163	9f06945ec7fbe6e912e09e38706a4465f151d21a188d7399affef159a30b8225	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/practice/ventilation/page.tsx	141	aa44e7e22e52920cf61ddfd317909fed3adca0503344e14e883324e7f0831b84	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/page.tsx	251	9d2558cdd956c8645c120bd0460cb759a1743dd5dd800c8d16b11ed679be6bf1	Inventoried at the audited revision; semantic coverage varies	Route, metadata or HTTP handler
+src/app/patients/[slug]/page.tsx	215	a49a4e965d73666ccf7e638ae1824eca59ce18ddea6d6c48d6e9ba4d12b88cde	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/patients/page.tsx	132	a2093626ef68440d8af2bd7deed38d831df9a94bf82bfd0f962ffe7a80a5ed99	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/patients/patient-layout.module.css	204	f33c914e9d2a15589e222ba2b05d4883999f62e3c2df972612ea3fe609e3d64a	Inventoried at the audited revision; semantic coverage varies	Application code and content
+src/app/pharmacology/[slug]/page.tsx	89	1818a06ce018d3a4ff28cd25965c97c59175346f87be9c12fe6535969bb29b0e	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/pharmacology/page.tsx	33	50946c6b9c7982a02f21ea9d9925affead0d90a8431329039a177ccaf401b8ee	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/practice/abg/page.tsx	73	6435ac9a857e7ec3a0dbb14e8f5e64016355e14bed847e727c75b80d484deb2a	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/practice/page.tsx	183	33054aabd529fa0b83c77a97450bfa613353c953aada8d5e8830e407344d0b46	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/practice/ventilation/page.tsx	154	8ff821e8f8114d35847273acd9c69cedbde8fb76870df9d109aab9809e006932	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/pricing/page.tsx	93	3ab478a75eb8243bb23d4b6605f0e0e8aaf10ea494f28ead76550ad43853173f	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/professionals/ce-finder/page.tsx	72	f6545cf9089a3a265010546e98a29742f25493c6ef5832ff96367af02cc29aa6	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/professionals/organizer/page.tsx	67	ccd66d9459171c4aaf67ecb97ee3a40ebc59d5935319f26568239ad49302d764	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/professionals/page.tsx	149	97e88b84b8a422d756d22a0f1ba40b03f3511ff92a97820db3a423d3dceeef64	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/reference/[slug]/page.tsx	47	98a98bf5376f4b8ad290de392a9d60a2b4525b894880f8d61e352d85930b730c	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/reference/page.tsx	36	8deaa972e23ba2caa561484cf0919195efd48c356bfe76463eb0abcf0cae6a88	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/report/page.tsx	70	1c837893fd43e4f2639429f40cc3b42e2edfc6d47aeb8190be3b96425da7d5d3	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/resources/page.tsx	169	f26cc4fe40d76d445396496ee4f98ea04b73e1058d1b084984dd0149728d3b2f	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/robots.ts	21	d63928b5a68c2175df00a67c8a148c2c0986a50a50e76d4f932ed866967f0f68	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/professionals/ce-finder/page.tsx	72	242065880252bb57fa2ba3605edf967314ab19bcd02eaeedbc8175c9e29582f9	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/professionals/organizer/page.tsx	69	6da374f8d9cd24ca08dcbdfcd45623a5d00ad11432b2b5d0a73318e4ce308722	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/professionals/page.tsx	263	862619121b11ffe03ef44ef7565532457bca10dc459f1f2ffd4fd4abcc82617b	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/reference/[slug]/page.tsx	49	43d617455dc767281b7c63147460d624a80ae53a438f6af9ef285087bbfa13ff	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/reference/page.tsx	37	d79e7eb0b806da488478b9fc8efc3f3a2a1df3452942970fe43247cba37ef79d	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/report/page.tsx	87	be5dd4a2cee0d5792d742be7c76f308eb9c8d2e6e83383fcd5429040899ff734	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/resources/page.tsx	182	fc1c19645ab54b60c78e8892f12eef72e1df4f9bb391e7167dac12a2e1173d51	Inventoried at the audited revision; semantic coverage varies	Route, metadata or HTTP handler
+src/app/robots.ts	25	cf6cac49b4ae5ca5b025803a041d4aa46a0912412b27a2a9b366574d6ab769d5	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/schools/[slug]/page.tsx	50	6840369901a06aa796a353fb86e851f8698bbb245f34eac9ca65b0c78ad5af55	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/schools/page.tsx	42	41361baf611ba4e7ef8a401dd0ad23e06e8e29a3769989176bd415dfbda9720a	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/search/page.tsx	192	06e18f226191d33db17047b45c11683043ba8e69eef7a755a21d6df64edc399f	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/shift/page.tsx	100	ded2edf634477e5dfaeec24bf0ba48a7ede26aac1fc42557b5662cdd6696a5ca	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/shift/page.tsx	100	9f8426b0aa83586184604e848aa711d380d1a6488cbddf6b2552c08a94fa373c	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/sign-in/page.tsx	41	65a5295fcf8022f8e27007a9a8383fe022f337e4ca22274280ea20ad34e3e71b	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/sign-up/page.tsx	34	22d8720d734bea17cf6a4d9145ff4440ab3fda72f490754f1b6ba006400de33a	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/simulations/[id]/page.tsx	68	8821b69e65f650ab2bb7447ea58da69583272ebee0099b8df95b7c668f61aec5	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/simulations/page.tsx	33	1538f7548b5a6844ac5e6b836c761470a5d065e3f37d1ee9d25a0f5fd1adafdf	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/sitemap.ts	13	d9c40fc2960fbbf81678ca41fff07144f753a523f3bff68753fc8919fe7a59a5	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/students/page.tsx	117	bdff460323d7c1c22123434faa769feaed36a2e100fcbc17e33bd27b5bdd688e	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/simulations/[id]/page.tsx	70	de58bb9e5d012edee5bb6c09e22a77a8387378672632f5cd4d9af244fd598b62	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/simulations/page.tsx	34	4320d5b0b388a01e32935445e7a794fbf89a5652cc13111de7f12cf74a08a013	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/sitemap.ts	15	8ffed13f25f398ca24a007ce421e618e62144c60c81419eb7124f44494fdb3a4	Changed in current audit; see release verification	Route, metadata or HTTP handler
+src/app/students/page.tsx	142	dfb45ccd055c7048b44c87ab19689de9ff96105acce2c404cde3a0dbebfe2f77	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/app/study/page.tsx	47	bc00ade9241974a704f28d22943c97fba37bff97d3c8af7f6ff6d1e476c7e7a4	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/study/tutor/page.tsx	21	1ee92a535e0f3b445f0093593cbc818d5cf7dfea051e7a394066e049183dd6fc	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
 src/app/topics/[slug]/page.tsx	123	181a6cde8324c890ab228d437e3c6812179d8d365e35121b40fde865289f1aec	Prior review recorded for matching digest; current semantic review outstanding	Route, metadata or HTTP handler
-src/app/topics/page.tsx	35	0512c9f3f94b5352caddf41de5b43c85412ab19353e98e02bc125f4c3e33cd2d	Inventoried; current semantic review outstanding	Route, metadata or HTTP handler
+src/app/topics/page.tsx	38	4708ffaca291b68d3dba279334439f1f24394373332a0504188ab1c6987c5022	Changed in current audit; see release verification	Route, metadata or HTTP handler
 src/components/account/auth-form.tsx	133	044c2104b0972e5b3b9448e555cb5ef380572526c1841ee288e4c030910c5d20	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/account/billing.tsx	40	713b51930aa0c4b4c7ad7ed33757153909489d2aa13786bc916ab7612c453405	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/account/educator-panel.tsx	151	0b0150011897a3656277a2eed89a806fd4711ea4623fa89d5777fb07d51011b5	Inventoried; current semantic review outstanding	Presentation or interaction
@@ -185,13 +195,15 @@ src/components/account/verification-forms.tsx	94	f29d41daa6f17c4eb3dd2a7ed7d5190
 src/components/accounts-unavailable.tsx	14	2c0e32670c6b43ff7febc1c03e0eba89ba738df9a1338d5c3eeaabe3b8efb7fe	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/admin-forms.tsx	168	d6bbfe6f8acbc206f746fccc16b59dc1bd1f2e9b569e8fb6b5879aa16587a6b8	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/anatomy-practice.tsx	927	6242fd10153e6991f39256184f1d3cef181820d65fbcd19aecaa5a0c2c9b1eaf	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
-src/components/atlas-loader.tsx	473	772349fd7745448621b830055f8bd3de61cf72b292485c47f7d7d2f6ea026930	Inventoried; current semantic review outstanding	Presentation or interaction
-src/components/atlas-records.tsx	128	cd0dc9199a3b24319b43442170443c469ff8ffbb0b7687a1dc8eb17f7ca13230	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
-src/components/atlas-tour.tsx	241	ed3d79d3ca857aa56d7875ddb57f46f9d5d5364330f4b11e833d72a17e660acb	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
-src/components/atlas-viewer.tsx	1450	4db7cfdaeb80ef57e7395aafa0e93bb7069562241c36176ac7865178f5ba52d3	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/atlas-loader.tsx	517	991922b3fc09dc6b86e35216d1e832851d11dbfd1418ab5017ca2eaac3f814f9	Changed in current audit; see release verification	Presentation or interaction
+src/components/atlas-records.module.css	187	5284366a9a38d8e2fba8f2e294a2dc453d2309e7b87b3f5a387653dfab115328	Inventoried at the audited revision; semantic coverage varies	Application code and content
+src/components/atlas-records.tsx	196	e06c58f0240aa02c427ef287c505e0a2f6318cfe04b87428e443e9fdc058d2c9	Inventoried at the audited revision; semantic coverage varies	Presentation or interaction
+src/components/atlas-tour.tsx	268	0b3646d0fec9729ecf728ae5d507dcdb7b900d9c02ce8be6b7c052cbc7b42334	Changed in current audit; see release verification	Presentation or interaction
+src/components/atlas-viewer.tsx	1510	dbf479c5903df95d3eeb2d7ce6aceecc0ca77ba7fd55efd67c20617906b12295	Changed in current audit; see release verification	Presentation or interaction
 src/components/calculators/calculator-form.tsx	123	46a5f9487da738a9e394ea119bc6ccaf16cc7bf1da029823b2e05d896df8bdb1	Changed behavior reviewed in this milestone; whole-file review outstanding	Presentation or interaction
-src/components/ce-finder.tsx	196	3e4852d82d0adcbc01e996e520e7d0b4e9ad7b6f5914c862d3dfd762261bdc89	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/ce-finder.tsx	200	15adbb0bbd0bd873f6895d2621d7851a762c992fac1ba15c18b43671e633f238	Changed in current audit; see release verification	Presentation or interaction
 src/components/continuing-education-organizer.tsx	640	16d0aa626e0263fc5c568cd96d59e436d355e44170a32c3147aaaaa6942e007e	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
+src/components/copy-correction-details.tsx	41	3454e668add7b690c50e4f989ec429fca91a0b7e7028070bc22991f8644cfb53	Changed in current audit; see release verification	Application code and content
 src/components/diagrams.tsx	127	43a80a98431b0a077e3f8760289a1ade3a3567d4e6df8e70f9b8775a57006941	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/education/patient-airway-figure.tsx	40	d6d277c3176db99311860153e555bbed62cb2b36cbcd315a8c37dab61e833f20	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/feature-availability.tsx	53	7c50824e3e5ee2adbbe5341de2a09eb8213953a6aab0487b2652ea4eb6d45d6c	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
@@ -200,21 +212,22 @@ src/components/learning/alveolar-exchange.tsx	189	f6efc5bc95b543df79fe7d7c34fa70
 src/components/learning/atlas-record-actions.tsx	108	0cf9dacd87ef3c0875f8f3b4e403e001528ff291681cf32cb365bb6eb564aa61	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/learning/circulation-explorer.tsx	417	74065c51312b93cb4278746905bdbeb5684ae95ba1b0cf4ecc642c4290ce1a42	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/course-card.tsx	52	7b106c6776f6de9d7ae012896a3bce3f5f562ecd675e24cd1afebfe235b65531	Inventoried; current semantic review outstanding	Presentation or interaction
-src/components/learning/course-library.tsx	120	f5847c620d2fa652b4f40a6ec81ae69539072228cc007339f09df659fdcb8927	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/learning/course-library.tsx	141	12b4803c899da33bd1666943cd993c24d661ccfdf1d6fbe65bc45a1ead017784	Inventoried at the audited revision; semantic coverage varies	Presentation or interaction
 src/components/learning/educational-video.module.css	79	f3c12d3be0febdf43cc2fc23aadcd9b58933a984cdeb388bbff7c139855595cc	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/educational-video.tsx	187	e9be053c155f1f6d79942c5b6ae4641d3a06057942315b5adab5a3f5fd09ca14	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/guest-learning.tsx	448	ba9139a4bb27431fb96f9fd35d98fbb22ebbefbe2bc37df3618a9a920925be1b	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/learning/guest-practice-continuation.tsx	68	60fef3f6819aa22db902bf25186d83e959adea87b4c73ede54ee845272c841b1	Changed in current audit; see release verification	Application code and content
 src/components/learning/hemodynamics-explorer.tsx	232	50c8078291b5c9095df868c464ce15b00510e0b68941b0b17bf4088e20741202	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/learning/learning-figure.module.css	42	84df16a5d947e0747c214470ded6b979b89bd583d63e25f557464889755d708a	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/learning-figure.tsx	33	313a1331d46250b07a178434fd55f6111a7fadaadf5c788cdff5e05910ea4fae	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/lesson-supplements.tsx	18	b2dec3d013f2df88ce50509fed08d1206aebf5d102a7224a6e29616fc3fa276a	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/oxygen-experiment.tsx	110	d300604298ab59ff90a98abede2b9c903da993ccf7ddd5e5a02dca613e0cc9c0	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
-src/components/learning/path-preview.tsx	86	c83be665d4bf02fab2d32df488dd73f967f4aa3685f9761c454937ef5017a6f9	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
+src/components/learning/path-preview.tsx	96	10b3e832ee2aff51f5ebca28dddaf204b9c76be9a17b982cc9c4b06425adf7f1	Inventoried at the audited revision; semantic coverage varies	Presentation or interaction
 src/components/learning/quiet-breath-activity.tsx	38	dff8454da29ed0d5c580dabaf53ddb173acb88a644c04fa069865647755c9d39	Changed behavior reviewed in this milestone; whole-file review outstanding	Presentation or interaction
 src/components/learning/quiet-breath-cycle.tsx	213	5c744ee299598514768cab860d77c5a25f82f16c88fee92d59e19cd1ba6b8c2e	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/quiet-breath.module.css	255	c84d3aaf01fe66709b767c3319e7a35b2e66cc5a11fa2984aa75fb6a77498fee	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/resource-library.tsx	67	5192a6e9396bed5adfb51946e8dbba6731118ad41f54046a6e6def40b01c5f49	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
-src/components/learning/student-course-progress.tsx	161	880f463bc83501c92166230d150fd2d44c4cf6323a859cc8f724fae399a8714d	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/learning/student-course-progress.tsx	153	272f86279431f3b5320eca9abbcd89f8f9de50121e28321bf5d67a97501fde44	Inventoried at the audited revision; semantic coverage varies	Presentation or interaction
 src/components/learning/study-actions.tsx	131	36f1ed83e34ba9793ab98dd7fad5a3d9605d373bfdbbcadef358806a25c14cd0	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/learning/topic-trail.tsx	75	1fc806958194df7da65f32ebcb3cee36671c4e6c124a7c8fc54695366d7ab984	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/learning/tutor-box.tsx	52	0055b20f83bc71aec2de045255200cb8eb8ef2d92353c62b9da5428ce8d4e0a9	Inventoried; current semantic review outstanding	Presentation or interaction
@@ -224,24 +237,24 @@ src/components/lesson-check.tsx	120	5a5561a5462b89a7ed36395f5e27eed792f33cb18506
 src/components/practice/exam-runner.tsx	649	20af1e0f68be85d4d5414f0e8a975dbc869cdaf388e403891b18a9ccbbe1c8da	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/practice/simulation-runner.tsx	305	db9da078cff777d709924537ad945016e1b63f2f2472a8a8b2b52defdc3adc54	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/print-button.tsx	12	ec1d1f333f67d3092566d43c79541db5835bbf14f5cc3df42c6bb157f9c0207d	Inventoried; current semantic review outstanding	Presentation or interaction
-src/components/prose.tsx	208	f99825b779db74d20ac425aab0456bce4ea906dbc5c290f8c462cbfca72b1342	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/prose.tsx	231	ce63fd09b81cc53c0342d49e0180721e1e35544f4452627229855a0779e9fa18	Changed in current audit; see release verification	Presentation or interaction
 src/components/report-form.tsx	128	6d408b0209fcf8e91345d69854892ebae9b4354cb2f6452334eb10958c7d0dba	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/scenario-tool.tsx	164	26c12a9b78416b93041b8e33ff403c23784c0f176b5eb19cc9e1997686705cfc	Inventoried; current semantic review outstanding	Presentation or interaction
 src/components/school-filters.tsx	93	83b6e976447eb217932d3a71844cb8732eb701c68185f46e565bc52c335f4979	Inventoried; current semantic review outstanding	Presentation or interaction
-src/components/site-chrome.tsx	320	e50fa6f32bd9f250fc03b312a104aaedbb0867575a88bb7dad93cfafbcd8acc1	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/site-chrome.tsx	453	1f6a803f67239765c2859b33cb39346527314e36840b98ad5c96614f44ea68f8	Changed in current audit; see release verification	Presentation or interaction
 src/components/study-desk.tsx	505	88f7672263ff5198b1fcb94670259fab1e40789b0df2ccc7e93d351b2691888a	Prior review recorded for matching digest; current semantic review outstanding	Presentation or interaction
 src/components/topic-index.tsx	24	b43acea10f291a9b2ca883ef34fb5cfa3ca1bddbb5e46f5787a086d5a2586642	Inventoried; current semantic review outstanding	Presentation or interaction
-src/components/ui/icon.tsx	58	87dd45734dad89ab711949788c158aa70f33e2fcaf4eae60043c310a4773c80a	Inventoried; current semantic review outstanding	Presentation or interaction
+src/components/ui/icon.tsx	66	1c04919bc874b2752652b1043bbf8247d84e5b7b23aca86fb19d45e87a7296e6	Inventoried at the audited revision; semantic coverage varies	Presentation or interaction
 src/content/abg-lab.ts	375	113b3a8a39db117ee7964baf07f59a0159c8e0a7df596458de16523751b1a216	Prior review recorded for matching digest; current semantic review outstanding	Authored resource or editorial data
 src/content/abg-lesson.ts	227	c0f0aed9a775b1d9474b296072fbd44e3fb3a8438d5270ca7820c0322e6a5bc0	Changed behavior reviewed in this milestone; whole-file review outstanding	Authored resource or editorial data
 src/content/abg-sources.ts	54	37ed77998417c8614269f245c13a7d378422bd29d1aced3be43dc49ef0fa4a5a	Changed behavior reviewed in this milestone; whole-file review outstanding	Authored resource or editorial data
 src/content/alveolar-exchange.ts	84	cee4179137409ffaad426a78b5169da73016131896ff3607b8b5027bdb2aaef8	Inventoried; current semantic review outstanding	Authored resource or editorial data
 src/content/anatomy-practice.ts	608	c8394138153056ce7e2b550feda3c15212f18321572dec3e8d5bd26e7c80a252	Inventoried; current semantic review outstanding	Authored resource or editorial data
 src/content/anatomy.ts	772	f3f351244ade1d85bae9701096ae1430faa65b417315eac10fd8d9a42633878a	Prior review recorded for matching digest; current semantic review outstanding	Authored resource or editorial data
-src/content/atlas-tours.ts	222	0f213d26d1e89aa222a97afb5bf279538376785d8a19efa469a307842f4f43da	Prior review recorded for matching digest; current semantic review outstanding	Authored resource or editorial data
+src/content/atlas-tours.ts	231	67ec9c78499c164bf1a470fe0ee291f19e4e850d7e94da56d631dc7e5f85d1ec	Changed in current audit; see release verification	Authored resource or editorial data
 src/content/career.ts	557	13faac2467baec2e7f02ff714748125ce9eefadcf2c0b136a2802d1a933ab5bf	Inventoried; current semantic review outstanding	Authored resource or editorial data
 src/content/circulation.ts	253	c778ff9c8e7aa73c59394161cb5d4cb3f42402114a38d6ccd58cb0a235a95de6	Prior review recorded for matching digest; current semantic review outstanding	Authored resource or editorial data
-src/content/curriculum.ts	1059	a94e5c90cb5d4d92df0c5af11133e82de512327ec0e8d6c3c9c2bdb9be92e195	Inventoried; current semantic review outstanding	Authored resource or editorial data
+src/content/curriculum.ts	1154	d0ea44ec51598266f0b1538844ac5d21c0c872e1abfb10623a8ba9aa2640af1d	Changed in current audit; see release verification	Authored resource or editorial data
 src/content/diseases.ts	855	a32ba25367f89a403f538e2cd608a715b0282877625b3b6d9927a58521d6eafb	Inventoried; current semantic review outstanding	Authored resource or editorial data
 src/content/educational-video-candidates.ts	350	1b325567832c1e59c945f6247fd3ec6559837ceace07ead0f941bdd775d7f14f	Inventoried; current semantic review outstanding	Authored resource or editorial data
 src/content/educational-videos.ts	8	c24affa828a94e238ee8f7411ce566be978a4b835fa5ada27d66caf26692b745	Inventoried; current semantic review outstanding	Authored resource or editorial data
@@ -268,23 +281,25 @@ src/lib/anatomy-practice.ts	763	7ccaa5455d89f5129ba251eb22e9575588d7b5eaeeba6fec
 src/lib/atlas-circulation.ts	42	7f360eb244167f69c4dfe555fe4dae4b30db72fa0986f9fe01791eb874468bcb	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
 src/lib/atlas-exploration.ts	91	3645e0247924fae8c8f6329a7687e06373ce276d99d53524160c5b08b3b9ae09	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
 src/lib/atlas-loading.ts	58	c527083e5ea94ad55bb40eaeedb6731db2233baa03c3669a3305ecd9e8606d6c	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
-src/lib/atlas-location.ts	164	675a0e7ce992f7402229d2360f26db068e76b81bf2332e85b5a9de6efe68761e	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
+src/lib/atlas-location.ts	166	2adf9588f07cc264bf315fdf9e97dd0a52e08d2be639b4d64ba268a46018cdc0	Inventoried at the audited revision; semantic coverage varies	Shared application logic
 src/lib/atlas-model.ts	52	8f65fad1f4e8a0523c7e34b49eb8986994e05608657d85494363f48e650247a8	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
 src/lib/atlas-selections.ts	37	29b21e82c169c5d41618fcb3bb9f1a6089dfe0e081fa22053dee48bb915f513a	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
 src/lib/atlas.ts	90	30cdac053276da56af855ef4e751f59f3f205a6655a21f5cc28c44a9b9293eeb	Inventoried; current semantic review outstanding	Shared application logic
+src/lib/audience-metadata.ts	21	b2fc366b1147843adcb8a14a4d6adcb297f1c76aa1e343e0f908e3175cf01221	Changed in current audit; see release verification	Application code and content
 src/lib/billing-policy.ts	45	d5b15bb10f651791fc045a2dcbef17bf56038b9897894c0326a36a0ae9c959fc	Inventoried; current semantic review outstanding	Shared application logic
 src/lib/calculator-session.ts	227	79e17fddce4ecdf48160f3bc0a4c9589ee09e61a5aaaf8e0b7e932a8386b8543	Changed behavior reviewed in this milestone; whole-file review outstanding	Shared application logic
 src/lib/calculators.ts	669	d76f5147cf8a2d60ae7b237e0c0c09f09842b97143aa19d2c2590011bb491aeb	Changed behavior reviewed in this milestone; whole-file review outstanding	Shared application logic
-src/lib/catalog.ts	335	524921d6099546ffd287b46e7930fb23c499e7e3ac3fb67b0bf76216a1919b4b	Inventoried; current semantic review outstanding	Shared application logic
+src/lib/catalog.ts	336	47ba24a8cae8924d1bbfdcc5c82e4cf34558b176b2027217c3eafcfd16963ca9	Changed in current audit; see release verification	Shared application logic
 src/lib/ce-finder.ts	574	26cbc6667930d29a797a84d67f8198621b4e17a864bb4048009b612d6d01b22b	Inventoried; current semantic review outstanding	Shared application logic
 src/lib/client-api.ts	39	1e20c667690da7fc4b129d1fbf38ac18f328acd5e6b9409f7f5bc18c7814e11b	Inventoried; current semantic review outstanding	Shared application logic
 src/lib/continuing-education.ts	135	8ba58914c2702d8249bc5025b8504e3b2357baf5aabedbcf8811f93f78bfe502	Inventoried; current semantic review outstanding	Shared application logic
-src/lib/corrections.ts	38	93f7da98ed17cb8daf669a668bcfd7fb12ad4901cc21af465f2ddcc0ca7e089b	Inventoried; current semantic review outstanding	Shared application logic
+src/lib/corrections.ts	44	745439f0e7c4db1a09cf724ecaa8dd7811f3c29564263d476207a9345193328d	Changed in current audit; see release verification	Shared application logic
 src/lib/course-library-search.ts	35	3259fbd3f0d2f1b5d22b55f4d504adbdbd15e0a550a2b092b70db3176c3ac408	Inventoried; current semantic review outstanding	Shared application logic
-src/lib/editorial.ts	214	2b634062e9db55b8f8122fd4660fe7381d5a06d616794c46ea5568a3212ddb5a	Inventoried; current semantic review outstanding	Shared application logic
+src/lib/editorial-queue.ts	102	ddf72ce3b9236c5ab6cef600faa4a157650d343757d970fc7083f008b426cdf2	Changed in current audit; see release verification	Application code and content
+src/lib/editorial.ts	237	9b238d7414e1d00f132fb570de217f2ae9dec48a015bf63554bab96f2fcca132	Changed in current audit; see release verification	Shared application logic
 src/lib/entitlements.ts	82	36020c949eb2b38ffd1ed406a745e8eabfdd33a550e7b728aad319615cb42371	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
 src/lib/finance.ts	193	5f5bd3f9f6c16701405edc0d8fc17d4b994d67869cb47721042d6d560c2e96a6	Inventoried; current semantic review outstanding	Shared application logic
-src/lib/guest-learning.ts	296	0559924804cada1eb65eaa491727459b31a8cc7bb8fa98af384fedc6e3235f93	Inventoried; current semantic review outstanding	Shared application logic
+src/lib/guest-learning.ts	296	c42586a6ab979aaa8e5c44598aef504289fb8a93032c1d279627e0c871826d08	Changed in current audit; see release verification	Shared application logic
 src/lib/hemodynamics.ts	155	4a7b2c1994b2ee5f7e7b324f50bd2b76ba62fd60c770d34d77f7d84781b450c2	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
 src/lib/http.ts	37	c9ecb35d06f08f8e31db3708f51e10b84603d78bb1e2e232bb1081306fbfb627	Inventoried; current semantic review outstanding	Shared application logic
 src/lib/inquiry-payload.ts	10	b08b4aaff91591413bf54004237753e4e6ed7e11cd9ef94d1f311663a810e19d	Inventoried; current semantic review outstanding	Shared application logic
@@ -302,7 +317,8 @@ src/lib/search-page.ts	26	52fcf5f1eb6ee816060cf182f5e606949d758492b14e261e73b28e
 src/lib/search.ts	131	91e039f3ee726bd768e60f344e1d737066edc4d91153de608a293a9c78b4000c	Inventoried; current semantic review outstanding	Shared application logic
 src/lib/session.ts	36	f7bfd5feb6cdf96efd5107787b1f8404954813a0715cb8330dca3225eff9a006	Prior review recorded for matching digest; current semantic review outstanding	Shared application logic
 src/lib/simulation.ts	110	8d69511f02c336dc2f53c92c9b4274c3f846e16aefef8e80d167802bf3484668	Inventoried; current semantic review outstanding	Shared application logic
-src/lib/site-navigation.ts	163	b9ead86148b1e87570192aa4171626c773a9dabb9517a1075440e47a2d3ccbe7	Inventoried; current semantic review outstanding	Shared application logic
+src/lib/site-navigation.ts	167	7974d2f5f1cf6505b08ec5b1c6472974a95b5e7d1a950aafe68eb4524c1d0492	Inventoried at the audited revision; semantic coverage varies	Shared application logic
+src/lib/site-origin.ts	12	ab2a2cf53a07c772b42e8b243ed16825da4acfd71caabf91cf4342b76187f6f6	Changed in current audit; see release verification	Application code and content
 src/lib/srs.ts	45	df2d94993f5fe4df84899a4c86107befd21339655b428e8d330df05b6b0d7de9	Inventoried; current semantic review outstanding	Shared application logic
 src/lib/stripe-billing.ts	166	dd05f7977e5af434024cd105a7bf30981568c351e6229b1d374ee9d14542def4	Inventoried; current semantic review outstanding	Shared application logic
 src/lib/study-links.ts	78	1009ddc7a853c9e2ceb6881c1a1ea718b74d1c3fd61d65b6c2ce4c6f597b3e1d	Inventoried; current semantic review outstanding	Shared application logic
@@ -319,13 +335,15 @@ src/server/professional-availability.ts	5	5c325be735f3dd57b7557d07047a0d994c040f
 src/server/record-store.ts	374	a2b371a325ba0688ad234db6bcf025ce8a3f6ed71953d121dec92b5f4637d804	Inventoried; current semantic review outstanding	Server-side application or persistence
 src/server/request-body.ts	75	0e30489ce6a44c577529a4ba64853aa6d3d646970d522b8f7322d1fd4346ed36	Inventoried; current semantic review outstanding	Server-side application or persistence
 src/server/request-schemas.ts	142	9103bb4a9be503096307b8669624eda4e188144496fb893443ca0f2b47a5bcf4	Inventoried; current semantic review outstanding	Server-side application or persistence
-src/server/runtime-store.ts	160	246e0cad7abe58bc20bdaf94200c0b5c4a495ac230ee72d7e95c260af1e9169e	Inventoried; current semantic review outstanding	Server-side application or persistence
+src/server/runtime-store.ts	164	a5b433570deaabee791f7e6a290cfbc5027e0fba0319cd1c5bba81cb8e5d7357	Changed in current audit; see release verification	Server-side application or persistence
 src/server/store-model.ts	216	0121fd23a0971cef8f73c2166febfb18aaa113c1c4dc700cd1bcf3aa5ef5f7a8	Inventoried; current semantic review outstanding	Server-side application or persistence
 src/server/store.ts	1295	e4fbb9e0813a431a6e6e3fcdb43cdda8d0730a27c6fc0934e422912761686082	Inventoried; current semantic review outstanding	Server-side application or persistence
 src/styles/abg.css	353	73ce8b8daa7856da543bc48783ab6f4e18e70c42d35583686fa40dcdb1118585	Inventoried; current semantic review outstanding	Application styles
 src/styles/account.css	48	26a059feca81a554bfb488d8d4e445023d77ee142c1cf50e76c9eb5934e161fc	Prior review recorded for matching digest; current semantic review outstanding	Application styles
 src/styles/anatomy-practice.css	274	3a8f69011cf6ceaed6402a3b7c1acfcf804590a9ca95d2a8a9a3b93c1507fa92	Prior review recorded for matching digest; current semantic review outstanding	Application styles
-src/styles/atlas.css	799	eb6a7a911cac7ffb5bb346bcf75a8f4d10e41143b3dac3579d80a3dbe2a6c837	Prior review recorded for matching digest; current semantic review outstanding	Application styles
+src/styles/atlas-learning.css	320	f249b2b322444af34c439541c9c6479fc79287011488f623ae45309bdcb422fb	Inventoried at the audited revision; semantic coverage varies	Application code and content
+src/styles/atlas.css	820	30b7d27d509f149a0fa602d783e5639f86e0dec93ead4f606df4cb7168555131	Inventoried at the audited revision; semantic coverage varies	Application styles
+src/styles/audience.css	193	7263b4d4639e879bbb057f8e8509de5015c177ac0d46e6fb3bb52b347327b6cc	Inventoried at the audited revision; semantic coverage varies	Application code and content
 src/styles/base.css	206	aaaa4a87dc926370a4bdc5cc4db422e43266db0fb5397c4922f94549b1ae4cfc	Prior review recorded for matching digest; current semantic review outstanding	Application styles
 src/styles/ce-finder.css	181	09f4a912428b94b74b5aa3ad3824038e39b7d297dec90967b386ce2a3a812005	Inventoried; current semantic review outstanding	Application styles
 src/styles/circulation.css	428	9b16425856b571f6b077a31d0cf0e031a7942dd6259b33718407f37e8bd06810	Inventoried; current semantic review outstanding	Application styles
@@ -334,21 +352,22 @@ src/styles/continuing-education.css	161	98d660c6ebda7ed2ddbeb1e2f596f7c901a13b15
 src/styles/editorial.css	346	d0cf61675a62d83bc9392fca1fd28545fa89ffc80c1617ac4d99039bf0eb6dc1	Inventoried; current semantic review outstanding	Application styles
 src/styles/guest-learning.css	95	89e2bf762b602f3f287ad02070ac6965242f5abcbec35ec059a09a7d152e26f2	Prior review recorded for matching digest; current semantic review outstanding	Application styles
 src/styles/hemodynamics.css	197	0a5ddb876d909e838140c3a0441fb5d91cc316fd1cf1f809e2744e4ffd6adc54	Prior review recorded for matching digest; current semantic review outstanding	Application styles
-src/styles/home.css	391	6f6542c2a6e6a3fb232498b63e4ea267076c52f3cc6324a2cc3b2fbdfcec5f29	Inventoried; current semantic review outstanding	Application styles
+src/styles/home.css	626	3c686afe61e0f010532a2b0050bdc5277a5f7c5176d47df279b87b37aa217764	Inventoried at the audited revision; semantic coverage varies	Application styles
 src/styles/learning-experiments.css	82	70fc1273671f3f4c8b14f764cb2939044e79b8757c146eecb0d8b34f55c209c3	Prior review recorded for matching digest; current semantic review outstanding	Application styles
-src/styles/navigation.css	390	7c208472b618819caafdc9120d2e347fead9f51989608da51809be5f4e92500f	Inventoried; current semantic review outstanding	Application styles
-src/styles/platform.css	1299	3f4faca2254a629188c10afd9256b347a892fcb8506ada8cffe9a337dbe309d3	Inventoried; current semantic review outstanding	Application styles
+src/styles/navigation.css	631	9d24748944988ebdc8e07e79f8133858b35b77e492203c5816c6b3cabe629886	Inventoried at the audited revision; semantic coverage varies	Application styles
+src/styles/platform.css	1182	e969c2b3c8f20b1381a7359f20ad77e165db40834b8950149e7d4ac5d707d8ec	Inventoried at the audited revision; semantic coverage varies	Application styles
 src/styles/practice-hub.css	109	2487b8c60d439f1efe8648e53ce8e86a21e704743af4e5dbcfc6a6295d0aac7d	Inventoried; current semantic review outstanding	Application styles
 src/styles/practice.css	420	c022484d4c862b328542651a2a67019e0913df5a70094e6cce825d3a968e6251	Inventoried; current semantic review outstanding	Application styles
+src/styles/professionals.css	135	8fa65c5d55361488216638efc7628a7e64c798c639ccb141b6d89d673f8dc6fb	Inventoried at the audited revision; semantic coverage varies	Application code and content
 src/styles/reference-editorial.css	629	212eea5eea8d75eb4a53d6b4fe2a871e372681e870a2d45e10290a08985e41a2	Inventoried; current semantic review outstanding	Application styles
 src/styles/search.css	64	795b649ca615371b3de89c81199826c51ebbe039731fba3b91a686474bc873e7	Inventoried; current semantic review outstanding	Application styles
-src/styles/student-learning.css	403	dc32e7061c7d00c3be422b31d454f36a829462ccb1acf21b36e39017737a4f47	Inventoried; current semantic review outstanding	Application styles
+src/styles/student-learning.css	298	f5ff2b9a2514cd0db28cc42722e08020b610ffcf566b1900c17d11056256c2c2	Inventoried at the audited revision; semantic coverage varies	Application styles
 src/styles/tokens.css	44	3e49f1aae9a37561bb46127f79ebf16c38c510f12739f7d457700b2fc429b5b0	Prior review recorded for matching digest; current semantic review outstanding	Application styles
 src/styles/ventilation.css	467	a658cd06ccece32f69661fcfeb65af2375d9f4ff44790bd5080615894ba1d837	Inventoried; current semantic review outstanding	Application styles
 src/types/css.d.ts	1	35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa	Inventoried; current semantic review outstanding	Shared types
-tests/abg-laboratory.test.tsx	443	3028706df6b56b27f59b96f5545c20004e46ab4bd9fec5e099983f7fd219abf1	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
+tests/abg-laboratory.test.tsx	443	d56a6c76f633bce02dfde77b722ddd6c2eca2f3d3682ddab60fbce4805557b40	Changed in current audit; see release verification	Automated regression
 tests/account-configuration.test.ts	118	a3aa420fc45b2c73669f09828ab1b0b76e9508fe53aaedf14754526380418af7	Inventoried; current semantic review outstanding	Automated regression
-tests/account-entrypoints.test.tsx	126	aedf3d57003b402a2586d788de0ef1e84fdcdb4365b5f1c07103b80f5d85d804	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
+tests/account-entrypoints.test.tsx	162	e4ff5f2e1ad30019c7ee3285f893c227256183653d11e4aea8c6df18d3f79a5c	Changed in current audit; see release verification	Automated regression
 tests/account-security-routes.test.tsx	136	fcd02b47d59d2738b727203634305da05e145a8c05e099a655d43905dbabfdcf	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/account-security.test.ts	391	5e6c2d7095ba044481caed10635bfc781884e1b4881d7ba74d1b0a45fb2e69d7	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/advertising-policy.test.ts	167	6671ac2aefd9c5facc294c13ecad710509e3a4ac81a5da240f555321ae835f43	Inventoried; current semantic review outstanding	Automated regression
@@ -358,9 +377,9 @@ tests/alveolar-exchange.test.tsx	82	18162408958d1531927c2902e6edf9365701a5541e38
 tests/anatomy-practice.test.tsx	933	b3eda97c1384f356779f05d3e07cc5375e4393296618b2d24ea4b637a28fc093	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/asthma-question-correction.test.ts	24	4d5f6532a1c470396d7595a5f1846c97dc1a22de4caed691e63ae9093f1b746e	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/atlas-circulation.test.ts	78	60fde49002c1b1356a919e1d981daf49282ab85bcaf5f7dc088b4ead5db6e386	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
-tests/atlas-context.test.tsx	232	e910c6efe1619ee28f6edeecc0227f3ca67b8f417031708b39002e194d36f33a	Inventoried; current semantic review outstanding	Automated regression
+tests/atlas-context.test.tsx	253	cebb9a1228866ec76f3e7bb7d43af841dee1ae009b6d3749502d57f7e562a405	Inventoried at the audited revision; semantic coverage varies	Automated regression
 tests/atlas-loading.test.ts	89	6b9c0e266f7182c229aaf590fd79e7ac779ecd98a135be3c9cf4b8fb0c8e49a8	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
-tests/atlas-location.test.ts	236	bf0e878b3b640cc6e0b0ed88740d74a221f0bfc1043c42cc845770212c722e47	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
+tests/atlas-location.test.ts	238	53f76bcfac8dad336e7f4e8501e4743b853970883895e377cd488258c9e1905b	Inventoried at the audited revision; semantic coverage varies	Automated regression
 tests/atlas-tour.test.tsx	216	997065053409918fce4db61a3698908d3e3ce683b9dd9f541acb758167820f42	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/atlas-usability.test.tsx	180	87dcf6a538a4a544bf342f7c54be2f3b63279a7bf9d0ebd7340f1273efdb21b0	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/billing-routes.test.ts	293	3e270bd7b4e153330966517b1390c44bf3cf9832ad070d8fe5e45f11fe735539	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
@@ -368,7 +387,7 @@ tests/calculator-integrity.test.tsx	329	39773a6c2b08cbda940b3bb3cd50a8311a0f8579
 tests/cardiopulmonary-anatomy.test.ts	135	c4f9ab17af95ffef21b6368d761dd807cd72851fbf59df3a398394d9c569870e	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/cardiopulmonary-questions.test.ts	65	cb9e24700d878a45ef59118bf9e128a95a3bfa847a72a654d94ebd8598f8d314	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
 tests/catalog-withdrawal.test.ts	67	b51d7cc700422052db4af0c864dd4ac3d8eda4569579787b29eb43b5886be6c8	Inventoried; current semantic review outstanding	Automated regression
-tests/ce-discovery.test.tsx	69	e1e350cef209476c3ab833e0b1f6829cb27beee5433f923d4481e0c52cff295c	Inventoried; current semantic review outstanding	Automated regression
+tests/ce-discovery.test.tsx	118	9109372d2b70fd243c325a8b51229c29f645c3df8d102b03c7ce0878aa0f6220	Changed in current audit; see release verification	Automated regression
 tests/ce-finder.test.ts	167	3ad6429ce35bdf854653e4a6735be0e5d09c966004b6f8ceeaa3ec00e54ad683	Inventoried; current semantic review outstanding	Automated regression
 tests/ce-source-listings.test.ts	54	1916c2e57a52ae05430f4903a8eabae4ab1ea8d4897cdf29441ca0a50f505472	Inventoried; current semantic review outstanding	Automated regression
 tests/circulation-explorer.test.tsx	212	20ad71d36ba0b10c40e214fb9a0224503f5d65e45430db5267db0046572e6bb1	Inventoried; current semantic review outstanding	Automated regression
@@ -376,15 +395,19 @@ tests/client-api.test.ts	65	f2a410901b2efa0eea9cb18d418a7d6dc7c313f15ddb2ddbf946
 tests/continuing-education-routes.test.ts	144	b4032bcacd409553acb8f2c6f03075c86d883d1de7cdd0d43323dda1168d8731	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/continuing-education.test.ts	251	ec63bc97d76cab05e9a3025b6ec3b5d9f1ecb158461ed06a607cd34b5eb9a924	Inventoried; current semantic review outstanding	Automated regression
 tests/course-library-search.test.ts	41	a005c4f37636301d1b175029aceec280247bda1509c7cc9f5e330329e278e642	Inventoried; current semantic review outstanding	Automated regression
-tests/editorial-review-assignment.test.tsx	28	c5eed0e4ec8841581a19a91cedf74bcbbf2ddf30d697df3eb6d007dc4c53bb97	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
-tests/educator-availability.test.tsx	78	d66d1f8637aa7bd9fb29d90c4400721698b7478e26decf90a01ec0b47608ccdd	Inventoried; current semantic review outstanding	Automated regression
+tests/editorial-queue.test.ts	108	6828f9d6a37900fa9b8388f1a94db65707a5b24140d4b8327079ec37b1e4a776	Changed in current audit; see release verification	Automated regression
+tests/editorial-review-assignment.test.tsx	55	110694b6fc9bcdc9f07ce7f4cb99944a52b50f7cbe4d98593055e7aa287bcda3	Changed in current audit; see release verification	Automated regression
+tests/editorial-withdrawal.test.ts	170	49ef85e126e3f6fa5e6544e25ffcdc34cc73beae554774a0e2a3e08499510643	Changed in current audit; see release verification	Automated regression
+tests/educator-availability.test.tsx	130	21b61fb6b52d6e1b8121e2899002dc91af967bd52f9adc9663ca775cf05ffb70	Changed in current audit; see release verification	Automated regression
+tests/error-recovery.test.tsx	20	dface29d0e885e75b94c5c8f0ed4f0f19101a03cad09a26bab44ba491420c062	Changed in current audit; see release verification	Automated regression
 tests/first-lesson.test.ts	53	9b8570a1c00cf23503905400533ea283caec1e8d1a93a5e382d815063ac7f800	Inventoried; current semantic review outstanding	Automated regression
 tests/free-access-billing.test.ts	410	7caee7df393af25a750fd30ab83c37b48aa610508063b25e274d477aeb62b3f7	Inventoried; current semantic review outstanding	Automated regression
 tests/free-access-economics.test.ts	56	8b904ac23673e1bf619c40039fcf35db520a22704cebc5f0d896b823170bd49c	Inventoried; current semantic review outstanding	Automated regression
 tests/free-access-planner.test.tsx	16	0505a7ebd17d32dcee06e53989a307201e5b3a73dd3cd640b9e460d0431e91b5	Inventoried; current semantic review outstanding	Automated regression
 tests/guest-learning.test.ts	331	f6d25b923ebba15e2dfd564c1f5a5ef9d8c7459cb0200871e0efe63b0bea7cea	Inventoried; current semantic review outstanding	Automated regression
 tests/hemodynamics.test.tsx	73	c02b28fd0afc4237af2fe60fc7f5a990325e92082673ad81cd47111df1a25718	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
-tests/homepage-navigation.test.tsx	32	dab50863175cf7a495366b54084f060be1adf424e9aa7d321dea0e2e6f737c6d	Inventoried; current semantic review outstanding	Automated regression
+tests/homepage-navigation.test.tsx	30	6a5f8924dadd0d28237ca040ba0d191e3c32fa8c807ffa071e63e3faf602f2a9	Inventoried at the audited revision; semantic coverage varies	Automated regression
+tests/hosted-public-check.test.ts	105	a02fd4c4bdb8154d850a5b621a6b737be9b70d31c81404a039273253b21058f2	Changed in current audit; see release verification	Automated regression
 tests/inquiry-payload.test.ts	30	d3287c212244a0cd97ce2391563598900c5eee1919b64a86e9ffa0b6bb23f5e5	Inventoried; current semantic review outstanding	Automated regression
 tests/learning-experience.test.tsx	47	88870f1babf6b6a9457dd0ac18b9ca70b11dd153c95dc451c37de399b1365b53	Inventoried; current semantic review outstanding	Automated regression
 tests/learning-repairs.test.ts	236	62830c03a0efabfea16e29d936d7cbf232bcd6802c18d75167013d09234767c9	Inventoried; current semantic review outstanding	Automated regression
@@ -401,24 +424,25 @@ tests/practice-timer.test.ts	133	805741cac22d9c875e4d8c7aa043ea37c2d811a399ae5e5
 tests/practice-topics.test.tsx	155	cc7a5cd1949da5b80c1e2c4daa48b58b46e80751ad23f70a4739f576a33539c4	Inventoried; current semantic review outstanding	Automated regression
 tests/production-store.test.ts	751	39bc0a9b62c3954ab88d0525dca14a4f985a3c7894cffe3a79c56167285c6cbd	Inventoried; current semantic review outstanding	Automated regression
 tests/professional-economics.test.ts	61	128c79ef916d32ffa636bf8621f6f5e36968f37c1de22b81dbc90630ef3e67a4	Inventoried; current semantic review outstanding	Automated regression
-tests/public-canonicals.test.ts	83	104f97163f3d14c5fb4c3604af0d4157fa4d406b2bc108239d16ac8af02a1749	Inventoried; current semantic review outstanding	Automated regression
+tests/public-canonicals.test.ts	204	dfa960ab7ca54fe9b46167d7d2b41e449d15508f141f71eafd5dbec47254a54b	Changed in current audit; see release verification	Automated regression
 tests/question-quality.test.ts	86	268ab4f860104a568783143614d2a5bcdaf11ce06439dfc6f663ae74c663c782	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
 tests/question-withdrawal.test.tsx	104	5f65938acbf18fbd36fdc8128179cf00b4ba40ddca340e84d3be9ee81a5574f3	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
 tests/quiet-breath-lesson.test.tsx	193	b6d867bbc1f6c4afd30ca77ce4fdca4d069fe4aa8f45c905a532131565ec8341	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
-tests/reference-editorial.test.tsx	134	5d132e9e871be8a3a8473b32d51cbc9f656ec187bc89d14230c09dfa0d325eee	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
-tests/report-availability.test.tsx	93	946c64cd6298d3b85b9977ecd5cbc4f50b70b6d95def034306561c8cec313ba2	Inventoried; current semantic review outstanding	Automated regression
+tests/reference-editorial.test.tsx	221	201c4467516e8a8f72b3603a0c0512f891fd86f538d44894aa48e6c485d08bba	Changed in current audit; see release verification	Automated regression
+tests/report-availability.test.tsx	103	e06bf56647a39e234113d9fb1cfc586bba511c237bd7a72fe007db8df2267811	Changed in current audit; see release verification	Automated regression
 tests/report-route.test.ts	200	c64723828c9848609577899181d9389121ec31b60d7bd5f797477ddb91e646cb	Inventoried; current semantic review outstanding	Automated regression
 tests/report-submission.test.ts	47	4217d4a23ba6888f9c948a93964b20ed2a85824b01930d5880deef63727ab309	Inventoried; current semantic review outstanding	Automated regression
 tests/request-validation.test.ts	111	9db07958bf425d310d0595282cb480170637e17db52887b83ebb9bf6510b8402	Inventoried; current semantic review outstanding	Automated regression
-tests/respiratory-mechanics.test.ts	428	6e7fa30a9a243da9e20e08e785fc33e1df61801fbf4e2d6d3bfe656935644d4d	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
+tests/respiratory-mechanics.test.ts	430	77ed1091f5af89a812efce110a2204a4203b1564d95c8a7d0c991803daa4c28e	Changed in current audit; see release verification	Automated regression
 tests/retention-route.test.ts	72	ba816afbf2f58c42a0ddc259f219a92a21d3b36b30623324cc51bc8b4de74ce5	Inventoried; current semantic review outstanding	Automated regression
 tests/rt-exam-guide.test.tsx	59	22e4fbdd5cac289026686edaa85955d50a92553f0a875461b67f41ac83ff1820	Changed behavior reviewed in this milestone; whole-file review outstanding	Automated regression
+tests/runtime-store-tls.test.ts	49	710774341986de7207f28d96964feb35c630c37dd3e460020b7cca12e89a7b0e	Changed in current audit; see release verification	Automated regression
 tests/search-pagination.test.tsx	106	b9dbe86820ca608f55729c3aeee555d3a915497ff2ae8d62898a988f4579ad4c	Inventoried; current semantic review outstanding	Automated regression
 tests/search-privacy.test.ts	18	2baf1bab0789a2febd2db9e24a1100968632da26ebca0566d06f42cbcccfff23	Inventoried; current semantic review outstanding	Automated regression
 tests/simulation-reasoning.test.tsx	65	9ba7431a4eeba9f2f4efc70c94b2d4453b93914912cbef45abf488ec074969e4	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
-tests/site-navigation.test.tsx	239	40bdaae1814e58e947aee5fd8dbaebad13dd624599864af29ef1a8957ec8db15	Inventoried; current semantic review outstanding	Automated regression
+tests/site-navigation.test.tsx	269	ea45c7331636b673e133a1b693f4a281eda3015391462da740b498156a9f701c	Inventoried at the audited revision; semantic coverage varies	Automated regression
 tests/student-entry.test.tsx	148	6bc021037054037649374b466bedf3cb5e0652a8c6562726cc2b6509df6e1396	Inventoried; current semantic review outstanding	Automated regression
-tests/student-resume-layout.test.tsx	38	316337a288596cd8970757f2bc9e965165424c7e8c27ee4f63cb27f80416a019	Inventoried; current semantic review outstanding	Automated regression
+tests/student-resume-layout.test.tsx	38	bec61b6505a8f293812b4e87258c8af24cb7e5dab913266b20d4f752cb371905	Inventoried at the audited revision; semantic coverage varies	Automated regression
 tests/topic-path-withdrawal.test.tsx	129	c0224d25e6fddf3753b77851b0b3ff953b9654c43f09ec7dc496c98c5d0e63ca	Inventoried; current semantic review outstanding	Automated regression
 tests/topic-paths.test.tsx	178	8376b1cdeccbd66d8d66ed2a58ec2984ed6bdc91c5a5657e9203dcb91b6fba32	Inventoried; current semantic review outstanding	Automated regression
 tests/topic-question-withdrawal.test.tsx	42	2a7b5822eb475298dd13e773eb45ef8c45da99139a06a79465860c2dab54bca6	Prior review recorded for matching digest; current semantic review outstanding	Automated regression
