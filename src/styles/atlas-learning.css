@@ -13,53 +13,6 @@
   --atlas-accent: #a4d9d2;
 }
 
-.atlas-page-heading h1 {
-  font: 600 clamp(30px, 4.25vw, 54px) / 1.08 var(--display);
-}
-
-.atlas-page-heading .review-caption {
-  color: var(--muted);
-}
-
-.atlas-start {
-  display: flex;
-  align-items: center;
-  gap: 12px 22px;
-  margin-block: 16px;
-}
-
-.atlas-start .atlas-modes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  width: min(100%, 470px);
-  padding: 3px;
-  margin: 0;
-  border: 1px solid var(--atlas-divider);
-  border-radius: 9px;
-  background: var(--atlas-paper);
-}
-
-.atlas-start .atlas-modes button {
-  min-height: 44px;
-  padding: 7px 6px;
-  border: 0;
-  color: var(--ink);
-  border-radius: 6px;
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.atlas-start .atlas-modes button:hover {
-  background: var(--atlas-sage);
-}
-
-.atlas-start .atlas-modes button[aria-pressed="true"] {
-  color: #fff;
-  background: #0d4d4a;
-}
-
-.atlas-start .atlas-records-jump,
 .atlas-page .atlas-return a {
   display: inline-flex;
   align-items: center;
@@ -89,131 +42,6 @@
 .atlas-reading-workspace h2,
 .airway-atlas-study h2 {
   font: 600 clamp(26px, 3.1vw, 35px) / 1.13 var(--display);
-}
-
-.atlas-reading-workspace .atlas-explore-intro p,
-.atlas-reading-workspace .atlas-tour > p,
-.atlas-model-option > span {
-  color: var(--muted);
-}
-
-.atlas-reading-workspace .atlas-tour-progress {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-}
-
-.atlas-reading-workspace .atlas-tour-meter {
-  appearance: none;
-  overflow: hidden;
-  border: 0;
-  border-radius: 4px;
-  background: var(--atlas-divider);
-}
-
-.atlas-reading-workspace .atlas-tour-meter::-webkit-progress-bar {
-  background: var(--atlas-divider);
-}
-
-.atlas-reading-workspace .atlas-tour-meter::-webkit-progress-value {
-  background: var(--atlas-accent);
-}
-
-.atlas-reading-workspace .atlas-tour-meter::-moz-progress-bar {
-  background: var(--atlas-accent);
-}
-
-.atlas-reading-workspace .atlas-tour-current {
-  padding: clamp(12px, 2vw, 18px);
-  background: var(--atlas-sage);
-  border-radius: 8px;
-}
-
-.atlas-reading-workspace .atlas-tour-current h3 {
-  font: 600 clamp(25px, 3vw, 33px) / 1.1 var(--display);
-  margin: 0 0 6px;
-}
-
-.atlas-reading-workspace .atlas-tour-current p {
-  margin: 0;
-}
-
-.atlas-tour-current > a {
-  color: var(--atlas-accent, var(--link));
-  text-decoration: underline;
-}
-
-.atlas-tour-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 14px;
-}
-
-.atlas-tour-controls > button {
-  min-height: 44px;
-}
-
-.atlas-tour-index,
-.atlas-reading-workspace .atlas-tour > details,
-.atlas-further-study {
-  border-top: 1px solid var(--atlas-divider);
-}
-
-.atlas-tour-index > summary,
-.atlas-reading-workspace .atlas-tour > details > summary,
-.atlas-page .atlas-further-study > summary {
-  padding-block: 11px;
-  min-height: 44px;
-  color: var(--atlas-accent);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.atlas-reading-workspace .atlas-tour-index select {
-  max-width: 100%;
-}
-
-.atlas-reading-workspace .atlas-tour > p:last-of-type {
-  font-size: 13px;
-  margin: 8px 0;
-}
-
-.atlas-model-option {
-  display: flex;
-  align-items: center;
-  gap: 8px 14px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--atlas-divider);
-}
-
-.atlas-model-option > button,
-.atlas-page .atlas-lightweight-toggle {
-  min-height: 44px;
-}
-
-.atlas-model-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-block-end: 10px;
-}
-
-.atlas-model-actions .atlas-lightweight-toggle {
-  margin: 0;
-}
-
-.atlas-model-option > span {
-  font-size: 13px;
-}
-
-.atlas-page .atlas-further-study {
-  margin-block: 16px;
-}
-
-.atlas-page .atlas-further-study .atlas-topic-links {
-  margin-block-start: 0;
 }
 
 .airway-lesson-intro {
@@ -284,30 +112,8 @@
 }
 
 @media (max-width: 760px) {
-  .atlas-page-heading h1 {
-    font-size: clamp(29px, 7.3vw, 41px);
-  }
-
-  .atlas-start {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    margin-block: 10px;
-  }
-
-  .atlas-start .atlas-modes,
-  .atlas-model-option > button,
   .airway-atlas-study .btn {
     width: 100%;
-  }
-
-  .atlas-tour-controls > button {
-    flex: 1 1 110px;
-    padding-inline: 9px;
-  }
-
-  .atlas-model-option {
-    align-items: flex-start;
   }
 
   .airway-lesson-jump {

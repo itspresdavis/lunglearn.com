@@ -25,6 +25,7 @@ export type AtlasTourDefinition = {
   title: string;
   objective: string;
   stops: readonly AtlasTourStop[];
+  recall: { question: string; answer: string };
   scope?: string;
   takeaway?: string;
   references?: readonly Reference[];
@@ -78,6 +79,10 @@ export const atlasTours: Record<AtlasTourId, AtlasTourDefinition> = {
   airway: {
     title: "Trachea and main bronchi",
     objective: "Identify the trachea and the two main bronchi.",
+    recall: {
+      question: "Which two airways branch from the trachea?",
+      answer: "The right and left main bronchi.",
+    },
     stops: [
       { mesh: "FMA7394", label: "Trachea" },
       { mesh: "FMA68418", label: "Right main bronchus" },
@@ -88,6 +93,10 @@ export const atlasTours: Record<AtlasTourId, AtlasTourDefinition> = {
     title: "Diaphragm and airways",
     objective:
       "Locate the diaphragm and compare its position with the main airways.",
+    recall: {
+      question: "Which muscle separates the chest from the abdomen?",
+      answer: "The diaphragm separates the thorax from the abdomen.",
+    },
     stops: [
       { mesh: "FMA13295", label: "Diaphragm" },
       { mesh: "FMA7394", label: "Trachea" },
@@ -99,6 +108,11 @@ export const atlasTours: Record<AtlasTourId, AtlasTourDefinition> = {
     title: "Upper-airway landmarks",
     objective:
       "Identify the modeled epiglottis, laryngeal cartilages and trachea.",
+    recall: {
+      question: "Which laryngeal cartilage forms a complete ring?",
+      answer:
+        "The cricoid cartilage forms the ring below the thyroid cartilage.",
+    },
     stops: [
       { mesh: "FMA55130", label: "Epiglottis" },
       { mesh: "FMA55099", label: "Thyroid cartilage" },
@@ -110,6 +124,12 @@ export const atlasTours: Record<AtlasTourId, AtlasTourDefinition> = {
     title: "Pulmonary circulation",
     objective:
       "Follow the route from the right ventricle to the left atrium and compare the parallel pulmonary vessels.",
+    recall: {
+      question:
+        "Which chamber sends blood to the lungs, and which receives it back?",
+      answer:
+        "The right ventricle sends blood into the pulmonary circulation. The left atrium receives blood from the pulmonary veins.",
+    },
     scope:
       "This model contains chamber cavities and selected large vessels. Valves, smaller vessels, capillaries and lung surfaces are absent. The steps explain the missing connections; they do not animate blood or measure flow.",
     stops: [
@@ -167,6 +187,11 @@ export const atlasTours: Record<AtlasTourId, AtlasTourDefinition> = {
     title: "Four heart chambers",
     objective:
       "Identify the four chamber cavities and distinguish the receiving chambers from the pumping chambers.",
+    recall: {
+      question: "Which chambers receive blood, and which pump it out?",
+      answer:
+        "The right and left atria receive blood. The ventricles pump it into the pulmonary and systemic circuits.",
+    },
     scope:
       "The four solids represent chamber cavities, not heart walls. This is a chamber study, not four directly connected steps. Venae cavae, aorta, valves and myocardium are not modeled.",
     stops: [

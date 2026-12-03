@@ -10,7 +10,13 @@ import {
 } from "@/content/alveolar-exchange";
 import { isPubliclyReadable } from "@/lib/editorial";
 
-export function AlveolarExchange() {
+export function AlveolarExchange({
+  circulationHref = "#circulation",
+  morePhysiologyHref = "/atlas/physiology",
+}: {
+  circulationHref?: string | null;
+  morePhysiologyHref?: string | null;
+} = {}) {
   const [index, setIndex] = useState(0);
   const id = useId();
   const current = exchangeSteps[index];
@@ -157,10 +163,25 @@ export function AlveolarExchange() {
             Both ventilation and perfusion matter. This schematic does not
             calculate gas transfer or represent a patient.
           </p>
-          <p>
-            <a href="#circulation">Continue to the blood-flow diagram</a> ·{" "}
-            <Link href="/atlas/physiology">More physiology diagrams</Link>
-          </p>
+          {(circulationHref || morePhysiologyHref) && (
+            <p>
+              {circulationHref?.startsWith("#") ? (
+                <a href={circulationHref}>Continue to the blood-flow diagram</a>
+              ) : circulationHref ? (
+                <Link href={circulationHref} prefetch={false}>
+                  Continue to the blood-flow diagram
+                </Link>
+              ) : null}
+              {morePhysiologyHref && (
+                <>
+                  {circulationHref && " · "}
+                  <Link href={morePhysiologyHref}>
+                    More physiology diagrams
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
         </div>
       </div>
       <details>

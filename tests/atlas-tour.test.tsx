@@ -23,6 +23,7 @@ type ElementProps = {
   children?: ReactNode;
   onClick?: () => void;
   "aria-current"?: string;
+  "aria-label"?: string;
 };
 function buttons(node: ReactNode): ReactElement<ElementProps>[] {
   return Children.toArray(node).flatMap((child) => {
@@ -34,9 +35,9 @@ function buttons(node: ReactNode): ReactElement<ElementProps>[] {
   });
 }
 function label(button: ReactElement<ElementProps>) {
-  return renderToStaticMarkup(<>{button.props.children}</>).replace(
-    /<[^>]+>/g,
-    "",
+  return (
+    button.props["aria-label"] ??
+    renderToStaticMarkup(<>{button.props.children}</>).replace(/<[^>]+>/g, "")
   );
 }
 
@@ -129,7 +130,9 @@ describe("guided anatomy progression", () => {
     const markup = renderToStaticMarkup(tree);
     expect(markup).toContain('href="#hemodynamics"');
     expect(markup).not.toContain("Try anatomy practice");
-    expect(markup).toContain("not a complete cardiovascular model");
+    expect(markup).toContain(
+      "Valves, smaller vessels, capillaries and lung surfaces are absent.",
+    );
     buttons(tree)
       .find((item) => label(item) === "Return to Explore")!
       .props.onClick?.();
@@ -166,7 +169,7 @@ describe("guided anatomy progression", () => {
       const markup = renderToStaticMarkup(tree);
       expect(markup).toContain(`Current structure: 2 of ${meshes.length}`);
       expect(markup).toContain('aria-current="step"');
-      expect(markup).toContain("this is not a complete airway model");
+      expect(markup).toContain("selected airway structures");
       for (const [index, mesh] of meshes.entries()) {
         const stop = airwayStops.find((item) => item.mesh === mesh)!;
         expect(manifest.meshes.some((item) => item.mesh === mesh)).toBe(true);
@@ -212,5 +215,19 @@ describe("guided anatomy progression", () => {
     expect(markup).toContain('href="/atlas?mode=practice"');
     expect(markup).toContain('href="/atlas"');
     expect(markup).toContain("Restart study");
+  });
+
+  it("gives learners a recall prompt at the last step with the answer behind a disclosure", () => {
+    const first = renderToStaticMarkup(
+      <AtlasTour selected="FMA7394" onSelect={() => undefined} />,
+    );
+    const last = renderToStaticMarkup(
+      <AtlasTour selected="FMA7396" onSelect={() => undefined} />,
+    );
+    expect(first).not.toContain("Recall check");
+    expect(last).toContain(atlasTours.airway.recall.question);
+    expect(last).toContain(
+      `<details><summary>Reveal answer</summary><p>${atlasTours.airway.recall.answer}</p>`,
+    );
   });
 });

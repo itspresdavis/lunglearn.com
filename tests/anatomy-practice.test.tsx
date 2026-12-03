@@ -402,6 +402,7 @@ describe("anatomy scene integration and accessible entry", () => {
     );
     expect(markup).toContain('aria-label="Anatomy practice"');
     expect(markup).toContain("With text questions");
+    expect(markup).not.toContain("With the 3D model");
     expect(markup).toContain("Start 5-question practice");
     expect(markup).toContain("They are not saved to an account");
     expect(markup).toContain("awaiting qualified clinical review");
@@ -450,6 +451,19 @@ describe("anatomy scene integration and accessible entry", () => {
     );
     expect(markup).toContain("Try this question again");
     expect(markup).toContain("Finish and review");
+  });
+
+  it("hides a revealed hint without erasing its use from the answer", () => {
+    const questionId = "anatomy-function-trachea";
+    const revealed = advanceAnatomyPractice(start([questionId], "text"), {
+      type: "hint",
+    });
+    const hidden = advanceAnatomyPractice(revealed, { type: "hint" });
+    expect(revealed.hint).toBe(true);
+    expect(hidden.hint).toBe(false);
+    expect(
+      answer(hidden).results[questionId].byMethod.text?.firstUsedHint,
+    ).toBe(true);
   });
 });
 

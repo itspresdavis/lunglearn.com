@@ -146,21 +146,17 @@ export function atlasHref(
   return `/atlas${query ? `?${query}` : ""}${hash}`;
 }
 export function shouldLoadAtlas(preferences: {
-  explicitLightweight?: boolean;
   explicitView?: AtlasView;
   userChoice?: AtlasView;
-  preferLightweightOnTouch?: boolean;
-  savedLightweight: boolean;
+  savedView?: AtlasView;
   saveData: boolean;
   reducedData: boolean;
 }) {
   if (preferences.explicitView) return preferences.explicitView === "3d";
-  if (preferences.explicitLightweight) return false;
   if (preferences.userChoice) return preferences.userChoice === "3d";
   return (
-    !preferences.savedLightweight &&
+    preferences.savedView === "3d" &&
     !preferences.saveData &&
-    !preferences.reducedData &&
-    !preferences.preferLightweightOnTouch
+    !preferences.reducedData
   );
 }

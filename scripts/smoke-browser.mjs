@@ -12,8 +12,11 @@ const browser = await chromium.launch({
 });
 const errors = [];
 
-async function open(width) {
-  const page = await browser.newPage({ viewport: { width, height: 900 } });
+async function open(width, { hasTouch = false } = {}) {
+  const page = await browser.newPage({
+    viewport: { width, height: 900 },
+    hasTouch,
+  });
   page.setDefaultTimeout(10_000);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("crash", () => errors.push("Browser page crashed"));
@@ -223,13 +226,21 @@ async function checkAirwayLessonJourney() {
 
   // A first visit on a narrow display can use the atlas without model bytes.
   await page.goto(new URL("/atlas", origin).href);
-  await page.getByRole("heading", { name: "Lightweight anatomy" }).waitFor();
+  await page.getByRole("searchbox", { name: "Search anatomy" }).waitFor();
 
   const lesson = "/academy/cardiopulmonary/airway-nose-to-alveolus";
   await page.goto(new URL(lesson, origin).href);
   await page.getByRole("link", { name: "Use the atlas", exact: true }).click();
   await page.getByRole("link", { name: "Start guided study" }).click();
   const study = page.getByRole("region", { name: "Guided anatomy study" });
+  await study.getByRole("heading", { name: "Trachea", exact: true }).waitFor();
+  const topic = study.getByRole("combobox", { name: "Study topic" });
+  await topic.selectOption("breathing");
+  await page.waitForURL((url) => url.searchParams.get("tour") === "breathing");
+  await study
+    .getByRole("heading", { name: "Diaphragm", exact: true })
+    .waitFor();
+  await topic.selectOption("airway");
   await study.getByRole("heading", { name: "Trachea", exact: true }).waitFor();
   await study.getByRole("button", { name: "Next structure" }).press("Enter");
   await study
@@ -239,6 +250,19 @@ async function checkAirwayLessonJourney() {
     .getByRole("button", { name: "Previous structure" })
     .press("Enter");
   await study.getByRole("heading", { name: "Trachea", exact: true }).waitFor();
+  const next = study.getByRole("button", { name: "Next structure" });
+  await next.click();
+  await next.click();
+  await study
+    .getByRole("heading", { name: "Left main bronchus", exact: true })
+    .waitFor();
+  const recall = study.getByRole("region", { name: "End of guided study" });
+  const answer = recall.getByText("The right and left main bronchi.", {
+    exact: true,
+  });
+  assert.equal(await answer.isVisible(), false);
+  await recall.getByText("Reveal answer", { exact: true }).press("Enter");
+  await answer.waitFor();
   assert.equal(modelRequests, 0);
   assert.equal(
     await page.evaluate(
@@ -254,6 +278,90 @@ async function checkAirwayLessonJourney() {
     (url) => url.pathname === lesson && url.hash === "#knowledge-check",
   );
   await page.getByRole("heading", { name: "Check yourself" }).waitFor();
+  await page.close();
+}
+
+async function checkAtlasDirectoryJourney() {
+  const page = await open(320);
+  const viewport = { width: 320, height: 720 };
+  await page.setViewportSize(viewport);
+  const lesson = "/academy/cardiopulmonary/airway-nose-to-alveolus";
+  const atlas = new URL("/atlas", origin);
+  atlas.searchParams.set("topic", "airway-anatomy");
+  atlas.searchParams.set("from", `${lesson}#knowledge-check`);
+  let modelRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/anatomy/adult-male-thoracic.glb")
+      modelRequests++;
+  });
+  await page.goto(atlas.href);
+  const directory = page.getByRole("region", { name: "Find a structure" });
+  const search = directory.getByRole("searchbox", { name: "Search anatomy" });
+  const group = directory.getByRole("combobox", { name: "Structure group" });
+  await search.waitFor();
+  const bounds = await search.boundingBox();
+  assert.ok(
+    bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height,
+    "Anatomy search must be visible in the first 320 px viewport.",
+  );
+  await search.focus();
+  await page.keyboard.type("alveoli");
+  await group.selectOption("text");
+  const alveoli = directory.getByRole("link", { name: /^Pulmonary alveoli/ });
+  await alveoli.press("Enter");
+  await page
+    .getByRole("heading", { level: 1, name: "Pulmonary alveoli" })
+    .waitFor();
+  assert.equal(
+    await page.getByRole("link", { name: /open .* in 3D/i }).count(),
+    0,
+    "A text-only structure must not offer a geometry link.",
+  );
+  const source = page.getByRole("link", {
+    name: "Return to The airway from nose to alveolus",
+  });
+  const sourceUrl = new URL(await source.getAttribute("href"), origin);
+  assert.equal(sourceUrl.pathname, lesson);
+  assert.equal(sourceUrl.hash, "#knowledge-check");
+  await page.goBack();
+  await search.waitFor();
+  assert.equal(await search.inputValue(), "alveoli");
+  assert.equal(await group.inputValue(), "text");
+  await alveoli.press("Enter");
+  await page
+    .getByRole("link", { name: "Structure directory", exact: true })
+    .click();
+  await search.waitFor();
+  assert.equal(await search.inputValue(), "alveoli");
+  assert.equal(await group.inputValue(), "text");
+
+  await search.fill("windpipe");
+  await group.selectOption("respiratory");
+  const model = directory.getByRole("link", { name: "Open in 3D: Trachea" });
+  const modelUrl = new URL(await model.getAttribute("href"), origin);
+  assert.equal(modelUrl.pathname, "/atlas");
+  assert.equal(modelUrl.searchParams.get("view"), "3d");
+  assert.equal(modelUrl.searchParams.get("structure"), "fma-7394");
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+    "The structure directory must fit at 320 px.",
+  );
+
+  await page.goto(new URL("/atlas?view=text#gas-exchange", origin).href);
+  await page
+    .locator("#gas-exchange")
+    .getByRole("heading", { name: "Where air meets blood" })
+    .waitFor();
+  await page.waitForFunction(() => {
+    const target = document.getElementById("gas-exchange");
+    if (!target) return false;
+    const rectangle = target.getBoundingClientRect();
+    return rectangle.top < innerHeight && rectangle.bottom > 0;
+  });
+  assert.equal(modelRequests, 0, "Text browsing must not fetch the geometry.");
   await page.close();
 }
 
@@ -391,18 +499,19 @@ async function checkVentilationReset() {
 }
 
 async function checkAtlasRecovery() {
-  const page = await open(390);
+  const page = await open(390, { hasTouch: true });
   const modelAsset = "**/anatomy/adult-male-thoracic.glb";
   let modelRequests = 0;
+  let permitModelDownload = false;
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/anatomy/adult-male-thoracic.glb")
       modelRequests++;
   });
-  await page.route(modelAsset, (route) => route.fulfill({ status: 503 }), {
-    times: 1,
-  });
+  await page.route(modelAsset, (route) =>
+    permitModelDownload ? route.continue() : route.fulfill({ status: 503 }),
+  );
   await page.goto(new URL("/atlas?view=text&structure=fma-8612", origin).href);
-  await page.getByRole("heading", { name: "Lightweight anatomy" }).waitFor();
+  await page.getByRole("searchbox", { name: "Search anatomy" }).waitFor();
   await page
     .getByRole("heading", { name: "Pulmonary trunk", exact: true })
     .waitFor();
@@ -421,10 +530,32 @@ async function checkAtlasRecovery() {
     .filter({ hasText: /The model could not be displayed/ })
     .waitFor();
   await canvas.waitFor({ state: "detached" });
+  const failedRequests = modelRequests;
+  assert.ok(failedRequests > 0, "Opening 3D must request the geometry.");
+  permitModelDownload = true;
   await retry.click();
   await readyStage.waitFor({ timeout: 60_000 });
   assert.equal(await picker.inputValue(), "FMA8612");
-  assert.ok(modelRequests >= 2, "Retry must load the real model asset.");
+  assert.ok(
+    modelRequests > failedRequests,
+    "Retry must make a new request for the real model asset.",
+  );
+
+  const orientation = stage.getByRole("combobox", { name: "Orientation" });
+  await orientation.selectOption("posterior");
+  assert.equal(await orientation.inputValue(), "posterior");
+  const turn = stage.getByRole("button", { name: "Rotate with touch" });
+  await turn.press("Enter");
+  await stage.locator('.viewport[data-touch-rotation="true"]').waitFor();
+  await stage.getByRole("button", { name: "Done rotating" }).press("Escape");
+  await stage.locator('.viewport[data-touch-rotation="false"]').waitFor();
+  await stage.getByRole("button", { name: "Reset camera" }).click();
+  assert.equal(await orientation.inputValue(), "anterior");
+  assert.equal(
+    await picker.inputValue(),
+    "FMA8612",
+    "Resetting the camera must preserve the studied structure.",
+  );
 
   await picker.selectOption("FMA7396");
   await page.waitForURL(
@@ -446,8 +577,8 @@ async function checkAtlasRecovery() {
   await readyStage.waitFor({ timeout: 60_000 });
   assert.equal(await picker.inputValue(), "FMA7396");
   const readyCanvas = await canvas.elementHandle();
-  await page.getByRole("button", { name: "Use lightweight mode" }).click();
-  await page.getByRole("heading", { name: "Lightweight anatomy" }).waitFor();
+  await page.getByRole("button", { name: "Use text study" }).click();
+  await page.getByRole("searchbox", { name: "Search anatomy" }).waitFor();
   await page
     .getByRole("heading", { name: "Left main bronchus", exact: true })
     .waitFor();
@@ -727,6 +858,7 @@ try {
   await savedPractice.close();
   await checkHomepageJourneys();
   await checkAirwayLessonJourney();
+  await checkAtlasDirectoryJourney();
   await checkAcidBaseCalculator();
   await checkAbgReplay();
   await checkVentilationReset();
@@ -736,7 +868,7 @@ try {
   await checkSimulatorJourney();
   await checkBloodGasSimulator();
   assert.deepEqual(errors, []);
-  console.log("12 browser smoke workflows passed");
+  console.log("13 browser smoke workflows passed");
 } finally {
   await browser.close();
 }

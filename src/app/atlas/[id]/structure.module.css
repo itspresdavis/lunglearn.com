@@ -1,0 +1,285 @@
+.record {
+  max-width: 1080px;
+  padding-block-start: clamp(20px, 4vw, 46px);
+}
+
+.header {
+  display: grid;
+  margin-block-end: clamp(22px, 4vw, 40px);
+  gap: 10px;
+  padding-block-end: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(2.15rem, 5.3vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.052em;
+  overflow-wrap: anywhere;
+}
+
+.names {
+  margin: 0 0 2px;
+  color: var(--muted);
+}
+
+.header :global(.editorial-note-compact) {
+  margin: 0;
+  padding-block: 3px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.header :global(.editorial-note-compact) details {
+  margin: 0;
+}
+
+.header :global(.editorial-note-compact) summary {
+  display: list-item;
+  min-height: 44px;
+  padding-block: 11px;
+  font-size: 0.875rem;
+}
+
+.header :global(.editorial-note-compact) svg {
+  margin-top: 14px;
+}
+
+.studyLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  grid-template-areas: "summary study" "body study";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: clamp(20px, 4vw, 29px) clamp(24px, 5vw, 52px);
+}
+
+.singleColumn,
+.sources {
+  max-width: 70ch;
+}
+
+.singleColumn {
+  display: grid;
+  gap: 24px;
+}
+
+.studyLayout > .summary {
+  grid-area: summary;
+}
+
+.studyLayout > .studyRail {
+  grid-area: study;
+}
+
+.studyLayout > .body {
+  grid-area: body;
+}
+
+.body,
+.studyRail,
+.sources {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: clamp(20px, 4vw, 30px);
+}
+
+.record h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.22rem, 3vw, 1.6rem);
+  letter-spacing: -0.027em;
+  line-height: 1.2;
+}
+
+.record p,
+.record li,
+.record dd {
+  line-height: 1.6;
+}
+
+.body p,
+.studyRail p,
+.sources p {
+  margin: 0 0 8px;
+}
+
+.summary dl,
+.detail dl {
+  margin: 0;
+}
+
+.summary dl {
+  display: grid;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.record dt {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.record dd {
+  margin: 1px 0 0;
+}
+
+.body ul,
+.sources ol {
+  margin: 5px 0 0;
+  padding-inline-start: 20px;
+}
+
+.body ul {
+  list-style: disc;
+}
+
+.sources ol {
+  list-style: decimal;
+}
+
+.body li,
+.sources ol li {
+  margin-block-end: 6px;
+}
+
+.studyRail {
+  padding-block-start: 2px;
+}
+
+.studyRail > :global(.schema) {
+  margin: 0;
+  width: 100%;
+  max-width: 375px;
+}
+
+.studyRail > :global(.schema) svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.recall {
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.recall > svg {
+  color: var(--link);
+  margin-block-end: 7px;
+}
+
+.recall h2,
+.related h2 {
+  font-size: 1.15rem;
+}
+
+.recall > p,
+.recall details p {
+  font-size: 0.9rem;
+}
+
+.detail,
+.answer {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  padding-inline: 12px;
+}
+
+.detail[open] {
+  padding-bottom: 11px;
+}
+
+.detail summary,
+.answer summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 11px;
+  color: var(--ink);
+  font-weight: 670;
+}
+
+.answer {
+  padding-inline: 9px;
+  background: var(--bg-raise);
+}
+
+.detail dl > div + div {
+  margin-top: 9px;
+}
+
+.detail .identifiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 24px;
+}
+
+.detail .identifiers > div {
+  margin-top: 0;
+}
+
+.related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+}
+
+.related a,
+.sources a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.sources {
+  margin-top: clamp(24px, 4vw, 36px);
+}
+
+.relatedDiseases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relatedDiseases a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 740px) {
+  .studyLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "summary" "study" "body";
+    grid-template-rows: auto;
+  }
+}
+
+@media print {
+  .header nav {
+    display: none;
+  }
+}
