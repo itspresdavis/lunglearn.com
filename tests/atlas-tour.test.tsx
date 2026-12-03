@@ -23,6 +23,7 @@ type ElementProps = {
   children?: ReactNode;
   onClick?: () => void;
   "aria-current"?: string;
+  "aria-label"?: string;
 };
 function buttons(node: ReactNode): ReactElement<ElementProps>[] {
   return Children.toArray(node).flatMap((child) => {
@@ -34,9 +35,9 @@ function buttons(node: ReactNode): ReactElement<ElementProps>[] {
   });
 }
 function label(button: ReactElement<ElementProps>) {
-  return renderToStaticMarkup(<>{button.props.children}</>).replace(
-    /<[^>]+>/g,
-    "",
+  return (
+    button.props["aria-label"] ??
+    renderToStaticMarkup(<>{button.props.children}</>).replace(/<[^>]+>/g, "")
   );
 }
 
@@ -129,7 +130,9 @@ describe("guided anatomy progression", () => {
     const markup = renderToStaticMarkup(tree);
     expect(markup).toContain('href="#hemodynamics"');
     expect(markup).not.toContain("Try anatomy practice");
-    expect(markup).toContain("not a complete cardiovascular model");
+    expect(markup).toContain(
+      "Valves, smaller vessels, capillaries and lung surfaces are absent.",
+    );
     buttons(tree)
       .find((item) => label(item) === "Return to Explore")!
       .props.onClick?.();
@@ -212,5 +215,25 @@ describe("guided anatomy progression", () => {
     expect(markup).toContain('href="/atlas?mode=practice"');
     expect(markup).toContain('href="/atlas"');
     expect(markup).toContain("Restart study");
+  });
+
+  it("marks the last step complete and shows the existing takeaway", () => {
+    const first = renderToStaticMarkup(
+      <AtlasTour
+        selected="FMA9291"
+        onSelect={() => undefined}
+        tour="pulmonary-circulation"
+      />,
+    );
+    const last = renderToStaticMarkup(
+      <AtlasTour
+        selected="FMA9465"
+        onSelect={() => undefined}
+        tour="pulmonary-circulation"
+      />,
+    );
+    expect(first).not.toContain("Study complete");
+    expect(last).toContain("Study complete");
+    expect(last).toContain(atlasTours["pulmonary-circulation"].takeaway);
   });
 });

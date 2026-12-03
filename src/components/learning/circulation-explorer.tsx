@@ -313,7 +313,7 @@ export function CirculationExplorer({
                         className="btn-quiet"
                         type="button"
                         onClick={() => onSelect(mesh.id)}
-                        aria-label={`Select ${mesh.name} in the atlas`}
+                        aria-label={`Select in atlas (${mesh.name})`}
                       >
                         Select in atlas
                       </button>
@@ -324,7 +324,7 @@ export function CirculationExplorer({
                     )}
                     <Link
                       href={recordHref?.(mesh.id) ?? `/atlas/${mesh.id}`}
-                      aria-label={`Read ${mesh.name} anatomy record`}
+                      aria-label={`Read record for ${mesh.name}`}
                     >
                       Read record
                     </Link>

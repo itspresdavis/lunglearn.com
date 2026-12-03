@@ -5,6 +5,7 @@ import { AtlasTour } from "@/components/atlas-tour";
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type Dispatch,
@@ -12,6 +13,7 @@ import {
 } from "react";
 import type { AnatomyPracticeSession } from "@/lib/anatomy-practice";
 import Image from "next/image";
+import { Icon } from "@/components/ui/icon";
 import {
   AnatomyPractice,
   type AtlasPracticePresentation,
@@ -26,7 +28,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import manifest from "@/content/generated/anatomy-meshes.json";
 import { getAnatomy } from "@/content/anatomy";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import {
+  atlasFitDistance,
   atlasViews,
   airwayStops,
   revealStructure,
@@ -40,14 +44,64 @@ import {
   circulationFocusVisibility,
   circulationOxygenation,
 } from "@/lib/atlas-circulation";
+import "@/styles/atlas-viewport.css";
 
 type MeshInfo = (typeof manifest.meshes)[number];
+type ModelDisplay = {
+  selected: string[];
+  enabled: string[];
+  hidden: string[];
+  opacity: Record<string, number>;
+  clips: { sagittal: number; coronal: number; transverse: number };
+  explode: number;
+  depth: number;
+  breathe: boolean;
+};
 
 const MESHES: MeshInfo[] = manifest.meshes;
 const BY_ID = new Map(MESHES.map((mesh) => [mesh.mesh, mesh]));
 const PRESENT = new Set(MESHES.flatMap((mesh) => mesh.layers));
 
-type ViewName = "anterior" | "posterior" | "left" | "right" | "superior";
+const cameraLabels = {
+  anterior: "Front",
+  posterior: "Back",
+  left: "Patient’s left",
+  right: "Patient’s right",
+  superior: "Above",
+} as const;
+type ViewName = keyof typeof cameraLabels;
+const cameraViews = Object.keys(cameraLabels) as ViewName[];
+
+const structureGroups = [
+  { title: "Airways and diaphragm", layers: ["respiratory"] },
+  {
+    title: "Heart and blood vessels",
+    layers: [
+      "cardiovascular",
+      "pulmonary_circulation",
+      "coronary",
+      "arteries",
+      "veins",
+    ],
+  },
+  { title: "Bones and cartilage", layers: ["skeletal", "cartilage"] },
+  { title: "Other structures", layers: [] },
+];
+
+const namedModelStructures = MESHES.map((mesh) => {
+  const record = getAnatomy(mesh.id);
+  if (!isPubliclyReadableItem(record)) return null;
+  const group = structureGroups.find(({ layers }) =>
+    layers.some((layer) => mesh.layers.includes(layer)),
+  );
+  return {
+    id: mesh.mesh,
+    name: record.name,
+    group: group?.title ?? "Other structures",
+  };
+})
+  .filter((item) => item !== null)
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 function colorForLayers(layers: string[], mesh?: string): THREE.Color {
   const oxygenation = mesh ? circulationOxygenation(mesh) : null;
@@ -94,6 +148,7 @@ export function AtlasViewer({
   practiceSession,
   onPracticeSessionChange,
   onRetry,
+  onLightweight,
 }: {
   highlight?: string;
   focusRevision?: number;
@@ -108,6 +163,7 @@ export function AtlasViewer({
     SetStateAction<AnatomyPracticeSession | null>
   >;
   onRetry: () => void;
+  onLightweight?: () => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef({
@@ -135,6 +191,8 @@ export function AtlasViewer({
   const [resetSequence, setResetSequence] = useState(0);
   const [activeView, setActiveView] = useState<AtlasViewId | null>("airways");
   const [cameraView, setCameraView] = useState<ViewName>("anterior");
+  const [touchRotation, setTouchRotation] = useState(false);
+  const movementHelpId = useId();
   const [selected, setSelected] = useState<string[]>([highlight ?? "FMA7394"]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [enabled, setEnabled] = useState<string[]>([]);
@@ -147,6 +205,9 @@ export function AtlasViewer({
   const [explode, setExplode] = useState(0);
   const [depth, setDepth] = useState(4);
   const [breathe, setBreathe] = useState(false);
+  const [beforeIsolation, setBeforeIsolation] = useState<ModelDisplay | null>(
+    null,
+  );
   const [status, setStatus] = useState(
     "Loading the adult male thoracic model.",
   );
@@ -162,7 +223,7 @@ export function AtlasViewer({
   const [showSave, setShowSave] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const tourFocus = useRef<string | null>(null);
-  const fitPractice = useRef(false);
+  const pendingFitView = useRef<ViewName | null>(null);
 
   useEffect(() => {
     const preset = atlasViews[0];
@@ -174,6 +235,7 @@ export function AtlasViewer({
         [...preset.exclude],
       );
     setSelected([highlight ?? preset.focus]);
+    setBeforeIsolation(null);
     setActiveView(highlight ? null : preset.id);
     tourFocus.current = highlight ?? null;
     setEnabled(revealed.enabled);
@@ -221,12 +283,14 @@ export function AtlasViewer({
       setActiveView(null);
       // Reset every question so prior clipping/hidden layers cannot hide its target.
       tourFocus.current = presentation.highlightMesh;
-      fitPractice.current = !presentation.highlightMesh;
+      pendingFitView.current = presentation.highlightMesh ? null : "anterior";
+      if (!presentation.highlightMesh) setCameraView("anterior");
     },
     [],
   );
 
   useEffect(() => {
+    if (mode !== "explore") setBeforeIsolation(null);
     if (mode !== "practice") {
       setPracticePresentation(null);
       setPracticeSetupOpen(false);
@@ -260,10 +324,10 @@ export function AtlasViewer({
     if (tourFocus.current && ready) {
       apiRef.current?.focus(tourFocus.current);
       tourFocus.current = null;
-      fitPractice.current = false;
-    } else if (ready && fitPractice.current) {
-      apiRef.current?.view("anterior");
-      fitPractice.current = false;
+      pendingFitView.current = null;
+    } else if (ready && pendingFitView.current) {
+      apiRef.current?.view(pendingFitView.current);
+      pendingFitView.current = null;
     }
   }, [
     selected,
@@ -291,7 +355,6 @@ export function AtlasViewer({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        preserveDrawingBuffer: true,
         alpha: false,
       });
     } catch {
@@ -313,19 +376,30 @@ export function AtlasViewer({
       50,
     );
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    // OrbitControls sets touch-action inline. Let the page decide when to
+    // reserve touch gestures for the model.
+    renderer.domElement.style.removeProperty("touch-action");
+    controls.enableDamping = !window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     controls.minDistance = 0.025;
     controls.maxDistance = 4;
-    controls.listenToKeyEvents(mount);
     controls.target.set(0, 0, 0);
     const planes = [
       new THREE.Plane(new THREE.Vector3(1, 0, 0), 10),
       new THREE.Plane(new THREE.Vector3(0, 0, 1), 10),
       new THREE.Plane(new THREE.Vector3(0, 1, 0), 10),
     ];
-    const materials = new Map<string, THREE.MeshStandardMaterial>();
-    const originals = new Map<string, THREE.Vector3>();
-    const centers = new Map<string, THREE.Vector3>();
+    const parts = new Map<
+      string,
+      {
+        mesh: THREE.Mesh;
+        material: THREE.MeshStandardMaterial;
+        position: THREE.Vector3;
+        outward: THREE.Vector3;
+        scale: THREE.Vector3;
+      }
+    >();
     const root = new THREE.Group();
     scene.add(root);
     scene.add(new THREE.HemisphereLight(0xf2f7f7, 0x1a2a2e, 1.1));
@@ -339,13 +413,15 @@ export function AtlasViewer({
     let frame = 0;
     let stopped = false;
     let dirty = true;
-    let pointerStart: { x: number; y: number } | null = null;
+    let previousDisplay: typeof stateRef.current | undefined;
+    let pointerStart: { id: number; x: number; y: number } | null = null;
     let box = new THREE.Box3(
       new THREE.Vector3(-0.3, -0.3, -0.3),
       new THREE.Vector3(0.3, 0.3, 0.3),
     );
 
-    function fit(view: ViewName, targetBox?: THREE.Box3) {
+    function fit(view?: ViewName, targetBox?: THREE.Box3) {
+      syncDisplay();
       if (!targetBox) {
         const allowed = new Set(
           visibleMeshIds(
@@ -363,22 +439,44 @@ export function AtlasViewer({
         });
         if (targetBox.isEmpty()) targetBox = box;
       }
-      const size = targetBox.getSize(new THREE.Vector3());
+      const half = targetBox.getSize(new THREE.Vector3()).multiplyScalar(0.5);
       const center = targetBox.getCenter(new THREE.Vector3());
-      const dist =
-        (Math.max(size.y, size.x / camera.aspect, size.z, 0.025) /
-          (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))) *
-        1.35;
       const sign = manifest.anteriorZSign;
       const left = manifest.patientLeftXSign;
-      const position = new THREE.Vector3(0, 0, sign * dist);
-      if (view === "posterior") position.set(0, 0, -sign * dist);
-      if (view === "left") position.set(left * dist, 0, 0);
-      if (view === "right") position.set(-left * dist, 0, 0);
-      if (view === "superior")
-        position.set(center.x, center.y + dist, center.z + 0.001);
-      else position.add(center);
-      camera.position.copy(position);
+      const direction = new THREE.Vector3(0, 0, sign);
+      if (!view && camera.position.distanceToSquared(controls.target) > 0) {
+        direction.copy(camera.position).sub(controls.target);
+      } else if (view === "posterior") {
+        direction.set(0, 0, -sign);
+      } else if (view === "left") {
+        direction.set(left, 0, 0);
+      } else if (view === "right") {
+        direction.set(-left, 0, 0);
+      } else if (view === "superior") {
+        direction.set(0, 1, 0.001);
+      }
+      direction.normalize();
+      const right = new THREE.Vector3().crossVectors(camera.up, direction);
+      if (!right.lengthSq()) right.set(1, 0, 0);
+      right.normalize();
+      const up = new THREE.Vector3().crossVectors(direction, right);
+      const extent = (axis: THREE.Vector3) =>
+        half.x * Math.abs(axis.x) +
+        half.y * Math.abs(axis.y) +
+        half.z * Math.abs(axis.z);
+      const distance = atlasFitDistance(
+        extent(right),
+        extent(up),
+        extent(direction),
+        camera.aspect,
+        THREE.MathUtils.degToRad(camera.fov),
+      );
+      // Settle any existing drag inertia before placing a new camera position.
+      const damping = controls.enableDamping;
+      controls.enableDamping = false;
+      controls.update();
+      controls.enableDamping = damping;
+      camera.position.copy(center).addScaledVector(direction, distance);
       controls.target.copy(center);
       camera.lookAt(center);
       controls.update();
@@ -428,19 +526,25 @@ export function AtlasViewer({
             : [mesh.material];
           prior.forEach((item) => item.dispose());
           mesh.material = material;
-          materials.set(mesh.name, material);
-          originals.set(mesh.name, mesh.position.clone());
           const geometry = mesh.geometry;
           geometry.computeBoundingBox();
           const center = new THREE.Vector3();
           geometry.boundingBox?.getCenter(center);
           center.applyMatrix4(mesh.matrixWorld);
-          centers.set(mesh.name, center);
+          parts.set(mesh.name, {
+            mesh,
+            material,
+            position: mesh.position.clone(),
+            outward: center.normalize(),
+            scale: mesh.scale.clone(),
+          });
         });
+        previousDisplay = undefined;
         fit("anterior");
         // Apply visibility and render before reporting a ready display.
         cancelAnimationFrame(frame);
         tick();
+        if (stopped) return;
         mark("first-frame");
         setReady(true);
         setStatus(
@@ -448,12 +552,7 @@ export function AtlasViewer({
         );
       })
       .catch((error: unknown) => {
-        if (stopped) return;
-        stopped = true;
-        cancelAnimationFrame(frame);
-        setReady(false);
-        setWebgl(false);
-        setStatus(
+        failScene(
           error instanceof Error && error.message.includes("timed out")
             ? error.message
             : "The model could not be displayed. Retry 3D or continue with the anatomy records.",
@@ -463,33 +562,28 @@ export function AtlasViewer({
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     function pick(event: PointerEvent) {
-      if (
-        !pointerStart ||
-        !isSelectionGesture(pointerStart, {
-          x: event.clientX,
-          y: event.clientY,
-        })
-      ) {
-        pointerStart = null;
-        return;
-      }
+      if (pointerStart?.id !== event.pointerId) return;
+      const isTap = isSelectionGesture(
+        pointerStart,
+        { x: event.clientX, y: event.clientY },
+        event.pointerType,
+      );
       pointerStart = null;
+      if (!isTap) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster
-        .intersectObjects(root.children, true)
-        .filter((hit) => {
-          const material = materials.get(hit.object.name);
-          return (
-            (hit.object as THREE.Mesh).isMesh &&
-            hit.object.visible &&
-            (material?.opacity ?? 1) > 0.2 &&
-            planes.every((plane) => plane.distanceToPoint(hit.point) >= 0)
-          );
-        });
-      const hit = hits[0];
+      const pickable = Array.from(parts.values())
+        .filter(({ mesh, material }) => mesh.visible && material.opacity > 0.2)
+        .map(({ mesh }) => mesh);
+      const hit = raycaster
+        .intersectObjects(pickable, false)
+        .find((intersection) =>
+          planes.every(
+            (plane) => plane.distanceToPoint(intersection.point) >= 0,
+          ),
+        );
       if (!hit) return;
       const id = hit.object.name;
       if (stateRef.current.practice) {
@@ -511,23 +605,54 @@ export function AtlasViewer({
     function beginPick(event: PointerEvent) {
       pointerStart =
         event.isPrimary && event.button === 0
-          ? { x: event.clientX, y: event.clientY }
+          ? { id: event.pointerId, x: event.clientX, y: event.clientY }
           : null;
+      // A tap can still select while the browser handles swipes and pinches.
+      if (
+        event.pointerType === "touch" &&
+        mount?.dataset.touchRotation !== "true"
+      ) {
+        event.stopImmediatePropagation();
+      }
+    }
+    function trackPick(event: PointerEvent) {
+      if (
+        pointerStart?.id === event.pointerId &&
+        !isSelectionGesture(
+          pointerStart,
+          { x: event.clientX, y: event.clientY },
+          event.pointerType,
+        )
+      ) {
+        pointerStart = null;
+      }
     }
     function cancelPick() {
       pointerStart = null;
     }
-    renderer.domElement.addEventListener("pointerdown", beginPick);
+    function keepPageScroll(event: WheelEvent) {
+      // Stop OrbitControls from consuming the wheel without canceling native
+      // scrolling or browser zoom.
+      event.stopImmediatePropagation();
+    }
+    renderer.domElement.addEventListener("pointerdown", beginPick, true);
+    renderer.domElement.addEventListener("pointermove", trackPick);
     renderer.domElement.addEventListener("pointerup", pick);
     renderer.domElement.addEventListener("pointercancel", cancelPick);
-    function contextLost(event: Event) {
-      event.preventDefault();
-      stopped = true;
-      download.abort();
-      cancelAnimationFrame(frame);
+    renderer.domElement.addEventListener("lostpointercapture", cancelPick);
+    renderer.domElement.addEventListener("wheel", keepPageScroll, {
+      capture: true,
+      passive: true,
+    });
+    function failScene(message: string) {
+      if (stopped) return;
+      stopScene();
       setReady(false);
       setWebgl(false);
-      setStatus(
+      setStatus(message);
+    }
+    function contextLost() {
+      failScene(
         "The 3D display was interrupted. Retry 3D here; anatomy records remain available below.",
       );
     }
@@ -538,6 +663,7 @@ export function AtlasViewer({
       view: fit,
       invalidate,
       focus(id) {
+        syncDisplay();
         const bounds = new THREE.Box3();
         root.updateMatrixWorld(true);
         root.traverse((object) => {
@@ -545,7 +671,7 @@ export function AtlasViewer({
           if (mesh.isMesh && (id ? mesh.name === id : mesh.visible))
             bounds.expandByObject(mesh);
         });
-        if (!bounds.isEmpty()) fit("anterior", bounds);
+        if (!bounds.isEmpty()) fit(undefined, bounds);
       },
       zoom(factor) {
         const offset = camera.position
@@ -564,11 +690,12 @@ export function AtlasViewer({
         canvas.height = source.height + 76;
         const context = canvas.getContext("2d");
         if (!context) return;
+        // Copy the new frame before the browser clears the WebGL drawing buffer.
+        if (!render()) return;
         context.drawImage(source, 0, 0);
         context.fillStyle = "rgba(16,34,38,0.82)";
         context.fillRect(0, source.height, canvas.width, 76);
         context.fillStyle = "#f4fbfa";
-        context.font = "16px sans-serif";
         context.font = `${Math.min(16, canvas.width / 35)}px sans-serif`;
         context.fillText(
           "BodyParts3D © Database Center for Life Science",
@@ -589,16 +716,59 @@ export function AtlasViewer({
       },
     };
 
+    function handleModelKeys(event: KeyboardEvent) {
+      if (
+        event.target !== mount ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      const angle = Math.PI / 12;
+      switch (event.key) {
+        case "ArrowLeft":
+          controls.rotateLeft(angle);
+          break;
+        case "ArrowRight":
+          controls.rotateLeft(-angle);
+          break;
+        case "ArrowUp":
+          controls.rotateUp(angle);
+          break;
+        case "ArrowDown":
+          controls.rotateUp(-angle);
+          break;
+        case "+":
+        case "=":
+          apiRef.current?.zoom(0.8);
+          break;
+        case "-":
+          apiRef.current?.zoom(1.25);
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    }
+    mount.addEventListener("keydown", handleModelKeys);
+
     const started = performance.now();
     function invalidate() {
       dirty = true;
       if (!stopped && !frame) frame = requestAnimationFrame(tick);
     }
-    function tick() {
-      frame = 0;
-      if (stopped) return;
-      dirty = false;
-      const state = stateRef.current;
+    function render() {
+      try {
+        renderer.render(scene, camera);
+        return true;
+      } catch {
+        failScene(
+          "The 3D display could not render. Retry 3D or continue with the anatomy records.",
+        );
+        return false;
+      }
+    }
+    function applyDisplay(state: typeof stateRef.current) {
       const size = box.getSize(new THREE.Vector3());
       const min = box.min;
       const pad = 0.02;
@@ -612,49 +782,58 @@ export function AtlasViewer({
       const allowed = new Set(
         visibleMeshIds(MESHES, state.enabled, state.hidden),
       );
-      root.traverse((object) => {
-        const mesh = object as THREE.Mesh;
-        if (!mesh.isMesh) return;
+      for (const {
+        mesh,
+        material,
+        position,
+        outward,
+        scale,
+      } of parts.values()) {
         const info = BY_ID.get(mesh.name);
         const deepEnough = !info || info.depth <= state.depth;
         mesh.visible = allowed.has(mesh.name) && deepEnough;
-        const material = materials.get(mesh.name);
-        const base = originals.get(mesh.name);
-        if (base) {
-          const center = centers.get(mesh.name) ?? new THREE.Vector3();
-          const offset = center
-            .clone()
-            .normalize()
-            .multiplyScalar(state.explode * 0.12);
-          if (state.breathe && mesh.name === "FMA13295") {
-            const scale =
-              1 - Math.sin(((performance.now() - started) / 1000) * 1.4) * 0.04;
-            mesh.scale.set(1, scale, 1);
-          } else {
-            mesh.scale.set(1, 1, 1);
-          }
-          mesh.position.copy(base).add(offset);
-        }
-        if (material && info) {
+        mesh.position
+          .copy(position)
+          .addScaledVector(outward, state.explode * 0.12);
+        mesh.scale.copy(scale);
+        if (info) {
           const layerOpacity = info.layers.map(
             (layer) => state.opacity[layer] ?? 1,
           );
-          material.opacity = state.selected.includes(mesh.name)
-            ? 1
-            : Math.min(...layerOpacity);
-          material.transparent = material.opacity < 0.99;
-          material.emissive.set(
-            state.selected.includes(mesh.name) ? "#f2d27a" : "#000000",
-          );
-          material.emissiveIntensity = state.selected.includes(mesh.name)
-            ? 0.45
-            : 0;
+          const selected = state.selected.includes(mesh.name);
+          material.opacity = selected ? 1 : Math.min(...layerOpacity);
+          const transparent = material.opacity < 0.99;
+          if (material.transparent !== transparent) {
+            material.transparent = transparent;
+            material.needsUpdate = true;
+          }
+          material.emissive.set(selected ? "#f2d27a" : "#000000");
+          material.emissiveIntensity = selected ? 0.45 : 0;
         }
-      });
+      }
+    }
+    function syncDisplay() {
+      const state = stateRef.current;
+      if (state !== previousDisplay) {
+        applyDisplay(state);
+        previousDisplay = state;
+      }
+      return state;
+    }
+    function tick() {
+      frame = 0;
+      if (stopped) return;
+      dirty = false;
+      const state = syncDisplay();
+      const diaphragm = parts.get("FMA13295");
+      if (state.breathe && diaphragm?.mesh.visible) {
+        const stretch =
+          1 - Math.sin(((performance.now() - started) / 1000) * 1.4) * 0.04;
+        diaphragm.mesh.scale.y = diaphragm.scale.y * stretch;
+      }
+      controls.update();
       const focus = state.selected[0];
-      const focusedMesh = focus
-        ? (root.getObjectByName(focus) as THREE.Mesh | undefined)
-        : undefined;
+      const focusedMesh = parts.get(focus)?.mesh;
       focusedMesh?.updateWorldMatrix(true, false);
       const center = focusedMesh?.geometry?.boundingBox
         ?.getCenter(new THREE.Vector3())
@@ -666,25 +845,26 @@ export function AtlasViewer({
         chip.hidden =
           projected.z > 1 ||
           projected.z < -1 ||
+          Math.abs(projected.x) > 1 ||
+          Math.abs(projected.y) > 1 ||
           !focusedMesh?.visible ||
           planes.some((plane) => plane.distanceToPoint(center) < 0);
-        chip.style.left = `${Math.max(100, Math.min(rect.width - 100, (projected.x * 0.5 + 0.5) * rect.width))}px`;
-        chip.style.top = `${Math.max(40, Math.min(rect.height - 20, (-projected.y * 0.5 + 0.5) * rect.height))}px`;
+        const sideMargin = Math.min(rect.width / 2, 112);
+        chip.style.left = `${Math.max(sideMargin, Math.min(rect.width - sideMargin, (projected.x * 0.5 + 0.5) * rect.width))}px`;
+        chip.style.top = `${Math.max(66, Math.min(rect.height - 62, (-projected.y * 0.5 + 0.5) * rect.height))}px`;
         const info = BY_ID.get(focus);
-        chip.textContent = info
-          ? (getAnatomy(info.id)?.name ?? info.name)
-          : focus;
+        const text = info ? (getAnatomy(info.id)?.name ?? info.name) : focus;
+        if (text !== chip.textContent) chip.textContent = text;
       } else if (chip) {
         chip.hidden = true;
       }
-      controls.update();
-      renderer.render(scene, camera);
-      if (state.breathe || dirty) invalidate();
+      if (render() && ((state.breathe && diaphragm?.mesh.visible) || dirty))
+        invalidate();
     }
     invalidate();
 
     const resize = new ResizeObserver(() => {
-      if (!mount.clientWidth) return;
+      if (stopped || !mount.clientWidth) return;
       camera.aspect = mount.clientWidth / Math.max(1, mount.clientHeight);
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
@@ -692,23 +872,33 @@ export function AtlasViewer({
     });
     resize.observe(mount);
 
-    return () => {
+    function stopScene() {
+      if (stopped) return;
       stopped = true;
       download.abort();
       cancelAnimationFrame(frame);
       resize.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", beginPick);
+      renderer.domElement.removeEventListener("pointerdown", beginPick, true);
+      renderer.domElement.removeEventListener("pointermove", trackPick);
       renderer.domElement.removeEventListener("pointerup", pick);
       renderer.domElement.removeEventListener("pointercancel", cancelPick);
+      renderer.domElement.removeEventListener("lostpointercapture", cancelPick);
+      renderer.domElement.removeEventListener("wheel", keepPageScroll, true);
       renderer.domElement.removeEventListener("webglcontextlost", contextLost);
+      mount?.removeEventListener("keydown", handleModelKeys);
       controls.removeEventListener("change", invalidate);
       controls.dispose();
 
       disposeModel(root);
+      root.clear();
+      parts.clear();
       renderer.dispose();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
       renderer.domElement.remove();
+      if (labelRef.current) labelRef.current.hidden = true;
       apiRef.current = null;
-    };
+    }
+    return stopScene;
   }, []);
 
   function toggleLayer(id: string) {
@@ -750,6 +940,7 @@ export function AtlasViewer({
     try {
       const view = readSavedViews()[name];
       if (!view) return;
+      setBeforeIsolation(null);
       setSelected(view.selected);
       setEnabled(view.enabled);
       setHidden([]);
@@ -769,8 +960,16 @@ export function AtlasViewer({
 
   function selectStructure(id: string) {
     const next =
-      (mode === "guided" ? circulationFocusVisibility(id) : null) ??
-      revealStructure(id, enabled, hidden);
+      beforeIsolation && mode === "explore"
+        ? {
+            enabled: [...PRESENT],
+            hidden: MESHES.filter((mesh) => mesh.mesh !== id).map(
+              (mesh) => mesh.mesh,
+            ),
+          }
+        : ((mode === "guided" ? circulationFocusVisibility(id) : null) ??
+          revealStructure(id, enabled, hidden));
+    tourFocus.current = id;
     setSelected([id]);
     setEnabled(next.enabled);
     setHidden(next.hidden);
@@ -782,6 +981,7 @@ export function AtlasViewer({
   }
   function applyView(id: AtlasViewId) {
     const view = atlasViews.find((item) => item.id === id)!;
+    setBeforeIsolation(null);
     setEnabled([...view.layers]);
     setHidden([...view.exclude]);
     setSelected([view.focus]);
@@ -802,104 +1002,101 @@ export function AtlasViewer({
     ? getAnatomy(selectedRecords[0].id)
     : undefined;
 
+  const showsCirculation = enabled.some((layer) =>
+    [
+      "cardiovascular",
+      "pulmonary_circulation",
+      "coronary",
+      "arteries",
+      "veins",
+    ].includes(layer),
+  );
+
+  function toggleIsolation() {
+    if (beforeIsolation) {
+      pendingFitView.current = cameraView;
+      tourFocus.current = null;
+      setSelected(beforeIsolation.selected);
+      setEnabled(beforeIsolation.enabled);
+      setHidden(beforeIsolation.hidden);
+      setDepth(beforeIsolation.depth);
+      setClips(beforeIsolation.clips);
+      setOpacity(beforeIsolation.opacity);
+      setExplode(beforeIsolation.explode);
+      setBreathe(beforeIsolation.breathe);
+      setBeforeIsolation(null);
+      return;
+    }
+    setBeforeIsolation({
+      selected,
+      enabled,
+      hidden,
+      depth,
+      clips,
+      opacity,
+      explode,
+      breathe,
+    });
+    setHidden(
+      MESHES.map((mesh) => mesh.mesh).filter((id) => !selected.includes(id)),
+    );
+    setEnabled([...PRESENT]);
+    setDepth(4);
+    setClips({ sagittal: 0, coronal: 0, transverse: 0 });
+    setOpacity({});
+    setExplode(0);
+    setBreathe(false);
+    setActiveView(null);
+    tourFocus.current = selected[0];
+  }
+
+  function changeCamera(view: ViewName) {
+    setCameraView(view);
+    apiRef.current?.view(view);
+  }
+
   return (
     <div className={`atlas-workspace atlas-mode-${mode}`}>
-      {mode === "explore" && (
-        <div
-          className="atlas-presets"
-          role="group"
-          aria-label="Choose an anatomy view"
-        >
-          {atlasViews.map((view) => (
-            <button
-              key={view.id}
-              type="button"
-              aria-pressed={activeView === view.id}
-              onClick={() => applyView(view.id)}
-            >
-              <strong>{view.title}</strong>
-              <span>{view.description}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {mode !== "practice" &&
-        enabled.some((layer) =>
-          [
-            "cardiovascular",
-            "pulmonary_circulation",
-            "coronary",
-            "arteries",
-            "veins",
-          ].includes(layer),
-        ) && (
-          <p className="atlas-blood-legend">
-            Blood-pathway colors: blue = oxygen-poorer; red = oxygen-richer.
-            These are schematic adult circulation colors, not measured
-            saturation. Chamber shapes represent cavities, not heart walls.
-          </p>
-        )}
       <div className="atlas-explorer">
-        <div className="atlas-stage" data-ready={ready}>
-          <label className="atlas-mobile-camera">
-            Orientation
-            <select
-              value={cameraView}
-              disabled={!ready}
-              onChange={(event) => {
-                const view = event.target.value as ViewName;
-                setCameraView(view);
-                apiRef.current?.view(view);
-              }}
-            >
-              <option value="anterior">Front</option>
-              <option value="posterior">Back</option>
-              <option value="left">Patient’s left</option>
-              <option value="right">Patient’s right</option>
-              <option value="superior">Above</option>
-            </select>
-          </label>
-          <div
-            className="atlas-camera atlas-camera-views"
-            role="group"
-            aria-label="Camera views"
-          >
-            {(
-              [
-                "anterior",
-                "posterior",
-                "left",
-                "right",
-                "superior",
-              ] as ViewName[]
-            ).map((view) => (
-              <button
-                type="button"
-                key={view}
-                className="btn-quiet"
-                disabled={!ready}
-                onClick={() => {
-                  setCameraView(view);
-                  apiRef.current?.view(view);
-                }}
-              >
-                {
-                  {
-                    anterior: "Front",
-                    posterior: "Back",
-                    left: "Patient’s left",
-                    right: "Patient’s right",
-                    superior: "Above",
-                  }[view]
-                }
-              </button>
-            ))}
+        <div
+          className="atlas-stage atlas-model-stage"
+          data-ready={ready}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setTouchRotation(false);
+          }}
+        >
+          <div className="atlas-model-header">
+            <h2>3D model</h2>
+            {mode === "explore" && (
+              <label className="atlas-model-preset">
+                <span className="sr-only">Choose an anatomy view</span>
+                <select
+                  value={activeView ?? ""}
+                  onChange={(event) => {
+                    if (event.target.value)
+                      applyView(event.target.value as AtlasViewId);
+                  }}
+                >
+                  <option value="" disabled>
+                    Custom view
+                  </option>
+                  {atlasViews.map((view) => (
+                    <option key={view.id} value={view.id}>
+                      {view.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
           <div
             className="viewport"
             ref={mountRef}
-            tabIndex={0}
-            aria-label="Interactive adult male thoracic model. Drag to rotate; use camera buttons or named structure selector as alternatives."
+            data-touch-rotation={touchRotation}
+            role="group"
+            tabIndex={ready ? 0 : undefined}
+            aria-label="Interactive adult male thoracic model"
+            aria-describedby={ready ? movementHelpId : undefined}
           >
             {!ready && (
               <div className="atlas-stage-message">
@@ -911,118 +1108,160 @@ export function AtlasViewer({
                   className="atlas-loading-image"
                 />
                 <strong>
-                  {webgl
-                    ? "Loading the anatomy model"
-                    : "Continue learning without 3D"}
+                  {webgl ? "Preparing 3D" : "3D display unavailable"}
                 </strong>
-                <p>
-                  {webgl
-                    ? "Downloading and preparing the model. The anatomy records work while you wait."
-                    : "Your browser could not display this model. Retry or use the named anatomy records."}
-                </p>
-                {!webgl && (
-                  <button type="button" className="btn" onClick={onRetry}>
-                    Retry 3D
-                  </button>
-                )}
-                <Link href="/atlas#records">Read anatomy records →</Link>
+                <p role="status">{status}</p>
+                <div className="atlas-model-recovery">
+                  {!webgl && (
+                    <button type="button" className="btn" onClick={onRetry}>
+                      Retry 3D
+                    </button>
+                  )}
+                  {onLightweight ? (
+                    <button
+                      type="button"
+                      className="btn-quiet"
+                      onClick={onLightweight}
+                    >
+                      Study without 3D
+                    </button>
+                  ) : (
+                    <a href="#records">Read anatomy records</a>
+                  )}
+                </div>
               </div>
             )}
-            <span className="atlas-orientation">
-              Adult male · {cameraView} starting view
-            </span>
-            <span ref={labelRef} className="label-chip" hidden />
+            {ready && (
+              <>
+                <span className="atlas-orientation">
+                  {cameraLabels[cameraView]} starting view
+                </span>
+                <button
+                  type="button"
+                  className="atlas-touch-toggle"
+                  aria-pressed={touchRotation}
+                  onClick={() => setTouchRotation((active) => !active)}
+                >
+                  {touchRotation ? "Done rotating" : "Rotate with touch"}
+                </button>
+              </>
+            )}
+            <span
+              ref={labelRef}
+              className="label-chip"
+              aria-hidden="true"
+              hidden
+            />
           </div>
-          <p className="atlas-status" role="status">
-            {status}
-          </p>
+          {ready && (
+            <p className="atlas-touch-help" aria-live="polite">
+              {touchRotation
+                ? "Drag to rotate or pinch to zoom. Choose Done rotating to scroll here."
+                : "Tap to select. Swipe to scroll the page."}
+            </p>
+          )}
+          {ready && (
+            <p className="sr-only" role="status">
+              {status}
+            </p>
+          )}
           <div
-            className="atlas-camera"
+            className="atlas-model-toolbar"
             role="group"
             aria-label="Model controls"
           >
+            <label className="atlas-model-view">
+              <span>Orientation</span>
+              <select
+                value={cameraView}
+                disabled={!ready}
+                onChange={(event) =>
+                  changeCamera(event.target.value as ViewName)
+                }
+              >
+                {cameraViews.map((view) => (
+                  <option value={view} key={view}>
+                    {cameraLabels[view]}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               type="button"
-              className="btn-quiet"
-              disabled={!ready}
-              onClick={() => apiRef.current?.zoom(0.8)}
-            >
-              Zoom in
-            </button>
-            <button
-              type="button"
-              className="btn-quiet"
+              className="btn-quiet atlas-model-zoom"
+              aria-label="Zoom out"
               disabled={!ready}
               onClick={() => apiRef.current?.zoom(1.25)}
             >
-              Zoom out
+              <span aria-hidden="true">−</span>
             </button>
             <button
               type="button"
-              className="btn-quiet"
-              disabled={!ready || !selected.length}
-              onClick={() => {
-                setCameraView("anterior");
-                apiRef.current?.focus(selected[0]);
-              }}
+              className="btn-quiet atlas-model-zoom"
+              aria-label="Zoom in"
+              disabled={!ready}
+              onClick={() => apiRef.current?.zoom(0.8)}
             >
-              Focus selected
+              <span aria-hidden="true">+</span>
             </button>
-            {mode !== "practice" && (
-              <button
-                type="button"
-                className="btn-quiet"
-                disabled={!ready || !selected.length}
-                onClick={() => {
-                  setHidden(
-                    MESHES.map((mesh) => mesh.mesh).filter(
-                      (id) => !selected.includes(id),
-                    ),
-                  );
-                  setEnabled([...PRESENT]);
-                  setDepth(4);
-                  setClips({ sagittal: 0, coronal: 0, transverse: 0 });
-                  setOpacity({});
-                  setActiveView(null);
-                }}
-              >
-                Isolate selection
-              </button>
-            )}
-            {mode !== "practice" && (
-              <button
-                type="button"
-                className="btn-quiet"
-                onClick={() => applyView("airways")}
-              >
-                Reset atlas
-              </button>
-            )}
-            {mode === "practice" && (
-              <button
-                type="button"
-                className="btn-quiet"
-                disabled={!ready}
-                onClick={() => apiRef.current?.view("anterior")}
-              >
-                Reset camera
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn-quiet atlas-model-reset"
+              aria-label="Reset camera"
+              disabled={!ready}
+              onClick={() => changeCamera("anterior")}
+            >
+              Reset
+            </button>
           </div>
+          {mode !== "practice" && (
+            <div className="atlas-model-find">
+              <label className="atlas-structure-picker">
+                <span>Choose by name</span>
+                <select
+                  value={selected[0] ?? ""}
+                  onChange={(event) => {
+                    if (event.target.value) selectStructure(event.target.value);
+                  }}
+                >
+                  <option value="">Select a structure</option>
+                  {structureGroups.map(({ title }) => (
+                    <optgroup label={title} key={title}>
+                      {namedModelStructures
+                        .filter((item) => item.group === title)
+                        .map(({ id, name }) => (
+                          <option key={id} value={id}>
+                            {name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="btn-quiet atlas-model-focus"
+                disabled={!ready || !selected.length}
+                onClick={() => apiRef.current?.focus(selected[0])}
+              >
+                Focus selected
+              </button>
+            </div>
+          )}
+          <p className="sr-only" id={movementHelpId}>
+            Use arrow keys to rotate and plus or minus to zoom. Camera and
+            selection controls are available below.
+          </p>
           <details className="atlas-instructions">
-            <summary>Model controls</summary>
+            <summary>How to move and select</summary>
             <p>
-              Drag to rotate · Pinch or scroll to zoom · Click to select ·
-              Shift-click to compare. Arrow keys pan when the model is focused.
-              Colors are teaching cues, not measurements.
+              Drag with a mouse to rotate. Click to select and Shift-click to
+              compare. On a touch screen, turn on touch rotation to drag or
+              pinch. Use the orientation and zoom controls for a steady view.
+              The model also supports arrow keys to rotate and plus or minus to
+              zoom when focused.
             </p>
           </details>
-          {!webgl ? (
-            <p className="banner">
-              The 3D model is unavailable right now. Retry or use the anatomy
-              records and text questions.
-            </p>
-          ) : null}
           {mode === "explore" && (
             <details className="atlas-more">
               <summary>Display tools and saved selections</summary>
@@ -1042,28 +1281,19 @@ export function AtlasViewer({
                 <button
                   type="button"
                   className="btn-quiet"
-                  disabled={!selected.length}
                   onClick={() => {
-                    setHidden(
-                      MESHES.map((mesh) => mesh.mesh).filter(
-                        (id) => !selected.includes(id),
-                      ),
-                    );
-                    setEnabled([...PRESENT]);
-                    setDepth(4);
-                    setClips({ sagittal: 0, coronal: 0, transverse: 0 });
-                    setOpacity({});
-                    setActiveView(null);
+                    setBeforeIsolation(null);
+                    setHidden([]);
                   }}
                 >
-                  Isolate selected
+                  Show hidden structures
                 </button>
                 <button
                   type="button"
                   className="btn-quiet"
-                  onClick={() => setHidden([])}
+                  onClick={() => applyView("airways")}
                 >
-                  Show hidden structures
+                  Reset layers and selection
                 </button>
                 <button
                   type="button"
@@ -1159,7 +1389,10 @@ export function AtlasViewer({
             </details>
           )}
         </div>
-        <aside className="atlas-inspector" aria-label="Structure details">
+        <aside
+          className="atlas-inspector atlas-model-inspector"
+          aria-label="Structure details"
+        >
           {mode === "practice" ? (
             <AnatomyPractice
               recordHref={recordHref}
@@ -1180,60 +1413,50 @@ export function AtlasViewer({
                   onModeChange={onModeChange}
                   recordHref={recordHref}
                   selected={selected[0]}
-                  onSelect={(mesh) => {
-                    tourFocus.current = mesh;
-                    selectStructure(mesh);
-                  }}
+                  onSelect={selectStructure}
                 />
               )}
-              <p className="kicker">Explore a structure</p>
-              <label className="field atlas-structure-picker">
-                Choose by name
-                <select
-                  value={selected[0] ?? ""}
-                  onChange={(event) => {
-                    if (event.target.value) selectStructure(event.target.value);
-                  }}
-                >
-                  <option value="">Select a structure</option>
-                  {MESHES.map((mesh) => (
-                    <option key={mesh.mesh} value={mesh.mesh}>
-                      {getAnatomy(mesh.id)?.name ?? mesh.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {record ? (
+              {isPubliclyReadableItem(record) ? (
                 <section className="atlas-detail" aria-live="polite">
                   <h2>{record.name}</h2>
                   <p className="review-caption">
                     Educational draft · Human review pending
                   </p>
-                  <h3>Where it is</h3>
-                  <p>{record.location}</p>
-                  {record.function ? (
-                    <>
-                      <h3>What it does</h3>
-                      <p>{record.function}</p>
-                    </>
-                  ) : null}
-                  {record.respiratoryRelevance ? (
-                    <>
-                      <h3>Respiratory-care connection</h3>
-                      <p>{record.respiratoryRelevance}</p>
-                    </>
-                  ) : (
-                    <p className="muted">
-                      This record identifies the structure. Additional teaching
-                      notes are not available.
-                    </p>
-                  )}
-                  <Link
-                    className="atlas-record-link"
-                    href={recordHref(record.id)}
-                  >
-                    Read full record & sources →
-                  </Link>
+                  <dl className="atlas-structure-facts">
+                    <div>
+                      <dt>Where it is</dt>
+                      <dd>{record.location}</dd>
+                    </div>
+                    {record.function && (
+                      <div>
+                        <dt>What it does</dt>
+                        <dd>{record.function}</dd>
+                      </div>
+                    )}
+                    {record.respiratoryRelevance && (
+                      <div>
+                        <dt>Respiratory-care connection</dt>
+                        <dd>{record.respiratoryRelevance}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  <div className="atlas-selection-actions">
+                    <Link className="btn" href={recordHref(record.id)}>
+                      Read full record & sources <Icon name="arrow" size={15} />
+                    </Link>
+                    {mode === "explore" && (
+                      <button
+                        type="button"
+                        className="btn-quiet"
+                        disabled={!ready}
+                        onClick={toggleIsolation}
+                      >
+                        {beforeIsolation
+                          ? "Restore context"
+                          : "Isolate selection"}
+                      </button>
+                    )}
+                  </div>
                   {selectedRecords.length > 1 ? (
                     <p>
                       Also selected:{" "}
@@ -1249,6 +1472,16 @@ export function AtlasViewer({
                   Select a structure to read its location and available teaching
                   notes.
                 </p>
+              )}
+              {showsCirculation && (
+                <details className="atlas-more">
+                  <summary>Blood-pathway colors</summary>
+                  <p>
+                    Blue marks oxygen-poorer pathways and red marks
+                    oxygen-richer pathways. These colors are schematic. Chamber
+                    shapes show the cavities.
+                  </p>
+                </details>
               )}
               <details className="atlas-more">
                 <summary>Respiratory landmarks</summary>
@@ -1401,9 +1634,9 @@ export function AtlasViewer({
               />
             </label>
             <p className="muted">
-              Shift-click adds a structure. Click selects one. Arrow keys pan
-              while the model is focused. The schematic breath only shortens the
-              diaphragm mesh. It is not a measured tidal volume.
+              Shift-click adds a structure. Click selects one. Arrow keys rotate
+              while the model is focused. The schematic breath only changes the
+              diaphragm mesh.
             </p>
             {saved.length ? (
               <p>

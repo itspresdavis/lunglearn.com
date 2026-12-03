@@ -1,0 +1,35 @@
+.navigation {
+  display: grid;
+  gap: 6px;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.primary :is(a, button),
+.secondary a {
+  min-height: 44px;
+}
+
+.secondary a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: 5px;
+  font-size: 0.875rem;
+  font-weight: 630;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.secondary a svg {
+  flex-shrink: 0;
+}

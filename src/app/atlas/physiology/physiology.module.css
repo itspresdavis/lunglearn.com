@@ -1,0 +1,292 @@
+.page {
+  width: calc(100% - 40px);
+  max-width: 1110px;
+  margin-inline: auto;
+  padding-block-start: clamp(15px, 4vw, 36px);
+}
+
+.header h1 {
+  margin: 5px 0 8px;
+  font: 700 clamp(30px, 5vw, 48px)/1.08 var(--sans);
+  letter-spacing: -0.045em;
+}
+
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+}
+
+.backIcon {
+  transform: rotate(180deg);
+}
+
+.intro {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.review {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.studies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  width: fit-content;
+  max-width: 100%;
+  margin-block: clamp(14px, 3vw, 24px);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sidebar);
+}
+
+.studies a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.24;
+  text-align: center;
+  text-decoration: none;
+}
+
+.studies a:hover {
+  background: var(--accent-soft);
+}
+
+.studies a[aria-current="page"] {
+  border-color: var(--button-bg);
+  background: var(--button-bg);
+  color: white;
+}
+
+.activity {
+  min-width: 0;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raise);
+  scroll-margin-block-start: 18px;
+}
+
+.studyTitle {
+  margin: 0 0 12px;
+  font: 680 clamp(23px, 4vw, 33px)/1.13 var(--sans);
+  letter-spacing: -0.035em;
+}
+
+.phasePicker {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.phasePicker legend {
+  margin-block-end: 6px;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.phasePicker > div {
+  display: flex;
+  gap: 7px;
+}
+
+.phasePicker label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  line-height: 1.27;
+  cursor: pointer;
+}
+
+.phasePicker label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 650;
+}
+
+.phasePicker input {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.breathLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(12px, 2.5vw, 24px);
+}
+
+.breathLayout :global(.schema) {
+  max-width: none;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.breathLayout :global(.schema > svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breathLayout :global(.schema > figcaption) {
+  padding: 10px 12px;
+  color: var(--muted);
+  background: var(--sidebar);
+  font-size: 0.88rem;
+}
+
+.readout {
+  min-width: 0;
+  padding: clamp(12px, 2.5vw, 20px);
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.readout h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.readout p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.readout dl,
+.readout dd {
+  margin: 0;
+}
+
+.readout dl {
+  margin-block-start: 12px;
+}
+
+.readout dl > div {
+  padding-block: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.readout dt {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.readout dd {
+  font-weight: 600;
+}
+
+.studyDetails {
+  margin-block-start: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.studyDetails summary {
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.studyDetails p {
+  max-width: 65ch;
+  margin: 0 0 10px;
+}
+
+.studyDetails a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.studyNote {
+  max-width: 65ch;
+  margin: 14px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.activity > :global(.alveolar-exchange),
+.activity > :global(.circulation-explorer) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.activity :global(.alveolar-exchange > header > .kicker),
+.activity :global(.circulation-heading > .kicker),
+.activity :global(.alveolar-exchange > header > .review-caption),
+.activity :global(.circulation-review) {
+  display: none;
+}
+
+.activity :global(.alveolar-controls > button),
+.continueStudy > a {
+  min-height: 44px;
+}
+
+.activity :global(.alveolar-study a) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.continueStudy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 14px;
+}
+
+@media (max-width: 680px) {
+  .page {
+    width: calc(100% - 32px);
+  }
+
+  .studies {
+    width: 100%;
+  }
+
+  .studies a {
+    flex: 1 1 80px;
+    padding-inline: 7px;
+    font-size: 0.83rem;
+  }
+
+  .breathLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .phasePicker > div > label {
+    min-width: 0;
+    flex: 1;
+    padding-inline: 9px;
+  }
+
+  .continueStudy > a {
+    flex: 1 1 180px;
+    text-align: center;
+  }
+}
