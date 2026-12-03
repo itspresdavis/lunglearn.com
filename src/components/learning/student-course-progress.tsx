@@ -77,14 +77,17 @@ export function studentCourseProgress(
 
 export function StudentCourseProgress({
   courses,
+  headingAs: Heading = "h2",
 }: {
   courses: StudentCourseSummary[];
+  headingAs?: "h2" | "h3";
 }) {
   const guest = useGuestLearning();
   const id = useId();
   if (!guest) return null;
   const progress = studentCourseProgress(courses, guest.data?.lessons ?? []);
-  if (!guest.enabled || !guest.data || !progress.destination) {
+  const destination = progress.destination;
+  if (!guest.enabled || !guest.data || !destination) {
     return (
       <details className="student-browser-saving">
         <summary>
@@ -105,26 +108,15 @@ export function StudentCourseProgress({
     >
       <div className="student-progress-next">
         <p className="kicker">Saved in this browser</p>
-        <h2 id={`${id}-title`}>
-          {progress.destination ? "Continue studying" : "Your reading history"}
-        </h2>
-        {progress.destination ? (
-          <>
-            <p>{progress.destination.course.title}</p>
-            <Link
-              className="student-progress-link"
-              href={`/academy/${progress.destination.course.slug}/${progress.destination.lesson.slug}`}
-            >
-              <span>{progress.destination.action}</span>
-              <strong>{progress.destination.lesson.title}</strong>
-            </Link>
-          </>
-        ) : (
-          <p>
-            Open a lesson to save a starting point here. No lessons have been
-            marked complete yet.
-          </p>
-        )}
+        <Heading id={`${id}-title`}>Continue studying</Heading>
+        <p>{destination.course.title}</p>
+        <Link
+          className="student-progress-link"
+          href={`/academy/${destination.course.slug}/${destination.lesson.slug}`}
+        >
+          <span>{destination.action}</span>
+          <strong>{destination.lesson.title}</strong>
+        </Link>
       </div>
       {progress.courses.length > 0 && (
         <div className="student-progress-counts">

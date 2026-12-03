@@ -1,0 +1,135 @@
+.professional-hub .professional-feature {
+  align-self: start;
+}
+
+.professional-hub .professional-search {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  max-width: 550px;
+  margin-block-start: 22px;
+}
+
+.professional-hub .professional-search input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--journey-line, var(--line));
+  border-radius: 6px;
+  background: var(--bg-raise);
+  color: var(--journey-ink, var(--ink));
+  font-size: 16px;
+}
+
+.professional-hub .professional-search .btn {
+  flex: 0 0 auto;
+  padding-inline: 16px;
+}
+
+.professional-hub .professional-review {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-block: 18px 22px;
+  font-size: 14px;
+  color: var(--journey-muted, var(--muted));
+}
+
+.professional-hub .professional-review svg {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-block-start: 3px;
+  color: var(--accent);
+}
+
+.professional-hub .professional-review p {
+  margin: 0;
+}
+
+.professional-hub .professional-review strong {
+  color: var(--journey-ink, var(--ink));
+}
+
+.professional-hub .professional-directory {
+  align-items: start;
+}
+
+.professional-hub .audience-list a > svg {
+  flex: 0 0 auto;
+}
+
+.professional-hub .professional-directory-tinted {
+  margin-block: clamp(24px, 4vw, 44px);
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 12px;
+  background: var(--journey-soft, var(--accent-soft));
+}
+
+.professional-hub .professional-directory-tinted > section {
+  border: 0;
+  padding-block-start: 0;
+}
+
+.professional-hub .professional-source-list small {
+  display: block;
+  margin-block-start: 3px;
+  color: var(--journey-muted, var(--muted));
+  font: 400 13px/1.45 var(--sans);
+}
+
+.professional-hub .professional-external-icon {
+  transform: rotate(-45deg);
+}
+
+.professional-hub .professional-endorsement {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.professional-hub .professional-ce-options {
+  margin-block: 16px 20px;
+}
+
+.professional-hub .professional-ce-options > div {
+  padding: 16px 18px;
+  border: 1px solid var(--journey-line, var(--line));
+  border-radius: 8px;
+}
+
+.professional-hub .professional-ce-options h3 {
+  font: 600 22px/1.25 var(--display);
+  margin: 0 0 8px;
+}
+
+.professional-hub .professional-ce-options a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.professional-hub .professional-ce-options a svg {
+  flex: 0 0 auto;
+}
+
+.professional-hub .professional-credit-note {
+  color: var(--journey-muted, var(--muted));
+  margin-block: 0 20px;
+  font-size: 14px;
+}
+
+.professional-hub .professional-standards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  border-top: 1px solid var(--journey-line, var(--line));
+  padding-block-start: 8px;
+}
+
+.professional-hub .professional-standards a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}

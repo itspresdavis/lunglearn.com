@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { topicStepHref } from "@/lib/topic-navigation";
 
 type PreviewPath = {
@@ -9,6 +10,14 @@ type PreviewPath = {
   title: string;
   summary: string;
   steps: { title: string; stage: string; href: string; purpose: string }[];
+};
+
+const topicIcons: Record<string, IconName> = {
+  "airway-anatomy": "lungs",
+  "blood-gases": "drop",
+  oxygenation: "layers",
+  "mechanical-ventilation": "pulse",
+  "cardiopulmonary-circulation": "heart",
 };
 
 /** Only small, server-resolved navigation data crosses the client boundary. */
@@ -31,8 +40,9 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
             aria-controls="path-preview-content"
             onClick={() => setSelected(item.slug)}
           >
-            {item.title}
-            <span aria-hidden="true">→</span>
+            <Icon name={topicIcons[item.slug] ?? "book"} size={21} />
+            <span>{item.title}</span>
+            <Icon name="arrow" size={17} />
           </button>
         ))}
       </div>
@@ -56,15 +66,15 @@ export function PathPreview({ paths }: { paths: PreviewPath[] }) {
                 : `/topics/${path.slug}`
             }
           >
-            Start learning <span aria-hidden="true">→</span>
+            Start learning <Icon name="arrow" size={17} />
           </Link>
           <Link href={`/topics/${path.slug}`}>View topic overview</Link>
         </div>
-        <ol>
+        <ol role="list">
           {path.steps.map((step, index) => (
             <li key={step.href}>
               <span className="path-step-number" aria-hidden="true">
-                0{index + 1}
+                {index + 1}
               </span>
               <div>
                 <span className="path-stage">{step.stage}</span>

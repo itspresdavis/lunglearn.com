@@ -125,8 +125,14 @@ export default function ResourcesPage() {
               {accounts ? (
                 <>
                   These use an account.{" "}
-                  <Link href="/learn">Open your learning workspace</Link> or{" "}
-                  <Link href="/sign-in">sign in</Link>.
+                  <Link className="underline" href="/learn">
+                    Open your learning workspace
+                  </Link>{" "}
+                  or{" "}
+                  <Link className="underline" href="/sign-in">
+                    sign in
+                  </Link>
+                  .
                 </>
               ) : (
                 <>
@@ -155,14 +161,21 @@ export default function ResourcesPage() {
             <dt>Cost</dt>
             <dd>
               All available learning resources and tools are free. No paid plan
-              is required. <Link href="/pricing">Read about free access</Link>.
+              is required.{" "}
+              <Link className="underline" href="/pricing">
+                Read about free access
+              </Link>
+              .
             </dd>
           </div>
         </dl>
       </section>
       <p>
         Something unclear or not working?{" "}
-        <Link href="/report">Report a problem</Link>.
+        <Link className="underline" href="/report">
+          Report a problem
+        </Link>
+        .
       </p>
     </div>
   );

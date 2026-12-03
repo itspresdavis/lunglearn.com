@@ -3,6 +3,7 @@ import Link from "next/link";
 import { courses, lessonsIn } from "@/content/curriculum";
 import { TopicIndex } from "@/components/topic-index";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
+import { Icon } from "@/components/ui/icon";
 import "@/styles/student-learning.css";
 
 export const metadata: Metadata = {
@@ -12,91 +13,114 @@ export const metadata: Metadata = {
   alternates: { canonical: "/students" },
 };
 
+const studyTools = [
+  ["/atlas", "Anatomy atlas"],
+  ["/practice", "Practice activities"],
+  ["/practice/abg", "ABG interpretation lab"],
+  ["/practice/ventilation", "Ventilation mechanics lab"],
+  ["/calculators", "Respiratory calculators"],
+] as const;
+
 export default function StudentsPage() {
   const foundations = lessonsIn("foundations");
   const first = foundations[0];
   return (
-    <div className="section wrap-wide student-entry">
-      <header className="student-start">
-        <div className="student-start-copy">
-          <p className="kicker">For respiratory therapy students</p>
-          <h1>Study respiratory care.</h1>
+    <div className="section wrap-wide audience-hub student-entry">
+      <header className="audience-hero student-hero">
+        <div>
+          <h1>Study respiratory care</h1>
           <p>
-            Read the lesson, examine the anatomy and work through the practice.
-            Start with the foundations or choose a subject you are studying now.
+            Build your understanding with free lessons, anatomy and practice.
+            Start with the foundations or choose the subject you are studying.
           </p>
           <div className="actions">
             <Link
               className="btn"
               href={`/academy/${first.course}/${first.slug}`}
             >
-              Start the first lesson
+              Start the first lesson <Icon name="arrow" size={18} />
             </Link>
             <Link className="btn-quiet" href="/academy">
-              Browse all lessons
+              Browse courses and lessons
             </Link>
           </div>
-          <nav className="student-direct" aria-label="Open a learning tool">
-            <Link href="/atlas">Anatomy atlas</Link>
-            <Link href="/practice">Practice activities</Link>
-            <Link href="/calculators">Calculators</Link>
-          </nav>
-          <nav
-            className="student-labs"
-            aria-label="Interactive respiratory laboratories"
-          >
-            <span>Try a lab</span>
-            <Link href="/practice/abg">ABG interpretation</Link>
-            <Link href="/practice/ventilation">Ventilation mechanics</Link>
-          </nav>
         </div>
-        <StudentCourseProgress
-          courses={courses.map((course) => ({
-            slug: course.slug,
-            title: course.title,
-            lessons: lessonsIn(course.slug).map(({ slug, title }) => ({
-              slug,
-              title,
-            })),
-          }))}
-        />
         <section
-          className="student-first-course"
+          className="audience-feature student-study-panel"
+          aria-labelledby="student-study-title"
+        >
+          <h2 id="student-study-title">My learning</h2>
+          <p>Return to the lessons and course progress saved on this device.</p>
+          <StudentCourseProgress
+            headingAs="h3"
+            courses={courses.map((course) => ({
+              slug: course.slug,
+              title: course.title,
+              lessons: lessonsIn(course.slug).map(({ slug, title }) => ({
+                slug,
+                title,
+              })),
+            }))}
+          />
+          <Link className="student-text-action" href="/learn">
+            Open My learning <Icon name="arrow" size={17} />
+          </Link>
+        </section>
+      </header>
+      <nav className="audience-jump" aria-label="On this page">
+        <a href="#starting-course">Starting course</a>
+        <a href="#student-practice">Explore and practice</a>
+        <a href="#student-topics">Study by subject</a>
+      </nav>
+      <div className="audience-grid student-start-grid">
+        <section
+          className="audience-section student-first-course"
+          id="starting-course"
           aria-labelledby="student-first-course-title"
         >
-          <p className="kicker">A starting course</p>
           <h2 id="student-first-course-title">
             Foundations of respiratory care
           </h2>
-          <ol>
+          <p>Begin with these lessons in order or open the one you need.</p>
+          <ol className="student-foundation-list" role="list">
             {foundations.map((lesson, index) => (
               <li key={lesson.slug}>
                 <Link href={`/academy/${lesson.course}/${lesson.slug}`}>
-                  <span aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
+                  <span className="student-lesson-order" aria-hidden="true">
+                    {index + 1}
                   </span>
                   <strong>{lesson.title}</strong>
-                  <span aria-hidden="true">→</span>
+                  <Icon name="arrow" size={18} />
                 </Link>
               </li>
             ))}
           </ol>
-          <p>
-            Read in order or open the lesson you need. All lessons are free.
-          </p>
         </section>
-      </header>
-      <section className="student-subjects" aria-labelledby="student-topics">
-        <header>
-          <div>
-            <p className="kicker">Study by subject</p>
-            <h2 id="student-topics">What are you working on?</h2>
-          </div>
-          <p>
-            Open a subject to see its lesson and related learning activities in
-            a suggested order.
-          </p>
-        </header>
+        <section
+          className="audience-section"
+          id="student-practice"
+          aria-labelledby="student-practice-title"
+        >
+          <h2 id="student-practice-title">Explore and practice</h2>
+          <p>Review a structure, work through a case or try a calculation.</p>
+          <ul className="audience-list">
+            {studyTools.map(([href, label]) => (
+              <li key={href}>
+                <Link href={href}>
+                  {label} <Icon name="arrow" size={18} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <section
+        className="audience-section student-subjects"
+        id="student-topics"
+        aria-labelledby="student-topics-title"
+      >
+        <h2 id="student-topics-title">Study by subject</h2>
+        <p>Find a lesson, related tools and practice in a suggested order.</p>
         <TopicIndex />
       </section>
       <aside className="student-reading-note">

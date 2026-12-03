@@ -12,6 +12,14 @@ const paths = {
   calculator:
     "M5 2h14v20H5ZM8 6h8M8 10h1m3 0h1m3 0h1M8 14h1m3 0h1m3 0h1M8 18h1m3 0h1m3 0h1",
   briefcase: "M8 6V3h8v3M3 7h18v14H3ZM3 12h18m-11 0v3h4v-3",
+  graduation: "m2 8 10-5 10 5-10 5Zm4 2v6c3 3 9 3 12 0v-6m4-2v9",
+  stethoscope:
+    "M4 3H2v4a5 5 0 0 0 10 0V3h-2M7 12v4a5 5 0 0 0 10 0v-3m4-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
+  people:
+    "M2 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2m3-7a5 5 0 0 1 4 5v2m-9-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm3-4a4 4 0 0 1 0 8",
+  flask: "M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3m-7 12h10",
+  drop: "M12 2c-3 5-7 9-7 13a7 7 0 0 0 14 0c0-4-4-8-7-13Z",
+  heart: "M12 21 4 13a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z",
   search: "M21 21l-6-6M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z",
   arrow: "M4 12h16m-6-6 6 6-6 6",
   back: "M20 12H4m6-6-6 6 6 6",

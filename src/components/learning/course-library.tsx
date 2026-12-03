@@ -1,17 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Course } from "@/content/curriculum";
 import { Icon } from "@/components/ui/icon";
 import { matchingLessonIds } from "@/lib/course-library-search";
 
 type CourseSummary = Course & {
-  lessons: { slug: string; title: string; minutes: number; access: string }[];
+  lessons: { slug: string; title: string; minutes: number }[];
 };
 
-export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
+export function CourseLibrary({
+  courses,
+  heading,
+  feature,
+}: {
+  courses: CourseSummary[];
+  heading: ReactNode;
+  feature: ReactNode;
+}) {
   const [query, setQuery] = useState("");
+  const queryInput = useRef<HTMLInputElement>(null);
   const matchingIds = matchingLessonIds(courses, query);
   const matching = courses
     .map((course) => ({
@@ -27,31 +36,40 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
   );
   return (
     <>
-      <div className="student-library-search">
-        <label htmlFor="course-query">Find a course or lesson</label>
-        <div className="library-controls">
-          <input
-            id="course-query"
-            type="search"
-            placeholder="Find a course or lesson…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            maxLength={160}
-          />
-          <span className="muted">All lessons are free</span>
+      <header className="audience-hero student-library-heading">
+        <div>
+          {heading}
+          <div
+            className="student-library-search"
+            role="search"
+            aria-label="Course library"
+          >
+            <label htmlFor="course-query">Find a course or lesson</label>
+            <div className="library-controls student-library-control">
+              <Icon name="search" size={19} />
+              <input
+                id="course-query"
+                ref={queryInput}
+                type="search"
+                placeholder="Try ABG or breathing mechanics"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                maxLength={160}
+              />
+            </div>
+            <p>
+              <Link href="/search">Search the whole library</Link> for practice,
+              anatomy and other resources.
+            </p>
+          </div>
         </div>
-        <p>
-          Search lesson titles here, or{" "}
-          <Link href="/search">search the whole library</Link> for practice and
-          other resources.
-        </p>
-      </div>
-      <p className="review-caption" role="status">
-        {count} {count === 1 ? "lesson" : "lessons"} · Educational drafts
-        awaiting clinical review
-      </p>
+        {feature}
+      </header>
       {matching.length > 1 && (
-        <nav className="course-jump" aria-label="Jump to a course">
+        <nav
+          className="audience-jump student-course-jump"
+          aria-label="Jump to a course"
+        >
           {matching.map((course) => (
             <a key={course.slug} href={`#${course.slug}`}>
               {course.title}
@@ -59,46 +77,47 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
           ))}
         </nav>
       )}
+      <div className="student-library-status">
+        <p role="status">
+          {count} {count === 1 ? "lesson" : "lessons"}
+          {query.trim() ? " found" : " available"}
+        </p>
+        <p className="review-caption">
+          Educational drafts awaiting clinical review
+        </p>
+      </div>
       {matching.length ? (
         matching.map((course) => (
           <section
             id={course.slug}
             key={course.slug}
-            className="course-section"
+            className="audience-section student-course-section"
+            aria-labelledby={`${course.slug}-title`}
           >
-            <header>
-              <Icon name="book" size={26} />
-              <div>
-                <h2>{course.title}</h2>
-                <p>{course.summary}</p>
-              </div>
-            </header>
-            <ul className="rows">
+            <h2 id={`${course.slug}-title`}>{course.title}</h2>
+            <p>{course.summary}</p>
+            <ol className="student-lesson-list" role="list">
               {course.lessons.map((lesson) => (
-                <li key={lesson.slug}>
+                <li key={lesson.slug} value={lesson.number}>
                   <Link href={`/academy/${course.slug}/${lesson.slug}`}>
-                    <span className="row-title">
-                      <span className="lesson-number">{lesson.number}</span>
-                      {lesson.title}
+                    <span className="student-lesson-order" aria-hidden="true">
+                      {lesson.number}
                     </span>
-                    <span className="row-meta">
-                      <Icon name="clock" size={14} />
-                      Self-paced · Free
-                      <Icon name="chevron" size={16} />
+                    <strong>{lesson.title}</strong>
+                    <span className="student-lesson-time">
+                      About {lesson.minutes} min
                     </span>
+                    <Icon name="arrow" size={18} />
                   </Link>
                 </li>
               ))}
-            </ul>
+            </ol>
           </section>
         ))
       ) : (
         <div className="empty-state">
           <h2>No lessons found</h2>
-          <p>
-            Try another term, show all lessons, or search the whole library for
-            this topic.
-          </p>
+          <p>Try another term or search the whole library for this topic.</p>
           <Link
             className="student-library-search-all"
             href={{ pathname: "/search", query: { q: query.trim() } }}
@@ -107,8 +126,10 @@ export function CourseLibrary({ courses }: { courses: CourseSummary[] }) {
           </Link>
           <button
             className="btn-quiet"
+            type="button"
             onClick={() => {
               setQuery("");
+              queryInput.current?.focus();
             }}
           >
             Clear search

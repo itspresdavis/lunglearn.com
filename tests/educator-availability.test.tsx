@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import EducatorsPage, { metadata } from "@/app/educators/page";
+import TeachingResourcesPage from "@/app/educators/resources/page";
+import { courses, lessons } from "@/content/curriculum";
+import { isPubliclyReadable } from "@/lib/editorial";
 import { accountsAvailable } from "@/server/runtime-store";
 import { currentSession } from "@/lib/session";
 import { InquiryForm } from "@/components/account/inquiry-form";
@@ -74,5 +77,42 @@ describe("honest free educator entrypoints", () => {
     expect(html).toContain("Save inquiry");
     expect(html).not.toContain("Send inquiry");
     expect(html).not.toContain('href="/sign-in');
+  });
+
+  it("groups public teaching outlines by course and includes printable learning objectives", () => {
+    const html = renderToStaticMarkup(<TeachingResourcesPage />);
+    expect(html).toContain('aria-label="Jump to a course"');
+    expect(html).toContain("Print teaching outlines");
+    expect(html).toContain("awaiting qualified review");
+    const publicLessons = lessons.filter(({ editorial }) =>
+      isPubliclyReadable(editorial.status),
+    );
+    for (const course of courses.filter(({ slug }) =>
+      publicLessons.some((lesson) => lesson.course === slug),
+    )) {
+      expect(html).toContain(`href="#${course.slug}"`);
+      expect(html).toContain(`aria-labelledby="${course.slug}"`);
+    }
+    for (const lesson of publicLessons) {
+      expect(html).toContain(`href="/academy/${lesson.course}/${lesson.slug}"`);
+    }
+    expect(currentSession).not.toHaveBeenCalled();
+  });
+
+  it("omits withdrawn objectives and links from the printable outlines", () => {
+    const lesson = lessons.find(({ editorial }) =>
+      isPubliclyReadable(editorial.status),
+    )!;
+    const saved = lesson.editorial;
+    try {
+      lesson.editorial = { ...saved, status: "archived" };
+      const html = renderToStaticMarkup(<TeachingResourcesPage />);
+      expect(html).not.toContain(
+        `href="/academy/${lesson.course}/${lesson.slug}"`,
+      );
+      expect(html).not.toContain(lesson.objectives[0]);
+    } finally {
+      lesson.editorial = saved;
+    }
   });
 });

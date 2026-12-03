@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { PatientAirwayFigure } from "@/components/education/patient-airway-figure";
 import { publicPatientGuides } from "@/content/patient-guides";
 import { EditorialNote, References } from "@/components/prose";
 import { PrintButton } from "@/components/print-button";
+import { Icon } from "@/components/ui/icon";
 import { isIndexable } from "@/lib/editorial";
+import styles from "../patient-layout.module.css";
 
 export function generateStaticParams() {
   return publicPatientGuides().map(({ slug }) => ({ slug }));
@@ -40,17 +43,23 @@ export default async function PatientGuidePage({
   const guide = getPublicGuide(slug);
   if (!guide) notFound();
   const handout = guide.handout;
+  const contents = (
+    <>
+      {guide.sections.map((section) => (
+        <a key={section.id} href={`#${section.id}`}>
+          {section.title}
+        </a>
+      ))}
+      <a href="#questions">Questions for your care team</a>
+      {handout && <a href="#teach-back">Check your understanding</a>}
+      <a href="#references">Sources</a>
+    </>
+  );
 
   return (
     <article
-      className={`section wrap-wide reference-page patient-reference${handout ? " patient-handout" : ""}`}
+      className={`section wrap-wide audience-hub reference-page patient-reference ${styles.reading}${handout ? " patient-handout" : ""}`}
     >
-      <nav className="reference-breadcrumb no-print" aria-label="Breadcrumb">
-        <Link href="/patients">Patients & families</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{guide.title}</span>
-      </nav>
-
       <header className="reference-hero">
         <p className="reference-eyebrow">Patient guide / {guide.category}</p>
         <h1>{guide.title}</h1>
@@ -68,13 +77,15 @@ export default async function PatientGuidePage({
         )}
       </header>
 
-      <div className="reference-actions no-print">
-        <PrintButton />
-        <Link href="/patients">All patient guides</Link>
+      <div className={`reference-actions no-print ${styles.guideActions}`}>
         {handout &&
           guide.sections.some((section) => section.id === "safety") && (
-            <a href="#safety">When to get emergency help</a>
+            <a className={styles.emergencyJump} href="#safety">
+              <Icon name="pulse" size={18} />
+              When to get emergency help
+            </a>
           )}
+        <PrintButton />
       </div>
 
       {handout?.spanishSource && (
@@ -89,21 +100,14 @@ export default async function PatientGuidePage({
 
       <EditorialNote editorial={guide.editorial} />
 
-      <div className="reference-columns">
+      <div className={`reference-columns ${styles.readingColumns}`}>
         <aside
-          className="reference-rail no-print"
+          className={`reference-rail no-print ${styles.desktopContents}`}
           aria-label="Guide navigation"
         >
           <nav aria-label="In this guide">
             <h2>On this page</h2>
-            {guide.sections.map((section) => (
-              <a key={section.id} href={"#" + section.id}>
-                {section.title}
-              </a>
-            ))}
-            <a href="#questions">Questions for your care team</a>
-            {handout && <a href="#teach-back">Check your understanding</a>}
-            <a href="#references">Sources</a>
+            {contents}
           </nav>
           <div className="reference-rail-note">
             <strong>Read with context</strong>
@@ -114,26 +118,24 @@ export default async function PatientGuidePage({
           </div>
         </aside>
 
-        <div className="reference-body">
-          {guide.slug === "asthma" ? <PatientAirwayFigure /> : null}
+        <details className={`no-print ${styles.mobileContents}`}>
+          <summary>On this page</summary>
+          <nav aria-label="In this guide">{contents}</nav>
+        </details>
 
+        <div className="reference-body">
           <div className="reference-chapters">
-            {guide.sections.map((section, index) => (
-              <section
-                id={section.id}
-                key={section.id}
-                className={
-                  section.id === "safety"
-                    ? "reference-chapter reference-chapter-safety"
-                    : "reference-chapter"
-                }
-              >
-                {!handout && (
-                  <span className="reference-number" aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                )}
-                <div>
+            {guide.sections.map((section) => (
+              <Fragment key={section.id}>
+                <section
+                  id={section.id}
+                  tabIndex={-1}
+                  className={
+                    section.id === "safety"
+                      ? "reference-chapter reference-chapter-safety"
+                      : "reference-chapter"
+                  }
+                >
                   <h2>{section.title}</h2>
                   <p>{section.text}</p>
                   {section.source && (
@@ -144,12 +146,15 @@ export default async function PatientGuidePage({
                       {section.source.title}
                     </a>
                   )}
-                </div>
-              </section>
+                </section>
+                {guide.slug === "asthma" && section.id === "symptoms" && (
+                  <PatientAirwayFigure />
+                )}
+              </Fragment>
             ))}
           </div>
 
-          <section className="reference-questions" id="questions">
+          <section className="reference-questions" id="questions" tabIndex={-1}>
             <p className="reference-eyebrow">Prepare for an appointment</p>
             <h2>Questions for your care team</h2>
             <p>
@@ -164,7 +169,11 @@ export default async function PatientGuidePage({
           </section>
 
           {handout && (
-            <section className="patient-teach-back" id="teach-back">
+            <section
+              className="patient-teach-back"
+              id="teach-back"
+              tabIndex={-1}
+            >
               <h2>Check your understanding</h2>
               <p>{handout.teachBack.prompt}</p>
               <p>
