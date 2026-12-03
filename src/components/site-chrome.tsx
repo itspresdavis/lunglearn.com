@@ -10,6 +10,7 @@ import {
   type MouseEvent,
 } from "react";
 import { Icon } from "@/components/ui/icon";
+import { correctionHref } from "@/lib/corrections";
 import {
   audienceNavigation,
   isNavigationPath,
@@ -58,6 +59,7 @@ export function SiteHeader() {
   const location = siteNavigationLocation(pathname);
   const onSearch = pathname === "/search";
   const searchHref = onSearch ? "#library-query" : "/search";
+  const reportHref = correctionHref(pathname);
 
   const closeNavigation = useCallback(() => {
     returnToTrigger.current = true;
@@ -192,7 +194,7 @@ export function SiteHeader() {
   const utilities = (
     <div className="site-navigation-utilities">
       <Link
-        href="/report"
+        href={reportHref}
         onClick={(event) => followNavigation(event, "/report")}
       >
         <Icon name="help" size={18} />
@@ -403,6 +405,7 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const reportHref = correctionHref(usePathname());
   return (
     <footer className="app-footer">
       <div className="site-footer-content">
@@ -432,7 +435,7 @@ export function SiteFooter() {
           <h2>About Lung Learn</h2>
           <Link href="/editorial">Editorial standards</Link>
           <Link href="/pricing">Library access</Link>
-          <Link href="/report">Help & feedback</Link>
+          <Link href={reportHref}>Help & feedback</Link>
         </nav>
       </div>
       <div className="site-footer-legal">

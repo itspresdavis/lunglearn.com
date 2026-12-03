@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
+import { GuestPracticeContinuation } from "@/components/learning/guest-practice-continuation";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
 import { Icon } from "@/components/ui/icon";
 import { courses, getLesson, lessons, lessonsIn } from "@/content/curriculum";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable, getStore } from "@/server/runtime-store";
@@ -42,8 +44,7 @@ export default async function LearnPage() {
           >
             <h2 id="browser-learning-title">Study on this device</h2>
             <p>
-              Save your place to return to reading and course progress in this
-              browser.
+              Save your reading progress and anatomy practice in this browser.
             </p>
             <StudentCourseProgress
               headingAs="h3"
@@ -56,6 +57,7 @@ export default async function LearnPage() {
                 })),
               }))}
             />
+            <GuestPracticeContinuation />
           </section>
         </header>
         <div className="audience-grid student-workspace-grid">
@@ -109,14 +111,18 @@ export default async function LearnPage() {
     store.latestMiss(session.user.id),
   ]);
   const done = new Set(progress.map((item) => item.lessonSlug));
-  const next = lessons.find(
+  const readableLessons = lessons.filter(isPubliclyReadableItem);
+  const next = readableLessons.find(
     (lesson) => !done.has(`${lesson.course}/${lesson.slug}`),
   );
   const today = new Date().toISOString().slice(0, 10);
   const due = cards.filter((card) => card.dueOn <= today);
   const missLink = miss ? topicStudyLinks[miss.topic] : undefined;
-  const missLesson = missLink
+  const missedLesson = missLink
     ? getLesson(missLink.course, missLink.slug)
+    : undefined;
+  const missLesson = isPubliclyReadableItem(missedLesson)
+    ? missedLesson
     : undefined;
   return (
     <section className="section wrap-wide audience-hub student-workspace">
@@ -144,7 +150,11 @@ export default async function LearnPage() {
             </Link>
           ) : (
             <>
-              <p>Every lesson on your list is marked complete.</p>
+              <p>
+                {readableLessons.length
+                  ? "Every lesson on your list is marked complete."
+                  : "Course lessons are currently unavailable."}
+              </p>
               <Link className="student-text-action" href="/academy">
                 Browse lessons <Icon name="arrow" size={18} />
               </Link>
@@ -186,7 +196,11 @@ export default async function LearnPage() {
             </>
           ) : (
             <>
-              <p>No missed topic in your saved history</p>
+              <p>
+                {miss
+                  ? "The lesson for your last missed topic is unavailable."
+                  : "No missed topic in your saved history"}
+              </p>
               <Link className="student-text-action" href="/board-prep">
                 Explore a practice set <Icon name="arrow" size={18} />
               </Link>
@@ -205,6 +219,7 @@ export default async function LearnPage() {
         </p>
         {courses.map((course) => {
           const courseLessons = lessonsIn(course.slug);
+          if (!courseLessons.length) return null;
           const completed = courseLessons.filter((lesson) =>
             done.has(`${lesson.course}/${lesson.slug}`),
           ).length;

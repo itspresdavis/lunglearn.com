@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CopyCorrectionDetails } from "@/components/copy-correction-details";
 import { ReportForm } from "@/components/report-form";
 import { correctionSource } from "@/lib/corrections";
+import { publicationRecords } from "@/lib/publication-records";
 import { correctionsAvailable } from "@/server/correction-configuration";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,8 @@ export default async function ReportPage({
   const { href } = await searchParams;
   const safe = correctionSource(href) ?? "/";
   const available = correctionsAvailable();
+  const record = publicationRecords().find((item) => item.href === safe);
+  const version = record?.item.editorial.version;
   return (
     <section className="section wrap schema">
       <h1>Report an error</h1>
@@ -56,8 +60,21 @@ export default async function ReportPage({
                 <code>{safe}</code>
               </dd>
             </div>
+            {record && version && (
+              <div>
+                <dt>Resource version</dt>
+                <dd>
+                  {record.title}, version {version}
+                </dd>
+              </div>
+            )}
           </dl>
           <p className="actions">
+            <CopyCorrectionDetails
+              path={safe}
+              title={record?.title}
+              version={version}
+            />
             <Link className="btn-quiet" href={safe}>
               Return to the resource
             </Link>

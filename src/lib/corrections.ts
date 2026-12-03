@@ -28,6 +28,12 @@ export function correctionSource(value: unknown): string | null {
   return path;
 }
 
+export function correctionHref(value: unknown) {
+  const path = correctionSource(value);
+  if (!path || path === "/" || path === "/report") return "/report";
+  return `/report?${new URLSearchParams({ href: path })}`;
+}
+
 export function hasContactDetails(message: string) {
   return (
     /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(message) ||

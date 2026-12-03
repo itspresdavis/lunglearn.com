@@ -77,7 +77,10 @@ export default function PrivacyPage() {
         your IP address, browser information and this site&apos;s origin, even
         in its privacy-enhanced mode. You can read the lesson without loading a
         player. Google describes its data handling in its{" "}
-        <a href="https://policies.google.com/privacy">privacy policy</a>.
+        <a className="underline" href="https://policies.google.com/privacy">
+          privacy policy
+        </a>
+        .
       </p>
       <h2>Advertising</h2>
       <p>

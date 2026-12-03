@@ -427,6 +427,94 @@ async function checkGuestLearning() {
   await blocked.close();
 }
 
+async function checkGuestPracticeContinuation() {
+  const page = await open(390);
+  const learn = new URL("/learn", origin).href;
+  const storageKey = "lunglearn.learning.v1";
+  const textPractice = "/atlas?mode=practice&view=text#atlas-model-workspace";
+  const region = page.getByRole("region", { name: "Anatomy practice" });
+  const start = page.getByRole("link", { name: "Start anatomy practice" });
+  const resume = page.getByRole("link", {
+    name: "Resume saved anatomy practice",
+  });
+  const review = page.getByRole("link", {
+    name: "Review saved anatomy practice",
+  });
+  let modelRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/anatomy/adult-male-thoracic.glb")
+      modelRequests++;
+  });
+
+  await page.goto(learn);
+  assert.equal(await start.getAttribute("href"), textPractice);
+  await page
+    .getByText("Save your place on this device", { exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Save learning in this browser" })
+    .click();
+  await start.click();
+  await region
+    .getByRole("combobox", { name: "Focus", exact: true })
+    .selectOption("breathing");
+  await region
+    .getByRole("button", { name: "Start 3-question practice" })
+    .click();
+  await region.getByText("Question 1 of 3", { exact: true }).waitFor();
+  const firstPrompt = await region
+    .getByRole("heading", { level: 2 })
+    .textContent();
+  assert.ok(firstPrompt);
+  await page.waitForFunction((key) => {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return Boolean(saved.anatomyCheckpoint);
+  }, storageKey);
+
+  await page.goto(learn);
+  await resume.waitFor();
+  assert.equal(await resume.getAttribute("href"), textPractice);
+  await resume.click();
+  await region.getByRole("button", { name: "Resume saved session" }).click();
+  await region.getByRole("heading", { level: 2, name: firstPrompt }).waitFor();
+  for (const label of ["Next question", "Next question", "Finish and review"]) {
+    await region.getByRole("radio").first().check();
+    await region.getByRole("button", { name: "Check answer" }).click();
+    await region.getByRole("button", { name: label }).click();
+  }
+  await page.waitForFunction((key) => {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return JSON.parse(saved.anatomyCheckpoint ?? "{}").phase === "summary";
+  }, storageKey);
+
+  await page.goto(learn);
+  await review.waitFor();
+  assert.equal(await review.getAttribute("href"), textPractice);
+  await review.click();
+  await region.getByRole("button", { name: "Review saved session" }).click();
+  await region.getByRole("heading", { name: "Review your answers" }).waitFor();
+
+  // Reject an unsupported checkpoint without rewriting the rest of its history.
+  await page.goto(learn);
+  await review.waitFor();
+  const invalidHistory = await page.evaluate((key) => {
+    const saved = JSON.parse(localStorage.getItem(key));
+    saved.anatomyCheckpoint = JSON.stringify({ schemaVersion: 999 });
+    const invalid = JSON.stringify(saved);
+    localStorage.setItem(key, invalid);
+    window.dispatchEvent(new Event("lunglearn:learning-changed"));
+    return invalid;
+  }, storageKey);
+  await start.waitFor();
+  assert.equal(await start.getAttribute("href"), textPractice);
+  assert.equal(
+    await page.evaluate((key) => localStorage.getItem(key), storageKey),
+    invalidHistory,
+  );
+  assert.equal(modelRequests, 0);
+  await page.close();
+}
+
 try {
   const search = await open(320);
   await search.goto(new URL("/search?q=" + "a".repeat(160), origin).href);
@@ -493,8 +581,9 @@ try {
   await checkVentilationReset();
   await checkAtlasRecovery();
   await checkGuestLearning();
+  await checkGuestPracticeContinuation();
   assert.deepEqual(errors, []);
-  console.log("9 browser smoke workflows passed");
+  console.log("10 browser smoke workflows passed");
 } finally {
   await browser.close();
 }

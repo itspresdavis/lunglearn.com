@@ -31,8 +31,10 @@ export default async function OrganizerPage() {
       </p>
       <p>
         Looking for courses?{" "}
-        <Link href="/professionals/ce-finder">Open the CEU Finder</Link> without
-        an account.
+        <Link className="underline" href="/professionals/ce-finder">
+          Open the CEU Finder
+        </Link>{" "}
+        without an account.
       </p>
       {!available ? (
         <div className="banner">

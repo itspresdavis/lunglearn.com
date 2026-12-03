@@ -2,11 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable } from "@/server/runtime-store";
+import { getLesson } from "@/content/curriculum";
 import SignInPage from "@/app/sign-in/page";
 import SignUpPage from "@/app/sign-up/page";
 import AccountPage from "@/app/account/page";
 import LearnPage from "@/app/learn/page";
 import BillingPage from "@/app/account/billing/page";
+
+const latestMiss = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -17,7 +20,7 @@ vi.mock("@/server/runtime-store", () => ({
   getStore: () => ({
     progressFor: async () => [],
     flashcardsFor: async () => [],
-    latestMiss: async () => null,
+    latestMiss,
   }),
 }));
 
@@ -25,6 +28,7 @@ describe("honest account entrypoints", () => {
   beforeEach(() => {
     vi.mocked(accountsAvailable).mockReturnValue(false);
     vi.mocked(currentSession).mockResolvedValue(null);
+    latestMiss.mockResolvedValue(null);
   });
   it("provides free learning routes instead of a loop between unavailable account forms", async () => {
     vi.mocked(accountsAvailable).mockReturnValue(false);
@@ -57,10 +61,42 @@ describe("honest account entrypoints", () => {
   it("lets guests start learning without a save operation", async () => {
     vi.mocked(currentSession).mockResolvedValue(null);
     const html = renderToStaticMarkup(await LearnPage());
-    for (const href of ["/academy", "/board-prep", "/atlas", "/calculators"])
+    for (const href of [
+      "/academy",
+      "/board-prep",
+      "/atlas",
+      "/atlas?mode=practice&amp;view=text#atlas-model-workspace",
+      "/calculators",
+    ])
       expect(html).toContain(`href="${href}"`);
     expect(html).not.toContain('href="/sign-in"');
     expect(html).toContain("Account syncing is not available");
+  });
+  it("skips a withdrawn lesson in the next lesson and saved practice links", async () => {
+    const lesson = getLesson(
+      "foundations",
+      "what-respiratory-therapy-studies",
+    )!;
+    const editorial = lesson.editorial;
+    vi.mocked(currentSession).mockResolvedValue({
+      user: { id: "fixture", email: "learner@example.invalid" },
+      entitlement: "free",
+    } as NonNullable<Awaited<ReturnType<typeof currentSession>>>);
+    latestMiss.mockResolvedValue({ topic: "Credential" });
+
+    try {
+      lesson.editorial = { ...editorial, status: "archived" };
+      const html = renderToStaticMarkup(await LearnPage());
+      expect(html).not.toContain(
+        'href="/academy/foundations/what-respiratory-therapy-studies"',
+      );
+      expect(html).toContain(
+        'href="/academy/foundations/cardiopulmonary-terminology"',
+      );
+      expect(html).toContain("Explore a practice set");
+    } finally {
+      lesson.editorial = editorial;
+    }
   });
   it.each([
     ["professional_premium", "Free access"],

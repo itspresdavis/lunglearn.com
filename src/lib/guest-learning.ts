@@ -243,7 +243,7 @@ export function saveGuestStructure(
   }));
 }
 export function readGuestAnatomy<T>(
-  data: GuestLearning | null,
+  data: Pick<GuestLearning, "anatomyCheckpoint"> | null,
   validate: GuestCodec<T>,
 ): T | null {
   if (!data?.anatomyCheckpoint) return null;

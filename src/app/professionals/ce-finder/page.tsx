@@ -61,7 +61,7 @@ export default function CeFinderPage() {
           </li>
         </ul>
         <p>
-          <Link href="/professionals/organizer">
+          <Link className="underline" href="/professionals/organizer">
             About the CE record organizer
           </Link>{" "}
           · Account saving may be unavailable.

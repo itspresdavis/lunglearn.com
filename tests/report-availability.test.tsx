@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReportPage, { metadata } from "@/app/report/page";
 import { correctionsAvailable } from "@/server/correction-configuration";
+import { correctionHref } from "@/lib/corrections";
 
 const store = vi.hoisted(() =>
   vi.fn(() => {
@@ -30,12 +31,21 @@ describe("correction report availability", () => {
     expect(html).toContain("Online reporting is not available yet");
     expect(html).toContain("cannot submit a report");
     expect(html).toContain('href="/patients/asthma"');
+    expect(html).toContain("Resource version");
+    expect(html).toContain("Copy page details");
     expect(html).not.toContain("<form");
     expect(html).not.toContain("<textarea");
     expect(html).not.toContain("Send report");
     expect(html).not.toContain('href="/sign-in');
     expect(store).not.toHaveBeenCalled();
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+  it("preserves a correction pathname while discarding private routes and state", () => {
+    expect(correctionHref("/atlas?example=private#hemodynamics")).toBe(
+      "/report?href=%2Fatlas",
+    );
+    expect(correctionHref("/account/profile?example=private")).toBe("/report");
+    expect(correctionHref("/report?href=/atlas")).toBe("/report");
   });
   it("preserves anonymous reporting when the backing service is configured", async () => {
     vi.mocked(correctionsAvailable).mockReturnValue(true);
