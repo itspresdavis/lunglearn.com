@@ -7,6 +7,7 @@ import {
   ventilationComparisons,
 } from "@/content/ventilation-lab";
 import {
+  calculateConsecutiveMechanics,
   calculateMechanics,
   defaultMechanics,
   mechanicsControls,
@@ -17,7 +18,19 @@ import {
 } from "@/lib/respiratory-mechanics";
 
 type Calculated = Extract<MechanicsResult, { ok: true }>;
-type LabMode = "explore" | "guided" | "practice";
+const labActivities = {
+  explore: { label: "Explore the model", heading: "Change a model input" },
+  guided: {
+    label: "Guided comparisons",
+    heading: "Predict the pressure or timing change",
+  },
+  consecutive: {
+    label: "Consecutive breaths",
+    heading: "Watch remaining volume carry forward",
+  },
+  practice: { label: "Practice reasoning", heading: "Explain the mechanics" },
+} as const;
+type LabMode = keyof typeof labActivities;
 type InputDraft = Record<MechanicsParameter, string>;
 const initialDraft = () =>
   Object.fromEntries(
@@ -103,17 +116,19 @@ const traces = [
 function Waveforms({
   baseline,
   comparison,
+  labels = ["Starting example", "Changed example"],
 }: {
   baseline: Calculated;
   comparison?: Calculated;
+  labels?: readonly [string, string];
 }) {
   const id = useId();
   const series = [
     {
-      label: comparison ? "Starting example" : "Current model",
+      label: comparison ? labels[0] : "Current model",
       data: baseline,
     },
-    ...(comparison ? [{ label: "Changed example", data: comparison }] : []),
+    ...(comparison ? [{ label: labels[1], data: comparison }] : []),
   ];
   const maxTime = Math.max(
     ...series.map(({ data }) => data.metrics.cycleSeconds),
@@ -124,11 +139,11 @@ function Waveforms({
         <p className="vent-legend">
           <span>
             <i aria-hidden="true" />
-            Starting example
+            {labels[0]}
           </span>
           <span>
             <i className="vent-changed" aria-hidden="true" />
-            Changed example
+            {labels[1]}
           </span>
         </p>
       )}
@@ -183,7 +198,7 @@ function Waveforms({
                 aria-labelledby={`${id}-${trace.key}-label ${id}-${trace.key}-description`}
               >
                 <desc id={`${id}-${trace.key}-description`}>
-                  One breath from equilibrium. Time runs from zero to{" "}
+                  Time within the plotted breath runs from zero to{" "}
                   {format(maxTime, 2)} seconds.{" "}
                   {trace.key === "pressureCmH2O"
                     ? "Pressure rises during constant-flow inspiration, then drops to the selected PEEP during expiration. The calculated zero-flow pressure is not a simulated hold."
@@ -267,6 +282,126 @@ function Waveforms({
   );
 }
 
+const comparisonBreathCount = 8;
+const expirationLabels = ["Longer expiration", "Shorter expiration"] as const;
+
+function ConsecutiveBreathComparison() {
+  const [breaths] = useState(() => {
+    const common = { ...defaultMechanics, resistanceCmH2OPerLPerSecond: 20 };
+    return {
+      longer: calculateConsecutiveMechanics(common, comparisonBreathCount),
+      shorter: calculateConsecutiveMechanics(
+        { ...common, ratePerMinute: 30 },
+        comparisonBreathCount,
+      ),
+    };
+  });
+  const [breathIndex, setBreathIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const last = breathIndex === comparisonBreathCount - 1;
+
+  useEffect(() => {
+    if (!playing || last) return;
+    const pauseWhenHidden = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) setBreathIndex(breathIndex + 1);
+    }, 1600);
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+    };
+  }, [breathIndex, last, playing]);
+
+  const longer = breaths.longer[breathIndex];
+  const shorter = breaths.shorter[breathIndex];
+  return (
+    <>
+      <p>
+        Compare eight fictional volume-controlled breaths. The longer example
+        has 4 seconds to exhale and the shorter example has 1 second. Both start
+        at PEEP equilibrium and deliver the same 500 mL during each 1-second
+        inspiration. Their time constant is 1 second.
+      </p>
+      <p>
+        Choose a breath and compare the volume at its start and end. Playback
+        steps through the calculated breaths at a fixed reading pace.
+      </p>
+      <div className="vent-breath-controls">
+        <label className="field vent-comparison-choice">
+          Breath to inspect
+          <select
+            value={breathIndex}
+            onChange={(event) => {
+              setPlaying(false);
+              setBreathIndex(Number(event.currentTarget.value));
+            }}
+          >
+            {breaths.longer.map((_, index) => (
+              <option key={index} value={index}>
+                Breath {index + 1} of {comparisonBreathCount}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={() => {
+            if (last) setBreathIndex(0);
+            setPlaying(last || !playing);
+          }}
+        >
+          {last
+            ? "Replay comparison"
+            : playing
+              ? "Pause comparison"
+              : "Play comparison"}
+        </button>
+      </div>
+      <div className="vent-metric-comparison">
+        {[longer, shorter].map((data, index) => (
+          <section className="vent-metrics" key={expirationLabels[index]}>
+            <h3>{expirationLabels[index]}</h3>
+            <dl>
+              <div>
+                <dt>Volume above equilibrium at start</dt>
+                <dd>
+                  {format(data.points[0].volumeMl, 2)} <span>mL</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Volume above equilibrium at end</dt>
+                <dd>
+                  {format(data.metrics.remainingVolumeMl, 2)} <span>mL</span>
+                </dd>
+              </div>
+            </dl>
+          </section>
+        ))}
+      </div>
+      <Waveforms
+        baseline={longer}
+        comparison={shorter}
+        labels={expirationLabels}
+      />
+      <p className="vent-takeaway">
+        In the shorter example, more volume remains before the next breath. Each
+        breath starts with the volume left by the previous one. As more volume
+        is carried forward, more also leaves during expiration, and the
+        remaining volume approaches a stable value in this model.
+      </p>
+      <p className="vent-note">
+        Absolute lung volume, patient effort, flow limitation, gas exchange and
+        device behavior are outside this passive model. The examples use fixed
+        teaching values and require no patient information.
+      </p>
+    </>
+  );
+}
+
 export function VentilationLaboratory() {
   const id = useId();
   const [mode, setMode] = useState<LabMode>("explore");
@@ -311,7 +446,7 @@ export function VentilationLaboratory() {
         role="group"
         aria-label="Choose a learning activity"
       >
-        {(["explore", "guided", "practice"] as const).map((value) => (
+        {(Object.keys(labActivities) as LabMode[]).map((value) => (
           <button
             key={value}
             type="button"
@@ -319,21 +454,13 @@ export function VentilationLaboratory() {
             aria-controls={`${id}-activity`}
             onClick={() => chooseMode(value)}
           >
-            {value === "explore"
-              ? "Explore the model"
-              : value === "guided"
-                ? "Guided comparisons"
-                : "Practice reasoning"}
+            {labActivities[value].label}
           </button>
         ))}
       </div>
       <div id={`${id}-activity`}>
         <h2 ref={heading} tabIndex={-1}>
-          {mode === "explore"
-            ? "Change a model input"
-            : mode === "guided"
-              ? "Predict the pressure or timing change"
-              : "Explain the mechanics"}
+          {labActivities[mode].heading}
         </h2>
         {mode === "explore" ? (
           <>
@@ -487,6 +614,8 @@ export function VentilationLaboratory() {
                 </div>
               ))}
           </>
+        ) : mode === "consecutive" ? (
+          <ConsecutiveBreathComparison />
         ) : (
           <>
             <p>

@@ -1,6 +1,7 @@
 /** Passive linear one-compartment teaching model. See ventilation-lab sources.
  * Volumes are above the equilibrium volume at the selected PEEP, not total lung
- * volume. This is one breath from equilibrium, not a steady-state simulation.
+ * volume. Single-breath calculations start at equilibrium. Consecutive breaths
+ * carry the calculated residual into the next constant-flow inspiration.
  */
 export type MechanicsParameters = {
   tidalVolumeMl: number;
@@ -92,14 +93,14 @@ export type MechanicsPoint = {
   flowLPerMinute: number;
   volumeMl: number;
 };
+type CalculatedBreath = {
+  ok: true;
+  parameters: MechanicsParameters;
+  metrics: MechanicsMetrics;
+  points: MechanicsPoint[];
+};
 export type MechanicsResult =
-  | { ok: false; issues: MechanicsIssue[] }
-  | {
-      ok: true;
-      parameters: MechanicsParameters;
-      metrics: MechanicsMetrics;
-      points: MechanicsPoint[];
-    };
+  { ok: false; issues: MechanicsIssue[] } | CalculatedBreath;
 
 export function validateMechanics(
   input: MechanicsParameters,
@@ -135,13 +136,43 @@ export function calculateMechanics(
   input: MechanicsParameters,
 ): MechanicsResult {
   const issues = validateMechanics(input);
-  if (issues.length) return { ok: false, issues };
-  const volumeLiters = input.tidalVolumeMl / 1000;
+  return issues.length ? { ok: false, issues } : calculateBreath(input, 0);
+}
+
+export function calculateConsecutiveMechanics(
+  input: MechanicsParameters,
+  breathCount: number,
+): CalculatedBreath[] {
+  if (validateMechanics(input).length) {
+    throw new RangeError("Consecutive breaths require valid model inputs.");
+  }
+  if (!Number.isInteger(breathCount) || breathCount < 1 || breathCount > 120) {
+    throw new RangeError("Choose a whole number of breaths from 1 to 120.");
+  }
+
+  const breaths: CalculatedBreath[] = [];
+  let remainingVolumeMl = 0;
+  for (let breath = 0; breath < breathCount; breath++) {
+    const result = calculateBreath(input, remainingVolumeMl);
+    breaths.push(result);
+    remainingVolumeMl = result.metrics.remainingVolumeMl;
+  }
+  return breaths;
+}
+
+function calculateBreath(
+  input: MechanicsParameters,
+  startingVolumeMl: number,
+): CalculatedBreath {
+  const deliveredVolumeLiters = input.tidalVolumeMl / 1000;
+  const startingVolumeLiters = startingVolumeMl / 1000;
+  const endInspiratoryVolumeLiters =
+    startingVolumeLiters + deliveredVolumeLiters;
   const complianceLiters = input.complianceMlPerCmH2O / 1000;
   const cycleSeconds = 60 / input.ratePerMinute;
   const expiratoryTimeSeconds = cycleSeconds - input.inspiratoryTimeSeconds;
-  const flow = volumeLiters / input.inspiratoryTimeSeconds;
-  const elasticPressureCmH2O = volumeLiters / complianceLiters;
+  const flow = deliveredVolumeLiters / input.inspiratoryTimeSeconds;
+  const elasticPressureCmH2O = endInspiratoryVolumeLiters / complianceLiters;
   const resistivePressureCmH2O = input.resistanceCmH2OPerLPerSecond * flow;
   const timeConstantSeconds =
     input.resistanceCmH2OPerLPerSecond * complianceLiters;
@@ -159,17 +190,20 @@ export function calculateMechanics(
       input.peepCmH2O + elasticPressureCmH2O + resistivePressureCmH2O,
     heldVolumePressureCmH2O: input.peepCmH2O + elasticPressureCmH2O,
     timeConstantSeconds,
-    remainingVolumeMl: input.tidalVolumeMl * remainingFraction,
+    remainingVolumeMl:
+      (startingVolumeMl + input.tidalVolumeMl) * remainingFraction,
     remainingVolumePercent: remainingFraction * 100,
     endExpiratoryFlowLPerMinute:
-      -(volumeLiters / timeConstantSeconds) * remainingFraction * 60,
+      -(endInspiratoryVolumeLiters / timeConstantSeconds) *
+      remainingFraction *
+      60,
   };
   const points: MechanicsPoint[] = [];
   // Include both sides of the idealized flow switch at the same time. There is
   // no inspiratory hold. The hypothetical held-volume pressure is a metric only.
   for (let index = 0; index <= 80; index++) {
     const timeSeconds = (input.inspiratoryTimeSeconds * index) / 80;
-    const volume = flow * timeSeconds;
+    const volume = startingVolumeLiters + flow * timeSeconds;
     points.push({
       timeSeconds,
       phase: "inspiration",
@@ -181,7 +215,8 @@ export function calculateMechanics(
   }
   for (let index = 0; index <= 120; index++) {
     const elapsed = (expiratoryTimeSeconds * index) / 120;
-    const volume = volumeLiters * Math.exp(-elapsed / timeConstantSeconds);
+    const volume =
+      endInspiratoryVolumeLiters * Math.exp(-elapsed / timeConstantSeconds);
     points.push({
       timeSeconds: input.inspiratoryTimeSeconds + elapsed,
       phase: "expiration",

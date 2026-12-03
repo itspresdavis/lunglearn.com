@@ -7,17 +7,22 @@ export const ventilationLab = {
   id: "ventilation-mechanics",
   title: "Ventilation and respiratory mechanics laboratory",
   description:
-    "Explore pressure, flow and volume in a passive one-compartment teaching model, compare resistance and compliance, and practice explaining the waveforms.",
+    "Explore pressure, flow and volume in a passive one-compartment teaching model. Compare how much volume carries into consecutive breaths and practice explaining the waveforms.",
   href: "/practice/ventilation",
   editorial: {
     status: "clinical_review_required",
-    version: 1,
+    version: 2,
     contentClass: "clinical_education",
     author: "LungLearn editorial desk",
     reviewer: null,
     reviewedOn: null,
     publishedOn: null,
-    corrections: [],
+    corrections: [
+      {
+        on: "2026-12-03",
+        note: "Added a fixed consecutive-breath exercise using the existing passive volume-control equations. Qualified review is pending.",
+      },
+    ],
   } satisfies EditorialRecord,
   references: [
     {
