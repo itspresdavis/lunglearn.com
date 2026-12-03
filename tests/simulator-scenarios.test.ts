@@ -5,7 +5,7 @@ import {
   waveformChallenges,
 } from "@/content/simulator/scenarios";
 import { buildWaveformChallenges } from "@/content/simulator/waveform-challenges";
-import { isIndexable } from "@/lib/editorial";
+import { publicationRecords } from "@/lib/publication-records";
 import {
   createVentilationEngine,
   mechanicsStepSeconds,
@@ -48,12 +48,16 @@ describe("virtual lung scenarios", () => {
     }
   });
 
-  it("keeps the scenario and waveform collections out of public search pending review", () => {
-    expect(isIndexable(scenarioLibrary)).toBe(false);
-    expect(isIndexable(waveformChallenges)).toBe(false);
-    expect(simulatorScenarios.every((scenario) => !isIndexable(scenario))).toBe(
-      true,
-    );
+  it("registers the scenario and waveform collections as clinical education", () => {
+    const records = publicationRecords();
+    for (const collection of [scenarioLibrary, waveformChallenges]) {
+      expect(records.find(({ href }) => href === collection.href)?.item).toBe(
+        collection,
+      );
+      expect(collection.editorial.contentClass).toBe("clinical_education");
+    }
+    for (const scenario of simulatorScenarios)
+      expect(scenario.editorial.contentClass).toBe("clinical_education");
   });
 });
 

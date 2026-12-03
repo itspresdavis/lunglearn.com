@@ -7,13 +7,18 @@ export const ventilatorWorkstation = {
     "Run a fictional adult lung model and see how changes in settings, resistance, compliance and breathing effort shape pressure, flow and volume.",
   editorial: {
     status: "clinical_review_required",
-    version: 1,
+    version: 2,
     contentClass: "clinical_education",
     author: "LungLearn editorial desk",
     reviewer: null,
     reviewedOn: null,
     publishedOn: null,
-    corrections: [],
+    corrections: [
+      {
+        on: "2026-12-03",
+        note: "Aligned rate and volume readings to completed breaths and clarified the pressure limit alarm and scenario selection.",
+      },
+    ],
   } satisfies EditorialRecord,
   references: [
     {

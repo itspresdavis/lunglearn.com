@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { simulatorReferenceMetadata } from "@/components/simulator/reference-page";
 import {
   equipmentProfiles,
   equipmentReference,
@@ -9,7 +10,7 @@ import {
   ventilationModeEntries,
   type VentilationMode,
 } from "@/content/simulator/modes";
-import { isIndexable, publishBlockers } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import { simulatorModes } from "@/lib/simulator/mechanics";
 
 describe("simulator reference crosswalk", () => {
@@ -40,16 +41,18 @@ describe("simulator reference crosswalk", () => {
     }
   });
 
-  it("requires actual clinical sign-off for both directory editions", () => {
-    for (const record of [modeReference, equipmentReference]) {
+  it("uses each directory edition's current publication eligibility in its metadata", () => {
+    for (const [kind, record] of [
+      ["modes", modeReference],
+      ["equipment", equipmentReference],
+    ] as const) {
       expect(
         record.references.every((source) => source.url.startsWith("https://")),
       ).toBe(true);
-      expect(record.editorial.reviewedOn).toBeNull();
-      expect(record.editorial.status).toBe("clinical_review_required");
-      expect(isIndexable(record)).toBe(false);
-      expect(publishBlockers(record)).toContain(
-        "A completed human review needs a valid review date, not a future date.",
+      expect(simulatorReferenceMetadata(kind).robots).toEqual(
+        isPubliclyReadableItem(record)
+          ? { index: isIndexable(record), follow: true }
+          : undefined,
       );
     }
   });

@@ -85,9 +85,11 @@ function WorkstationMeasurements({
         Breath measurements{comparison ? " and comparison" : ""}
       </summary>
       <p>
-        Breath values use the last completed cycle. Rates and minute ventilation
-        use a recent observation window. A passive pause of at least 0.30 s is
-        required for pause pressure. A dash means a value is unavailable.
+        End-expiratory volume and passive PEEP estimates come from the end of
+        the last completed cycle. Estimated driving pressure is the plateau
+        minus recoil pressure before that inflation. Rates and minute
+        ventilation use completed cycles only. Pause pressure requires a passive
+        pause of at least 0.30 s. A dash means a value is unavailable.
       </p>
       {comparison && (
         <p className="ws-comparison-name" role="status">
@@ -146,6 +148,7 @@ export function VentilatorWorkstation({
     lung: initialScenario.lung,
   });
   const { snapshot, running, error } = session;
+  const scenarioPending = selected !== scenario.id;
 
   useEffect(() => {
     const update = () =>
@@ -246,6 +249,9 @@ export function VentilatorWorkstation({
             <select
               id="ws-scenario"
               value={selected}
+              aria-describedby={
+                scenarioPending ? "ws-scenario-status" : undefined
+              }
               onChange={(event) => setSelected(event.target.value)}
             >
               {scenarios.map(({ id, title }) => (
@@ -255,7 +261,7 @@ export function VentilatorWorkstation({
               ))}
             </select>
           </div>
-          {selected !== scenario.id && (
+          {scenarioPending && (
             <button className="btn-quiet" type="button" onClick={loadScenario}>
               Load scenario
             </button>
@@ -283,7 +289,7 @@ export function VentilatorWorkstation({
             ref={runButtonRef}
             className="btn ws-run"
             type="button"
-            disabled={Boolean(error)}
+            disabled={Boolean(error) || (scenarioPending && !running)}
             onClick={session.toggleRunning}
           >
             {running
@@ -318,7 +324,17 @@ export function VentilatorWorkstation({
       </div>
 
       <div className="ws-run-context">
-        <p>{workstationModes[snapshot.settings.mode].label}</p>
+        <p>
+          {workstationModes[snapshot.settings.mode].label}
+          <span
+            id="ws-scenario-status"
+            className="ws-scenario-status"
+            role="status"
+          >
+            {scenarioPending &&
+              `${scenario.title} is loaded. Choose Load scenario to switch.`}
+          </span>
+        </p>
         <a className="ws-mobile-controls" href="#ventilator-settings">
           Ventilator settings
         </a>

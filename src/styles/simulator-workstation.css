@@ -158,6 +158,12 @@
   margin: 0;
 }
 
+.ws-scenario-status:not(:empty) {
+  display: block;
+  margin-block-start: 0.2rem;
+  color: var(--ink);
+}
+
 .ws-mobile-controls {
   display: none;
 }

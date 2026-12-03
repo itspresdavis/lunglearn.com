@@ -57,7 +57,31 @@ describe("adult ventilation mechanics", () => {
     expect(measured.plateauPressureCmH2O).toBeCloseTo(15, 8);
     expect(measured.meanPressureCmH2O).toBeCloseTo((15 * 1.3 + 5 * 3.7) / 5, 8);
     expect(measured.drivingPressureCmH2O).toBeCloseTo(10, 8);
-    expect(measured.endExpiratoryVolumeMl).toBe(250);
+    const remainingVolume = 500 * Math.exp(-3.7 / 0.6);
+    expect(measured.endExpiratoryVolumeMl).toBeCloseTo(
+      250 + remainingVolume,
+      8,
+    );
+    expect(measured.totalPeepCmH2O).toBeCloseTo(5 + remainingVolume / 50, 8);
+    expect(measured.intrinsicPeepCmH2O).toBeCloseTo(remainingVolume / 50, 8);
+  });
+
+  it("measures rates and exhaled minute ventilation across matching completed intervals", () => {
+    const engine = createVentilationEngine();
+    advance(engine, 65.005);
+    for (let second = 0; second < 5; second++) {
+      const measured = engine.measurements();
+      expect(measured.ratePerMinute).toBeCloseTo(12, 8);
+      expect(measured.mandatoryRatePerMinute).toBeCloseTo(12, 8);
+      expect(measured.spontaneousRatePerMinute).toBe(0);
+      expect(measured.minuteVentilationLPerMinute).toBeCloseTo(6, 8);
+      advance(engine, 1);
+    }
+
+    engine.applySettings({ ...defaultVentilatorSettings, mode: "cpap" });
+    advance(engine, 31);
+    expect(engine.measurements().ratePerMinute).toBeNull();
+    expect(engine.measurements().minuteVentilationLPerMinute).toBeNull();
   });
 
   it("matches the exact pressure-ramp endpoint within 0.02 mL and separates VC from PC", () => {
@@ -121,7 +145,7 @@ describe("adult ventilation mechanics", () => {
     const simulated = engine.measurements();
     const fraction = Math.exp(-1.5 / 2.5);
     const expectedTrapped =
-      (500 * fraction * (1 - fraction ** 5)) / (1 - fraction);
+      (500 * fraction * (1 - fraction ** 6)) / (1 - fraction);
     expect(simulated.endExpiratoryVolumeMl).toBeCloseTo(
       250 + expectedTrapped,
       7,

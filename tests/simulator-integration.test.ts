@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { publicSimulatorModules } from "@/content/simulator/modules";
 import { indexablePaths, queryCatalog } from "@/lib/catalog";
+import {
+  isIndexable,
+  isPubliclyReadableItem,
+  publishBlockers,
+  type Publishable,
+} from "@/lib/editorial";
 import { publicationRecords } from "@/lib/publication-records";
 import { editorialQueue } from "@/lib/editorial-queue";
 import {
@@ -31,29 +37,95 @@ function breath(id: number, volume: number): CompletedVentilationBreath {
 }
 
 describe("simulator integrations", () => {
-  it("discovers workbench modules without treating drafts as approved or indexable", () => {
+  it("uses the simulator inventory to drive discovery, indexing and its editorial queue", () => {
     const modules = publicSimulatorModules();
     const records = publicationRecords().filter(({ href }) =>
       href.startsWith("/simulator/"),
     );
-    expect(modules).toHaveLength(6);
-    expect(records.map(({ href }) => href).sort()).toEqual(
-      modules.map(({ href }) => href).sort(),
+    expect(records).toHaveLength(6);
+    const readable = records.filter(({ item }) => isPubliclyReadableItem(item));
+    const indexable = records.filter(({ item }) => isIndexable(item));
+    expect(modules.map(({ href }) => href).sort()).toEqual(
+      readable.map(({ href }) => href).sort(),
     );
     expect(
-      records.every(({ item }) => item.editorial.reviewedOn === null),
-    ).toBe(true);
-    expect(indexablePaths().some((path) => path.startsWith("/simulator"))).toBe(
-      false,
-    );
-    expect(editorialQueue(records, { group: "simulator" }).counts.pending).toBe(
-      6,
-    );
+      indexablePaths()
+        .filter((path) => path.startsWith("/simulator"))
+        .sort(),
+    ).toEqual(indexable.map(({ href }) => href).sort());
+    const queue = editorialQueue(records, { group: "simulator" });
+    expect(queue.total).toBe(records.length);
+    expect(queue.counts.published).toBe(indexable.length);
     expect(
       queryCatalog("ventilator workstation").some(
         ({ href }) => href === "/simulator/ventilator",
       ),
-    ).toBe(true);
+    ).toBe(readable.some(({ href }) => href === "/simulator/ventilator"));
+  });
+
+  it("indexes only the exact version with current review evidence and published status", () => {
+    const now = new Date("2026-12-03T00:00:00Z");
+    const item: Publishable = {
+      references: [
+        {
+          title: "Test source",
+          source: "Test catalog",
+          url: "https://example.org/source",
+        },
+      ],
+      editorial: {
+        status: "clinical_review_required",
+        contentClass: "clinical_education",
+        version: 2,
+        corrections: [],
+        author: "Test author",
+        reviewer: null,
+        reviewedOn: null,
+        publishedOn: null,
+      },
+    };
+    expect(isIndexable(item, now)).toBe(false);
+    expect(
+      isIndexable(
+        { ...item, editorial: { ...item.editorial, status: "published" } },
+        now,
+      ),
+    ).toBe(false);
+
+    const approved: Publishable = {
+      ...item,
+      editorial: {
+        ...item.editorial,
+        status: "approved",
+        reviewer: {
+          name: "Test reviewer",
+          credentials: "RRT",
+          verifiedOn: "2026-11-30",
+        },
+        reviewedVersion: 2,
+        reviewedOn: "2026-12-01",
+        reviewDueOn: "2027-12-01",
+        reviewEvidenceUrl: "https://example.org/review",
+      },
+    };
+    expect(publishBlockers(approved, now)).toEqual([]);
+    expect(isIndexable(approved, now)).toBe(false);
+
+    const published: Publishable = {
+      ...approved,
+      editorial: {
+        ...approved.editorial,
+        status: "published",
+        publishedOn: "2026-12-02",
+      },
+    };
+    expect(isIndexable(published, now)).toBe(true);
+    expect(
+      isIndexable(
+        { ...published, editorial: { ...published.editorial, version: 3 } },
+        now,
+      ),
+    ).toBe(false);
   });
 
   it("returns only to known authored lesson context", () => {

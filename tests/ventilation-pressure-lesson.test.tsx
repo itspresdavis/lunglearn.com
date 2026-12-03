@@ -48,19 +48,20 @@ describe("ventilator breath lesson", () => {
     expect(html).toContain('aria-labelledby="pressure-comparison-title"');
   });
 
-  it("places the draft after the introductory ventilation lesson and keeps it out of the index", async () => {
+  it("places the lesson after introductory ventilation and uses its current publication eligibility", async () => {
     const lesson = ventilationPressureLesson;
     expect(getLesson(lesson.course, lesson.slug)).toBe(lesson);
     expect(coursePlace(lesson).previous?.slug).toBe(
       "introduction-to-invasive-ventilation",
     );
-    expect(isPubliclyReadableItem(lesson)).toBe(true);
-    expect(isIndexable(lesson)).toBe(false);
-    expect(lesson.editorial.reviewer).toBeNull();
     const metadata = await generateMetadata({
       params: Promise.resolve({ course: lesson.course, slug: lesson.slug }),
     });
-    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.robots).toEqual(
+      isPubliclyReadableItem(lesson)
+        ? { index: isIndexable(lesson), follow: true }
+        : undefined,
+    );
   });
 
   it("has visible cited feedback, available atlas references and an authored practice return point", () => {

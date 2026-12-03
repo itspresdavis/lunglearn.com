@@ -92,11 +92,35 @@ async function checkSimulatorJourney() {
   await labs
     .getByRole("link", { name: "Open ventilator", exact: true })
     .click();
+  const scenario = page.getByRole("combobox", {
+    name: "Scenario",
+    exact: true,
+  });
+  const start = page.getByRole("button", {
+    name: "Start simulation",
+    exact: true,
+  });
+  const load = page.getByRole("button", { name: "Load scenario", exact: true });
+  await scenario.selectOption("high-resistance");
+  await page
+    .getByText(
+      "Baseline mechanics is loaded. Choose Load scenario to switch.",
+      {
+        exact: true,
+      },
+    )
+    .waitFor();
+  assert.equal(await start.isDisabled(), true);
+  await load.click();
+  await page.waitForFunction(
+    () => document.activeElement?.textContent?.trim() === "Start simulation",
+  );
+  assert.equal(await start.isEnabled(), true);
+  await scenario.selectOption("baseline");
+  await load.click();
   const sample = page.getByRole("button", { name: "Take a blood gas sample" });
   assert.equal(await sample.isDisabled(), true);
-  await page
-    .getByRole("button", { name: "Start simulation", exact: true })
-    .click();
+  await start.click();
   await sample.click();
   await page.getByText("Modeled pH", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
@@ -107,7 +131,7 @@ async function checkSimulatorJourney() {
   await page.getByRole("button", { name: "Apply ventilator settings" }).click();
   await page.getByRole("button", { name: "Resume", exact: true }).click();
   const acknowledgment = page.getByRole("button", {
-    name: "Acknowledge pressure limit reached",
+    name: "Acknowledge pressure-limited breath",
   });
   await acknowledgment.click();
   await page
@@ -121,6 +145,17 @@ async function checkSimulatorJourney() {
   await page
     .getByText("Settings saved in this browser.", { exact: true })
     .waitFor();
+  await scenario.selectOption("high-resistance");
+  const pause = page.getByRole("button", { name: "Pause", exact: true });
+  assert.equal(await pause.isEnabled(), true);
+  await pause.click();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Resume", exact: true })
+      .isDisabled(),
+    true,
+  );
+  await load.click();
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

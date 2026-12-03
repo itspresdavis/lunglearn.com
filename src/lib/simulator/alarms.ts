@@ -1,9 +1,9 @@
 export const simulatorAlarmDefinitions = {
   "pressure-limit": {
-    label: "Pressure limit reached",
+    label: "Pressure-limited breath",
     priority: "High",
     explanation:
-      "Look for a pressure-limited breath and compare the delivered volume with the set volume.",
+      "The controller shortened or prevented inspiration to stay within the pressure limit. Compare the delivered volume with the set volume.",
   },
   "low-exhaled-volume": {
     label: "Low exhaled volume",

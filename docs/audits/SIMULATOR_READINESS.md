@@ -50,6 +50,8 @@ introductory mechanics and ABG labs, and the authored case library retain their 
   requires a valid simulated passive zero-flow pause. Intrinsic and total PEEP
   are passive estimates under explicit model conditions. No equipment profile
   emulates a device. The equipment pages identify the manual scope and region.
+  Breathing rates and minute ventilation use the same completed intervals for
+  their measurements and elapsed time.
 - Workstation gas sampling uses exhaled volume minus a fixed teaching dead
   space for each observed breath. It starts with fictional PaCO₂ of 40 mm Hg,
   HCO₃⁻ of 24 mmol/L, dead space of 150 mL and CO₂ production of 200 mL/min.

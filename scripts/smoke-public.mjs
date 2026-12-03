@@ -21,6 +21,8 @@ const request = (path, options) =>
 const manifest = JSON.parse(
   await readFile(".next/prerender-manifest.json", "utf8"),
 );
+const pressureLesson =
+  "/academy/gases-and-ventilation/ventilation-pressure-patterns";
 const simulatorPaths = [
   "/simulator",
   "/simulator/ventilator",
@@ -30,7 +32,52 @@ const simulatorPaths = [
   "/simulator/challenges",
   "/simulator/modes",
   "/simulator/equipment",
+  pressureLesson,
 ];
+const sitemapResponse = await request("/sitemap.xml");
+const sitemapBody = await sitemapResponse.text();
+const sitemapPaths = new Set(
+  Array.from(
+    sitemapBody.matchAll(/<loc>([^<]+)<\/loc>/g),
+    ([, url]) => new URL(url).pathname,
+  ),
+);
+const previewBuild =
+  process.env.VERCEL_ENV !== undefined &&
+  process.env.VERCEL_ENV !== "production";
+function isSimulatorPath(path) {
+  return (
+    path === "/simulator" ||
+    path.startsWith("/simulator/") ||
+    path === pressureLesson
+  );
+}
+function simulatorIndexingMatches(path, body) {
+  const pathname = new URL(path, origin).pathname;
+  if (!isSimulatorPath(pathname)) return true;
+
+  const draft = body.includes('aria-label="Editorial status"');
+  const approved = body.includes("<span>Approved for publication</span>");
+  const published = /<span>Published \d{4}-\d{2}-\d{2}<\/span>/.test(body);
+  const landing = pathname === "/simulator";
+  const states = Number(draft) + Number(approved) + Number(published);
+  if (!landing && states !== 1) return false;
+
+  const robots = body
+    .match(/<meta name="robots" content="([^"]+)"/)?.[1]
+    .split(",")
+    .map((value) => value.trim());
+  const canonical = body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const indexable = !landing && published;
+  return Boolean(
+    canonical &&
+    new URL(canonical, origin).pathname === pathname &&
+    robots?.includes(indexable ? "index" : "noindex") &&
+    !robots.includes(indexable ? "noindex" : "index") &&
+    sitemapPaths.has(pathname) === (indexable && !previewBuild),
+  );
+}
+
 const paths = [
   ...new Set([
     ...Object.keys(manifest.routes).filter((path) => !path.startsWith("/api/")),
@@ -59,13 +106,18 @@ const paths = [
     "/academy/gases-and-ventilation/oxygen-content-and-delivery",
   ]),
 ];
+const testedPaths = new Set(
+  paths.map((path) => new URL(path, origin).pathname),
+);
 const results = [];
 for (let offset = 0; offset < paths.length; offset += 6) {
   await Promise.all(
     paths.slice(offset, offset + 6).map(async (path) => {
       const started = performance.now();
-      const response = await request(path);
-      const body = await response.text();
+      const response =
+        path === "/sitemap.xml" ? sitemapResponse : await request(path);
+      const body =
+        path === "/sitemap.xml" ? sitemapBody : await response.text();
       const valid =
         response.status === (path === "/_not-found" ? 404 : 200) &&
         (response.headers.get("content-type")?.includes("text/html")
@@ -74,9 +126,11 @@ for (let offset = 0; offset < paths.length; offset += 6) {
         (path !== "/professionals/organizer" ||
           (body.includes("Organizer not yet available") &&
             /name="robots" content="[^"]*noindex/.test(body))) &&
-        (!simulatorPaths.includes(path) ||
-          /name="robots" content="[^"]*noindex/.test(body)) &&
-        (path !== "/sitemap.xml" || !body.includes("/simulator")) &&
+        simulatorIndexingMatches(path, body) &&
+        (path !== "/sitemap.xml" ||
+          Array.from(sitemapPaths).every(
+            (entry) => !isSimulatorPath(entry) || testedPaths.has(entry),
+          )) &&
         (path !== "/api/features" ||
           (JSON.parse(body).accounts === false &&
             response.headers.get("cache-control")?.includes("no-store")));

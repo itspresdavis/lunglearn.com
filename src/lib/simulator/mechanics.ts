@@ -339,6 +339,7 @@ type BreathRecord = CompletedVentilationBreath & {
   plateau: number | null;
   intrinsicPeep: number | null;
   totalPeep: number | null;
+  drivingPressure: number | null;
   endExpiratoryVolumeMl: number;
   inspiratoryTimeSeconds: number;
   expiratoryTimeSeconds: number;
@@ -347,15 +348,22 @@ type BreathRecord = CompletedVentilationBreath & {
 function summarizeBreath(
   breath: WorkingBreath,
   endSeconds: number,
+  endVolumeLiters: number,
   model: Mechanics,
   peepCmH2O: number,
 ): BreathRecord {
-  const recoilPressure = breath.startVolumeLiters / model.compliance;
-  const peepIsEstimable =
+  const startRecoilPressure = breath.startVolumeLiters / model.compliance;
+  const endRecoilPressure = endVolumeLiters / model.compliance;
+  const stablePassivePeep =
     model.effortPeriod === Infinity &&
     !breath.mechanicalChange &&
-    breath.settings.peepCmH2O === peepCmH2O &&
-    recoilPressure >= peepCmH2O - epsilon;
+    breath.settings.peepCmH2O === peepCmH2O;
+  // Report the completed expiration's recoil, but pair a plateau with the
+  // recoil at the start of its own inflation when estimating driving pressure.
+  const endPeepIsEstimable =
+    stablePassivePeep && endRecoilPressure >= peepCmH2O - epsilon;
+  const startPeepIsEstimable =
+    stablePassivePeep && startRecoilPressure >= peepCmH2O - epsilon;
   const expirationStartedAt = breath.expirationStartedAt ?? endSeconds;
   return {
     id: breath.id,
@@ -369,11 +377,15 @@ function summarizeBreath(
     peakPressure: breath.peakPressure,
     meanPressure: breath.pressureIntegral / (endSeconds - breath.startSeconds),
     plateau: breath.plateau,
-    intrinsicPeep: peepIsEstimable
-      ? Math.max(0, recoilPressure - peepCmH2O)
+    intrinsicPeep: endPeepIsEstimable
+      ? Math.max(0, endRecoilPressure - peepCmH2O)
       : null,
-    totalPeep: peepIsEstimable ? recoilPressure : null,
-    endExpiratoryVolumeMl: breath.startVolumeLiters * 1000,
+    totalPeep: endPeepIsEstimable ? endRecoilPressure : null,
+    drivingPressure:
+      breath.plateau !== null && startPeepIsEstimable
+        ? breath.plateau - startRecoilPressure
+        : null,
+    endExpiratoryVolumeMl: endVolumeLiters * 1000,
     inspiratoryTimeSeconds: expirationStartedAt - breath.startSeconds,
     expiratoryTimeSeconds: endSeconds - expirationStartedAt,
   };
@@ -424,7 +436,7 @@ export function createVentilationEngine(
   ) {
     if (activeBreath)
       recent.push(
-        summarizeBreath(activeBreath, time, model, settings.peepCmH2O),
+        summarizeBreath(activeBreath, time, volume, model, settings.peepCmH2O),
       );
     activeBreath = {
       id: ++breathSequence,
@@ -678,12 +690,12 @@ export function createVentilationEngine(
   }
 
   function measurements(): VentilationMeasurements {
+    const first = recent[0];
     const last = recent.at(-1);
-    // Use the full observed time through the current instant. In a pause with
-    // no completed respiratory cycles, rates become unavailable after the window.
-    const minutes = recent[0]
-      ? (latest.timeSeconds - recent[0].startSeconds) / 60
-      : null;
+    // Counts and volumes cover completed intervals only. Their denominator
+    // must end with the last completed breath, not the ongoing cycle.
+    const minutes =
+      first && last ? (last.endSeconds - first.startSeconds) / 60 : null;
     const mandatory = recent.filter((item) => item.kind === "mandatory").length;
     return {
       peakPressureCmH2O: last?.peakPressure ?? null,
@@ -691,10 +703,7 @@ export function createVentilationEngine(
       meanPressureCmH2O: last?.meanPressure ?? null,
       totalPeepCmH2O: last?.totalPeep ?? null,
       intrinsicPeepCmH2O: last?.intrinsicPeep ?? null,
-      drivingPressureCmH2O:
-        last?.plateau != null && last.totalPeep !== null
-          ? last.plateau - last.totalPeep
-          : null,
+      drivingPressureCmH2O: last?.drivingPressure ?? null,
       inspiredTidalVolumeMl: last?.inspiredTidalVolumeMl ?? null,
       exhaledTidalVolumeMl: last?.exhaledTidalVolumeMl ?? null,
       minuteVentilationLPerMinute: minutes
