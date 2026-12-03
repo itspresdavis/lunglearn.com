@@ -323,6 +323,11 @@ async function checkAtlasDirectoryJourney() {
   const sourceUrl = new URL(await source.getAttribute("href"), origin);
   assert.equal(sourceUrl.pathname, lesson);
   assert.equal(sourceUrl.hash, "#knowledge-check");
+  await page.goBack();
+  await search.waitFor();
+  assert.equal(await search.inputValue(), "alveoli");
+  assert.equal(await group.inputValue(), "text");
+  await alveoli.press("Enter");
   await page
     .getByRole("link", { name: "Structure directory", exact: true })
     .click();

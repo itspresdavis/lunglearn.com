@@ -245,21 +245,29 @@ export function AtlasLoader({
     lessonSources,
   ]);
   useEffect(() => {
+    let scrollFrame = 0;
     const revealSection = () => {
-      const id = window.location.hash.slice(1);
+      const hash = window.location.hash;
+      const id = hash.slice(1);
       if (!atlasFragments.has(id)) return;
       const target = document.getElementById(id);
       if (!target) return;
       const disclosure = target.closest<HTMLDetailsElement>(
         "details[data-atlas-expand]",
       );
-      if (!disclosure || disclosure.open) return;
-      disclosure.open = true;
-      requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+      if (disclosure) disclosure.open = true;
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame = requestAnimationFrame(() => {
+        if (window.location.hash === hash)
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
     };
     revealSection();
     window.addEventListener("hashchange", revealSection);
-    return () => window.removeEventListener("hashchange", revealSection);
+    return () => {
+      cancelAnimationFrame(scrollFrame);
+      window.removeEventListener("hashchange", revealSection);
+    };
   }, [loaded, mode, initialView]);
   const navigate = useCallback(
     (nextMode: AtlasMode, nextTour: AtlasTourId = tour) => {

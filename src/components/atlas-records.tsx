@@ -77,6 +77,17 @@ export function AtlasRecords({
     setLimit(limit + count);
   }
 
+  function rememberDirectory() {
+    const current = new URL(window.location.href);
+    const search = withAtlasDirectorySelection(current.search, {
+      query,
+      group,
+    });
+    if (search.toString() === current.searchParams.toString()) return;
+    current.search = search.toString();
+    window.history.replaceState(window.history.state, "", current);
+  }
+
   return (
     <section
       id="records"
@@ -157,6 +168,7 @@ export function AtlasRecords({
                   className={styles.record}
                   id={`directory-${record.id}`}
                   href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
+                  onNavigate={rememberDirectory}
                 >
                   {record.name}
                 </Link>
@@ -179,6 +191,7 @@ export function AtlasRecords({
                     { ...context, structure: record.id, view: "3d" },
                     { ...options, hash: "#atlas-model-workspace" },
                   )}
+                  onNavigate={rememberDirectory}
                 >
                   Open in 3D <Icon name="arrow" size={15} />
                 </Link>
