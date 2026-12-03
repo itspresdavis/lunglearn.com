@@ -14,28 +14,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: ".nvmrc"
           cache: npm
       - run: npm ci
-      - run: npm run format:check
-      - run: npm test
-      - run: npm run lint
-      - run: npm run build
-      - run: npm run typecheck
-      - run: npm run test:accounts
-      - name: Verify isolated database recovery
-        run: node scripts/verify-local-recovery.mjs
-      - name: Install Chromium for browser smoke checks
+      - name: Install Chromium
         run: npx playwright-core install --with-deps chromium
-      - name: Public route and browser smoke checks
-        run: |
-          npm run start -- --port 3101 > /tmp/lunglearn-public-server.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:3101/ > /dev/null; then break; fi
-            sleep 1
-          done
-          npm run test:public
-          npm run test:browser
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run verify
+      - name: Save smoke reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-smoke-reports
+          path: test-results/*-results.json
+          if-no-files-found: ignore

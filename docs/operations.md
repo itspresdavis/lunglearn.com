@@ -1,5 +1,27 @@
 # Production operations and release gates
 
+## Check the deployed public surface
+
+Run this after a deployment to record the anonymous experience on the exact
+origin. Verify the serving commit in the hosting dashboard separately.
+
+```sh
+node scripts/check-hosted-public.mjs https://lunglearn.com --expect-accounts=disabled
+```
+
+For the clinical education launch, also pass `--require-corrections`. This fails
+if the anonymous correction form is unavailable or the owner queue fails to
+require authentication. It verifies the public configuration signals. Confirm
+submission, owner review, resolution and monitoring with a synthetic correction
+in the intended isolated environment before opening the service.
+
+The script sends anonymous GET requests without following redirects. Its JSON
+report records HTTP outcomes without saving response bodies or credentials.
+For a managed environment that requires a network proxy, use Node 22.21 or
+later with `NODE_USE_ENV_PROXY=1`. Use the canonical HTTPS origin, or an HTTP
+loopback origin for a local production build. Keep authenticated preview checks
+separate to preserve deployment protection.
+
 ## Ownership and isolation
 
 Repository: itspresdavis/lunglearn.com. Vercel target: anlos / lunglearn.com,
@@ -34,7 +56,11 @@ before migration. Do not use RWN.
    this custom-session app does not use Supabase Auth or per-user JWT policies.
 6. Set pooled server DATABASE_URL, strong SESSION_SECRET, and a 32-byte base64
    APP_ENCRYPTION_KEY in the correct Vercel environment. Never print them in logs.
-   The app pool uses at most 3 connections per instance, prepare:false and TLS.
+   The app pool uses at most three connections per instance with prepared
+   statements disabled. It verifies the remote TLS certificate and host name.
+   Confirm the provider chain is trusted in the deployed runtime before enabling
+   accounts or opening correction intake. This transport also serves the
+   separately gated historical Stripe webhook and retention job.
 7. Verify registration, login, logout, restart persistence, two-user isolation, MFA,
    study saves, and cancellation in staging before enabling production accounts.
 

@@ -1,13 +1,23 @@
-import { readFile, writeFile } from "node:fs/promises";
-const origin = process.env.SMOKE_ORIGIN || "http://localhost:3101";
-const local = ["localhost", "127.0.0.1", "[::1]"].includes(
-  new URL(origin).hostname,
-);
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+const target = new URL(process.env.SMOKE_ORIGIN || "http://127.0.0.1:3101");
+const origin = target.origin;
 // This suite contains write-rejection probes. Never aim it at a hosted service.
-if (!local)
+if (
+  !["http:", "https:"].includes(target.protocol) ||
+  !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) ||
+  target.username ||
+  target.password
+)
   throw new Error(
     "Public smoke mutation probes are restricted to loopback hosts. Use a GET-only check for production.",
   );
+const request = (path, options) =>
+  fetch(origin + path, {
+    ...options,
+    redirect: "manual",
+    signal: AbortSignal.timeout(15000),
+  });
 const manifest = JSON.parse(
   await readFile(".next/prerender-manifest.json", "utf8"),
 );
@@ -43,7 +53,7 @@ for (let offset = 0; offset < paths.length; offset += 6) {
   await Promise.all(
     paths.slice(offset, offset + 6).map(async (path) => {
       const started = performance.now();
-      const response = await fetch(origin + path);
+      const response = await request(path);
       const body = await response.text();
       const valid =
         response.status === (path === "/_not-found" ? 404 : 200) &&
@@ -65,7 +75,7 @@ for (let offset = 0; offset < paths.length; offset += 6) {
     }),
   );
 }
-const rejected = await fetch(origin + "/api/study", {
+const rejected = await request("/api/study", {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({
@@ -79,7 +89,7 @@ results.push({
   status: rejected.status,
   passed: rejected.status === 503,
 });
-const securityUnavailable = await fetch(origin + "/api/account/security", {
+const securityUnavailable = await request("/api/account/security", {
   method: "POST",
   headers: { "content-type": "application/json", origin },
   body: JSON.stringify({
@@ -95,7 +105,7 @@ results.push({
     securityUnavailable.headers.get("cache-control")?.includes("no-store") &&
     !securityUnavailable.headers.has("set-cookie"),
 });
-const ceUnavailable = await fetch(origin + "/api/professional/education");
+const ceUnavailable = await request("/api/professional/education");
 results.push({
   path: "GET /api/professional/education (disabled)",
   status: ceUnavailable.status,
@@ -103,9 +113,8 @@ results.push({
     ceUnavailable.status === 503 &&
     ceUnavailable.headers.get("cache-control")?.includes("no-store"),
 });
-const video = await fetch(
-  origin +
-    "/api/lesson-video?videoId=quiet-breath-nhlbi&lessonId=cardiopulmonary%2Fmechanics-of-breathing&blockId=quiet-breath-pressure-gradient",
+const video = await request(
+  "/api/lesson-video?videoId=quiet-breath-nhlbi&lessonId=cardiopulmonary%2Fmechanics-of-breathing&blockId=quiet-breath-pressure-gradient",
 );
 results.push({
   path: "GET /api/lesson-video (candidate without approval)",
@@ -115,12 +124,12 @@ results.push({
     video.headers.get("cache-control")?.includes("no-store") &&
     (await video.text()) === "",
 });
-const correction = await fetch(origin + "/api/reports", {
+const correction = await request("/api/reports", {
   method: "POST",
   headers: { origin, "content-type": "application/json" },
   body: "{}",
 });
-const ownerQueue = await fetch(origin + "/api/ops/corrections");
+const ownerQueue = await request("/api/ops/corrections");
 for (const [path, response] of [
   ["POST /api/reports (unconfigured)", correction],
   ["GET /api/ops/corrections (unconfigured)", ownerQueue],
@@ -135,7 +144,7 @@ for (const [path, response] of [
 }
 // Public launch policy must fail closed even without database/payment credentials.
 for (const path of ["/api/billing/checkout", "/api/verification"]) {
-  const response = await fetch(origin + path, {
+  const response = await request(path, {
     method: "POST",
     headers: { origin, "content-type": "application/json" },
     body: JSON.stringify({ plan: "student_plus" }),
@@ -148,7 +157,7 @@ for (const path of ["/api/billing/checkout", "/api/verification"]) {
       response.headers.get("cache-control")?.includes("no-store"),
   });
 }
-const freePage = await fetch(origin + "/pricing");
+const freePage = await request("/pricing");
 const freeHtml = await freePage.text();
 results.push({
   path: "/pricing (no sales)",
@@ -161,9 +170,11 @@ results.push({
     !freeHtml.includes("$20") &&
     !freeHtml.includes("Try Student Plus"),
 });
+const reportPath =
+  process.env.SMOKE_REPORT || "test-results/local-public-results.json";
+await mkdir(dirname(reportPath), { recursive: true });
 await writeFile(
-  process.env.SMOKE_REPORT ||
-    `docs/quality/${local ? "local" : "live"}-public-results.json`,
+  reportPath,
   JSON.stringify(
     { testedAt: new Date().toISOString(), origin, results },
     null,

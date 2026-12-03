@@ -1,50 +1,20 @@
-import { readFile, writeFile } from "node:fs/promises";
-import { spawn } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
+import { dirname } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { startLocalTestServer } from "./local-test-server.mjs";
 
 // Isolated local fixture only. Never points at a hosted database or creates real accounts.
 const db = await PGlite.create();
-await db.exec(await readFile("db/production-store.sql", "utf8"));
-await db.exec(
-  await readFile("db/migrations/003_continuing_education.sql", "utf8"),
-);
 const socket = new PGLiteSocketServer({
   db,
   host: "127.0.0.1",
-  port: 55440,
+  port: 0,
   maxConnections: 3,
 });
-await socket.start();
-const origin = "http://127.0.0.1:3102";
-const server = spawn(
-  process.execPath,
-  [
-    "node_modules/next/dist/bin/next",
-    "start",
-    "--hostname",
-    "127.0.0.1",
-    "--port",
-    "3102",
-  ],
-  {
-    env: {
-      ...process.env,
-      NODE_ENV: "production",
-      VERCEL: "",
-      ACCOUNTS_ENABLED: "true",
-      DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:55440/postgres",
-      ADMIN_EMAILS: "",
-      CEU_ORGANIZER_ENABLED: "true",
-      SESSION_SECRET: randomBytes(32).toString("base64"),
-      APP_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  },
-);
-server.stdout.resume();
-server.stderr.resume();
+let app;
+let origin;
 const results = [];
 let cookie = "";
 async function check(
@@ -73,19 +43,20 @@ async function check(
   return payload;
 }
 try {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    if (server.exitCode !== null || server.signalCode !== null)
-      throw new Error(
-        "Local server exited before startup; build the application first.",
-      );
-    try {
-      if ((await fetch(origin)).ok) break;
-    } catch {
-      /* Server is starting. */
-    }
-    if (attempt === 59) throw new Error("Local server did not start");
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
+  await db.exec(await readFile("db/production-store.sql", "utf8"));
+  await db.exec(
+    await readFile("db/migrations/003_continuing_education.sql", "utf8"),
+  );
+  await socket.start();
+  app = await startLocalTestServer({
+    ACCOUNTS_ENABLED: "true",
+    DATABASE_URL: `postgres://postgres:postgres@${socket.getServerConn()}/postgres`,
+    ADMIN_EMAILS: "",
+    CEU_ORGANIZER_ENABLED: "true",
+    SESSION_SECRET: randomBytes(32).toString("base64"),
+    APP_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
+  });
+  origin = app.origin;
   await check("runtime account configuration", "/api/features", {
     useCookie: false,
     verify: (data) => data?.accounts === true && Object.keys(data).length === 1,
@@ -460,8 +431,12 @@ try {
       useCookie: false,
     },
   );
+  const reportPath =
+    process.env.ACCOUNT_SMOKE_REPORT ||
+    "test-results/account-http-results.json";
+  await mkdir(dirname(reportPath), { recursive: true });
   await writeFile(
-    "docs/quality/account-http-results.json",
+    reportPath,
     JSON.stringify(
       {
         testedAt: new Date().toISOString(),
@@ -501,12 +476,7 @@ try {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  await new Promise((resolve) => {
-    if (server.exitCode !== null || server.signalCode !== null)
-      return resolve();
-    server.once("exit", resolve);
-    server.kill("SIGTERM");
-  });
+  await app?.stop();
   await socket.stop();
   await db.close();
 }

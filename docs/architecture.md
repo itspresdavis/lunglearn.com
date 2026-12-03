@@ -67,15 +67,12 @@ validation. User-entered references render as text, not executable links.
 
 ## Run and validate
 
-Use Node 22 and `npm ci`. `npm run dev` starts local development with a local file
-store unless DATABASE_URL is set. Never configure a production database for local
-tests. `npm test` runs domain, validation, and real SQL-wire adapter tests against
-an ephemeral PGlite instance. `npm run build` type-checks and generates production
-pages. After building, `node scripts/smoke-account-flow.mjs` starts an isolated Next
-server and ephemeral SQL database, exercises the complete HTTP account flow, and
-cleans up. Loopback database connections outside Vercel use plaintext transport for this fixture;
-all remote connections require TLS. The fixture does not validate hosted TLS. `npm start -- --port 3101` plus
-`node scripts/smoke-public.mjs` checks all generated public routes.
+Follow [local setup](../README.md#get-started) and use the [testing guide](../TESTING.md)
+to run the same checks as CI. Development uses the local file store when
+`DATABASE_URL` is empty. The account fixture starts its own Next server and
+disposable PGlite database over the PostgreSQL wire protocol. Outside Vercel,
+loopback database connections use plaintext transport for this fixture. Remote
+connections require TLS and need a separate hosted verification pass.
 
 Hosted accounts remain unavailable until a dedicated Lung Learn database, secrets,
 and verified administrator provisioning are configured. RWN storage is out of scope.

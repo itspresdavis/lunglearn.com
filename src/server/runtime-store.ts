@@ -21,15 +21,19 @@ function databaseConnection() {
       throw new Error(
         "A durable database is required for production accounts.",
       );
+    const target = new URL(url);
     const localDatabase =
       !process.env.VERCEL &&
-      ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+      // The driver lets the query parameter override the URL authority.
+      !target.searchParams.has("host") &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
     connection = postgres(url, {
       max: 3,
       idle_timeout: 20,
       connect_timeout: 10,
       prepare: false,
-      ssl: localDatabase ? false : "require",
+      // Postgres.js's "require" mode encrypts without verifying the server.
+      ssl: localDatabase ? false : { rejectUnauthorized: true },
     });
   }
   return connection;
