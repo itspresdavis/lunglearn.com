@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Lung Learn. Free respiratory therapy education.";
+export const alt =
+  "Lung Learn. Free respiratory therapy education. Thoracic rendering based on BodyParts3D by DBCLS, licensed CC BY 4.0.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -66,7 +67,9 @@ export default async function OpenGraphImage() {
           height={435}
           alt=""
         />
-        <div style={{ fontSize: 16, color: "#b8dbdb" }}>BodyParts3D</div>
+        <div style={{ fontSize: 16, color: "#b8dbdb" }}>
+          BodyParts3D · DBCLS · CC BY 4.0
+        </div>
       </div>
     </div>,
     size,
