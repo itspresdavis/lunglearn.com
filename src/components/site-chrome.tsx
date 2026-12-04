@@ -10,6 +10,7 @@ import {
   type MouseEvent,
 } from "react";
 import { Icon } from "@/components/ui/icon";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   abgPracticeHref,
   isNavigationPath,
@@ -24,10 +25,10 @@ const audiences = [
   ["/educators", "Educators"],
 ] as const;
 const headerLinks = [
-  ["/topics", "Learn"],
-  ["/atlas", "Anatomy atlas"],
+  ["/academy", "Courses"],
+  ["/atlas", "Atlas"],
   [abgPracticeHref, "ABG practice"],
-  ["/resources", "Resources"],
+  ["/learn", "My learning"],
 ] as const;
 const secondary = [
   ["/resources", "Tool guide"],
@@ -47,7 +48,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [theme, setTheme] = useState("light");
   const menuButton = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
@@ -74,17 +74,6 @@ export function SiteHeader() {
   }
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("ll-theme");
-      if (saved === "dark") {
-        setTheme(saved);
-        document.documentElement.dataset.theme = saved;
-      }
-    } catch {
-      /* Storage may be disabled; light mode remains usable. */
-    }
-  }, []);
-  useEffect(() => {
     if (navigationPath.current === pathname) return;
     navigationPath.current = pathname;
     returnToTrigger.current = false;
@@ -108,16 +97,6 @@ export function SiteHeader() {
       restoreFocus: () => returnToTrigger.current,
     });
   }, [open, closeNavigation]);
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("ll-theme", next);
-    } catch {
-      /* Theme still works for this page. */
-    }
-  }
   return (
     <>
       {open && (
@@ -238,10 +217,6 @@ export function SiteHeader() {
             <Icon name="help" />
             Help & feedback
           </Link>
-          <button onClick={toggleTheme}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-            {theme === "dark" ? "Light appearance" : "Dark appearance"}
-          </button>
         </div>
       </aside>
       <header className="app-toolbar">
@@ -311,7 +286,7 @@ export function SiteHeader() {
                   type="search"
                   name="q"
                   maxLength={160}
-                  placeholder="Search a topic or tool"
+                  placeholder="Search lessons and tools"
                   required
                 />
                 <button type="submit" aria-label="Search Lung Learn">
@@ -319,9 +294,7 @@ export function SiteHeader() {
                 </button>
               </form>
             </div>
-            <Link className="toolbar-desk" href="/learn">
-              My learning
-            </Link>
+            <ThemeToggle />
             <button
               ref={menuButton}
               type="button"
@@ -339,18 +312,6 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
-        <noscript>
-          <nav
-            className="toolbar-fallback wrap-wide"
-            aria-label="Study destinations"
-          >
-            {headerLinks.map(([href, label]) => (
-              <Link key={href} href={href}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </noscript>
       </header>
       {pathname !== "/" && !headerLinks.some(([href]) => href === pathname) && (
         <nav className="toolbar-location" aria-label="Breadcrumb">
@@ -383,8 +344,8 @@ export function SiteFooter() {
       <div>
         <span>Education only</span>
         <nav aria-label="Footer">
-          <Link href="/resources">Start here & availability</Link>
-          <Link href="/pricing">Library access</Link>
+          <Link href="/report">Help and feedback</Link>
+          <Link href="/pricing">Free access</Link>
           <Link href="/legal/terms">Terms</Link>
           <Link href="/legal/privacy">Privacy</Link>
         </nav>

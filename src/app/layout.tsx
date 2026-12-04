@@ -6,6 +6,7 @@ import { Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { FeatureAvailability } from "@/components/feature-availability";
 import { GuestLearningProvider } from "@/components/learning/guest-learning";
+import { initializeSiteTheme } from "@/lib/site-theme";
 import { accountsAvailable } from "@/server/runtime-store";
 import "./globals.css";
 
@@ -21,11 +22,11 @@ export const metadata: Metadata = {
   ),
   title: { default: "Lung Learn", template: "%s · Lung Learn" },
   description:
-    "Free respiratory education: connected lessons, anatomy, practice and reference resources.",
+    "Free respiratory therapy courses, anatomy atlas, and blood gas practice.",
   openGraph: {
     title: "Lung Learn",
     description:
-      "Connected respiratory education for patients, students and professionals.",
+      "Respiratory therapy lessons, anatomy, and practice questions.",
     siteName: "Lung Learn",
     type: "website",
   },
@@ -37,7 +38,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={sans.variable} data-scroll-behavior="smooth">
+    <html
+      lang="en"
+      className={sans.variable}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: initializeSiteTheme }} />
+      </head>
       <body>
         <a className="skip" href="#content">
           Skip to content
