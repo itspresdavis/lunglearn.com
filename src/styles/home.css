@@ -276,9 +276,8 @@
 }
 
 .home-anatomy-plate > div {
-  display: grid;
+  position: relative;
   aspect-ratio: 1.28;
-  place-items: center;
   overflow: hidden;
   border: 1px solid #386157;
   border-radius: 11px;
@@ -286,7 +285,8 @@
 }
 
 .home-anatomy-plate img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
