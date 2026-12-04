@@ -22,7 +22,7 @@ a {
 a:hover {
   color: var(--accent);
 }
-main :where(p, li, dd, figcaption) > a:not([class]) {
+main :where(p, li, dd, figcaption) > a:where(:not([class])) {
   text-decoration: underline;
 }
 button,
