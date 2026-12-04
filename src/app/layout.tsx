@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { TopicTrail } from "@/components/learning/topic-trail";
+import { HydratedTopicTrail } from "@/components/learning/topic-trail";
 import { topicContexts } from "@/content/topic-paths";
 import { Instrument_Serif, Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -62,11 +62,11 @@ export default function RootLayout({
             <SiteHeader />
             <main id="content">
               <Suspense fallback={null}>
-                <TopicTrail topics={topicContexts} />
+                <HydratedTopicTrail topics={topicContexts} />
               </Suspense>
               {children}
               <Suspense fallback={null}>
-                <TopicTrail topics={topicContexts} footer />
+                <HydratedTopicTrail topics={topicContexts} footer />
               </Suspense>
             </main>
             <SiteFooter />
