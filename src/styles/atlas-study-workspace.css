@@ -31,7 +31,11 @@
 }
 
 .atlas-study-page:has(
-    .atlas-entry:is([data-mode="guided"], [data-mode="practice"], [data-model="true"])
+    .atlas-entry:is(
+      [data-mode="guided"],
+      [data-mode="practice"],
+      [data-model="true"]
+    )
   )
   .atlas-page-heading
   p {

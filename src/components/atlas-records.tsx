@@ -205,14 +205,18 @@ export function AtlasRecords({
                   </Link>
                   {contextId && (
                     <div className={styles.recordMeta} id={contextId}>
-                      {format && <p className={styles.recordFormat}>{format}</p>}
+                      {format && (
+                        <p className={styles.recordFormat}>{format}</p>
+                      )}
                       {matchedName && (
                         <p className={styles.recordMatch}>
                           Also called {matchedName}
                         </p>
                       )}
                       {description && (
-                        <p className={styles.recordDescription}>{description}</p>
+                        <p className={styles.recordDescription}>
+                          {description}
+                        </p>
                       )}
                     </div>
                   )}
@@ -239,7 +243,8 @@ export function AtlasRecords({
         {remaining > 0 && (
           <div className={styles.more}>
             <button type="button" onClick={showAllResults}>
-              View all {matches.length} structures <Icon name="arrow" size={16} />
+              View all {matches.length} structures{" "}
+              <Icon name="arrow" size={16} />
             </button>
           </div>
         )}

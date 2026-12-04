@@ -113,7 +113,9 @@ function colorForLayers(layers: string[], mesh?: string): THREE.Color {
     return new THREE.Color(oxygenation === "poorer" ? "#527fbd" : "#d76a65");
   if (mesh === "FMA13295") return new THREE.Color("#c28272");
   if (layers.includes("respiratory"))
-    return new THREE.Color(layers.includes("cartilage") ? "#cfb098" : "#dfc7a8");
+    return new THREE.Color(
+      layers.includes("cartilage") ? "#cfb098" : "#dfc7a8",
+    );
   if (layers.includes("coronary")) return new THREE.Color("#8d3030");
   if (layers.includes("veins")) return new THREE.Color("#3d5f8a");
   if (layers.includes("arteries") || layers.includes("cardiovascular"))
