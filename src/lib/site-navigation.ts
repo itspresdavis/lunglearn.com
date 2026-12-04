@@ -37,6 +37,7 @@ const titles: Record<string, string> = {
   "/simulations": "Case simulations",
   "/schools": "Find a school",
   "/educators": "For educators",
+  "/educators/resources": "Teaching outlines",
   "/shift": "Quick reference",
   "/editorial": "Editorial standards",
   "/account": "Account",
@@ -78,15 +79,25 @@ export function siteNavigationLocation(pathname: string) {
     ["/simulations", "Case simulation"],
     ["/board-prep/questions", "Practice question"],
     ["/topics", "Topic path"],
+    ["/educators/resources", "Teaching outline"],
     ["/account", "Account settings"],
   ].find(([href]) => isNavigationPath(pathname, href))?.[1];
+  const breadcrumbSection =
+    section ??
+    ["/educators/resources", "/educators"]
+      .filter((href) => pathname !== href)
+      .map((href) => ({ href, label: titles[href] }))
+      .find(({ href }) => isNavigationPath(pathname, href));
   return {
     title:
       titles[pathname] ??
       (pathname === section?.href ? section.label : fallback) ??
       section?.label ??
       "Lung Learn",
-    section: section && pathname !== section.href ? section : undefined,
+    section:
+      breadcrumbSection && pathname !== breadcrumbSection.href
+        ? breadcrumbSection
+        : undefined,
     primaryHref: section?.href,
   };
 }

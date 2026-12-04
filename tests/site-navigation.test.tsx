@@ -53,6 +53,20 @@ describe("site orientation", () => {
       primaryHref: undefined,
     });
   });
+  it.each([
+    ["/educators/resources", "Teaching outlines", "/educators"],
+    [
+      "/educators/resources/cardiopulmonary/airway-nose-to-alveolus",
+      "Teaching outline",
+      "/educators/resources",
+    ],
+  ])("provides the real breadcrumb for %s", (pathname, title, href) => {
+    expect(siteNavigationLocation(pathname)).toMatchObject({
+      title,
+      section: { href },
+      primaryHref: undefined,
+    });
+  });
   it("offers a real parent breadcrumb for a laboratory and one active primary section", () => {
     route.pathname = "/practice/abg";
     const html = renderToStaticMarkup(<SiteHeader />);
