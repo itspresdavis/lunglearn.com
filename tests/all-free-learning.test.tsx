@@ -149,14 +149,16 @@ describe("all-free learning without account or billing dependencies", () => {
     expect(html).toContain('id="knowledge-check"');
     expect(html).toContain('type="radio"');
     expect(html).toContain('id="references"');
-    // Compact navigation must retain both the course outline and lesson jumps.
     const outline = html.match(
-      /<details class="course-outline">([\s\S]*?)<\/details>/,
+      /<details class="[^"]*\bcourse-outline\b[^"]*">([\s\S]*?)<\/details>/,
+    )?.[1];
+    const jumps = html.match(
+      /<nav[^>]*aria-label="Lesson sections">([\s\S]*?)<\/nav>/,
     )?.[1];
     expect(outline).toContain('aria-label="Lessons in this course"');
-    expect(outline).toContain('aria-label="Lesson sections"');
-    expect(outline).toContain('href="#knowledge-check"');
     expect(outline).toContain('aria-current="page"');
+    for (const anchor of ["key-concepts", "knowledge-check", "references"])
+      expect(jumps).toContain(`href="#${anchor}"`);
     expectNoPaywall(html);
     const metadata = await lessonMetadata({ params });
     expect(metadata.alternates?.canonical).toBe(

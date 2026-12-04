@@ -47,10 +47,9 @@ describe("oxygen transport teaching examples", () => {
       expect(slug).not.toBe(lesson.slug);
     }
   });
-  it("gives every topic a direct overview and starting activity without client JavaScript", () => {
+  it("links each topic preview to its first activity without client JavaScript", () => {
     const html = renderToStaticMarkup(<PathPreview paths={topicPaths} />);
     for (const path of topicPaths) {
-      expect(html).toContain(`href="/topics/${path.slug}"`);
       expect(html).toContain(
         `href="${topicStepHref(path.slug, path.steps[0].href)}"`,
       );

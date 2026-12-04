@@ -8,6 +8,13 @@ describe("continuing education discovery", () => {
   it("offers the free directory from professional resources and search", () => {
     const html = renderToStaticMarkup(<ProfessionalsPage />);
     expect(html).toContain('href="/professionals/ce-finder"');
+    const quickAccess = html.indexOf('aria-label="Professional shortcuts"');
+    expect(quickAccess).toBeGreaterThan(-1);
+    expect(html.indexOf('action="/search"')).toBeLessThan(quickAccess);
+    expect(html.indexOf('href="/reference/oxygen-devices"')).toBeLessThan(
+      html.indexOf("Clinical reference"),
+    );
+    expect(html).toContain('href="/practice/abg/quick"');
     for (const query of ["CEU", "CRCE", "continuing education"]) {
       expect(
         queryCatalog(query).some(

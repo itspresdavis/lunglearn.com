@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { PatientAirwayFigure } from "@/components/education/patient-airway-figure";
 import { patientGuides, getPatientGuide } from "@/content/patient-guides";
 import { EditorialNote, References } from "@/components/prose";
 import { PrintButton } from "@/components/print-button";
+import { Icon } from "@/components/ui/icon";
 import { isIndexable } from "@/lib/editorial";
+import styles from "../patient-reading.module.css";
 
 export function generateStaticParams() {
   return patientGuides.map(({ slug }) => ({ slug }));
@@ -27,6 +30,15 @@ export async function generateMetadata({
   };
 }
 
+const conditionHeadings: Record<string, string> = {
+  symptoms: "Symptoms",
+  causes: "Causes and risks",
+  tests: "Tests you may have",
+  treatment: "Treatment options",
+  prevention: "Everyday care",
+  safety: "Safety and when to get help",
+};
+
 export default async function PatientGuidePage({
   params,
 }: {
@@ -35,93 +47,130 @@ export default async function PatientGuidePage({
   const { slug } = await params;
   const guide = getPatientGuide(slug);
   if (!guide) notFound();
+  const condition = guide.category === "Lung conditions";
+  const sections = guide.sections.map((section) => ({
+    ...section,
+    title: condition
+      ? (conditionHeadings[section.id] ?? section.title)
+      : section.title,
+  }));
+  const safety = sections.find(({ id }) => id === "safety");
+  const chapters =
+    condition && safety
+      ? [safety, ...sections.filter(({ id }) => id !== "safety")]
+      : sections;
+  const [firstQuestion, ...otherQuestions] = guide.questions;
+  const contents = (
+    <ul className={styles.contents} role="list">
+      {chapters.map(({ id, title }) => (
+        <li key={id}>
+          <a href={`#${id}`}>{title}</a>
+        </li>
+      ))}
+      <li>
+        <a href="#questions">Questions for your care team</a>
+      </li>
+      <li>
+        <a href="#references">Sources</a>
+      </li>
+    </ul>
+  );
 
   return (
-    <article className="section wrap-wide reference-page patient-reference">
-      <nav className="reference-breadcrumb no-print" aria-label="Breadcrumb">
-        <Link href="/patients">Patients & families</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{guide.title}</span>
-      </nav>
+    <article
+      className={`section wrap-wide reference-page patient-reference ${styles.reader}`}
+    >
+      <Link className={`${styles.back} no-print`} href="/patients">
+        <Icon name="back" size={16} /> All patient guides
+      </Link>
 
       <header className="reference-hero">
-        <p className="reference-eyebrow">Patient guide / {guide.category}</p>
         <h1>{guide.title}</h1>
         <p className="reference-intro">{guide.summary}</p>
       </header>
 
-      <div className="reference-actions no-print">
+      <div className={`${styles.actions} no-print`}>
+        <nav aria-label="Guide shortcuts">
+          {safety && (
+            <a className={styles.safetyLink} href="#safety">
+              {safety.title}
+            </a>
+          )}
+          <a href="#questions">Questions to ask</a>
+        </nav>
         <PrintButton />
-        <Link href="/patients">All patient guides</Link>
       </div>
 
       <EditorialNote editorial={guide.editorial} />
 
+      <details className={`${styles.mobileContents} no-print`}>
+        <summary>On this page</summary>
+        <nav aria-label="In this guide">{contents}</nav>
+      </details>
+
       <div className="reference-columns">
         <aside
-          className="reference-rail no-print"
+          className={`reference-rail ${styles.desktopContents} no-print`}
           aria-label="Guide navigation"
         >
           <nav aria-label="In this guide">
             <h2>On this page</h2>
-            {guide.sections.map((section) => (
-              <a key={section.id} href={"#" + section.id}>
-                {section.title}
-              </a>
-            ))}
-            <a href="#questions">Questions for your care team</a>
-            <a href="#references">Sources</a>
+            {contents}
           </nav>
-          <div className="reference-rail-note">
-            <strong>Read with context</strong>
-            <p>
-              This is general education, not an individual care plan. Discuss
-              questions about your own health with your care team.
-            </p>
-          </div>
         </aside>
 
         <div className="reference-body">
-          {guide.slug === "asthma" ? <PatientAirwayFigure /> : null}
-
           <div className="reference-chapters">
-            {guide.sections.map((section, index) => (
-              <section
-                id={section.id}
-                key={section.id}
-                className={
-                  section.id === "safety"
-                    ? "reference-chapter reference-chapter-safety"
-                    : "reference-chapter"
-                }
-              >
-                <span className="reference-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
+            {chapters.map((section) => (
+              <Fragment key={section.id}>
+                <section
+                  id={section.id}
+                  tabIndex={-1}
+                  className={
+                    section.id === "safety"
+                      ? `reference-chapter ${styles.safety}`
+                      : "reference-chapter"
+                  }
+                >
                   <h2>{section.title}</h2>
                   <p>{section.text}</p>
-                </div>
-              </section>
+                </section>
+                {guide.slug === "asthma" && section.id === "symptoms" && (
+                  <PatientAirwayFigure />
+                )}
+              </Fragment>
             ))}
           </div>
 
-          <section className="reference-questions" id="questions">
-            <p className="reference-eyebrow">Prepare for an appointment</p>
+          <section
+            className={`reference-questions ${styles.questions}`}
+            id="questions"
+            tabIndex={-1}
+          >
             <h2>Questions for your care team</h2>
-            <p>
-              These questions may help you start a conversation. Your care team
-              can explain what applies to your situation.
-            </p>
-            <ol role="list">
-              {guide.questions.map((question) => (
-                <li key={question}>{question}</li>
-              ))}
-            </ol>
+            <p>Write down a question to bring to your next visit.</p>
+            {firstQuestion && (
+              <div className={styles.firstQuestion}>
+                <h3>Start with this question</h3>
+                <p>{firstQuestion}</p>
+              </div>
+            )}
+            {otherQuestions.length > 0 && (
+              <ul>
+                {otherQuestions.map((question) => (
+                  <li key={question}>{question}</li>
+                ))}
+              </ul>
+            )}
           </section>
 
-          <section className="reference-source">
-            <References references={guide.references} />
+          <section
+            className="reference-source"
+            id="references"
+            aria-labelledby="references-title"
+            tabIndex={-1}
+          >
+            <References id="references-title" references={guide.references} />
           </section>
           <footer className="reference-bottom">
             <p>

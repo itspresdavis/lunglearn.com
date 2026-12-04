@@ -30,6 +30,22 @@ nav.topic-trail.topic-trail--inline {
   padding: 8px 16px;
 }
 
+nav.topic-trail.topic-trail--lesson-heading {
+  margin-block: 0;
+  padding: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+nav.topic-trail--lesson-heading > div {
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+nav.topic-trail--lesson-heading span {
+  font-size: 0.78rem;
+}
+
 @media (max-width: 620px) {
   nav.topic-trail {
     align-items: start;

@@ -7,6 +7,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { AtlasTour } from "@/components/atlas-tour";
+import { anatomyPracticeQuestion } from "@/lib/anatomy-practice";
 import { airwayStops } from "@/lib/atlas-exploration";
 import manifest from "@/content/generated/anatomy-meshes.json";
 import {
@@ -256,5 +257,22 @@ describe("guided anatomy progression", () => {
     expect(markup.indexOf("Structure reference plate")).toBeLessThan(
       markup.indexOf('aria-label="Next step"'),
     );
+  });
+
+  it("offers an actionable airway cue, then the existing practice question at the last stop", () => {
+    const start = renderToStaticMarkup(
+      <AtlasTour selected="FMA7394" onSelect={() => undefined} />,
+    );
+    const finish = renderToStaticMarkup(
+      <AtlasTour selected="FMA7396" onSelect={() => undefined} />,
+    );
+    const check = anatomyPracticeQuestion("anatomy-locate-left-main");
+    expect(start).toContain(
+      "Look for the single central tube before it divides.",
+    );
+    expect(start).not.toContain(check!.alternative!.prompt);
+    expect(finish).toContain(check!.alternative!.prompt);
+    expect(finish).toContain("Check answer");
+    expect(finish).not.toContain("Correct.");
   });
 });

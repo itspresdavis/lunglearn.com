@@ -15,7 +15,12 @@ beforeEach(() => {
 });
 
 function expectPublicTeaching(html: string) {
-  for (const href of ["/educators/resources", "/academy", "/practice"])
+  for (const href of [
+    "/educators/resources",
+    "/topics/airway-anatomy",
+    "/academy",
+    "/practice",
+  ])
     expect(html).toContain(`href="${href}"`);
   expect(html).toContain("No account or paid membership is needed");
   expect(html).toContain("awaiting qualified review");
@@ -25,7 +30,9 @@ describe("honest free educator entrypoints", () => {
   it("keeps public teaching open without offering forms that cannot save", async () => {
     const html = renderToStaticMarkup(await EducatorsPage());
     expectPublicTeaching(html);
-    expect(html).toContain("account service is not enabled");
+    expect(html).toContain(
+      "Classroom tools and program inquiries are currently unavailable",
+    );
     expect(html).not.toContain("<form");
     expect(html).not.toContain('href="/sign-in');
     expect(html).not.toContain('href="/sign-up');

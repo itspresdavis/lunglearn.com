@@ -68,6 +68,41 @@
   cursor: pointer;
 }
 
+.atlas-start-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1.5rem;
+  margin-block-end: 0.85rem;
+  padding: clamp(0.75rem, 2vw, 1rem) clamp(0.85rem, 2.5vw, 1.3rem);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 9px;
+  background: var(--atlas-paper);
+}
+
+.atlas-start-guide h2 {
+  margin: 0 0 0.2rem;
+  color: var(--ink);
+  font: 600 clamp(1.25rem, 3vw, 1.55rem) / 1.15 var(--display);
+}
+
+.atlas-start-guide p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.atlas-start-guide > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+
 .atlas-study-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -562,6 +597,10 @@
 }
 
 @media (max-width: 410px) {
+  .atlas-start-guide > a {
+    width: 100%;
+  }
+
   .atlas-study-modes button > svg {
     display: none;
   }

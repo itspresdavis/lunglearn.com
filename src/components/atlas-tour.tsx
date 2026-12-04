@@ -3,6 +3,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { getAnatomy } from "@/content/anatomy";
 import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { hemodynamicsTeaching } from "@/content/hemodynamics";
+import { AtlasAirwayCheck } from "@/components/atlas-airway-check";
 import { Icon } from "@/components/ui/icon";
 import {
   atlasTourIds,
@@ -14,6 +15,13 @@ import {
 import { isPubliclyReadableItem } from "@/lib/editorial";
 import type { AtlasMode, AtlasTourId } from "@/lib/atlas-location";
 import "@/styles/atlas-tour.css";
+
+// Cues restate the locations taught in the linked structure records.
+const airwayCues: Record<string, string> = {
+  FMA7394: "Look for the single central tube before it divides.",
+  FMA68418: "Find the split and follow the branch toward the model’s right.",
+  FMA7396: "Find the split and follow the branch toward the model’s left.",
+};
 
 export function AtlasTour({
   selected,
@@ -49,6 +57,8 @@ export function AtlasTour({
     !circulatory && isPubliclyReadableItem(anatomyPracticeActivity);
   const canStudyFlow =
     circulatory && isPubliclyReadableItem(hemodynamicsTeaching);
+  const airwayCue = tour === "airway" && mesh ? airwayCues[mesh] : undefined;
+  const explainAfterControls = Boolean(airwayCue && plate);
 
   function selectStep(nextMesh: string, event?: MouseEvent<HTMLButtonElement>) {
     const heading = event?.currentTarget
@@ -116,10 +126,13 @@ export function AtlasTour({
         <h3 tabIndex={-1}>{currentLabel}</h3>
         {readableRecord && mesh ? (
           <>
-            <p className="atlas-tour-explanation">
-              {stop.explanation ?? readableRecord.location}
-            </p>
+            {airwayCue && <p className="atlas-tour-cue">{airwayCue}</p>}
             {plate}
+            {!explainAfterControls && (
+              <p className="atlas-tour-explanation">
+                {stop.explanation ?? readableRecord.location}
+              </p>
+            )}
             {!plate && !stop.explanation && readableRecord.function && (
               <p className="atlas-tour-function">{readableRecord.function}</p>
             )}
@@ -142,15 +155,6 @@ export function AtlasTour({
               </div>
             )}
             {stop.gapAfter && <p className="atlas-tour-gap">{stop.gapAfter}</p>}
-            <Link
-              className="atlas-tour-record-link"
-              href={
-                recordHref?.(readableRecord.id) ?? `/atlas/${readableRecord.id}`
-              }
-            >
-              Read anatomy and sources
-              <Icon name="arrow" size={14} />
-            </Link>
           </>
         ) : (
           <p className="atlas-tour-explanation">{guide.objective}</p>
@@ -158,6 +162,7 @@ export function AtlasTour({
         {last && guide.takeaway && (
           <p className="atlas-tour-gap">{guide.takeaway}</p>
         )}
+        {last && tour === "airway" && canPractice && <AtlasAirwayCheck />}
         <div
           className="atlas-tour-controls"
           aria-label="Guide controls"
@@ -220,6 +225,25 @@ export function AtlasTour({
             </button>
           )}
         </div>
+        {readableRecord && (
+          <>
+            {explainAfterControls && (
+              <details className="atlas-tour-index">
+                <summary>Where it sits</summary>
+                <p>{readableRecord.location}</p>
+              </details>
+            )}
+            <Link
+              className="atlas-tour-record-link"
+              href={
+                recordHref?.(readableRecord.id) ?? `/atlas/${readableRecord.id}`
+              }
+            >
+              Read anatomy and sources
+              <Icon name="arrow" size={14} />
+            </Link>
+          </>
+        )}
         {last && (canPractice || canStudyFlow) && (
           <div className="atlas-tour-finish">
             <button

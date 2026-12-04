@@ -17,10 +17,12 @@ export function AnatomyPlate({
   id,
   name,
   compact = false,
+  showOrientation = false,
 }: {
   id: string;
   name: string;
   compact?: boolean;
+  showOrientation?: boolean;
 }) {
   if (!hasAnatomyPlate(id)) return null;
   return (
@@ -39,7 +41,8 @@ export function AnatomyPlate({
         />
       </div>
       <figcaption>
-        Front view. Gold highlights the structure.{" "}
+        Front view. {showOrientation && "The model’s right is on your left. "}
+        Gold highlights the structure.{" "}
         <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">
           BodyParts3D
         </a>

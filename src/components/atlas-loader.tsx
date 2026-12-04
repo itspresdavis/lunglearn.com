@@ -574,8 +574,16 @@ export function AtlasLoader({
                 const entry = getAnatomy(
                   manifest.meshes.find((item) => item.mesh === mesh)?.id ?? "",
                 );
-                return isPubliclyReadableItem(entry) ? (
-                  <AnatomyPlate id={entry.id} name={entry.name} compact />
+                return isPubliclyReadableItem(entry) &&
+                  hasAnatomyPlate(entry.id) ? (
+                  <AnatomyPlate
+                    id={entry.id}
+                    name={entry.name}
+                    compact
+                    showOrientation={
+                      tour === "airway" && mesh !== ATLAS_TOUR_START.airway
+                    }
+                  />
                 ) : null;
               }}
               onSelect={(mesh) => {
@@ -604,6 +612,41 @@ export function AtlasLoader({
           </Link>
         </p>
       )}
+      {inlineDirectory &&
+        !displayRecord &&
+        isPubliclyReadableTour("airway") && (
+          <section
+            className="atlas-start-guide"
+            aria-labelledby="atlas-start-heading"
+          >
+            <div>
+              <h2 id="atlas-start-heading">Follow the airways</h2>
+              <p>
+                Find the trachea and its two branches in three illustrated
+                steps.
+              </p>
+            </div>
+            <Link
+              className="btn"
+              href={atlasHref(
+                {
+                  mode: "guided",
+                  tour: "airway",
+                  view: "text",
+                  topic,
+                  from: returnSource?.href,
+                },
+                {
+                  search: recordSearch,
+                  hash: "#atlas-model-workspace",
+                  sources,
+                },
+              )}
+            >
+              Start airway guide <Icon name="arrow" size={17} />
+            </Link>
+          </section>
+        )}
       <div className="atlas-study-toolbar">
         <nav className="atlas-study-modes" aria-label="Anatomy learning mode">
           {(["explore", "guided", "practice"] as const)

@@ -107,7 +107,13 @@ const STATUS_LABEL: Record<EditorialRecord["status"], string> = {
   archived: "Archived",
 };
 
-export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
+export function EditorialNote({
+  editorial,
+  compact = false,
+}: {
+  editorial: EditorialRecord;
+  compact?: boolean;
+}) {
   if (editorial.status === "published") {
     return (
       <p className="meta">
@@ -124,6 +130,20 @@ export function EditorialNote({ editorial }: { editorial: EditorialRecord }) {
           <span>No named clinical reviewer on this item</span>
         )}
       </p>
+    );
+  }
+  if (compact) {
+    return (
+      <details className="lesson-editorial">
+        <summary>
+          <Icon name="info" size={16} />
+          {STATUS_LABEL[editorial.status]}
+        </summary>
+        <p>Educational draft for study and practice.</p>
+        <p>
+          {editorial.author} · Version {editorial.version}
+        </p>
+      </details>
     );
   }
   return (

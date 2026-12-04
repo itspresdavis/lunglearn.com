@@ -84,6 +84,15 @@
   line-height: 1.55;
 }
 
+.atlas-tour-cue {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--atlas-accent, var(--link));
+  font-size: 0.96rem;
+  font-weight: 620;
+  line-height: 1.5;
+}
+
 .atlas-tour-function {
   color: var(--muted);
 }
@@ -127,6 +136,93 @@
 
 .atlas-tour-controls > :only-child {
   grid-column: 1 / -1;
+}
+
+.atlas-airway-check {
+  margin-block: 0.55rem 0.35rem;
+  padding: clamp(0.75rem, 2.5vw, 1.15rem);
+  border: 1px solid var(--atlas-divider, var(--line));
+  border-radius: 9px;
+  background: var(--atlas-sage, var(--accent-soft));
+}
+
+.atlas-airway-check h4 {
+  margin: 0 0 0.4rem;
+  color: var(--atlas-accent, var(--link));
+  font: 650 0.9rem / 1.4 var(--sans);
+}
+
+.atlas-airway-check fieldset {
+  display: grid;
+  gap: 0.36rem;
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 0.7rem;
+  border: 0;
+}
+
+.atlas-airway-check legend {
+  padding: 0;
+  margin-block-end: 0.65rem;
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.atlas-airway-check label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--atlas-divider, var(--line));
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--atlas-paper, var(--bg-raise));
+  cursor: pointer;
+  font-size: 0.91rem;
+  line-height: 1.45;
+}
+
+.atlas-airway-check label:has(input:checked) {
+  border-color: var(--atlas-accent, var(--link));
+  box-shadow: inset 0 0 0 1px var(--atlas-accent, var(--link));
+}
+
+.atlas-airway-check input {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--atlas-accent, var(--accent));
+}
+
+.atlas-airway-check .btn {
+  min-height: 44px;
+}
+
+.atlas-airway-check .btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.atlas-airway-feedback {
+  margin-block-start: 0.7rem;
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.atlas-airway-feedback p {
+  margin: 0 0 0.3rem;
+}
+
+.atlas-airway-feedback a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--atlas-accent, var(--link));
+  text-decoration: underline;
 }
 
 .atlas-tour-finish {

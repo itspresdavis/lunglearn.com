@@ -4,27 +4,39 @@ import HomePage from "@/app/page";
 import { quickAbgCases } from "@/content/abg-quick";
 
 describe("homepage starting points", () => {
-  it("puts courses and ABG practice before the atlas and other study tools", () => {
+  it("offers the first airway lesson with topic context and the course library", () => {
     const html = renderToStaticMarkup(<HomePage />);
 
-    expect(html).toContain("<h1><span>Respiratory care,</span>");
+    expect(html).toContain("<h1>Learn respiratory care</h1>");
     const startingActions = html.match(
       /<nav[^>]*aria-label="Start studying">(.*?)<\/nav>/s,
     )![1];
     expect(
       [...startingActions.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
-    ).toEqual(["/practice/abg/quick", "/academy"]);
+    ).toEqual([
+      "/academy/cardiopulmonary/airway-nose-to-alveolus?topic=airway-anatomy",
+      "/academy",
+    ]);
     const studyTools = html.match(
       /<section[^>]*aria-labelledby="home-tools-title">(.*?)<\/section>/s,
     )![1];
     expect(
       [...studyTools.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
-    ).toEqual(["/calculators", "/reference", "/learn"]);
+    ).toEqual([
+      "/atlas",
+      "/practice/abg/quick",
+      "/calculators",
+      "/reference",
+      "/learn",
+    ]);
     expect(html.indexOf(startingActions)).toBeLessThan(
       html.indexOf(studyTools),
     );
     expect(html).toContain('href="/atlas"');
-    expect(html).toContain('href="/academy/cardiopulmonary"');
+    expect(html).toContain('href="/atlas/fma-7394?topic=airway-anatomy"');
+    expect(html).toContain(
+      'href="/board-prep/questions/q2?topic=airway-anatomy"',
+    );
     expect(html).toContain('href="/anatomy/ATTRIBUTION.txt"');
   });
 
@@ -47,9 +59,13 @@ describe("homepage starting points", () => {
     expect(html).toContain(example.reasoning);
     expect(html).toContain('href="/practice/abg/quick#abg-quick-references"');
     expect(html).toContain("Clinical review pending.");
+    expect(html).toContain('<details class="home-practice">');
+    expect(html.indexOf('class="home-practice"')).toBeGreaterThan(
+      html.indexOf('id="learning-paths"'),
+    );
   });
 
-  it("keeps all four audience paths before the topic list", () => {
+  it("gives patients and families a direct link in the introduction and keeps the audience list", () => {
     const html = renderToStaticMarkup(<HomePage />);
 
     expect(html).toContain('id="learning-paths"');
@@ -57,7 +73,8 @@ describe("homepage starting points", () => {
     expect(html).toContain('href="/professionals"');
     expect(html).toContain('href="/patients"');
     expect(html).toContain('href="/educators"');
-    expect(html.indexOf('aria-label="Resources by audience"')).toBeLessThan(
+    expect(html).toContain('aria-label="Resources by audience"');
+    expect(html.indexOf('class="home-patient-shortcut"')).toBeLessThan(
       html.indexOf('id="learning-paths"'),
     );
     expect(html).toContain("Patients and families");

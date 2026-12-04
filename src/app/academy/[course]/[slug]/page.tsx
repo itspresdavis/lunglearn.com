@@ -11,7 +11,7 @@ import {
 } from "@/components/learning/study-actions";
 import { Icon } from "@/components/ui/icon";
 import { OxygenExperiment } from "@/components/learning/oxygen-experiment";
-import { LessonChecks } from "@/components/lesson-check";
+import { LessonRecall } from "@/components/lesson-check";
 import { GuestLessonTracker } from "@/components/learning/guest-learning";
 import { TopicTrail } from "@/components/learning/topic-trail";
 import { getAnatomy } from "@/content/anatomy";
@@ -51,25 +51,10 @@ export async function generateMetadata({
 }
 
 const lessonSections = [
-  ["objectives", "What you’ll learn"],
   ["key-concepts", "Read the lesson"],
-  ["terms", "Terms to know"],
-  ["clinical-notes", "Clinical notes"],
-  ["knowledge-check", "Check your understanding"],
+  ["knowledge-check", "Practice"],
   ["references", "Sources"],
 ] as const;
-
-function LessonContents({ label }: { label: string }) {
-  return (
-    <nav aria-label={label}>
-      {lessonSections.map(([id, title]) => (
-        <a key={id} href={`#${id}`}>
-          {title}
-        </a>
-      ))}
-    </nav>
-  );
-}
 
 export default async function LessonPage({
   params,
@@ -81,6 +66,19 @@ export default async function LessonPage({
   if (!lesson) notFound();
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
+  const lessonHref = `/academy/${course}/${slug}`;
+  const courseContinuation = place.next ? (
+    <Link
+      className="btn"
+      href={`/academy/${place.next.course}/${place.next.slug}`}
+    >
+      Next lesson · {place.next.title} <Icon name="arrow" size={17} />
+    </Link>
+  ) : (
+    <Link className="btn" href="/academy">
+      Browse courses <Icon name="arrow" size={17} />
+    </Link>
+  );
 
   return (
     <div className="section wrap lesson-layout study-lesson">
@@ -102,23 +100,61 @@ export default async function LessonPage({
               </li>
               <li className="study-lesson-level">{lesson.level}</li>
             </ul>
-            <BookmarkButton
-              href={`/academy/${lesson.course}/${lesson.slug}`}
-              title={lesson.title}
-            />
+            <BookmarkButton href={lessonHref} title={lesson.title} />
           </div>
+          <EditorialNote editorial={lesson.editorial} compact />
+          <nav className="study-lesson-jump" aria-label="Lesson sections">
+            {lessonSections.map(([id, title]) =>
+              (id !== "knowledge-check" || lesson.checks.length > 0) &&
+              (id !== "references" || lesson.references.length > 0) ? (
+                <a key={id} href={`#${id}`}>
+                  {title}
+                </a>
+              ) : null,
+            )}
+          </nav>
         </header>
-        <details className="course-outline">
-          <summary>
-            <span className="course-outline-desktop-label">Course outline</span>
-            <span className="course-outline-mobile-label">Lesson contents</span>
-          </summary>
-          <div className="mobile-lesson-contents">
-            <p>On this page</p>
-            <LessonContents label="Lesson sections" />
+        <div id="key-concepts" className="study-lesson-body" tabIndex={-1}>
+          <Blocks blocks={lesson.blocks} />
+        </div>
+        {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
+        {lesson.example ? (
+          <section className="lesson-example">
+            <h2>{lesson.example.title}</h2>
+            <ol>
+              {lesson.example.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+        {lesson.checks.length ? (
+          <section
+            className="study-lesson-check"
+            aria-labelledby="knowledge-check"
+          >
+            <h2 id="knowledge-check" tabIndex={-1}>
+              Check your understanding
+            </h2>
+            <LessonRecall checks={lesson.checks} />
+          </section>
+        ) : null}
+        <section className="lesson-next" aria-labelledby="next-step-title">
+          <h2 id="next-step-title">Continue studying</h2>
+          <Suspense fallback={courseContinuation}>
+            <TopicTrail
+              topics={topicContexts}
+              inLesson
+              fallback={courseContinuation}
+            />
+          </Suspense>
+          <div className="lesson-actions">
+            <CompleteLessonButton slug={`${course}/${slug}`} />
           </div>
+        </section>
+        <details className="course-outline lesson-supplement">
+          <summary>All lessons in this course</summary>
           <nav aria-label="Lessons in this course">
-            <p className="mobile-lesson-contents-label">In this course</p>
             <ol>
               {lessonsIn(course).map((item, index) => (
                 <li key={item.slug}>
@@ -138,51 +174,35 @@ export default async function LessonPage({
             </ol>
           </nav>
         </details>
-        <EditorialNote editorial={lesson.editorial} />
-        <section
-          className="study-lesson-objectives"
-          aria-labelledby="objectives"
-        >
-          <h2 id="objectives">What you’ll learn</h2>
+        <details className="lesson-supplement">
+          <summary>Key terms and lesson notes</summary>
+          <h3 id="objectives">Lesson goals</h3>
           <ul>
             {lesson.objectives.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </section>
-        {lesson.prerequisites?.length ? (
-          <details className="lesson-prerequisites">
-            <summary>Review earlier lessons</summary>
-            <ul>
-              {lesson.prerequisites.map((id) => {
-                const prerequisite = findLesson(id);
-                return prerequisite ? (
-                  <li key={id}>
-                    <Link
-                      href={`/academy/${prerequisite.course}/${prerequisite.slug}`}
-                    >
-                      {prerequisite.title}
-                    </Link>
-                  </li>
-                ) : null;
-              })}
-            </ul>
-          </details>
-        ) : null}
-        <div id="key-concepts">
-          <Blocks blocks={lesson.blocks} />
-        </div>
-        {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
-        <section className="study-lesson-glossary" aria-labelledby="terms">
-          <h2 id="terms">Terms to know</h2>
-          <AddTermsButton
-            sourceHref={`/academy/${lesson.course}/${lesson.slug}`}
-            terms={lesson.terms.map((term) => ({
-              front: term.term,
-              back: term.definition,
-            }))}
-          />
-          <dl>
+          {lesson.prerequisites?.length ? (
+            <>
+              <h3>Review earlier lessons</h3>
+              <ul>
+                {lesson.prerequisites.map((id) => {
+                  const prerequisite = findLesson(id);
+                  return prerequisite ? (
+                    <li key={id}>
+                      <Link
+                        href={`/academy/${prerequisite.course}/${prerequisite.slug}`}
+                      >
+                        {prerequisite.title}
+                      </Link>
+                    </li>
+                  ) : null;
+                })}
+              </ul>
+            </>
+          ) : null}
+          <h3 id="terms">Terms to know</h3>
+          <dl className="study-lesson-glossary">
             {lesson.terms.map((term) => (
               <div key={term.term}>
                 <dt>{term.term}</dt>
@@ -190,52 +210,42 @@ export default async function LessonPage({
               </div>
             ))}
           </dl>
-        </section>
-        <h2 id="clinical-notes">Clinical notes</h2>
-        <ul>
-          {lesson.clinical.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        {lesson.example ? (
-          <section>
-            <h2>{lesson.example.title}</h2>
-            <ol>
-              {lesson.example.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
-        <h2>Misconceptions</h2>
-        <ul className="myths">
-          {lesson.misconceptions.map((item) => (
-            <li key={item.myth}>
-              <strong>{item.myth}</strong>
-              <span>{item.correction}</span>
-            </li>
-          ))}
-        </ul>
-        {lesson.takeaways?.length ? (
-          <section className="lesson-takeaways">
-            <h2>Take it with you</h2>
-            <ul>
-              {lesson.takeaways.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        <section
-          className="study-lesson-check"
-          aria-labelledby="knowledge-check"
-        >
-          <h2 id="knowledge-check">Check your understanding</h2>
-          <LessonChecks checks={lesson.checks} />
-        </section>
+          <AddTermsButton
+            sourceHref={lessonHref}
+            terms={lesson.terms.map((term) => ({
+              front: term.term,
+              back: term.definition,
+            }))}
+          />
+          <h3 id="clinical-notes">Clinical notes</h3>
+          <ul>
+            {lesson.clinical.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <h3>Common misconceptions</h3>
+          <ul className="myths">
+            {lesson.misconceptions.map((item) => (
+              <li key={item.myth}>
+                <strong>{item.myth}</strong>
+                <span>{item.correction}</span>
+              </li>
+            ))}
+          </ul>
+          {lesson.takeaways?.length ? (
+            <>
+              <h3>Take it with you</h3>
+              <ul>
+                {lesson.takeaways.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </details>
         {lesson.tools.length ? (
-          <>
-            <h2>Practice the arithmetic</h2>
+          <details className="lesson-supplement">
+            <summary>Practice with calculators</summary>
             <ul className="rows">
               {lesson.tools.map((tool) => (
                 <li key={tool.href}>
@@ -246,71 +256,42 @@ export default async function LessonPage({
                 </li>
               ))}
             </ul>
-          </>
+          </details>
         ) : null}
-        <section className="lesson-next" aria-labelledby="next-step-title">
-          <h2 id="next-step-title">Continue studying</h2>
-          <Suspense fallback={null}>
-            <TopicTrail topics={topicContexts} inLesson />
-          </Suspense>
-          <nav className="actions lesson-actions" aria-label="Lesson order">
-            {place.previous ? (
-              <Link
-                className="btn-quiet"
-                href={`/academy/${place.previous.course}/${place.previous.slug}`}
-              >
-                Previous: {place.previous.title}
-              </Link>
-            ) : null}
-            <CompleteLessonButton slug={`${lesson.course}/${lesson.slug}`} />
-            {place.next ? (
-              <Link
-                className="btn"
-                href={`/academy/${place.next.course}/${place.next.slug}`}
-              >
-                Next lesson: {place.next.title} <Icon name="arrow" size={17} />
-              </Link>
-            ) : (
-              <Link className="btn" href="/academy">
-                Browse courses <Icon name="arrow" size={17} />
-              </Link>
-            )}
-          </nav>
-        </section>
-        <h2>Related</h2>
-        <ul className="rows">
-          {lesson.anatomy.map((item) => {
-            const record = getAnatomy(item);
-            return (
-              <li key={item}>
-                <Link href={`/atlas/${item}`}>
-                  <span className="row-title">{record?.name ?? item}</span>
-                  <span className="row-meta">Anatomy</span>
-                </Link>
-              </li>
-            );
-          })}
-          {lesson.related.map((item) => {
-            const related = findLesson(item);
-            if (!related) return null;
-            return (
-              <li key={item}>
-                <Link href={`/academy/${related.course}/${related.slug}`}>
-                  <span className="row-title">{related.title}</span>
-                  <span className="row-meta">
-                    {getCourse(related.course)?.title ?? "Lesson"}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        {lesson.anatomy.length || lesson.related.length ? (
+          <details className="lesson-supplement">
+            <summary>Related lessons and anatomy</summary>
+            <ul className="rows">
+              {lesson.anatomy.map((item) => {
+                const record = getAnatomy(item);
+                return (
+                  <li key={item}>
+                    <Link href={`/atlas/${item}`}>
+                      <span className="row-title">{record?.name ?? item}</span>
+                      <span className="row-meta">Anatomy</span>
+                    </Link>
+                  </li>
+                );
+              })}
+              {lesson.related.map((item) => {
+                const related = findLesson(item);
+                if (!related) return null;
+                return (
+                  <li key={item}>
+                    <Link href={`/academy/${related.course}/${related.slug}`}>
+                      <span className="row-title">{related.title}</span>
+                      <span className="row-meta">
+                        {getCourse(related.course)?.title ?? "Lesson"}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ) : null}
         <References references={lesson.references} />
       </article>
-      <aside className="lesson-rail">
-        <h2>On this page</h2>
-        <LessonContents label="Lesson contents" />
-      </aside>
     </div>
   );
 }

@@ -46,10 +46,9 @@ export function CourseLibrary({
     <>
       <header className="study-catalog-intro">
         <h1>Courses and lessons</h1>
-        <p>
-          Follow a course in order or look up a lesson. All lessons are free.
-        </p>
+        <p>Choose a lesson, then check what you learned.</p>
       </header>
+      {!isSearching ? featured : null}
       <div className="study-catalog-layout">
         <div className="study-catalog-controls">
           <label htmlFor="course-query">Find a course or lesson</label>
@@ -76,7 +75,6 @@ export function CourseLibrary({
               ))}
             </nav>
           ) : null}
-          {!isSearching ? featured : null}
         </div>
         <div className="study-catalog-directory" id="course-results">
           {children}

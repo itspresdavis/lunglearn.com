@@ -97,7 +97,14 @@ describe("quick arterial blood gas teaching", () => {
     expect(html).toContain("7.26");
     expect(html).toContain("PaCO₂");
     expect(html).toContain("HCO₃⁻");
-    expect(html).not.toContain(quickAbgCases[0].reasoning);
+    expect(html).toMatch(
+      /<details class="[^"]+"><summary>Walk me through it<\/summary>/,
+    );
+    expect(html).toContain("Read the pH.");
+    expect(html).toContain("Check the other value.");
+    for (const sample of quickAbgCases) {
+      expect(html).not.toContain(sample.reasoning);
+    }
     expect(html).not.toContain("Next sample");
     expect(metadata.robots).toMatchObject({ index: false, follow: true });
     expect(quickAbgReferences.map(({ title }) => title)).toEqual([
