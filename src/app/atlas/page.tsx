@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AtlasRecords } from "@/components/atlas-records";
 import { AtlasLoader } from "@/components/atlas-loader";
-import { Icon } from "@/components/ui/icon";
 import { parseAtlasLocation } from "@/lib/atlas-location";
 import { lessonReturnSource } from "@/lib/topic-navigation";
 import { anatomyManifest, anatomyRecords } from "@/content/anatomy";
@@ -44,13 +43,8 @@ export default async function AtlasPage({
   return (
     <section className="section wrap-wide atlas-page atlas-study-page">
       <header className="atlas-page-heading">
-        <div>
-          <h1>Anatomy atlas</h1>
-          <p>Study the airways, breathing muscles, heart, and vessels.</p>
-        </div>
-        <p className="review-caption">
-          <Icon name="info" size={16} /> Clinical review pending
-        </p>
+        <h1>Anatomy atlas</h1>
+        <p>Airways, breathing muscles, heart, and vessels.</p>
       </header>
       <AtlasLoader
         highlight={location.highlight}
@@ -87,6 +81,7 @@ export default async function AtlasPage({
             )}
         />
       </AtlasLoader>
+      <p className="atlas-review-status">Clinical review pending.</p>
       <details className="atlas-attribution">
         <summary>Model coverage, sources and license</summary>
         <p>

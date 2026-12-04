@@ -67,8 +67,8 @@ describe("cardiopulmonary anatomy teaching and scope", () => {
       ).toBe(true);
     }
     // The circulation revision does not silently approve or re-version unrelated teaching.
-    expect(getAnatomy("fma-7394")!.editorial.version).toBe(1);
-    expect(getAnatomy("text-alveolus")!.editorial.version).toBe(1);
+    expect(getAnatomy("fma-54738")!.editorial.version).toBe(1);
+    expect(getAnatomy("fma-9615")!.editorial.version).toBe(1);
   });
   it("identifies the chamber meshes as cavities rather than implying complete heart anatomy", () => {
     for (const id of chamberIds) {
@@ -130,6 +130,64 @@ describe("cardiopulmonary anatomy teaching and scope", () => {
         manifest.meshes.find((mesh) => mesh.id === id)!.mesh,
       );
       expect(record.name).toMatch(/\((main trunk|modeled segment)\)/);
+    }
+  });
+});
+
+describe("respiratory anatomy corrections", () => {
+  it("distinguishes left mainstem tube malposition from an obstructing aspirated object", () => {
+    const left = getAnatomy("fma-7396")!;
+    expect(left.clinical).toContain("right lung underventilated");
+    expect(left.clinical).toContain("obstruct airflow to the left lung");
+    expect(left.references.map(({ url }) => url)).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("tracheal-intubation"),
+        "https://doi.org/10.21037/jtd.2017.06.137",
+      ]),
+    );
+  });
+
+  it("keeps the alveolar and pleural records separate from bundled mesh coverage", () => {
+    const alveoli = getAnatomy("text-alveolus")!;
+    const pleura = getAnatomy("text-pleura")!;
+    expect(alveoli.location).toContain(
+      "respiratory bronchioles and alveolar ducts",
+    );
+    expect(alveoli.composition).toContain("capillary endothelium");
+    expect(alveoli.arterial).toContain("pulmonary arteries");
+    expect(alveoli.venous).toContain("Pulmonary venules");
+    expect(pleura.relationships[0]).toContain(
+      "lower than pressure inside the alveoli",
+    );
+    for (const record of [
+      alveoli,
+      pleura,
+      getAnatomy("text-lung")!,
+      getAnatomy("text-carina")!,
+    ]) {
+      expect(record.mesh).toBeNull();
+    }
+  });
+
+  it("keeps corrected content versioned and pending exact-version approval", () => {
+    for (const id of [
+      "fma-7394",
+      "fma-7396",
+      "fma-68418",
+      "fma-13295",
+      "text-lung",
+      "text-alveolus",
+      "text-pleura",
+      "text-carina",
+    ]) {
+      const record = getAnatomy(id)!;
+      expect(record.editorial).toMatchObject({
+        status: "clinical_review_required",
+        version: 2,
+        reviewer: null,
+      });
+      expect(record.editorial.corrections).toHaveLength(1);
+      expect(isIndexable(record)).toBe(false);
     }
   });
 });

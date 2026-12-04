@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { MouseEvent, ReactNode } from "react";
 import { getAnatomy } from "@/content/anatomy";
 import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { hemodynamicsTeaching } from "@/content/hemodynamics";
@@ -21,6 +22,7 @@ export function AtlasTour({
   onTourChange,
   onModeChange,
   recordHref,
+  renderPlate,
 }: {
   selected: string | undefined;
   onSelect: (mesh: string) => void;
@@ -28,30 +30,44 @@ export function AtlasTour({
   onTourChange?: (tour: AtlasTourId) => void;
   onModeChange?: (mode: AtlasMode) => void;
   recordHref?: (id: string) => string;
+  renderPlate?: (mesh: string) => ReactNode;
 }) {
-  const current = atlasTours[tour];
+  const guide = atlasTours[tour];
   const index = atlasTourPosition(tour, selected);
-  const stop = current.stops[index];
-  const selectedChoice = stop?.choices?.find(
-    (choice) => choice.mesh === selected,
-  );
-  const record = stop
-    ? getAnatomy(`fma-${(selectedChoice?.mesh ?? stop.mesh).slice(3)}`)
-    : undefined;
+  const stop = guide.stops[index];
+  const branch = stop?.choices?.find((choice) => choice.mesh === selected);
+  const mesh = branch?.mesh ?? stop?.mesh;
+  const record = mesh ? getAnatomy(`fma-${mesh.slice(3)}`) : undefined;
+  const readableRecord = isPubliclyReadableItem(record) ? record : null;
+  const plate = readableRecord && mesh ? renderPlate?.(mesh) : null;
   const circulatory = isCirculationTour(tour);
   const unit = circulatory ? "Study step" : "Structure";
-  const lastStep = current.stops.length - 1;
-  const finished = index === lastStep;
-  const currentLabel = selectedChoice?.label ?? stop?.label;
+  const position = index + 1;
+  const last = position === guide.stops.length;
+  const currentLabel = branch?.label ?? stop?.label ?? guide.title;
+  const canPractice =
+    !circulatory && isPubliclyReadableItem(anatomyPracticeActivity);
+  const canStudyFlow =
+    circulatory && isPubliclyReadableItem(hemodynamicsTeaching);
+
+  function selectStep(nextMesh: string, event?: MouseEvent<HTMLButtonElement>) {
+    const heading = event?.currentTarget
+      .closest(".atlas-guided")
+      ?.querySelector<HTMLElement>(".atlas-tour-current > h3");
+    onSelect(nextMesh);
+    if (heading) requestAnimationFrame(() => heading.focus());
+  }
+
   return (
-    <section className="atlas-tour" aria-label="Guided anatomy study">
+    <section
+      className="atlas-tour atlas-guided"
+      aria-label="Guided anatomy study"
+    >
       <header className="atlas-tour-heading">
-        <h2 className={onTourChange ? "sr-only" : undefined}>
-          {current.title}
-        </h2>
+        <h2 className={onTourChange ? "sr-only" : undefined}>{guide.title}</h2>
         {onTourChange && (
           <label className="field atlas-tour-topic">
-            Study topic
+            <span className="sr-only">Study topic</span>
             <select
               value={tour}
               onChange={(event) => {
@@ -73,193 +89,173 @@ export function AtlasTour({
             </select>
           </label>
         )}
-        <p>{current.objective}</p>
       </header>
       <p role="status" className="sr-only">
-        {currentLabel
-          ? `${unit} ${index + 1} of ${current.stops.length}. ${currentLabel}`
+        {stop
+          ? `${unit} ${position} of ${guide.stops.length}. ${currentLabel}`
           : ""}
       </p>
       <div className="atlas-tour-status">
         <p className="atlas-tour-progress">
-          {index < 0
-            ? `${current.stops.length} ${circulatory ? "study steps" : "structures"}`
-            : `${unit} ${index + 1} of ${current.stops.length}`}
+          {stop
+            ? `Step ${position} of ${guide.stops.length}`
+            : `${guide.stops.length} steps`}
         </p>
         <progress
           className="atlas-tour-meter"
-          max={current.stops.length}
-          value={Math.max(0, index + 1)}
-          aria-label={`Current ${unit.toLowerCase()}: ${index + 1} of ${current.stops.length}`}
+          max={guide.stops.length}
+          value={position}
+          aria-label={
+            stop
+              ? `Current ${unit.toLowerCase()}: ${position} of ${guide.stops.length}`
+              : "Guide progress"
+          }
         />
       </div>
       <div className="atlas-tour-current">
-        {isPubliclyReadableItem(record) && (
+        <h3 tabIndex={-1}>{currentLabel}</h3>
+        {readableRecord && mesh ? (
           <>
-            <h3>{currentLabel}</h3>
             <p className="atlas-tour-explanation">
-              {stop?.explanation ?? record.function ?? record.location}
+              {stop.explanation ?? readableRecord.location}
             </p>
-            {!stop?.explanation && record.function && (
-              <details className="atlas-tour-step-details">
-                <summary>
-                  <Icon name="info" size={17} /> Where to look
-                </summary>
-                <p>{record.location}</p>
-              </details>
+            {plate}
+            {!plate && !stop.explanation && readableRecord.function && (
+              <p className="atlas-tour-function">{readableRecord.function}</p>
             )}
-          </>
-        )}
-        <div className="atlas-tour-controls">
-          {index >= 0 && (
-            <button
-              className="btn-quiet"
-              type="button"
-              aria-label={circulatory ? "Previous step" : "Previous structure"}
-              disabled={index === 0}
-              onClick={() => onSelect(current.stops[index - 1].mesh)}
-            >
-              <Icon name="back" size={15} />
-              Previous
-            </button>
-          )}
-          <button
-            className={finished ? "btn-quiet" : "btn"}
-            type="button"
-            aria-label={
-              !finished && index >= 0
-                ? circulatory
-                  ? "Next step"
-                  : "Next structure"
-                : undefined
-            }
-            onClick={() =>
-              onSelect(current.stops[finished ? 0 : index + 1].mesh)
-            }
-          >
-            {finished ? "Restart study" : index < 0 ? "Start study" : "Next"}
-            {!finished && <Icon name="arrow" size={15} />}
-          </button>
-        </div>
-        {isPubliclyReadableItem(record) && (
-          <>
-            {stop?.choices && (
-              <nav
-                className="atlas-tour-steps atlas-tour-branches"
-                aria-label="Parallel vessels in this step"
-              >
-                <p>Compare the parallel vessels</p>
-                <ol>
+            {stop.choices && (
+              <div className="atlas-tour-branches">
+                <p>Compare the vessels</p>
+                <ul aria-label="Parallel vessels in this step">
                   {stop.choices.map((choice) => (
                     <li key={choice.mesh}>
                       <button
                         type="button"
-                        aria-pressed={selected === choice.mesh}
+                        aria-pressed={mesh === choice.mesh}
                         onClick={() => onSelect(choice.mesh)}
                       >
                         {choice.label}
                       </button>
                     </li>
                   ))}
-                </ol>
-              </nav>
+                </ul>
+              </div>
             )}
-            {stop?.gapAfter && (
-              <p className="atlas-tour-gap">
-                <strong>Between these steps</strong> {stop.gapAfter}
-              </p>
-            )}
+            {stop.gapAfter && <p className="atlas-tour-gap">{stop.gapAfter}</p>}
             <Link
               className="atlas-tour-record-link"
-              href={recordHref?.(record.id) ?? `/atlas/${record.id}`}
+              href={
+                recordHref?.(readableRecord.id) ?? `/atlas/${readableRecord.id}`
+              }
             >
               Read anatomy and sources
               <Icon name="arrow" size={14} />
             </Link>
           </>
+        ) : (
+          <p className="atlas-tour-explanation">{guide.objective}</p>
         )}
-      </div>
-      {finished && (
-        <section className="atlas-tour-finish" aria-label="End of guided study">
-          <h3>Study complete</h3>
-          {current.takeaway && <p>{current.takeaway}</p>}
-          <div className="atlas-tour-next">
-            {circulatory ? (
-              <>
-                {isPubliclyReadableItem(hemodynamicsTeaching) && (
-                  <a className="btn" href="#hemodynamics">
-                    Explore pressure and flow
-                  </a>
-                )}
-                {onModeChange ? (
-                  <button
-                    type="button"
-                    className="btn-quiet"
-                    onClick={() => onModeChange("explore")}
-                  >
-                    Return to Explore
-                  </button>
-                ) : (
-                  <Link className="btn-quiet" href="/atlas">
-                    Return to Explore
-                  </Link>
-                )}
-              </>
-            ) : onModeChange ? (
-              <>
-                {isPubliclyReadableItem(anatomyPracticeActivity) && (
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => onModeChange("practice")}
-                  >
-                    Try anatomy practice
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="btn-quiet"
-                  onClick={() => onModeChange("explore")}
-                >
-                  Return to Explore
-                </button>
-              </>
+        {last && guide.takeaway && (
+          <p className="atlas-tour-gap">{guide.takeaway}</p>
+        )}
+        <div
+          className="atlas-tour-controls"
+          aria-label="Guide controls"
+          role="group"
+        >
+          {index > 0 && (
+            <button
+              className="btn-quiet"
+              type="button"
+              aria-label={circulatory ? "Previous step" : "Previous structure"}
+              onClick={(event) =>
+                selectStep(guide.stops[index - 1].mesh, event)
+              }
+            >
+              <Icon name="back" size={15} />
+              Previous
+            </button>
+          )}
+          {!last ? (
+            <button
+              className="btn"
+              type="button"
+              aria-label={
+                stop
+                  ? circulatory
+                    ? "Next step"
+                    : "Next structure"
+                  : undefined
+              }
+              onClick={(event) => selectStep(guide.stops[position].mesh, event)}
+            >
+              {stop ? "Next" : "Start study"}
+              <Icon name="arrow" size={15} />
+            </button>
+          ) : canStudyFlow ? (
+            <a className="btn" href="#hemodynamics">
+              Explore pressure and flow
+            </a>
+          ) : canPractice ? (
+            onModeChange ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onModeChange("practice")}
+              >
+                Practice anatomy
+              </button>
             ) : (
-              <>
-                {isPubliclyReadableItem(anatomyPracticeActivity) && (
-                  <Link className="btn" href="/atlas?mode=practice">
-                    Try anatomy practice
-                  </Link>
-                )}
-                <Link className="btn-quiet" href="/atlas">
-                  Return to Explore
-                </Link>
-              </>
+              <Link className="btn" href="/atlas?mode=practice">
+                Practice anatomy
+              </Link>
+            )
+          ) : (
+            <button
+              className="btn"
+              type="button"
+              onClick={(event) => selectStep(guide.stops[0].mesh, event)}
+            >
+              Restart study
+            </button>
+          )}
+        </div>
+        {last && (canPractice || canStudyFlow) && (
+          <div className="atlas-tour-finish">
+            <button
+              type="button"
+              className="atlas-tour-text-link"
+              onClick={(event) => selectStep(guide.stops[0].mesh, event)}
+            >
+              Restart study
+            </button>
+            {onModeChange ? (
+              <button
+                type="button"
+                className="atlas-tour-text-link"
+                onClick={() => onModeChange("explore")}
+              >
+                Browse anatomy
+              </button>
+            ) : (
+              <Link className="atlas-tour-text-link" href="/atlas">
+                Browse anatomy
+              </Link>
             )}
           </div>
-        </section>
-      )}
+        )}
+      </div>
       <details className="atlas-tour-index">
-        <summary>
-          {circulatory
-            ? "See all study steps"
-            : "See all structures in this study"}
-        </summary>
-        <nav
-          className="atlas-tour-steps"
-          aria-label={
-            circulatory
-              ? "Steps in this circulation study"
-              : "Structures in this study module"
-          }
-        >
+        <summary>Guide outline</summary>
+        <p>{guide.objective}</p>
+        <nav className="atlas-tour-steps" aria-label="Steps in this guide">
           <ol>
-            {current.stops.map((step, stepIndex) => (
+            {guide.stops.map((step, stepIndex) => (
               <li key={step.mesh}>
                 <button
                   type="button"
                   aria-current={stepIndex === index ? "step" : undefined}
-                  onClick={() => onSelect(step.mesh)}
+                  onClick={(event) => selectStep(step.mesh, event)}
                 >
                   <span>{stepIndex + 1}</span>
                   {step.label}
@@ -270,26 +266,21 @@ export function AtlasTour({
         </nav>
       </details>
       <details className="atlas-tour-index">
-        <summary>Sources and review status</summary>
-        {current.scope && <p>{current.scope}</p>}
+        <summary>Sources and model coverage</summary>
+        {guide.scope && <p>{guide.scope}</p>}
         <p>
-          Uses the available reference geometry. Teaching notes await clinical
-          review;{" "}
-          {circulatory
-            ? "this is not a complete cardiovascular model."
-            : "this is not a complete airway model."}
+          Clinical review of these teaching notes is pending. The reference
+          model shows selected{" "}
+          {circulatory ? "cardiovascular" : "airway and nearby"} structures.
         </p>
-        {current.references && (
+        {guide.references && (
           <>
-            <p>
-              Source links checked November 30, 2026. Clinical review of this
-              teaching is pending; no reviewer approval is recorded.
-            </p>
+            <p>Source links checked November 30, 2026.</p>
             <ul>
-              {current.references.map((reference) => (
+              {guide.references.map((reference) => (
                 <li key={reference.url}>
-                  <a href={reference.url}>{reference.title}</a>{" "}
-                  <span>· {reference.source}</span>
+                  <a href={reference.url}>{reference.title}</a> ·{" "}
+                  {reference.source}
                   {reference.published
                     ? ` · Updated ${reference.published}`
                     : ""}

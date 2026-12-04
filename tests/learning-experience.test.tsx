@@ -35,13 +35,14 @@ describe("oxygen transport teaching examples", () => {
       expect(slug).not.toBe(lesson.slug);
     }
   });
-  it("renders usable default path links without client JavaScript", () => {
+  it("gives every topic a direct overview and starting activity without client JavaScript", () => {
     const html = renderToStaticMarkup(<PathPreview paths={topicPaths} />);
-    for (const step of topicPaths[0].steps)
+    for (const path of topicPaths) {
+      expect(html).toContain(`href="/topics/${path.slug}"`);
       expect(html).toContain(
-        `href="${topicStepHref(topicPaths[0].slug, step.href)}"`,
+        `href="${topicStepHref(path.slug, path.steps[0].href)}"`,
       );
-    expect(html).toContain('aria-pressed="true"');
+    }
     expect(renderToStaticMarkup(<PathPreview paths={[]} />)).toBe("");
   });
 });

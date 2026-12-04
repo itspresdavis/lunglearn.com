@@ -33,7 +33,7 @@ describe("student starting routes", () => {
       "/academy",
       "/atlas",
       "/practice",
-      "/practice/abg",
+      "/practice/abg/quick",
       "/practice/ventilation",
       "/calculators",
     ])

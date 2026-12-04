@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
+import { GuestLearningDesk } from "@/components/learning/guest-learning";
+import { Icon } from "@/components/ui/icon";
+import { anatomyRecords } from "@/content/anatomy";
 import { courses, getLesson, lessons } from "@/content/curriculum";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable, getStore } from "@/server/runtime-store";
+import "@/styles/learning-desk.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -12,45 +17,69 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+const studyLinks = [
+  { href: "/academy", title: "Courses and lessons", icon: "book" },
+  { href: "/atlas", title: "Anatomy atlas", icon: "lungs" },
+  { href: "/practice/abg/quick", title: "ABG practice", icon: "pulse" },
+  { href: "/board-prep", title: "Board practice", icon: "practice" },
+  { href: "/calculators", title: "Clinical calculators", icon: "calculator" },
+] as const;
+
+function StudyLinks() {
+  return (
+    <section
+      className="learning-desk-tools"
+      aria-labelledby="learning-desk-tools-title"
+    >
+      <h2 id="learning-desk-tools-title">Open an activity</h2>
+      <ul role="list">
+        {studyLinks.map((item) => (
+          <li key={item.href}>
+            <Link href={item.href}>
+              <Icon name={item.icon} size={19} />
+              {item.title}
+              <Icon name="arrow" size={17} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default async function LearnPage() {
   const session = await currentSession();
   if (!session) {
+    const canSignIn = accountsAvailable();
     return (
-      <section className="section wrap narrow">
-        <h1>My learning</h1>
-        <p className="lede">
-          Make a little progress every day. Read a lesson, test your
-          understanding, or explore the anatomy atlas.
-        </p>
-        <div className="resource-grid">
-          <Link className="resource-link" href="/academy">
-            Explore courses →
-          </Link>
-          <Link className="resource-link" href="/board-prep">
-            Practice questions →
-          </Link>
-          <Link className="resource-link" href="/atlas">
-            Explore anatomy →
-          </Link>
-          <Link className="resource-link" href="/calculators">
-            Open calculators →
-          </Link>
-        </div>
-        <p className="muted">
-          {accountsAvailable()
-            ? "Sign in to save notes, flashcards, and lesson progress."
-            : "Account syncing is not available yet. You can explore the free learning library without an account."}
-        </p>
-        {accountsAvailable() && (
-          <p className="actions">
-            <Link className="btn" href="/sign-in">
-              Sign in
-            </Link>
-            <Link className="btn-quiet" href="/sign-up">
-              Create an account
-            </Link>
+      <section className="section wrap learning-desk">
+        <header className="learning-desk-heading">
+          <h1>My learning</h1>
+          <p>Return to a lesson or choose something to practice.</p>
+        </header>
+        <GuestLearningDesk
+          compact
+          lessons={lessons
+            .filter(isPubliclyReadableItem)
+            .map(({ course, slug, title }) => ({ course, slug, title }))}
+          structures={anatomyRecords
+            .filter(isPubliclyReadableItem)
+            .map(({ id, name }) => ({ id, name }))}
+        />
+        <StudyLinks />
+        <aside className="learning-desk-access">
+          <p>
+            {canSignIn
+              ? "Sign in to save notes, flashcards, and lesson progress."
+              : "Account syncing is not available. You can save your place in this browser."}
           </p>
-        )}
+          {canSignIn && (
+            <nav aria-label="Account actions">
+              <Link href="/sign-in">Sign in</Link>
+              <Link href="/sign-up">Create an account</Link>
+            </nav>
+          )}
+        </aside>
       </section>
     );
   }
@@ -71,14 +100,12 @@ export default async function LearnPage() {
     ? getLesson(missLink.course, missLink.slug)
     : undefined;
   return (
-    <section className="section wrap">
-      <p className="kicker">Your learning workspace</p>
-      <h1>My learning</h1>
-      <p className="lede">
-        Pick up a lesson, revisit a concept, or review your flashcards.
-      </p>
-      <p className="muted">{session.user.email} · Free access</p>
-      <ul className="rows">
+    <section className="section wrap learning-desk">
+      <header className="learning-desk-heading">
+        <h1>My learning</h1>
+        <p>{session.user.email} · Free access</p>
+      </header>
+      <ul className="rows learning-desk-saved">
         <li>
           {next ? (
             <Link href={`/academy/${next.course}/${next.slug}`}>
@@ -124,6 +151,7 @@ export default async function LearnPage() {
           )}
         </li>
       </ul>
+      <StudyLinks />
       <section
         className="learning-courses"
         aria-labelledby="learning-courses-heading"

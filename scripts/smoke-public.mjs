@@ -29,6 +29,7 @@ const paths = [
     "/atlas/physiology?study=breathing",
     "/atlas/physiology?study=gas-exchange",
     "/atlas/physiology?study=blood-flow",
+    "/practice/abg/quick",
     "/learn",
     "/study",
     "/resources",
@@ -54,8 +55,12 @@ for (let offset = 0; offset < paths.length; offset += 6) {
           ? body.includes("<h1") || path === "/opengraph-image"
           : body.length > 0) &&
         (path !== "/atlas" ||
-          (body.includes("Find a structure") &&
-            body.includes("Load 3D model (8 MB)") &&
+          (body.includes("Find anatomy") &&
+            body.includes("Open 3D") &&
+            /name="robots" content="[^"]*noindex/.test(body))) &&
+        (path !== "/practice/abg/quick" ||
+          (body.includes("Respiratory acidosis") &&
+            body.includes("Metabolic alkalosis") &&
             /name="robots" content="[^"]*noindex/.test(body))) &&
         (path !== "/professionals/organizer" ||
           (body.includes("Organizer not yet available") &&

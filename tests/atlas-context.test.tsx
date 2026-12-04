@@ -36,7 +36,7 @@ function links(html: string) {
 }
 
 describe("anatomy learning continuity", () => {
-  it("retains lesson context in directory records and explicitly opens 3D", () => {
+  it("keeps one directory link per structure and retains the lesson context", () => {
     location.pathname = "/atlas";
     location.query = new URLSearchParams({
       topic: "airway-anatomy",
@@ -59,21 +59,15 @@ describe("anatomy learning continuity", () => {
         topics={topicContexts}
       />,
     );
-    const [record, model] = links(html);
+    const [record] = links(html);
     expect(record.pathname).toBe("/atlas/fma-7394");
     expect(record.searchParams.get("view")).toBe("text");
-    expect(model.pathname).toBe("/atlas");
-    expect(model.searchParams.get("view")).toBe("3d");
-    expect(model.searchParams.get("structure")).toBe("fma-7394");
-    expect(model.hash).toBe("#atlas-model-workspace");
-    expect(html).toContain('aria-label="Open in 3D: Trachea"');
-    for (const url of [record, model]) {
-      expect(url.searchParams.get("topic")).toBe("airway-anatomy");
-      expect(url.searchParams.get("from")).toBe(
-        `${airwaySource.href}#key-concepts`,
-      );
-      expect(url.searchParams.get("panel")).toBe("anatomy");
-    }
+    expect(record.searchParams.get("topic")).toBe("airway-anatomy");
+    expect(record.searchParams.get("from")).toBe(
+      `${airwaySource.href}#key-concepts`,
+    );
+    expect(record.searchParams.get("panel")).toBe("anatomy");
+    expect(links(html)).toHaveLength(1);
   });
   it("starts with a manageable set across all structure groups", () => {
     const html = renderToStaticMarkup(
@@ -91,7 +85,7 @@ describe("anatomy learning continuity", () => {
     expect(html).toContain('<option value="all" selected="">');
     expect(html.match(/<li>/g)).toHaveLength(4);
     expect(html).toContain(`Showing 4 of ${anatomyRecords.length} structures`);
-    expect(html).toContain("Show 4 more");
+    expect(html).toContain(`View all ${anatomyRecords.length} structures`);
     expect(links(html)[0].pathname).toBe("/atlas/fma-7394");
   });
 
@@ -194,6 +188,7 @@ describe("anatomy learning continuity", () => {
       />,
     );
     const [model, practice, source, directory] = links(html);
+    expect(html).toContain('aria-label="View in 3D (Trachea)"');
     expect(model.searchParams.get("view")).toBe("3d");
     expect(model.searchParams.get("structure")).toBe("fma-7394");
     expect(model.hash).toBe("#atlas-model-workspace");

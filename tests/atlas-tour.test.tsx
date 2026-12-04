@@ -129,12 +129,12 @@ describe("guided anatomy progression", () => {
     });
     const markup = renderToStaticMarkup(tree);
     expect(markup).toContain('href="#hemodynamics"');
-    expect(markup).not.toContain("Try anatomy practice");
+    expect(markup).not.toContain("Practice anatomy");
     expect(markup).toContain(
       "Valves, smaller vessels, capillaries and lung surfaces are absent.",
     );
     buttons(tree)
-      .find((item) => label(item) === "Return to Explore")!
+      .find((item) => label(item) === "Browse anatomy")!
       .props.onClick?.();
     expect(onModeChange).toHaveBeenCalledWith("explore");
   });
@@ -169,7 +169,7 @@ describe("guided anatomy progression", () => {
       const markup = renderToStaticMarkup(tree);
       expect(markup).toContain(`Current structure: 2 of ${meshes.length}`);
       expect(markup).toContain('aria-current="step"');
-      expect(markup).toContain("this is not a complete airway model");
+      expect(markup).toContain("selected airway and nearby structures");
       for (const [index, mesh] of meshes.entries()) {
         const stop = airwayStops.find((item) => item.mesh === mesh)!;
         expect(manifest.meshes.some((item) => item.mesh === mesh)).toBe(true);
@@ -199,11 +199,11 @@ describe("guided anatomy progression", () => {
     );
     expect(markup).not.toContain('href="/atlas?mode=practice"');
     buttons(tree)
-      .find((button) => label(button) === "Try anatomy practice")!
+      .find((button) => label(button) === "Practice anatomy")!
       .props.onClick?.();
     expect(onModeChange).toHaveBeenLastCalledWith("practice");
     buttons(tree)
-      .find((button) => label(button) === "Return to Explore")!
+      .find((button) => label(button) === "Browse anatomy")!
       .props.onClick?.();
     expect(onModeChange).toHaveBeenLastCalledWith("explore");
   });
@@ -217,7 +217,7 @@ describe("guided anatomy progression", () => {
     expect(markup).toContain("Restart study");
   });
 
-  it("marks the last step complete and shows the existing takeaway", () => {
+  it("shows the existing takeaway at the last step without claiming the learner completed the guide", () => {
     const first = renderToStaticMarkup(
       <AtlasTour
         selected="FMA9291"
@@ -232,8 +232,29 @@ describe("guided anatomy progression", () => {
         tour="pulmonary-circulation"
       />,
     );
-    expect(first).not.toContain("Study complete");
-    expect(last).toContain("Study complete");
+    expect(first).not.toContain(atlasTours["pulmonary-circulation"].takeaway);
+    expect(last).toContain("Step 5 of 5");
+    expect(last).not.toContain("Study complete");
     expect(last).toContain(atlasTours["pulmonary-circulation"].takeaway);
+  });
+
+  it("puts the current landmark before the plate and renders the selected parallel branch", () => {
+    const renderPlate = vi.fn(() => <figure>Structure reference plate</figure>);
+    const markup = renderToStaticMarkup(
+      <AtlasTour
+        selected="FMA50873"
+        tour="pulmonary-circulation"
+        onSelect={() => undefined}
+        renderPlate={renderPlate}
+      />,
+    );
+    expect(renderPlate).toHaveBeenCalledOnce();
+    expect(renderPlate).toHaveBeenCalledWith("FMA50873");
+    expect(markup.indexOf("Left pulmonary artery")).toBeLessThan(
+      markup.indexOf("Structure reference plate"),
+    );
+    expect(markup.indexOf("Structure reference plate")).toBeLessThan(
+      markup.indexOf('aria-label="Next step"'),
+    );
   });
 });

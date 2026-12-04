@@ -11,6 +11,7 @@ describe("free practice discovery", () => {
     const html = renderToStaticMarkup(<PracticePage />);
     for (const href of [
       "/practice/abg",
+      "/practice/abg/quick",
       "/atlas?mode=practice",
       "/board-prep",
       "/simulations",
@@ -18,8 +19,7 @@ describe("free practice discovery", () => {
     ])
       expect(html).toContain(`href="${href}"`);
     expect(html).toContain("No account is required.");
-    expect(html).toContain("Anatomy practice offers optional saving in");
-    expect(html).toContain("Other activities keep answers on the current page");
+    expect(html).toContain("Anatomy practice can save progress in");
     expect(html).toContain('href="/practice/ventilation"');
     expect(html.indexOf('href="/practice/abg"')).toBeLessThan(
       html.indexOf('href="/practice/ventilation"'),
@@ -31,7 +31,7 @@ describe("free practice discovery", () => {
 
   it("offers direct practice, ABG and atlas entrypoints from the student page", () => {
     const html = renderToStaticMarkup(<StudentsPage />);
-    for (const href of ["/practice", "/practice/abg", "/atlas"])
+    for (const href of ["/practice", "/practice/abg/quick", "/atlas"])
       expect(html).toContain(`href="${href}"`);
     expect(html).not.toContain('href="/sign-up"');
   });

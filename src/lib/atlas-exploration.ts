@@ -1,6 +1,51 @@
 import manifest from "@/content/generated/anatomy-meshes.json";
 import { heartChamberMeshes } from "@/content/atlas-tours";
 
+// BodyParts3D's Y-up export swaps two axes. Normalize its display basis so
+// patient left appears on the viewer's right in an anterior view.
+export const atlasDisplayAxes = {
+  scaleX: manifest.patientLeftXSign * manifest.anteriorZSign,
+  anteriorZ: manifest.anteriorZSign,
+  patientLeftX: manifest.anteriorZSign,
+} as const;
+
+export const atlasCameraViews = {
+  anterior: { label: "Front", direction: [0, 0, atlasDisplayAxes.anteriorZ] },
+  posterior: { label: "Back", direction: [0, 0, -atlasDisplayAxes.anteriorZ] },
+  left: {
+    label: "Patient’s left",
+    direction: [atlasDisplayAxes.patientLeftX, 0, 0],
+  },
+  right: {
+    label: "Patient’s right",
+    direction: [-atlasDisplayAxes.patientLeftX, 0, 0],
+  },
+  superior: { label: "Above", direction: [0, 1, 0] },
+} as const;
+
+export type AtlasCameraView = keyof typeof atlasCameraViews;
+export const atlasCameraViewNames = Object.keys(
+  atlasCameraViews,
+) as AtlasCameraView[];
+
+/** Optional side markers only apply when looking straight at the front or back. */
+export function atlasCameraOrientation(
+  x: number,
+  y: number,
+  z: number,
+): AtlasCameraView | "rotated" {
+  const length = Math.hypot(x, y, z);
+  if (!length) return "rotated";
+  return (
+    atlasCameraViewNames.find((view) => {
+      const [dx, dy, dz] = atlasCameraViews[view].direction;
+      return (x * dx + y * dy + z * dz) / length > 0.999;
+    }) ?? "rotated"
+  );
+}
+
+const nasalConchae = ["FMA54737", "FMA54738"] as const;
+
 /** Curated views use only structures actually present in the licensed asset. */
 export const atlasViews = [
   {
@@ -8,7 +53,7 @@ export const atlasViews = [
     title: "Airway tree",
     description: "Start with the trachea and branching bronchi.",
     layers: ["respiratory"],
-    exclude: ["FMA13295"],
+    exclude: ["FMA13295", ...nasalConchae],
     focus: "FMA7394",
   },
   {
@@ -16,7 +61,7 @@ export const atlasViews = [
     title: "Breathing muscles",
     description: "See the diaphragm in relation to the airways and chest wall.",
     layers: ["respiratory", "skeletal", "muscular"],
-    exclude: [],
+    exclude: nasalConchae,
     focus: "FMA13295",
   },
   {
@@ -25,7 +70,7 @@ export const atlasViews = [
     description:
       "Compare chamber cavities, large pulmonary vessels and airways.",
     layers: ["respiratory", "cardiovascular", "pulmonary_circulation"],
-    exclude: ["FMA13295"],
+    exclude: ["FMA13295", ...nasalConchae],
     focus: "FMA8612",
   },
   {
@@ -50,7 +95,7 @@ export const atlasViews = [
   {
     id: "all",
     title: "Whole model",
-    description: "Explore all 74 structures in this thoracic subset.",
+    description: `Explore all ${manifest.structures} structures in this thoracic subset.`,
     layers: [...new Set(manifest.meshes.flatMap((mesh) => mesh.layers))],
     exclude: [],
     focus: "FMA7394",

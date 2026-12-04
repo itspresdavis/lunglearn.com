@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AnatomyPlate, hasAnatomyPlate } from "@/components/anatomy-plate";
 import {
   AtlasRecordActionLinks,
   AtlasRecordActions,
@@ -78,7 +79,9 @@ export default async function AnatomyPage({
   ].filter(([, value]) => Boolean(value));
   const recallAnswer = record.function ?? record.relationships[0];
   const hasDiagram = record.id === "text-alveolus";
-  const hasStudyRail = hasDiagram || recallAnswer || relatedRecords.length;
+  const hasFigure = hasDiagram || hasAnatomyPlate(record.id);
+  const hasIdentifiers =
+    record.latin || record.fma || record.uberon || record.mesh;
 
   return (
     <article className={`section wrap-wide ${styles.record}`}>
@@ -86,96 +89,55 @@ export default async function AnatomyPage({
         <h1>{record.name}</h1>
         {record.synonyms.length > 0 && (
           <p className={styles.names}>
-            Also called {record.synonyms.join(", ")}.
+            Also called {record.synonyms.join(", ")}
           </p>
+        )}
+        {record.editorial.status === "clinical_review_required" ? (
+          <p className={styles.status}>
+            <Icon name="info" size={15} /> Clinical review pending
+          </p>
+        ) : (
+          <EditorialNote editorial={record.editorial} />
         )}
         <Suspense fallback={<AtlasRecordActionLinks {...studyActionProps} />}>
           <AtlasRecordActions {...studyActionProps} />
         </Suspense>
-        <EditorialNote editorial={record.editorial} />
       </header>
 
-      <div className={hasStudyRail ? styles.studyLayout : styles.singleColumn}>
-        <section className={styles.summary}>
-          <h2>{record.function ? "Structure and function" : "Anatomy"}</h2>
+      <div className={styles.studyLayout} data-figure={hasFigure}>
+        <section className={styles.summary} aria-label="Structure overview">
           <dl>
             <div>
               <dt>
                 {record.editorial.contentClass === "anatomy_identity"
                   ? "Reference structure"
-                  : "Location"}
+                  : "Where it is"}
               </dt>
               <dd>{record.location}</dd>
             </div>
             {record.function && (
               <div>
-                <dt>Function</dt>
+                <dt>What it does</dt>
                 <dd>{record.function}</dd>
               </div>
             )}
           </dl>
         </section>
 
-        {hasStudyRail ? (
-          <aside
-            className={styles.studyRail}
-            aria-label="Practice and related anatomy"
-          >
-            {hasDiagram && <AlveolusSchematic />}
-            {recallAnswer && (
-              <section
-                className={styles.recall}
-                aria-labelledby="structure-recall"
-              >
-                <Icon name="practice" size={20} />
-                <h2 id="structure-recall">Check your recall</h2>
-                <p>
-                  {record.function
-                    ? "How would you explain this structure’s function from memory?"
-                    : "Name a neighboring structure or describe a connection."}
-                </p>
-                <details className={styles.answer}>
-                  <summary>Reveal an answer</summary>
-                  <p>{recallAnswer}</p>
-                </details>
-              </section>
+        {hasFigure && (
+          <div className={styles.figure}>
+            {hasDiagram ? (
+              <AlveolusSchematic />
+            ) : (
+              <AnatomyPlate id={id} name={record.name} />
             )}
-            {relatedRecords.length > 0 && (
-              <section
-                className={styles.related}
-                aria-labelledby="related-anatomy"
-              >
-                <h2 id="related-anatomy">Related structures</h2>
-                <Suspense
-                  fallback={
-                    <ul>
-                      {relatedRecords.map(({ id, name }) => (
-                        <li key={id}>
-                          <Link href={`/atlas/${id}`}>{name}</Link>
-                        </li>
-                      ))}
-                    </ul>
-                  }
-                >
-                  <AtlasRelatedRecords
-                    records={relatedRecords.map(({ id, name }) => ({
-                      id,
-                      name,
-                      available: true,
-                    }))}
-                    lessonSources={lessonSources}
-                    topics={topicContexts}
-                  />
-                </Suspense>
-              </section>
-            )}
-          </aside>
-        ) : null}
+          </div>
+        )}
 
         <div className={styles.body}>
           {record.relationships.length > 0 && (
             <section>
-              <h2>Anatomical relationships</h2>
+              <h2>What to notice</h2>
               <ul>
                 {record.relationships.map((item) => (
                   <li key={item}>{item}</li>
@@ -186,7 +148,7 @@ export default async function AnatomyPage({
 
           {(record.clinical || record.respiratoryRelevance) && (
             <section>
-              <h2>Clinical context</h2>
+              <h2>In respiratory care</h2>
               {record.clinical && <p>{record.clinical}</p>}
               {record.respiratoryRelevance && (
                 <p>{record.respiratoryRelevance}</p>
@@ -210,6 +172,57 @@ export default async function AnatomyPage({
         </div>
       </div>
 
+      {(recallAnswer || relatedRecords.length > 0) && (
+        <div className={styles.continueStudy}>
+          {recallAnswer && (
+            <section
+              className={styles.recall}
+              aria-labelledby="structure-recall"
+            >
+              <h2 id="structure-recall">Check your recall</h2>
+              <p>
+                {record.function
+                  ? "What does this structure do?"
+                  : "Name a nearby structure or describe a connection."}
+              </p>
+              <details className={styles.detail}>
+                <summary>Reveal an answer</summary>
+                <p>{recallAnswer}</p>
+              </details>
+            </section>
+          )}
+          {relatedRecords.length > 0 && (
+            <section
+              className={styles.related}
+              aria-labelledby="related-anatomy"
+            >
+              <h2 id="related-anatomy">Related structures</h2>
+              <Suspense
+                fallback={
+                  <ul>
+                    {relatedRecords.map(({ id, name }) => (
+                      <li key={id}>
+                        <Link href={`/atlas/${id}`}>{name}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                }
+              >
+                <AtlasRelatedRecords
+                  records={relatedRecords.map(({ id, name }) => ({
+                    id,
+                    name,
+                    available: true,
+                  }))}
+                  lessonSources={lessonSources}
+                  topics={topicContexts}
+                />
+              </Suspense>
+            </section>
+          )}
+        </div>
+      )}
+
       <div className={styles.sources}>
         {relatedDiseases.length > 0 && (
           <section>
@@ -229,38 +242,53 @@ export default async function AnatomyPage({
           className={styles.detail}
           open={record.mesh ? undefined : true}
         >
-          <summary>Model coverage and identifiers</summary>
+          <summary>
+            {hasIdentifiers
+              ? "Model coverage and identifiers"
+              : "Model coverage"}
+          </summary>
           <p>{record.geometryNote}</p>
-          <dl className={styles.identifiers}>
-            {record.latin && (
-              <div>
-                <dt>Latin name</dt>
-                <dd>{record.latin}</dd>
-              </div>
-            )}
-            {record.fma && (
-              <div>
-                <dt>FMA</dt>
-                <dd>{record.fma}</dd>
-              </div>
-            )}
-            {record.uberon && (
-              <div>
-                <dt>UBERON</dt>
-                <dd>{record.uberon}</dd>
-              </div>
-            )}
-            <div>
-              <dt>Model reference</dt>
-              <dd>
-                {record.sex === "male"
-                  ? "Adult male mesh"
-                  : "No sex-specific mesh"}
-              </dd>
-            </div>
-          </dl>
+          {hasIdentifiers && (
+            <dl className={styles.identifiers}>
+              {record.latin && (
+                <div>
+                  <dt>Latin name</dt>
+                  <dd>{record.latin}</dd>
+                </div>
+              )}
+              {record.fma && (
+                <div>
+                  <dt>FMA</dt>
+                  <dd>{record.fma}</dd>
+                </div>
+              )}
+              {record.uberon && (
+                <div>
+                  <dt>UBERON</dt>
+                  <dd>{record.uberon}</dd>
+                </div>
+              )}
+              {record.mesh && (
+                <div>
+                  <dt>Model reference</dt>
+                  <dd>
+                    {record.sex === "male"
+                      ? "Adult male"
+                      : record.sex === "female"
+                        ? "Adult female"
+                        : "Adult reference"}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
         </details>
         <References references={record.references} />
+        {record.editorial.status === "clinical_review_required" && (
+          <p className={styles.version}>
+            {record.editorial.author} · Version {record.editorial.version}
+          </p>
+        )}
         <AtlasRecordStudyTools
           id={record.id}
           name={record.name}

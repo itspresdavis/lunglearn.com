@@ -24,6 +24,72 @@ const openstax: Reference = {
   accessed: "2026-11-23",
 };
 
+const airwayAnatomy: Reference = {
+  title:
+    "Anatomy and Physiology 2e, Organs and Structures of the Respiratory System",
+  source: "OpenStax",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system",
+  accessed: "2026-12-03",
+  note: "Laryngeal landmarks, conducting airways, and the transition to the alveolar region.",
+};
+
+const breathingMechanics: Reference = {
+  title: "Anatomy and Physiology 2e, The Process of Breathing",
+  source: "OpenStax",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing",
+  accessed: "2026-12-03",
+  note: "Diaphragm movement and the pressure differences that drive quiet breathing.",
+};
+
+const tracheobronchialAnatomy: Reference = {
+  title: "Anatomy, Thorax, Tracheobronchial Tree",
+  source: "StatPearls, NCBI Bookshelf",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK556044/",
+  accessed: "2026-12-03",
+  note: "Anatomical relations of the trachea, carina, and main bronchi.",
+};
+
+const airwayPlacement: Reference = {
+  title: "Tracheal intubation",
+  source: "Merck Manual Professional Edition",
+  url: "https://www.merckmanuals.com/professional/critical-care-medicine/respiratory-arrest/tracheal-intubation",
+  accessed: "2026-12-03",
+  note: "Adult endotracheal tube position and inadvertent mainstem intubation.",
+};
+
+const foreignBodyAspiration: Reference = {
+  title: "Foreign body aspiration in adult airways: therapeutic approach",
+  source: "Hewlett et al., Journal of Thoracic Disease",
+  url: "https://doi.org/10.21037/jtd.2017.06.137",
+  published: "2017",
+  accessed: "2026-12-03",
+  note: "Bronchial distribution of aspirated objects and their effect on airway patency in adults.",
+};
+
+const airBloodBarrier: Reference = {
+  title: "Blood-air barrier",
+  source: "National Library of Medicine, MeSH",
+  url: "https://www.ncbi.nlm.nih.gov/mesh/D015824",
+  accessed: "2026-12-03",
+  note: "The tissue layers separating alveolar air from capillary blood.",
+};
+
+const diaphragmMotion: Reference = {
+  title: "Elevated Hemidiaphragm",
+  source: "StatPearls, NCBI Bookshelf",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK559255/",
+  accessed: "2026-12-03",
+  note: "Phrenic innervation and evaluation of diaphragmatic movement.",
+};
+
+const pleuralDisorders: Reference = {
+  title: "Overview of pleural and mediastinal disorders",
+  source: "Merck Manual",
+  url: "https://www.merckmanuals.com/home/lung-and-airway-disorders/pleural-and-mediastinal-disorders/overview-of-pleural-and-mediastinal-disorders",
+  accessed: "2026-12-03",
+  note: "Pneumothorax, pleural effusion, and their effects on lung expansion.",
+};
+
 const heartAnatomy: Reference = {
   title: "Anatomy and Physiology 2e, Heart Anatomy",
   source: "OpenStax",
@@ -95,6 +161,14 @@ const teachingEditorial: EditorialRecord = {
   corrections: [],
 };
 
+function correctedAnatomy(note: string): EditorialRecord {
+  return {
+    ...teachingEditorial,
+    version: 2,
+    corrections: [{ on: "2026-12-03", note }],
+  };
+}
+
 export type AnatomyRecord = {
   id: string;
   name: string;
@@ -153,7 +227,7 @@ const lobes: Record<string, string> = {
 
 function geometryNote(mesh: Mesh): string {
   const base =
-    "Adult male reference mesh from BodyParts3D. It is one person's modeled anatomy, not every normal variant.";
+    "BodyParts3D adult male reference, built from MRI data and anatomical modeling.";
   if (!mesh.clusterMillimeters) return base;
   return `${base} Lung Learn clustered vertices on a ${mesh.clusterMillimeters} mm grid because the source mesh was very dense (${mesh.sourceTriangles.toLocaleString("en-US")} triangles to ${mesh.triangles.toLocaleString("en-US")}). Borders are approximate at that scale.`;
 }
@@ -201,7 +275,7 @@ function fromMesh(mesh: Mesh): AnatomyRecord {
       : null,
     related: [],
     references: teaching
-      ? [source, mitsuhashi, openstax]
+      ? [airwayAnatomy, source, mitsuhashi]
       : [source, mitsuhashi],
     editorial: teaching ? teachingEditorial : identityEditorial,
     geometryNote: geometryNote(mesh),
@@ -233,7 +307,7 @@ const textRecords: AnatomyRecord[] = [
     composition:
       "Spongy, elastic organs made of airways, vessels, lymphatics, and connective tissue. The gas-exchange surface is the alveolar region.",
     function:
-      "They ventilate alveoli and provide the surface where oxygen and carbon dioxide move between air and blood.",
+      "The alveolar surfaces let oxygen enter the blood and carbon dioxide leave it. Ventilation renews the air in the alveoli.",
     arterial:
       "Pulmonary arteries carry mixed-venous blood to the alveolar capillaries. Bronchial arteries supply the airway walls.",
     venous:
@@ -244,7 +318,7 @@ const textRecords: AnatomyRecord[] = [
       "Superficial and deep lymphatic plexuses drain toward hilar nodes.",
     diseases: ["asthma", "copd", "pneumonia", "pulmonary-edema", "ards"],
     clinical:
-      "Lobar anatomy explains why collapse and infection often respect fissures. It does not tell you which lobe is involved in a particular person without an image or an exam.",
+      "Fissures separate the lobes. Knowing their location helps therapists describe where they hear breath sounds or see changes on chest imaging.",
     respiratoryRelevance:
       "Therapists use lobe and segment language when they assess breath sounds, chest images, and airway clearance.",
     related: [
@@ -254,17 +328,19 @@ const textRecords: AnatomyRecord[] = [
       "text-pleura",
       "text-alveolus",
     ],
-    references: [openstax, source],
-    editorial: teachingEditorial,
+    references: [openstax, airwayAnatomy, source],
+    editorial: correctedAnatomy(
+      "Distinguished alveolar ventilation from gas exchange and narrowed the clinical context to lobe localization.",
+    ),
     geometryNote:
-      "BodyParts3D's adult male release used here includes the trachea and bronchial tree but not a lung-parenchyma mesh. Lung Learn does not invent one.",
+      "The bundled BodyParts3D model shows the trachea and selected bronchial branches. Lung tissue and lobe surfaces are outside its coverage.",
     triangles: null,
     clusterMillimeters: null,
   },
   {
     id: "text-alveolus",
     name: "Pulmonary alveoli",
-    synonyms: ["Alveolus", "Alveolar sac region"],
+    synonyms: ["Alveoli", "Alveolus"],
     latin: null,
     system: "respiratory",
     layers: ["respiratory"],
@@ -273,28 +349,30 @@ const textRecords: AnatomyRecord[] = [
     fma: null,
     uberon: null,
     location:
-      "Microscopic air spaces at the end of the respiratory bronchioles, clustered into alveolar sacs.",
+      "Microscopic air spaces in the gas-exchanging parts of the lungs. Alveoli open off respiratory bronchioles and alveolar ducts and form clusters called alveolar sacs.",
     relationships: [
       "An alveolus shares walls with its neighbors. The shared wall is the interalveolar septum, which contains capillaries.",
     ],
     composition:
-      "A thin epithelium, a fused basement-membrane region, and capillary endothelium. Type II cells produce surfactant.",
+      "The air–blood barrier includes thin type I alveolar cells and the capillary endothelium, along with their supporting basement membranes. Type II alveolar cells make surfactant, which lowers surface tension.",
     function:
-      "This is the usual site of oxygen and carbon dioxide exchange. It is not a structure you can see on the gross thoracic model.",
-    arterial: "Pulmonary capillary blood.",
-    venous: "Blood leaves by pulmonary venules.",
+      "Oxygen diffuses from alveolar air into capillary blood, and carbon dioxide diffuses in the opposite direction.",
+    arterial:
+      "Small branches of the pulmonary arteries feed the alveolar capillaries.",
+    venous:
+      "Pulmonary venules drain the alveolar capillaries toward the pulmonary veins.",
     innervation: null,
     lymphatic: null,
     diseases: ["emphysema", "ards", "pulmonary-edema", "pneumonia"],
-    clinical:
-      "Flooding, collapse, or destruction of alveoli lowers the surface available for gas exchange. The blood gas shows the result. It does not, by itself, name the disease.",
-    respiratoryRelevance:
-      "Surfactant, shunt, and diffusion are taught from this structure. A ventilator setting is not a treatment of the drawing.",
+    clinical: null,
+    respiratoryRelevance: null,
     related: ["text-lung", "text-pleura"],
-    references: [openstax],
-    editorial: teachingEditorial,
+    references: [airwayAnatomy, airBloodBarrier, pulmonaryBloodSupply],
+    editorial: correctedAnatomy(
+      "Specified where alveoli open, identified the air–blood barrier, and clarified pulmonary capillary inflow and outflow.",
+    ),
     geometryNote:
-      "No microscopic reconstruction is bundled. The figure on this page is a schematic diagram, drawn as simple geometry so the relationships can be discussed. It is not a micrograph and it is not to scale with the thoracic model.",
+      "The figure is a schematic of alveolar air and its adjacent capillary. Its proportions are illustrative. Alveoli are outside the coverage of the thoracic 3D model.",
     triangles: null,
     clusterMillimeters: null,
   },
@@ -312,7 +390,7 @@ const textRecords: AnatomyRecord[] = [
     location:
       "The visceral pleura covers the lung. The parietal pleura lines the thoracic wall, diaphragm, and mediastinum. The pleural cavity between them is a potential space with a small amount of fluid.",
     relationships: [
-      "The pleural pressure is normally slightly negative relative to the atmosphere, which keeps the lung expanded.",
+      "During quiet spontaneous breathing, pressure in the pleural space is lower than pressure inside the alveoli. This difference helps keep the lung expanded.",
     ],
     composition: "Serous membranes.",
     function:
@@ -324,14 +402,15 @@ const textRecords: AnatomyRecord[] = [
     lymphatic: null,
     diseases: ["pleural-effusion", "pneumothorax"],
     clinical:
-      "Air or fluid in the pleural space uncouples the chest wall from the lung. The size and the pressure determine how urgent that is. A diagram cannot measure either.",
-    respiratoryRelevance:
-      "Therapists recognize the signs of pneumothorax and effusion and the effect of positive pressure on a pleural air leak. Recognition is not the same as a decision to place a chest tube.",
+      "Air in the pleural space is called a pneumothorax. Excess fluid there is called a pleural effusion. Either can limit expansion of the affected lung.",
+    respiratoryRelevance: null,
     related: ["text-lung", "fma-13295"],
-    references: [openstax],
-    editorial: teachingEditorial,
+    references: [openstax, breathingMechanics, pleuralDisorders],
+    editorial: correctedAnatomy(
+      "Clarified the pressure difference across the lung and distinguished pleural air from excess fluid.",
+    ),
     geometryNote:
-      "The bundled BodyParts3D subset does not include a pleural mesh. None was added.",
+      "This is a text record. Pleural surfaces are outside the bundled model’s coverage.",
     triangles: null,
     clusterMillimeters: null,
   },
@@ -347,9 +426,9 @@ const textRecords: AnatomyRecord[] = [
     fma: null,
     uberon: null,
     location:
-      "The ridge at the distal trachea where it divides into the right and left main bronchi. It is a landmark inside the airway, not a separate organ.",
+      "The ridge inside the lower trachea at the split into the right and left main bronchi.",
     relationships: [
-      "The right main bronchus leaves the trachea at a shallower angle than the left, which is why aspirated material more often enters the right side. That tendency is not a certainty in every person.",
+      "The right main bronchus generally takes a more vertical path than the left. In adults, aspirated objects lodge more often in the right bronchial tree but can enter either side.",
     ],
     composition: "Cartilage and mucosa of the airway bifurcation.",
     function:
@@ -360,14 +439,21 @@ const textRecords: AnatomyRecord[] = [
     lymphatic: null,
     diseases: [],
     clinical:
-      "Endotracheal tube depth is judged partly by where the tip sits relative to the carina on a radiograph or by bronchoscopy. A tube that enters a main bronchus ventilates one lung.",
-    respiratoryRelevance:
-      "Airway management teaching uses the carina as the landmark for tube position. This page does not give a centimeter depth that is safe for every person.",
+      "On a chest radiograph, the carina is a landmark for assessing endotracheal tube position. A tube that advances into one main bronchus can leave the opposite lung underventilated.",
+    respiratoryRelevance: null,
     related: ["fma-7394", "fma-7396", "fma-68418"],
-    references: [openstax, source],
-    editorial: teachingEditorial,
+    references: [
+      airwayAnatomy,
+      tracheobronchialAnatomy,
+      airwayPlacement,
+      foreignBodyAspiration,
+      source,
+    ],
+    editorial: correctedAnatomy(
+      "Specified the right bronchus orientation and clarified mainstem tube malposition.",
+    ),
     geometryNote:
-      "BodyParts3D models the trachea and both main bronchi. It does not isolate the carina as its own mesh. Use those three structures together.",
+      "Select the trachea and main bronchi in 3D to locate the bifurcation. This text record describes the internal carinal ridge.",
     triangles: null,
     clusterMillimeters: null,
   },
@@ -687,44 +773,85 @@ const overlays: Record<string, Partial<AnatomyRecord>> = {
     ],
     composition:
       "Cartilage, smooth muscle, and a mucosa with cilia and mucus-producing cells.",
-    function: "It conducts air. It does not exchange gas.",
-    respiratoryRelevance:
-      "This is the landing zone for an endotracheal tube and the structure a tracheostomy enters below the larynx. Length varies. A standard insertion depth is not in this record.",
+    function: "It carries air between the larynx and main bronchi.",
+    respiratoryRelevance: null,
     related: ["fma-9615", "fma-7396", "fma-68418", "text-carina", "fma-7131"],
     clinical:
-      "Obstruction, malposition of a tube, and injury from pressure are the problems therapists watch for. The mesh shows shape, not a safe cuff pressure.",
+      "An endotracheal tube sits in the trachea above the carina. The carina helps locate its tip on a chest radiograph.",
+    references: [
+      airwayAnatomy,
+      tracheobronchialAnatomy,
+      airwayPlacement,
+      source,
+      mitsuhashi,
+    ],
+    editorial: correctedAnatomy(
+      "Clarified the trachea’s function and its relationship to the endotracheal tube tip and carina.",
+    ),
   },
   "fma-7396": {
-    synonyms: ["Left mainstem bronchus"],
+    synonyms: ["Left mainstem bronchus", "Left primary bronchus"],
     location:
       "From the tracheal bifurcation to the left lobar bronchi. It is longer and more horizontal than the right main bronchus.",
-    respiratoryRelevance:
-      "A tube or a foreign body that enters this bronchus ventilates only the left lung. The angle makes that less common than right-sided entry, not impossible.",
+    function: "It carries air from the trachea into the left lung.",
+    clinical:
+      "An endotracheal tube advanced into the left main bronchus can leave the right lung underventilated. An aspirated object can instead obstruct airflow to the left lung.",
     related: ["fma-7394", "fma-68418", "text-carina"],
+    references: [
+      tracheobronchialAnatomy,
+      airwayPlacement,
+      foreignBodyAspiration,
+      source,
+      mitsuhashi,
+    ],
+    editorial: correctedAnatomy(
+      "Distinguished endobronchial intubation from obstruction by an aspirated object.",
+    ),
   },
   "fma-68418": {
     name: "Right main bronchus",
-    synonyms: ["Right mainstem bronchus", "Right main bronchus proper"],
+    synonyms: [
+      "Right mainstem bronchus",
+      "Right primary bronchus",
+      "Right main bronchus proper",
+    ],
     location:
       "From the tracheal bifurcation into the right lung. It is wider, shorter, and more vertical than the left.",
-    respiratoryRelevance:
-      "Aspirated material and a deep endotracheal tube preferentially follow this path. Preferentially is not always.",
+    function: "It carries air from the trachea into the right lung.",
+    clinical:
+      "In adults, a tube advanced past the carina more often enters the right main bronchus. Aspirated objects also lodge more often in the right bronchial tree, although either side can be involved.",
     related: ["fma-7394", "fma-7396", "text-carina"],
+    geometryNote:
+      "BodyParts3D labels this surface “right main bronchus proper.” Selected downstream branches are separate structures in the adult male reference.",
+    references: [
+      tracheobronchialAnatomy,
+      airwayPlacement,
+      foreignBodyAspiration,
+      source,
+      mitsuhashi,
+    ],
+    editorial: correctedAnatomy(
+      "Separated the right-sided tendencies for tube malposition and adult aspiration and named the source model’s selected surface.",
+    ),
   },
   "fma-13295": {
     synonyms: ["Thoracoabdominal diaphragm"],
     location:
-      "The dome-shaped muscle separating the thorax from the abdomen. The right dome sits a little higher than the left because of the liver.",
+      "This dome-shaped muscle separates the chest from the abdomen. The right half usually sits a little higher, with the liver beneath it.",
     composition: "Skeletal muscle and a central tendon.",
     function:
-      "It is the main muscle of quiet inspiration. As it contracts, the dome descends, thoracic volume rises, and alveolar pressure falls below atmospheric pressure.",
-    innervation:
-      "The phrenic nerves, from cervical roots C3, C4, and C5. BodyParts3D's bundled subset does not include a phrenic-nerve mesh.",
-    respiratoryRelevance:
-      "Fatigue, weakness, or a high spinal injury changes the breathing pattern. Accessory muscles and paradoxical abdominal motion are the bedside clues. The animation of this mesh, when used, is a simplified excursion, not a measured tidal volume.",
+      "It is the main muscle of quiet inspiration. When it contracts, it descends, the chest expands, and alveolar pressure falls below atmospheric pressure so air flows in.",
+    innervation: "The phrenic nerves arise from cervical roots C3 to C5.",
+    respiratoryRelevance: null,
     related: ["text-lung", "text-pleura", "fma-9756"],
     clinical:
-      "A paralyzed hemidiaphragm elevates on the affected side. Fluoroscopy or ultrasound makes that call. This model cannot.",
+      "An elevated hemidiaphragm has several possible causes. Ultrasound or fluoroscopy can assess how that side moves during breathing.",
+    references: [breathingMechanics, diaphragmMotion, source, mitsuhashi],
+    editorial: correctedAnatomy(
+      "Clarified normal right and left position and distinguished elevation from a diagnosis of diaphragm paralysis.",
+    ),
+    geometryNote:
+      "The adult male reference shows the muscle and central tendon as one shape. Vertices were grouped on a 5 mm grid, so fine contours are approximate. Any demonstration of its motion represents direction of movement. Phrenic nerves are outside the bundled model’s coverage.",
   },
   "fma-55130": {
     name: "Epiglottis",

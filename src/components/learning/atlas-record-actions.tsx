@@ -67,7 +67,8 @@ export function AtlasRecordActionLinks({
         )}
         {hasMesh && (
           <Link
-            className={returnToGuide ? "btn-quiet" : "btn"}
+            className={returnToGuide ? styles.quiet : "btn"}
+            aria-label={`View in 3D (${name})`}
             href={atlasHref(
               {
                 structure: id,
@@ -78,11 +79,11 @@ export function AtlasRecordActionLinks({
               { ...options, hash: "#atlas-model-workspace" },
             )}
           >
-            Open {name.toLowerCase()} in 3D
+            View in 3D
           </Link>
         )}
         <Link
-          className={hasMesh || returnToGuide ? "btn-quiet" : "btn"}
+          className={hasMesh || returnToGuide ? styles.quiet : "btn"}
           href={atlasHref(
             {
               mode: "practice",
@@ -110,7 +111,7 @@ export function AtlasRecordActionLinks({
           )}
         >
           <Icon name="search" size={16} />
-          Structure directory
+          Browse the atlas
         </Link>
       </div>
     </nav>
