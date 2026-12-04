@@ -7,6 +7,7 @@
 }
 
 .atlas-study-page .atlas-page-heading {
+  display: block;
   max-width: none;
   margin: 0 0 12px;
 }

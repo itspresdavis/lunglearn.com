@@ -161,48 +161,45 @@ export function AtlasRecords({
       </p>
       {matches.length ? (
         <ul className={styles.results} role="list">
-          {visible.map(({ record, matchedName }) => (
-            <li key={record.id}>
-              <Link
-                className={styles.record}
-                id={`directory-${record.id}`}
-                href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
-                onNavigate={rememberDirectory}
-                aria-labelledby={`directory-name-${record.id}`}
-                aria-describedby={
-                  record.mesh ? undefined : `directory-format-${record.id}`
-                }
-              >
-                <div className={styles.recordBody}>
-                  <span
-                    className={styles.recordName}
-                    id={`directory-name-${record.id}`}
-                  >
-                    {record.name}
-                  </span>
-                  {!record.mesh && (
-                    <span
-                      className={styles.recordFormat}
-                      id={`directory-format-${record.id}`}
-                    >
-                      {record.id === "text-alveolus" ? "Diagram" : "Text"}
-                    </span>
-                  )}
-                  {matchedName && (
-                    <p className={styles.recordMatch}>
-                      Also called {matchedName}
-                    </p>
-                  )}
-                  {showDescriptions && record.description && (
-                    <p className={styles.recordDescription}>
-                      {record.description}
-                    </p>
-                  )}
-                </div>
-                <Icon name="arrow" size={17} />
-              </Link>
-            </li>
-          ))}
+          {visible.map(({ record, matchedName }) => {
+            const format = record.mesh
+              ? undefined
+              : record.id === "text-alveolus"
+                ? "Diagram"
+                : "Text";
+            const description = showDescriptions ? record.description : null;
+            const contextId =
+              format || matchedName || description
+                ? `directory-context-${record.id}`
+                : undefined;
+            return (
+              <li key={record.id}>
+                <Link
+                  className={styles.record}
+                  id={`directory-${record.id}`}
+                  href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
+                  onNavigate={rememberDirectory}
+                  aria-describedby={contextId}
+                >
+                  <span className={styles.recordName}>{record.name}</span>
+                  <Icon name="arrow" size={17} />
+                </Link>
+                {contextId && (
+                  <div className={styles.recordMeta} id={contextId}>
+                    {format && <p className={styles.recordFormat}>{format}</p>}
+                    {matchedName && (
+                      <p className={styles.recordMatch}>
+                        Also called {matchedName}
+                      </p>
+                    )}
+                    {description && (
+                      <p className={styles.recordDescription}>{description}</p>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className={styles.empty}>

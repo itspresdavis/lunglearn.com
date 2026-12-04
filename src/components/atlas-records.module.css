@@ -88,7 +88,7 @@
 }
 
 .searchField > button:hover,
-.record:hover,
+.results li:hover,
 .more button:hover {
   background: var(--accent-soft);
 }
@@ -108,6 +108,7 @@
 }
 
 .results li {
+  position: relative;
   border-bottom: 1px solid var(--line);
 }
 
@@ -123,12 +124,19 @@
 }
 
 .record:focus-visible {
-  position: relative;
-  z-index: 1;
+  outline: none;
 }
 
-.recordBody {
-  min-width: 0;
+.record::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.record:focus-visible::after {
+  z-index: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .recordName {
@@ -158,12 +166,13 @@
   overflow-wrap: anywhere;
 }
 
-.recordFormat {
-  margin-inline-start: 9px;
+.recordMeta {
+  margin: -6px 22px 9px 4px;
 }
 
 .recordMatch,
-.recordDescription {
+.recordDescription,
+.recordFormat {
   margin: 2px 0 0;
 }
 

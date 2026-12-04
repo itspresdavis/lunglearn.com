@@ -170,6 +170,10 @@ describe("anatomy learning continuity", () => {
     expect(links(html).map((url) => url.pathname + url.search)).toEqual([
       "/atlas/text-alveolus",
     ]);
+    expect(html).toContain(
+      'aria-describedby="directory-context-text-alveolus"',
+    );
+    expect(html).toMatch(/<\/a><div[^>]+id="directory-context-text-alveolus"/);
     expect(html).not.toContain("Open in 3D");
   });
   it("keeps valid topic and source context from a record into 3D and practice", () => {

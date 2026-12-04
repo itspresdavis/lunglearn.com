@@ -77,6 +77,11 @@
   text-decoration: underline;
 }
 
+.toolbar-fallback,
+.app-toolbar:has(.toolbar-fallback) .toolbar-actions {
+  display: none;
+}
+
 .toolbar-search {
   position: relative;
 }
@@ -310,6 +315,19 @@
 
   .app-toolbar-inner {
     min-height: 58px;
+  }
+
+  .toolbar-fallback {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+
+  .toolbar-fallback a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.825rem;
   }
 
   .global-search {

@@ -53,6 +53,7 @@ export function SiteHeader() {
   const searchField = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLElement>(null);
   const returnToTrigger = useRef(true);
+  const navigationPath = useRef(pathname);
   const current = (href: string) => isNavigationPath(pathname, href);
   const location = siteNavigationLocation(pathname);
 
@@ -84,6 +85,8 @@ export function SiteHeader() {
     }
   }, []);
   useEffect(() => {
+    if (navigationPath.current === pathname) return;
+    navigationPath.current = pathname;
     returnToTrigger.current = false;
     setOpen(false);
     setSearchOpen(false);
@@ -336,6 +339,18 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
+        <noscript>
+          <nav
+            className="toolbar-fallback wrap-wide"
+            aria-label="Study destinations"
+          >
+            {headerLinks.map(([href, label]) => (
+              <Link key={href} href={href}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </noscript>
       </header>
       {pathname !== "/" && !headerLinks.some(([href]) => href === pathname) && (
         <nav className="toolbar-location" aria-label="Breadcrumb">
