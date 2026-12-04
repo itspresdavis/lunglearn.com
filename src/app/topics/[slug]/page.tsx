@@ -47,7 +47,7 @@ export default async function TopicPage({
       <div className="study-pathway-layout">
         <section aria-labelledby="sequence-title">
           <div className="study-catalog-directory-heading">
-            <h2 id="sequence-title">Study sequence</h2>
+            <h2 id="sequence-title">Study in order</h2>
             <p>{topic.steps.length} steps</p>
           </div>
           <ol className="study-pathway-steps" role="list">

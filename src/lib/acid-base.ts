@@ -1,4 +1,4 @@
-import { round, wintersFormula } from "@/lib/calculators";
+import { round, winterCompensation } from "@/lib/calculators";
 
 export type AcidBaseInput = {
   pH: number;
@@ -104,19 +104,10 @@ function compensationFor(
     low: number,
     high: number,
     unit: CompensationBand["unit"],
-  ): CompensationBand => ({ label, low: round(low), high: round(high), unit });
+  ): CompensationBand => ({ label, low, high, unit });
   if (pattern === "metabolic-acidosis" || pattern === "mixed-acidosis") {
-    const winter = wintersFormula(bicarbonate);
-    return winter.ok
-      ? [
-          band(
-            "Winter's estimate for PaCO2",
-            winter.value - 2,
-            winter.value + 2,
-            "mm Hg",
-          ),
-        ]
-      : [];
+    const { low, high } = winterCompensation(bicarbonate);
+    return [band("Winter's estimate for PaCO2", low, high, "mm Hg")];
   }
   if (pattern === "metabolic-alkalosis" || pattern === "mixed-alkalosis") {
     const high = 40 + 0.75 * (bicarbonate - 24);
@@ -190,6 +181,23 @@ export function interpretAcidBase(
     ? "reconcile-inputs"
     : classify(input);
   const compensation = compensationFor(pattern, input);
+  const winterBand =
+    pattern === "metabolic-acidosis" || pattern === "mixed-acidosis"
+      ? compensation[0]
+      : undefined;
+  const winterFinding = winterBand
+    ? input.paCO2 > winterBand.high
+      ? "above"
+      : input.paCO2 < winterBand.low
+        ? "below"
+        : "inside"
+    : undefined;
+  const summary =
+    pattern === "metabolic-acidosis" && winterFinding === "above"
+      ? "Metabolic acidosis with possible additional respiratory acidosis. PaCO₂ is higher than the expected response."
+      : pattern === "metabolic-acidosis" && winterFinding === "below"
+        ? "Metabolic acidosis with possible additional respiratory alkalosis. PaCO₂ is lower than the expected response."
+        : SUMMARIES[pattern];
   const details = [
     `Henderson–Hasselbalch check: entered PaCO2 and bicarbonate imply pH ${consistency.impliedPH}; entered pH and PaCO2 imply bicarbonate about ${consistency.calculatedBicarbonate} mEq/L.`,
   ];
@@ -204,17 +212,18 @@ export function interpretAcidBase(
       : "Bicarbonate source is not confirmed as the same blood-gas calculation. Chemistry total CO2 is independently measured and is not identical to calculated blood-gas bicarbonate; values from different samples or times may differ.",
   );
   for (const item of compensation)
-    details.push(`${item.label}: ${item.low}–${item.high} ${item.unit}.`);
-  if (pattern === "metabolic-acidosis" || pattern === "mixed-acidosis") {
-    const band = compensation[0];
-    if (band)
-      details.push(
-        input.paCO2 > band.high
-          ? "PaCO2 is above Winter's band; consider an additional respiratory acidosis."
-          : input.paCO2 < band.low
-            ? "PaCO2 is below Winter's band; consider an additional respiratory alkalosis."
-            : "PaCO2 is inside Winter's band. This fits the expected respiratory response but does not exclude other disorders.",
-      );
+    details.push(
+      `${item.label}: ${round(item.low)}–${round(item.high)} ${item.unit}.`,
+    );
+  if (winterFinding) {
+    details.push(
+      winterFinding === "above"
+        ? "PaCO2 is above Winter's band; consider an additional respiratory acidosis."
+        : winterFinding === "below"
+          ? "PaCO2 is below Winter's band; consider an additional respiratory alkalosis."
+          : "PaCO2 is inside Winter's band. This fits the expected respiratory response but does not exclude other disorders.",
+      "The comparison uses unrounded limits. Small differences near a limit can reflect rounding or measurement variation.",
+    );
   }
   if (pattern.includes("respiratory-"))
     details.push(
@@ -228,12 +237,14 @@ export function interpretAcidBase(
     );
   if (pattern === "indeterminate")
     details.push(
-      "A pH within 7.35–7.45 does not exclude a compensated or mixed disturbance. Do not infer a timeline or label every value normal from pH alone.",
+      input.pH >= 7.35 && input.pH <= 7.45
+        ? "A pH within 7.35–7.45 does not exclude a compensated or mixed disturbance. Do not infer a timeline or label every value normal from pH alone."
+        : "The pH is outside the teaching interval. PaCO2 and bicarbonate do not clearly support one primary process by these teaching intervals. Compare the sample history and clinical context.",
     );
   return {
     ok: true,
     pattern,
-    summary: SUMMARIES[pattern],
+    summary,
     details,
     limits: LIMITS,
     consistency,

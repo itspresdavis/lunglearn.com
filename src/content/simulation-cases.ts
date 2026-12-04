@@ -1,5 +1,10 @@
 import type { SimScenario } from "@/lib/simulation";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
+import {
+  abgBicarbonateReference,
+  abgCompensationReference,
+  abgDisordersReference,
+} from "@/content/abg-sources";
 
 const editorial: EditorialRecord = {
   status: "clinical_review_required",
@@ -32,68 +37,63 @@ export const simulations: SimulationCase[] = [
     access: "free",
     minutes: 8,
     description:
-      "A fictional postoperative patient and one arterial sample. The task is classification, not treatment.",
+      "Interpret a blood gas from a fictional patient who is breathing quickly after surgery.",
     setting:
       "A surgical ward, two hours after an upper-abdominal operation. The person is awake, in pain, and breathing quickly.",
-    stem: "The sample reads pH 7.48, PaCO2 32 mm Hg, PaO2 78 mm Hg, bicarbonate 24 mEq/L, on 2 L/min by nasal cannula. You do not have a prior gas. Pain and a high rate are the history you were given.",
+    stem: "The patient is receiving oxygen at 2 L/min by nasal cannula. The ABG shows pH 7.48, PaCO₂ 32 mm Hg, PaO₂ 78 mm Hg, and calculated HCO₃⁻ 23 mEq/L. No earlier blood gas is available.",
     assumptions: [
-      "The sample is arterial and was not delayed.",
-      "The teaching intervals are pH 7.35–7.45, PaCO2 35–45, bicarbonate 22–26.",
-      "No other laboratory values are available, on purpose.",
+      "This is a promptly analyzed arterial sample.",
+      "Use teaching intervals of 7.35–7.45 for pH, 35–45 mm Hg for PaCO₂, and 22–26 mEq/L for bicarbonate.",
+      "The case provides one blood gas and no additional laboratory results.",
     ],
     simplifications: [
-      "Real samples have temperature, a source, and a person you can look at. This one has a paragraph.",
-      "The case ends when you classify the pattern. It does not let you order a drug.",
+      "Use the sample to identify an acid–base pattern. Clinical history and assessment are needed to determine the cause and oxygenation goals.",
     ],
     initial: {
       pH: "7.48",
       PaCO2: "32 mm Hg",
-      HCO3: "24 mEq/L",
+      HCO3: "23 mEq/L",
       PaO2: "78 mm Hg",
       Rate: "26 /min",
     },
     steps: [
       {
-        prompt: "Which teaching label fits this single sample?",
+        prompt: "Which acid–base pattern fits this sample?",
         actions: [
           {
             id: "resp-alk",
-            label:
-              "Respiratory alkalosis, with a bicarbonate that has not moved much",
+            label: "Respiratory alkalosis with an expected acute response",
             appropriate: true,
             explanation:
-              "The pH is high and the PaCO2 is low. They agree. The bicarbonate is still inside the teaching interval, so a large metabolic compensation is not visible. Pain and a high rate are a plausible reason. Plausible is not proven.",
+              "A pH of 7.48 is alkalemic. The low PaCO₂ explains that direction. Using 40 mm Hg and 24 mEq/L as teaching baselines, an acute PaCO₂ fall of 8 mm Hg predicts an HCO₃⁻ of about 22.4–23.2 mEq/L. The reported 23 fits. Pain may contribute to rapid breathing, but this gas cannot establish the cause or timing on its own.",
             vitals: { Interpretation: "Respiratory alkalosis" },
           },
           {
             id: "met-acid",
-            label: "Metabolic acidosis, because the person is postoperative",
+            label: "Primary metabolic acidosis",
             appropriate: false,
             explanation:
-              "The setting makes metabolic acidosis worth thinking about. These numbers do not show it. The bicarbonate is 24 and the pH is high.",
-            vitals: {
-              Note: "The setting and the sample disagree. Believe the sample, then ask why.",
-            },
+              "Primary metabolic acidosis would lower pH. Here the pH is high and the bicarbonate fits the expected acute response to low PaCO₂. Postoperative status alone does not identify the acid–base disorder.",
           },
           {
             id: "fully",
-            label: "Fully compensated metabolic alkalosis",
+            label: "Primary metabolic alkalosis",
             appropriate: false,
             explanation:
-              "Full compensation would leave the pH inside the interval. This pH is 7.48.",
+              "Primary metabolic alkalosis raises bicarbonate. The expected respiratory response raises PaCO₂. This sample has a low PaCO₂ and no bicarbonate elevation, which fits a respiratory process.",
           },
         ],
       },
       {
-        prompt: "What is the honest next educational step?",
+        prompt: "What would help you interpret the oxygen result?",
         actions: [
           {
             id: "look",
             label:
-              "Look at the person and the oxygen device before adding a diagnosis",
+              "Check the oxygen device, the patient’s work of breathing, and the prescribed oxygen target",
             appropriate: true,
             explanation:
-              "A PaO2 of 78 on 2 L/min may or may not meet the team's goal. The classification of the pH does not answer that, and it does not replace seeing how much work the person is doing.",
+              "Interpret a PaO₂ of 78 mm Hg in the context of supplemental oxygen, the patient’s condition, and the prescribed target. The acid–base label addresses a different question.",
           },
           {
             id: "bicarb",
@@ -106,8 +106,21 @@ export const simulations: SimulationCase[] = [
         ],
       },
     ],
-    references: [openstax],
-    editorial,
+    references: [
+      abgDisordersReference,
+      abgCompensationReference,
+      abgBicarbonateReference,
+    ],
+    editorial: {
+      ...editorial,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-04",
+          note: "Matched calculated bicarbonate to the pH and PaCO₂ in the teaching sample and clarified the expected acute response.",
+        },
+      ],
+    },
   },
   {
     id: "high-pressure-alarm",

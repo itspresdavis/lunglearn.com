@@ -7,6 +7,27 @@ describe("question authoring safeguards", () => {
     expect(questionQualityIssues(questions)).toEqual([]);
   });
 
+  it("keeps the standalone respiratory acidosis example internally consistent", () => {
+    const question = questions.find((item) => item.id === "q6")!;
+    const values = question.stem.match(
+      /pH ([\d.]+), PaCO₂ ([\d.]+) mm Hg and HCO₃⁻ ([\d.]+) mEq\/L/,
+    );
+    expect(values).not.toBeNull();
+    const [ph, carbonDioxide, bicarbonate] = values!.slice(1).map(Number);
+    expect(ph).toBeCloseTo(
+      6.1 + Math.log10(bicarbonate / (0.03 * carbonDioxide)),
+      2,
+    );
+    expect(question.choices[question.answer]).toBe(
+      "Respiratory acidosis with an acute compensation pattern",
+    );
+    expect(
+      question.references.some((reference) =>
+        reference.source.includes("Merck"),
+      ),
+    ).toBe(true);
+  });
+
   it("detects duplicate, incomplete and malformed draft items before publication", () => {
     const original = questions[0];
     const broken = {

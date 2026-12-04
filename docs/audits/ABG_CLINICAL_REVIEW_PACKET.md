@@ -1,5 +1,57 @@
 # ABG review packet — November 30, 2026
 
+## Quick game and calculator follow-up — December 4, 2026
+
+Baseline `33fe963fad7d0b3ddeb919d14f989d88d602b155`. The game, guided lab,
+and calculator remain educational drafts awaiting qualified clinical review.
+The checks below cover source fidelity and arithmetic.
+
+- Opened the Merck *Acid-Base Disorders* page, including “Diagnosis of
+  Acid-Base Disorders,” and the separate compensation table. The table gives
+  Winter’s (1.5 × HCO₃⁻ + 8 ± 2), acute and chronic respiratory rules, and the
+  approximate 0.6–0.75 mm Hg PaCO₂ rise per mEq/L HCO₃⁻ for metabolic
+  alkalosis. The diagnosis section distinguishes an unexpectedly high
+  PaCO₂ from an appropriate respiratory response in metabolic acidosis.
+  [Disorders article](https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders)
+  · [Compensation table](https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders)
+- Opened the Merck regulation page and the full Kidney360 article by Yee et
+  al. Equation (2) and “Validation of Arterial Blood Gas Data” explain that
+  the gas analyzer measures pH and PaCO₂ and calculates HCO₃⁻. The approximate
+  exercise uses (0.03 × PaCO₂ × 10^(pH − 6.1)) to check each trio.
+  The Kidney360 source gives the usual pH and PaCO₂ intervals. Institutions
+  report different ranges, and the game explicitly identifies its intervals
+  as adult arterial teaching intervals. [Merck regulation](https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-regulation)
+  · [Kidney360 full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/)
+
+| Game sample | Displayed pH / PaCO₂ / HCO₃⁻ | Independently calculated HCO₃⁻ | Key and comparison |
+| --- | --- | --- | --- |
+| `respiratory-pattern` | 7.26 / 60 / 26 | 26.018 | Respiratory acidosis. HCO₃⁻ fits 26–28 acute and is below 30–32 chronic. A single sample leaves timing unresolved. |
+| `expected-response` | 7.29 / 26 / 12 | 12.081 | Metabolic acidosis. Winter midpoint 26 and limits 24–28 mm Hg. Measured PaCO₂ is in the expected band. |
+| `brief-respiratory-alkalosis` | 7.48 / 32 / 23 | 23.029 | Respiratory alkalosis. Using the unrounded 8 mm Hg decrease from baseline gives acute HCO₃⁻ 22.4–23.2. |
+| `within-teaching-intervals` | 7.40 / 40 / 24 | 23.943 | All three within teaching intervals. Oxygenation needs other measurements. |
+| `metabolic-alkalosis` | 7.50 / 48 / 36 | 36.171 | Metabolic alkalosis. A rise of 12 mEq/L gives estimated PaCO₂ 47.2–49 mm Hg. Measured PaCO₂ fits. |
+| `mixed-response` | 7.10 / 40 / 12 | 12.000 | Mixed metabolic and respiratory acidosis. The PaCO₂ of 40 lies above 24–28 even though it falls inside the ordinary teaching interval. |
+| `normal-ph` | 7.40 / 60 / 36 | 35.915 | In-range pH with abnormal values. HCO₃⁻ of 36 exceeds the hypothetical chronic respiratory acidosis estimate of 30–32. Consider concurrent metabolic alkalosis and review context. |
+| `mixed-alkalosis` | 7.62 / 30 / 30 | 29.802 | Mixed metabolic and respiratory alkalosis. A rise of 6 mEq/L gives estimated PaCO₂ 43.6–44.5 mm Hg. The measured 30 is substantially lower and pushes pH upward with the bicarbonate increase. |
+
+- The old quick answer combined a clear mixed pattern with an in-range-pH
+  discussion. They now have distinct choices. The two new cases cover
+  metabolic alkalosis with an expected response and mixed alkalosis. The
+  respiratory alkalosis case reports HCO₃⁻ 23, the nearest integer to the
+  calculated value. The old 24 was compatible only at the edge of
+  simultaneous rounding of pH and PaCO₂.
+- Checked the four guided lab samples and their 16 keyed choices against
+  the arithmetic above and the source locators. The lab cases remain at
+  version 1. Tests assert the keyed choices independently of the session state.
+- Calculator version 4 now compares PaCO₂ against Winter’s unrounded bounds.
+  With HCO₃⁻ 12.004, the bounds are 24.006 and 28.006 mm Hg. PaCO₂ of 24.008
+  is inside, while 28.008 is above. Rounding the bounds to 24.01 and 28.01
+  before comparison reversed those outcomes. The calculator explains display
+  rounding and measurement variation and gives explicit feedback when an
+  indeterminate sample has pH outside the teaching interval.
+
+## Original November 30 packet
+
 **No qualified clinical approval has occurred.** All three resources below remain
 `clinical_review_required` and noindex. Source checking and automated arithmetic
 are not clinical review. Review the exact code revision being proposed, record

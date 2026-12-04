@@ -14,16 +14,24 @@ export const abgDisordersReference: Reference = {
   title: "Acid-Base Disorders",
   source: "Merck Manual Professional Edition",
   url: "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
-  published: "Updated September 2026",
-  accessed: "2026-12-01",
+  published: "Updated October 2026",
+  accessed: "2026-12-04",
   note: "Terminology, mixed processes and interpretation limitations.",
 };
 export const abgCompensationReference: Reference = {
   title: "Primary Changes and Compensations in Simple Acid-Base Disorders",
   source: "Merck Manual Professional Edition",
   url: "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders",
-  accessed: "2026-11-30",
+  accessed: "2026-12-04",
   note: "Approximate compensation relationships. The 0.03 pH consistency tolerance is a LungLearn teaching policy, not a threshold from this source.",
+};
+export const abgBicarbonateReference: Reference = {
+  title: "Fundamentals of Arterial Blood Gas Interpretation",
+  source: "Kidney360, 2022; 3:1458–1466",
+  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/",
+  published: "2022",
+  accessed: "2026-12-04",
+  note: "Equation (2) and Validation of Arterial Blood Gas Data cover calculated bicarbonate, sample consistency, and differences from chemistry total CO₂.",
 };
 export const abgReferences: Reference[] = [
   {
@@ -31,19 +39,12 @@ export const abgReferences: Reference[] = [
     source: "Merck Manual Professional Edition",
     url: "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-regulation",
     published: "Updated October 2026",
-    accessed: "2026-12-01",
+    accessed: "2026-12-04",
     note: "Buffer physiology and Henderson–Hasselbalch relationship. Source review is not approval of LungLearn's teaching material.",
   },
   abgDisordersReference,
   abgCompensationReference,
-  {
-    title: "Fundamentals of Arterial Blood Gas Interpretation",
-    source: "Kidney360, 2022; 3:1458–1466",
-    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/",
-    published: "2022",
-    accessed: "2026-11-30",
-    note: "Bicarbonate calculation, measurement differences and interpretation limitations.",
-  },
+  abgBicarbonateReference,
   {
     title:
       "Respiratory compensation to a primary metabolic alkalosis in humans",

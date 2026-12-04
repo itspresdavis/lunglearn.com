@@ -3,47 +3,97 @@ import { describe, expect, it } from "vitest";
 import { AbgQuickDrill } from "@/app/practice/abg/quick/abg-quick-drill";
 import { metadata } from "@/app/practice/abg/quick/page";
 import { quickAbgCases, quickAbgReferences } from "@/content/abg-quick";
-import { advanceQuickAbg, startQuickAbg } from "@/lib/abg-quick";
+import {
+  advanceQuickAbg,
+  quickAbgChoices,
+  startQuickAbg,
+} from "@/lib/abg-quick";
 
 describe("quick arterial blood gas teaching", () => {
-  it("keeps the six existing teaching samples and two reasons to withhold a single label", () => {
-    expect(quickAbgCases.map((item) => item.answer)).toEqual([
-      "respiratory-acidosis",
-      "metabolic-acidosis",
-      "respiratory-alkalosis",
-      "within-intervals",
-      "no-single-process",
-      "no-single-process",
-    ]);
-    expect(quickAbgCases[4].interpretation).toMatch(/mixed/i);
-    expect(quickAbgCases[5].interpretation).toMatch(/in-range pH/);
-    expect(new Set(quickAbgCases.map((item) => item.id)).size).toBe(
-      quickAbgCases.length,
+  it("serves eight distinct samples with all answer choices represented", () => {
+    expect(quickAbgCases).toHaveLength(8);
+    expect(new Set(quickAbgCases.map((item) => item.id)).size).toBe(8);
+    expect(new Set(quickAbgCases.map((item) => item.answer))).toEqual(
+      new Set(Object.keys(quickAbgChoices)),
     );
   });
 
-  it("keeps every displayed sample consistent with rounded arterial values", () => {
-    for (const { sample } of quickAbgCases) {
-      // Use an independent power form of Henderson–Hasselbalch.
-      const low = 0.03 * (sample.paCO2 - 0.5) * 10 ** (sample.pH - 0.005 - 6.1);
-      const high =
-        0.03 * (sample.paCO2 + 0.5) * 10 ** (sample.pH + 0.005 - 6.1);
-      expect(low).toBeLessThan(sample.bicarbonate + 0.5);
-      expect(high).toBeGreaterThan(sample.bicarbonate - 0.5);
-    }
-    // The two metabolic acidemia samples have the same expected PaCO₂ band.
-    const compensated = quickAbgCases[1];
-    const mixed = quickAbgCases[4];
-    const expectedPaCO2 = 1.5 * compensated.sample.bicarbonate + 8;
-    expect(expectedPaCO2).toBe(26);
-    expect(mixed.sample.bicarbonate).toBe(compensated.sample.bicarbonate);
-    expect(compensated.sample.paCO2).toBe(expectedPaCO2);
-    expect(mixed.sample.paCO2).toBeGreaterThan(expectedPaCO2 + 2);
-  });
+  // Source-derived fixtures. See the ABG clinical review packet for the working.
+  it.each([
+    [
+      "respiratory-pattern",
+      7.26,
+      60,
+      26,
+      "respiratory-acidosis",
+      "primary",
+      "26–28 mEq/L",
+    ],
+    [
+      "expected-response",
+      7.29,
+      26,
+      12,
+      "metabolic-acidosis",
+      "compensation",
+      "24–28 mm Hg",
+    ],
+    [
+      "brief-respiratory-alkalosis",
+      7.48,
+      32,
+      23,
+      "respiratory-alkalosis",
+      "primary",
+      "22.4–23.2 mEq/L",
+    ],
+    [
+      "within-teaching-intervals",
+      7.4,
+      40,
+      24,
+      "within-intervals",
+      "primary",
+      "oxygenation",
+    ],
+    [
+      "metabolic-alkalosis",
+      7.5,
+      48,
+      36,
+      "metabolic-alkalosis",
+      "compensation",
+      "47.2–49 mm Hg",
+    ],
+    ["mixed-response", 7.1, 40, 12, "mixed-acidosis", "mixed", "24–28 mm Hg"],
+    ["normal-ph", 7.4, 60, 36, "no-single-process", "mixed", "30–32 mEq/L"],
+    [
+      "mixed-alkalosis",
+      7.62,
+      30,
+      30,
+      "mixed-alkalosis",
+      "mixed",
+      "43.6–44.5 mm Hg",
+    ],
+  ] as const)(
+    "uses coherent arterial values and the sourced answer for %s",
+    (id, pH, paCO2, bicarbonate, answer, category, explanation) => {
+      const item = quickAbgCases.find((sample) => sample.id === id);
+      const calculatedBicarbonate = 0.03 * paCO2 * 10 ** (pH - 6.1);
+      expect(Math.round(calculatedBicarbonate)).toBe(bicarbonate);
+      expect(item).toMatchObject({
+        sample: { pH, paCO2, bicarbonate, bicarbonateSource: "blood-gas" },
+        answer,
+        category,
+      });
+      expect(item?.response).toContain(explanation);
+    },
+  );
 
   it("starts on the first sample without revealing the rationale or claiming indexing eligibility", () => {
     const html = renderToStaticMarkup(<AbgQuickDrill cases={quickAbgCases} />);
-    expect(html).toContain("Sample 1 of 6");
+    expect(html).toContain("Sample 1 of 8");
     expect(html).toContain("7.26");
     expect(html).toContain("PaCO₂");
     expect(html).toContain("HCO₃⁻");
@@ -53,6 +103,7 @@ describe("quick arterial blood gas teaching", () => {
     expect(quickAbgReferences.map(({ title }) => title)).toEqual([
       "Acid-Base Disorders",
       "Primary Changes and Compensations in Simple Acid-Base Disorders",
+      "Fundamentals of Arterial Blood Gas Interpretation",
     ]);
   });
 });

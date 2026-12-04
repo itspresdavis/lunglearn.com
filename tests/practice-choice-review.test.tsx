@@ -21,7 +21,7 @@ describe("practice choice review", () => {
       "Pleural pressure becomes more negative in ordinary inspiration, not positive.",
     );
     expect(html).toContain("A rise in alveolar pressure would push air out.");
-    expect(html).toContain("The atmosphere is not the thing that changed.");
+    expect(html).toContain("atmospheric pressure remains steady");
     expect(html).not.toContain(question.choices[question.answer]);
   });
 

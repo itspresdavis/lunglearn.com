@@ -44,7 +44,8 @@ export function atlasCameraOrientation(
   );
 }
 
-const nasalConchae = ["FMA54737", "FMA54738"] as const;
+// These three head meshes sit apart from the larynx in the source subset.
+const nasalStructures = ["FMA54737", "FMA54738", "FMA59503"] as const;
 
 /** Curated views use only structures actually present in the licensed asset. */
 export const atlasViews = [
@@ -53,7 +54,7 @@ export const atlasViews = [
     title: "Airway tree",
     description: "Start with the trachea and branching bronchi.",
     layers: ["respiratory"],
-    exclude: ["FMA13295", ...nasalConchae],
+    exclude: ["FMA13295", ...nasalStructures],
     focus: "FMA7394",
   },
   {
@@ -61,7 +62,7 @@ export const atlasViews = [
     title: "Breathing muscles",
     description: "See the diaphragm in relation to the airways and chest wall.",
     layers: ["respiratory", "skeletal", "muscular"],
-    exclude: nasalConchae,
+    exclude: nasalStructures,
     focus: "FMA13295",
   },
   {
@@ -70,7 +71,7 @@ export const atlasViews = [
     description:
       "Compare chamber cavities, large pulmonary vessels and airways.",
     layers: ["respiratory", "cardiovascular", "pulmonary_circulation"],
-    exclude: ["FMA13295", ...nasalConchae],
+    exclude: ["FMA13295", ...nasalStructures],
     focus: "FMA8612",
   },
   {

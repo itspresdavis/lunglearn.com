@@ -25,11 +25,23 @@ describe("oxygen transport teaching examples", () => {
       expect(delivery.ok && delivery.value).toBeCloseTo(expectedDelivery, 2);
     },
   );
-  it("keeps the expanded lesson under review and connects valid prerequisites", () => {
+  it("shows the delivery units and keeps the cited lesson under review", () => {
     const lesson = findLesson("oxygen-content-and-delivery")!;
     expect(isIndexable(lesson)).toBe(false);
-    expect(lesson.editorial.version).toBe(3);
+    expect(lesson.editorial.version).toBe(4);
     expect(lesson.editorial.reviewer).toBeNull();
+    expect(lesson.blocks).toContainEqual(
+      expect.objectContaining({
+        type: "equation",
+        title: "Systemic oxygen delivery",
+        caption: expect.stringContaining("10 dL/L"),
+      }),
+    );
+    expect(lesson.references).toContainEqual(
+      expect.objectContaining({
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3261580/",
+      }),
+    );
     for (const slug of lesson.prerequisites ?? []) {
       expect(findLesson(slug)?.access).toBe("free");
       expect(slug).not.toBe(lesson.slug);

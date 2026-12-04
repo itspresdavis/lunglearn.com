@@ -113,7 +113,7 @@ describe("practice distractor feedback", () => {
       "Pleural pressure becomes more negative in ordinary inspiration, not positive.",
     );
     expect(questionChoiceFeedback(questions[0], 3)).toBe(
-      "The atmosphere is not the thing that changed.",
+      "In this example atmospheric pressure remains steady. Alveolar pressure falls below it.",
     );
   });
 

@@ -489,6 +489,19 @@
   background: var(--bg-raise);
 }
 
+.study-lesson details.lesson-prerequisites {
+  margin-block: 14px 20px;
+  padding-block: 0;
+}
+
+.study-lesson .lesson-prerequisites summary {
+  color: var(--link);
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  padding-block: 10px;
+}
+
 .study-lesson
   .course-reading
   :is(.study-lesson-objectives, .study-lesson-glossary, .lesson-next)

@@ -37,22 +37,19 @@ export default async function TopicPracticePage({
       <nav aria-label="Breadcrumb">
         <Link href="/board-prep">Practice questions</Link> / {topic.title}
       </nav>
-      <p className="kicker">Topic practice · Free</p>
       <h1>{topic.title} practice</h1>
       <p className="lede">
-        Focus on {count === 1 ? "one question" : `these ${count} questions`},
-        then review the answer explanations.
+        {count === 1 ? "One question" : `${count} questions`} with explanations
+        and sources.
       </p>
       <aside className="editorial-note">
-        These educational drafts await clinical review. This short exercise uses
-        the questions currently available for this topic; it is not complete
-        topic coverage or an NBRC examination. No account is required.
+        These questions await clinical review. No account is required.
       </aside>
       <ExamRunner
         title={`${topic.title} practice`}
         minutes={topic.suggestedMinutes}
         items={topic.questions}
-        note={`Untimed by default. You can choose an optional ${topic.suggestedMinutes}-minute timer for this exercise. Its length is a study aid, not an official examination time limit.`}
+        note={`Use the optional ${topic.suggestedMinutes}-minute timer or work at your own pace.`}
       />
       <p className="actions">
         <Link href="/board-prep">Choose another practice topic</Link>

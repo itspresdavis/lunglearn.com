@@ -17,7 +17,7 @@ export default function TopicsPage() {
     <section className="section wrap-wide study-topics">
       <header className="study-topic-intro">
         <h1>Study by topic</h1>
-        <p>Choose a subject to study across lessons, anatomy, and practice.</p>
+        <p>Pick a topic, follow the steps, and test what you learned.</p>
         <p className="study-topic-review">
           <Icon name="info" size={17} />
           Educational drafts · Clinical review pending

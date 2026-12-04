@@ -28,10 +28,11 @@ const headerLinks = [
   ["/academy", "Courses"],
   ["/atlas", "Atlas"],
   [abgPracticeHref, "ABG practice"],
+  ["/calculators", "Calculators"],
   ["/learn", "My learning"],
 ] as const;
 const secondary = [
-  ["/resources", "Tool guide"],
+  ["/resources", "Site guide"],
   ["/explore", "Career pathways"],
   ["/diseases", "Disease library"],
   ["/pharmacology", "Medication library"],
@@ -49,6 +50,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const searchRegion = useRef<HTMLDivElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -81,7 +83,17 @@ export function SiteHeader() {
     setSearchOpen(false);
   }, [pathname]);
   useEffect(() => {
-    if (searchOpen) searchField.current?.focus();
+    if (!searchOpen) return;
+    searchField.current?.focus();
+    function dismissOutside(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !searchRegion.current?.contains(event.target)
+      )
+        setSearchOpen(false);
+    }
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
   }, [searchOpen]);
   useEffect(() => {
     if (!open || !panel.current) return;
@@ -211,11 +223,11 @@ export function SiteHeader() {
             <Icon name="book" /> My learning
           </Link>
           <Link
-            href="/report"
+            href={`/report?${new URLSearchParams({ href: pathname })}`}
             onClick={(event) => followNavigation(event, "/report")}
           >
             <Icon name="help" />
-            Help & feedback
+            Report a correction
           </Link>
         </div>
       </aside>
@@ -234,6 +246,10 @@ export function SiteHeader() {
                 <Link
                   key={href}
                   href={href}
+                  aria-label={href === abgPracticeHref ? label : undefined}
+                  className={
+                    href === abgPracticeHref ? "header-abg" : undefined
+                  }
                   aria-current={
                     selected
                       ? pathname === href
@@ -242,7 +258,14 @@ export function SiteHeader() {
                       : undefined
                   }
                 >
-                  {label}
+                  {href === abgPracticeHref ? (
+                    <>
+                      <span>ABG</span>
+                      <span className="header-abg-full">&nbsp;practice</span>
+                    </>
+                  ) : (
+                    label
+                  )}
                 </Link>
               );
             })}
@@ -250,6 +273,7 @@ export function SiteHeader() {
           <div className="toolbar-actions">
             <div
               className="toolbar-search"
+              ref={searchRegion}
               onKeyDown={(event) => {
                 if (searchOpen && event.key === "Escape") {
                   event.preventDefault();
@@ -261,13 +285,14 @@ export function SiteHeader() {
               <button
                 ref={searchButton}
                 type="button"
-                className="icon-button"
+                className="icon-button toolbar-search-trigger"
                 aria-label={searchOpen ? "Close search" : "Open search"}
                 aria-expanded={searchOpen}
                 aria-controls="site-search-form"
                 onClick={() => setSearchOpen((previous) => !previous)}
               >
                 <Icon name={searchOpen ? "close" : "search"} size={21} />
+                <span aria-hidden="true">Search</span>
               </button>
               <form
                 id="site-search-form"
@@ -339,6 +364,7 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const pathname = usePathname();
   return (
     <footer className="app-footer">
       <div className="footer-inner wrap-wide">
@@ -350,7 +376,9 @@ export function SiteFooter() {
           <nav aria-label="Footer">
             <Link href="/resources">Site guide</Link>
             <Link href="/editorial">Editorial standards</Link>
-            <Link href="/report">Help and feedback</Link>
+            <Link href={`/report?${new URLSearchParams({ href: pathname })}`}>
+              Report a correction
+            </Link>
             <Link href="/pricing">Free access</Link>
           </nav>
         </div>

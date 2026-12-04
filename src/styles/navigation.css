@@ -6,7 +6,7 @@
 .app-toolbar-inner {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 4vw, 56px);
+  gap: clamp(18px, 3.2vw, 45px);
   min-height: 70px;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .header-links {
-  gap: clamp(14px, 2.4vw, 36px);
+  gap: clamp(12px, 1.9vw, 30px);
   align-self: stretch;
 }
 
@@ -126,6 +126,26 @@
 
 .toolbar-search {
   position: relative;
+}
+
+.toolbar-search-trigger span {
+  display: none;
+}
+
+@media (min-width: 1120px) {
+  .toolbar-search-trigger {
+    width: auto;
+    gap: 8px;
+    padding-inline: 12px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 560;
+  }
+
+  .toolbar-search-trigger span {
+    display: inline;
+  }
 }
 
 .global-search {
@@ -423,6 +443,16 @@
     position: fixed;
     inset: 63px 16px auto;
     width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-links a {
+    font-size: 0.79rem;
+  }
+
+  .header-abg-full {
+    display: none;
   }
 }
 
