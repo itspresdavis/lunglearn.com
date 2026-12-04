@@ -7,7 +7,9 @@ import { patientGuides } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
 import { anatomyRecords } from "@/content/anatomy";
 import { allCareerArticles, specialties } from "@/content/career";
-import { courses, lessons } from "@/content/curriculum";
+import { courses, getLesson, lessons } from "@/content/curriculum";
+import { educationalVideos } from "@/content/educational-videos";
+import { isVideoPublic, type EducationalVideo } from "@/lib/video-catalog";
 import { diseases } from "@/content/diseases";
 import { medications } from "@/content/medications";
 import { questions } from "@/content/questions";
@@ -276,18 +278,71 @@ function readableDocuments(docs: SearchDocument[]): SearchDocument[] {
   return docs.filter(({ href }) => !unavailable.has(href));
 }
 
+/** Build supplemental search results at request time so expired reviews or
+ * unavailable videos cannot persist in a cached search index. */
+export function videoSearchDocuments(
+  videos: readonly EducationalVideo[],
+  now = new Date(),
+): SearchDocument[] {
+  return videos.flatMap((video) => {
+    if (!isVideoPublic(video, now)) return [];
+    const placement = video.lessonPlacements.find((candidate) => {
+      const [course, slug] = candidate.lessonId.split("/");
+      const lesson = getLesson(course, slug);
+      return (
+        lesson &&
+        isPubliclyReadable(lesson.editorial.status) &&
+        candidate.afterBlockIndex < lesson.blocks.length
+      );
+    });
+    if (!placement) return [];
+    return [
+      {
+        id: `video-${video.id}`,
+        type: "Video supplement",
+        title: video.title,
+        href: `/academy/${placement.lessonId}#video-${video.id}`,
+        text: `YouTube video by ${video.creatorName}. ${video.annotation}`,
+        keywords: [
+          video.subject,
+          ...video.learningObjectives,
+          ...video.topicIds,
+        ],
+        access: "free" as const,
+      },
+    ];
+  });
+}
+
 export function documents(): SearchDocument[] {
-  return readableDocuments(buildDocuments());
+  return [
+    ...readableDocuments(buildDocuments()),
+    ...videoSearchDocuments(educationalVideos),
+  ];
 }
 
 const catalogDocuments = buildDocuments();
 
-export function queryCatalog(query: string, limit = 24) {
-  return searchDocuments(
+export function queryCatalog(
+  query: string,
+  limit = 24,
+  videos: readonly EducationalVideo[] = educationalVideos,
+  now = new Date(),
+) {
+  const term = query.slice(0, 160);
+  // Original teaching and laboratories remain ahead of external supplements;
+  // preserve the existing relevance ordering within each group.
+  const original = searchDocuments(
     readableDocuments(catalogDocuments),
-    query.slice(0, 160),
-    limit,
+    term,
+    Infinity,
   );
+  const video = searchDocuments(
+    videoSearchDocuments(videos, now),
+    term,
+    Infinity,
+  );
+  return [...original, ...video].slice(0, limit);
 }
 
 export function resourceCounts() {
