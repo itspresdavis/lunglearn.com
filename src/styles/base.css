@@ -22,6 +22,9 @@ a {
 a:hover {
   color: var(--accent);
 }
+main :where(p, li, dd, figcaption) > a:not([class]) {
+  text-decoration: underline;
+}
 button,
 input,
 textarea,
