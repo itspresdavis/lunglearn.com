@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { getTopicPath, topicPaths } from "@/content/topic-paths";
 import { topicStepHref } from "@/lib/topic-navigation";
 import "@/styles/study-courses.css";
+import "@/styles/topic-workspace.css";
 
 export function generateStaticParams() {
   return topicPaths.map(({ slug }) => ({ slug }));
@@ -30,6 +31,7 @@ export default async function TopicPage({
 }) {
   const topic = getTopicPath((await params).slug);
   if (!topic) notFound();
+  const [firstStep] = topic.steps;
 
   return (
     <article className="section wrap-wide study-pathway">
@@ -39,6 +41,18 @@ export default async function TopicPage({
       <header className="study-topic-intro">
         <h1>{topic.title}</h1>
         <p>{topic.summary}</p>
+        {firstStep && (
+          <div className="study-pathway-start">
+            <Link
+              className="btn"
+              href={topicStepHref(topic.slug, firstStep.href)}
+              aria-describedby="first-topic-step"
+            >
+              Start studying <Icon name="arrow" size={18} />
+            </Link>
+            <p id="first-topic-step">{firstStep.title}</p>
+          </div>
+        )}
         <p className="study-topic-review">
           <Icon name="info" size={17} />
           Educational drafts · Clinical review pending
@@ -47,16 +61,18 @@ export default async function TopicPage({
       <div className="study-pathway-layout">
         <section aria-labelledby="sequence-title">
           <div className="study-catalog-directory-heading">
-            <h2 id="sequence-title">Study in order</h2>
-            <p>{topic.steps.length} steps</p>
+            <h2 id="sequence-title">Study steps</h2>
+            <p>
+              {topic.steps.length} {topic.steps.length === 1 ? "step" : "steps"}
+            </p>
           </div>
           <ol className="study-pathway-steps" role="list">
             {topic.steps.map((step, index) => (
               <li key={step.href} id={`step-${index + 1}`}>
+                <span className="study-pathway-number" aria-hidden="true">
+                  {index + 1}
+                </span>
                 <Link href={topicStepHref(topic.slug, step.href)}>
-                  <span className="study-pathway-number" aria-hidden="true">
-                    {index + 1}
-                  </span>
                   <div>
                     <p className="study-pathway-stage">{step.stage}</p>
                     <h3>{step.title}</h3>
@@ -68,49 +84,48 @@ export default async function TopicPage({
             ))}
           </ol>
         </section>
-        <aside className="study-pathway-aside">
-          <nav aria-label="In this topic">
-            <h2>Jump to a step</h2>
-            <ol>
-              {topic.steps.map((step, index) => (
-                <li key={step.href}>
-                  <a href={`#step-${index + 1}`}>{step.stage}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+        <aside className="study-pathway-aside" aria-label="Related resources">
           {topic.patient && (
-            <section>
-              <h2>Patient guide</h2>
-              <Link href={topic.patient.href}>{topic.patient.title}</Link>
+            <section aria-labelledby="topic-patient-title">
+              <h2 id="topic-patient-title">Patient guide</h2>
+              <Link href={topic.patient.href}>
+                {topic.patient.title} <Icon name="arrow" size={16} />
+              </Link>
             </section>
           )}
           {topic.resources?.length ? (
-            <section>
-              <h2>Explore further</h2>
+            <section aria-labelledby="topic-resources-title">
+              <h2 id="topic-resources-title">Explore further</h2>
               <ul>
                 {topic.resources.map((resource) => (
                   <li key={resource.href}>
-                    <Link href={resource.href}>{resource.title}</Link>
+                    <Link href={resource.href}>
+                      {resource.title} <Icon name="arrow" size={16} />
+                    </Link>
                   </li>
                 ))}
               </ul>
             </section>
           ) : null}
+          <nav
+            className="study-pathway-related"
+            aria-labelledby="topic-related-title"
+          >
+            <h2 id="topic-related-title">Other topics</h2>
+            <ul>
+              {topicPaths
+                .filter((item) => item.slug !== topic.slug)
+                .map((item) => (
+                  <li key={item.slug}>
+                    <Link href={`/topics/${item.slug}`}>
+                      {item.title} <Icon name="arrow" size={16} />
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </nav>
         </aside>
       </div>
-      <nav className="study-pathway-related" aria-label="Other topics">
-        <h2>Other topics</h2>
-        <div className="study-catalog-footer">
-          {topicPaths
-            .filter((item) => item.slug !== topic.slug)
-            .map((item) => (
-              <Link key={item.slug} href={`/topics/${item.slug}`}>
-                {item.title} <Icon name="arrow" size={17} />
-              </Link>
-            ))}
-        </div>
-      </nav>
     </article>
   );
 }

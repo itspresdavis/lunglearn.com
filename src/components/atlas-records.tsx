@@ -17,6 +17,7 @@ import type { LessonSource, TopicContext } from "@/lib/topic-navigation";
 import styles from "./atlas-records.module.css";
 
 const RESULT_BATCH = 4;
+const MORE_RESULTS_BATCH = 8;
 
 export function AtlasRecords({
   records,
@@ -53,8 +54,13 @@ export function AtlasRecords({
   const matches = findAtlasRecords(records, { query, group });
   const showDescriptions = Boolean(query.trim()) || group !== "all";
   const directoryOpen = showDirectory || showDescriptions;
+  const showInspectLinks = location.mode === "explore" && directoryOpen;
   const visible = matches.slice(0, limit);
   const remaining = matches.length - visible.length;
+  const showDownloadNote =
+    showInspectLinks &&
+    location.view !== "3d" &&
+    visible.some(({ record }) => Boolean(record.mesh));
 
   useEffect(() => {
     if (nextResult.current) {
@@ -73,9 +79,9 @@ export function AtlasRecords({
     searchField.current?.focus();
   }
 
-  function showAllResults() {
-    nextResult.current = matches[limit].record.id;
-    setLimit(matches.length);
+  function showMoreResults() {
+    nextResult.current = matches[limit]?.record.id ?? null;
+    setLimit(Math.min(limit + MORE_RESULTS_BATCH, matches.length));
   }
 
   function rememberDirectory() {
@@ -178,9 +184,15 @@ export function AtlasRecords({
               ? `Showing ${visible.length} of ${matches.length} structures`
               : `${matches.length} ${matches.length === 1 ? "structure" : "structures"}`}
         </p>
+        {showDownloadNote && (
+          <p className={styles.downloadNote} id="atlas-directory-download">
+            The 3D model is an 8 MB download.
+          </p>
+        )}
         {matches.length ? (
           <ul className={styles.results} role="list">
             {visible.map(({ record, matchedName }) => {
+              const inspect = showInspectLinks && record.mesh;
               const format = record.mesh
                 ? undefined
                 : record.id === "text-alveolus"
@@ -193,16 +205,37 @@ export function AtlasRecords({
                   : undefined;
               return (
                 <li key={record.id}>
-                  <Link
-                    className={styles.record}
-                    id={`directory-${record.id}`}
-                    href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
-                    onNavigate={rememberDirectory}
-                    aria-describedby={contextId}
-                  >
-                    <span className={styles.recordName}>{record.name}</span>
-                    <Icon name="arrow" size={17} />
-                  </Link>
+                  <div className={styles.recordLinks}>
+                    <Link
+                      className={styles.record}
+                      id={`directory-${record.id}`}
+                      href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
+                      onNavigate={rememberDirectory}
+                      aria-describedby={contextId}
+                    >
+                      <span className={styles.recordName}>{record.name}</span>
+                      <Icon name="arrow" size={17} />
+                    </Link>
+                    {inspect && (
+                      <Link
+                        className={styles.inspect}
+                        href={atlasHref(
+                          { ...context, structure: record.id, view: "3d" },
+                          { ...options, hash: "#atlas-model-workspace" },
+                        )}
+                        aria-label={`Inspect in 3D (${record.name})`}
+                        aria-describedby={
+                          showDownloadNote
+                            ? "atlas-directory-download"
+                            : undefined
+                        }
+                        prefetch={false}
+                        onNavigate={rememberDirectory}
+                      >
+                        Inspect in 3D
+                      </Link>
+                    )}
+                  </div>
                   {contextId && (
                     <div className={styles.recordMeta} id={contextId}>
                       {format && (
@@ -242,8 +275,12 @@ export function AtlasRecords({
         )}
         {remaining > 0 && (
           <div className={styles.more}>
-            <button type="button" onClick={showAllResults}>
-              View all {matches.length} structures{" "}
+            <button
+              type="button"
+              aria-controls="anatomy-directory-results"
+              onClick={showMoreResults}
+            >
+              Show {Math.min(MORE_RESULTS_BATCH, remaining)} more{" "}
               <Icon name="arrow" size={16} />
             </button>
           </div>

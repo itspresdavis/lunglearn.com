@@ -16,11 +16,10 @@ export default function AbgPage() {
   return (
     <article className="section wrap-wide abg-page">
       <AbgPracticeHeader active="lab" />
-      <p className="abg-lab-intro">
-        Work through four fictional arterial samples, from the pH finding to the
-        expected compensation.
-      </p>
-      <EditorialNote editorial={abgLab.editorial} />
+      <div className="abg-lab-meta">
+        <span>Fictional samples</span>
+        <EditorialNote editorial={abgLab.editorial} compact />
+      </div>
       <AbgLaboratory cases={abgCases} />
       <aside className="abg-limits">
         <h2>Use this as a learning exercise</h2>

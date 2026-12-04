@@ -114,6 +114,12 @@
   border-bottom: 1px solid var(--line);
 }
 
+.atlas-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
 .atlas-study-modes {
   display: flex;
   gap: 3px;

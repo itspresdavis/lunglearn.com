@@ -19,7 +19,8 @@ export function TopicIndex({ showSteps = false }: { showSteps?: boolean }) {
               <p>{topic.summary}</p>
               {showSteps ? (
                 <span className="study-topic-count">
-                  {topic.steps.length} steps
+                  {topic.steps.length}{" "}
+                  {topic.steps.length === 1 ? "step" : "steps"}
                 </span>
               ) : null}
             </div>

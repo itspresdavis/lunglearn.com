@@ -113,6 +113,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.downloadNote {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 .results {
   margin: 0;
   padding: 0;
@@ -121,12 +127,19 @@
 }
 
 .results li {
-  position: relative;
   border-bottom: 1px solid var(--line);
+}
+
+.recordLinks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .record {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -136,20 +149,23 @@
   text-decoration: none;
 }
 
-.record:focus-visible {
-  outline: none;
-}
-
-.record::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-
-.record:focus-visible::after {
-  z-index: 1;
+.record:focus-visible,
+.inspect:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+.inspect {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 7px;
+  color: var(--link);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
 }
 
 .recordName {

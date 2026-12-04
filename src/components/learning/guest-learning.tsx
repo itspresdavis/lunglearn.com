@@ -52,7 +52,7 @@ function storage(): GuestStorage {
 }
 const initial: GuestLearningRead = { status: "off", data: null };
 function useGuestLearningState() {
-  const [state, setState] = useState<GuestLearningRead>(initial);
+  const [state, setState] = useState<GuestLearningRead | null>(null);
   useEffect(() => {
     const refresh = () => setState(readGuestLearning(storage()));
     const changed = (event: StorageEvent) => {
@@ -106,8 +106,9 @@ function useGuestLearningState() {
   );
   return useMemo(
     () => ({
-      ...state,
-      enabled: state.status === "ready",
+      ...(state ?? initial),
+      loaded: state !== null,
+      enabled: state?.status === "ready",
       enable,
       reset,
       startFresh,
@@ -257,12 +258,40 @@ export function GuestCompleteLesson({
   );
 }
 
-const goalTitles = {
+export const guestGoalTitles = {
   "airway-anatomy": "Airway anatomy",
   "blood-gases": "Blood gases",
   oxygenation: "Oxygenation",
   "mechanical-ventilation": "Mechanical ventilation",
 };
+
+export function GuestStudyGoals() {
+  const guest = useGuestLearning();
+  if (!guest?.enabled) return null;
+  const selected = guest.data?.goals ?? [];
+  return (
+    <fieldset className="guest-learning-goals">
+      <legend>What would you like to study?</legend>
+      {Object.entries(guestGoalTitles).map(([key, title]) => (
+        <label key={key}>
+          <input
+            type="checkbox"
+            checked={selected.includes(key as keyof typeof guestGoalTitles)}
+            onChange={(event) =>
+              guest.setGoals(
+                event.target.checked
+                  ? [...selected, key]
+                  : selected.filter((item) => item !== key),
+              )
+            }
+          />{" "}
+          {title}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export function GuestLearningDesk({
   lessons,
   structures = [],
@@ -286,30 +315,7 @@ export function GuestLearningDesk({
     .map((item) => structures.find((entry) => entry.id === item.id))
     .filter((item) => item !== undefined);
   const hasPractice = Boolean(guest.data?.anatomyCheckpoint);
-  const goals = guest.enabled ? (
-    <fieldset className="guest-learning-goals">
-      <legend>What would you like to study?</legend>
-      {Object.entries(goalTitles).map(([key, title]) => (
-        <label key={key}>
-          <input
-            type="checkbox"
-            checked={
-              guest.data?.goals.includes(key as keyof typeof goalTitles) ??
-              false
-            }
-            onChange={(event) =>
-              guest.setGoals(
-                event.target.checked
-                  ? [...(guest.data?.goals ?? []), key]
-                  : (guest.data?.goals ?? []).filter((item) => item !== key),
-              )
-            }
-          />{" "}
-          {title}
-        </label>
-      ))}
-    </fieldset>
-  ) : null;
+  const goals = guest.enabled ? <GuestStudyGoals /> : null;
   const preferences = (
     <details className="guest-learning-preferences">
       <summary>
@@ -385,7 +391,7 @@ export function GuestLearningDesk({
             <nav aria-label="Your learning goals">
               {guest.data.goals.map((goal) => (
                 <Link key={goal} href={`/topics/${goal}`}>
-                  Study {goalTitles[goal]}
+                  Study {guestGoalTitles[goal]}
                 </Link>
               ))}
             </nav>

@@ -32,8 +32,16 @@ function excerpt(text: string, terms: string[]): string {
     const boundary = clean.lastIndexOf(" ", 160);
     return `${clean.slice(0, boundary > 0 ? boundary : 160)}…`;
   }
-  const start = Math.max(0, at - 70);
-  const end = Math.min(clean.length, at + 110);
+  const windowStart = Math.max(0, at - 70);
+  const windowEnd = Math.min(clean.length, at + 110);
+  const firstSpace = clean.indexOf(" ", windowStart);
+  const lastSpace = clean.lastIndexOf(" ", windowEnd);
+  const start =
+    windowStart > 0 && firstSpace > 0 && firstSpace < at
+      ? firstSpace + 1
+      : windowStart;
+  const end =
+    windowEnd < clean.length && lastSpace > at ? lastSpace : windowEnd;
   const slice = clean.slice(start, end).trim();
   return `${start > 0 ? "…" : ""}${slice}${end < clean.length ? "…" : ""}`;
 }
@@ -99,7 +107,13 @@ export function searchDocuments(
     const body = normalize(document.text);
     const keywords = normalize((document.keywords ?? []).join(" "));
     let score =
-      title === normalized ? 100 : contains(title, normalized) ? 50 : 0;
+      title === normalized
+        ? 100
+        : title.startsWith(`${normalized} `)
+          ? 55
+          : contains(title, normalized)
+            ? 50
+            : 0;
     let matched = 0;
     for (const alternatives of groups) {
       if (alternatives.some((term) => contains(title, term))) {

@@ -3,12 +3,13 @@ import Link from "next/link";
 import { TopicIndex } from "@/components/topic-index";
 import { Icon } from "@/components/ui/icon";
 import "@/styles/study-courses.css";
+import "@/styles/topic-workspace.css";
 
 export const metadata: Metadata = {
   title: "Study by topic",
   alternates: { canonical: "/topics" },
   description:
-    "Follow a connected sequence through existing respiratory lessons, anatomy, calculations and practice.",
+    "Study respiratory anatomy, ventilation, oxygenation, and blood gases through lessons and practice.",
   robots: { index: false, follow: true },
 };
 
@@ -17,7 +18,10 @@ export default function TopicsPage() {
     <section className="section wrap-wide study-topics">
       <header className="study-topic-intro">
         <h1>Study by topic</h1>
-        <p>Pick a topic, follow the steps, and test what you learned.</p>
+        <p>
+          Choose what you want to understand. Each topic links a short sequence
+          of lessons and activities.
+        </p>
         <p className="study-topic-review">
           <Icon name="info" size={17} />
           Educational drafts · Clinical review pending

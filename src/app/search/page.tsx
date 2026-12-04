@@ -28,7 +28,10 @@ export default async function SearchPage({
   const params = await searchParams;
   const q = (typeof params.q === "string" ? params.q : "").slice(0, 160).trim();
   const allHits = q ? queryCatalog(q, Infinity) : [];
-  const types = [...new Set(allHits.map((hit) => hit.type))].sort();
+  const counts = new Map<string, number>();
+  for (const hit of allHits)
+    counts.set(hit.type, (counts.get(hit.type) ?? 0) + 1);
+  const types = [...counts.keys()].sort();
   const type =
     typeof params.type === "string" && types.includes(params.type)
       ? params.type
@@ -39,12 +42,13 @@ export default async function SearchPage({
   const publications = new Map(
     publicationRecords().map((record) => [record.href, record.item]),
   );
-  const hrefFor = (category: string) => searchHref(q, category);
   return (
     <section className="section wrap search-page">
       <header className="search-intro">
         <h1>Search the library</h1>
-        <p>Find lessons, atlas structures, patient guides, and tools.</p>
+        {!q && (
+          <p>Find lessons, atlas structures, patient guides, and tools.</p>
+        )}
         <form
           className="finder"
           action="/search"
@@ -55,6 +59,7 @@ export default async function SearchPage({
             Search topic
           </label>
           <input
+            key={q}
             id="library-query"
             type="search"
             name="q"
@@ -67,29 +72,50 @@ export default async function SearchPage({
           </button>
         </form>
       </header>
-      {allHits.length > 0 && (
-        <nav className="search-filters" aria-label="Filter search results">
-          <Link href={hrefFor("")} aria-current={!type ? "page" : undefined}>
-            All ({allHits.length})
-          </Link>
-          {types.map((category) => (
-            <Link
-              key={category}
-              href={hrefFor(category)}
-              aria-current={type === category ? "page" : undefined}
-            >
-              {category} (
-              {allHits.filter((hit) => hit.type === category).length})
-            </Link>
-          ))}
-        </nav>
-      )}
       {q && (
-        <p className="search-result-summary" role="status">
-          {matches.length
-            ? `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${q}”${type ? ` · ${type}` : ""}.${results.pages > 1 ? ` Showing ${results.start}–${results.end}.` : ""}`
-            : `No results for “${q}”. Try a shorter search or choose a topic below.`}
-        </p>
+        <div className="search-results-bar">
+          <p className="search-result-summary" role="status">
+            {matches.length
+              ? `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${q}”${type ? ` · ${type}` : ""}.${results.pages > 1 ? ` Showing ${results.start}–${results.end}.` : ""}`
+              : `No results for “${q}”. Try a shorter search or choose a topic below.`}
+          </p>
+          {types.length > 1 && (
+            <form
+              action="/search"
+              method="get"
+              className="search-result-filter"
+              aria-label="Filter results"
+            >
+              <input type="hidden" name="q" value={q} />
+              <label htmlFor="search-result-type">Result type</label>
+              <select
+                key={type}
+                id="search-result-type"
+                name="type"
+                defaultValue={type}
+              >
+                <option value="">All results ({allHits.length})</option>
+                {types.map((category) => (
+                  <option key={category} value={category}>
+                    {category} ({counts.get(category)})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="btn-quiet"
+                aria-label="Apply result type"
+              >
+                Apply
+              </button>
+            </form>
+          )}
+          {type && (
+            <Link className="search-clear-filter" href={searchHref(q, "")}>
+              Clear filter
+            </Link>
+          )}
+        </div>
       )}
       {hits.length ? (
         <>

@@ -1,9 +1,10 @@
 .search-page {
   max-width: 960px;
+  padding-block: clamp(17px, 3.2vw, 38px) 48px;
 }
 
 .search-intro {
-  padding: clamp(18px, 4vw, 42px);
+  padding: clamp(14px, 2.9vw, 30px);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--accent-soft);
@@ -11,10 +12,11 @@
 
 .search-intro p {
   color: var(--muted);
+  margin-bottom: 0;
 }
 
 .search-intro .finder {
-  margin: 18px 0 0;
+  margin: 13px 0 0;
 }
 
 .search-intro .finder input {
@@ -27,14 +29,60 @@
 }
 
 .search-result-summary {
-  margin-block: 22px 0;
+  flex: 1 1 14rem;
+  font-size: 0.92rem;
+  margin: 0;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 
+.search-results-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+
+.search-result-filter {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.search-result-filter label {
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.search-result-filter select {
+  background: var(--bg-raise);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+  min-height: 44px;
+  min-width: 0;
+  padding: 5px 8px;
+}
+
+.search-result-filter .btn-quiet {
+  min-height: 44px;
+  padding: 5px 10px;
+}
+
+.search-clear-filter {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0.85rem;
+  min-height: 44px;
+}
+
 .search-page .search-results {
-  overflow: hidden;
-  margin-block: 12px 24px;
+  margin-block: 9px 24px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--bg-raise);
@@ -51,11 +99,17 @@
 
 .search-page .search-results > li > a:first-child {
   position: relative;
-  padding: 17px 28px 16px 0;
+  padding: 13px 25px 13px 0;
+}
+
+.search-page .search-result-type {
+  color: var(--link);
+  font-weight: 650;
+  margin-bottom: 3px;
 }
 
 .search-page .search-results h2 {
-  margin-bottom: 6px;
+  margin: 0 0 5px;
   color: var(--ink);
   font: 400 clamp(1.4rem, 3vw, 1.85rem) / 1.1 var(--display);
 }
@@ -123,6 +177,19 @@
   color: var(--muted);
 }
 @media (max-width: 480px) {
+  .search-results-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-result-summary {
+    flex: auto;
+  }
+
+  .search-clear-filter {
+    align-self: start;
+  }
+
   .search-intro .finder .btn > svg {
     display: none;
   }

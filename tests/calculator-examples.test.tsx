@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import CalculatorPage from "@/app/calculators/[slug]/page";
 import { calculators, getCalculator } from "@/content/tools";
 import {
+  calculatorLibraryItem,
+  findCalculators,
+} from "@/lib/calculator-library";
+import {
   calculate,
   calculatorReducer,
   initialCalculatorState,
@@ -45,6 +49,28 @@ const examples = {
 };
 
 describe("calculator teaching pages", () => {
+  it("lists each calculator once and narrows by subject, acronym or measured input", () => {
+    const items = calculators.map(calculatorLibraryItem);
+    const slugs = (query: string, subject?: string) =>
+      findCalculators(items, query, subject).flatMap(({ items }) =>
+        items.map(({ slug }) => slug),
+      );
+    expect(slugs("").sort()).toEqual(Object.keys(examples).sort());
+    expect(slugs("", "hemodynamics").sort()).toEqual([
+      "mean-arterial-pressure",
+      "pvr",
+      "stroke-volume",
+      "svr",
+    ]);
+    expect(slugs("P/F")).toEqual(["pf-ratio"]);
+    expect(slugs("A–a")).toEqual(["aa-gradient"]);
+    expect(slugs("PaCO₂", "oxygenation")).toEqual([
+      "alveolar-gas",
+      "aa-gradient",
+    ]);
+    expect(slugs("weaning", "ventilation")).toEqual(["rsbi"]);
+  });
+
   it("works every published teaching example through the actual form logic", () => {
     expect(calculators.map(({ slug }) => slug).sort()).toEqual(
       Object.keys(examples).sort(),
@@ -82,6 +108,24 @@ describe("calculator teaching pages", () => {
       expect(html).toContain("Clinical review required");
       expect(html).toContain('id="references"');
     }
+  });
+
+  it("reports the missing or malformed field without changing valid default values", () => {
+    const spec = getCalculator("aa-gradient")!;
+    expect(calculate(spec, {})).toMatchObject({ ok: false, field: "paO2" });
+    expect(
+      calculate(spec, { ...spec.example.values, paCO2: "40 mm Hg" }),
+    ).toMatchObject({
+      ok: false,
+      field: "paCO2",
+    });
+    expect(
+      calculate(spec, { paO2: "95", paCO2: "40", fiO2: "0.21" }),
+    ).toMatchObject({
+      ok: true,
+      value: 6.83,
+      unit: "mm Hg",
+    });
   });
 
   it("applies the full PaCO₂ correction at higher FiO₂ and keeps precision until after A–a subtraction", () => {

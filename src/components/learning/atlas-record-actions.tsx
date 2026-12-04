@@ -25,6 +25,7 @@ type RecordActionProps = {
   lessonSources: readonly LessonSource[];
   topics: readonly TopicContext[];
   hasMesh?: boolean;
+  placement?: "return" | "study";
 };
 
 export function AtlasRecordActionLinks({
@@ -33,6 +34,7 @@ export function AtlasRecordActionLinks({
   lessonSources,
   topics,
   hasMesh = true,
+  placement,
   search = "",
 }: RecordActionProps & { search?: string }) {
   const params = new URLSearchParams(search);
@@ -47,20 +49,35 @@ export function AtlasRecordActionLinks({
     ),
     sources,
   };
+  const guideHref = atlasHref(
+    { ...location, structure: location.structure ?? id },
+    { ...options, hash: "#atlas-model-workspace" },
+  );
+  const directoryHref = atlasHref(
+    { view: "text", topic: location.topic, from: location.from },
+    { ...options, hash: "#records" },
+  );
+  if (placement === "return") {
+    return (
+      <nav className={styles.context} aria-label="Return to study">
+        <Link
+          href={returnToGuide ? guideHref : (source?.href ?? directoryHref)}
+        >
+          <Icon name="back" size={16} />
+          {returnToGuide
+            ? "Return to guided study"
+            : source
+              ? `Return to ${source.title}`
+              : "Browse the atlas"}
+        </Link>
+      </nav>
+    );
+  }
   return (
     <nav className={styles.navigation} aria-label="Study this structure">
       <div className={styles.primary}>
-        {returnToGuide && (
-          <Link
-            className="btn"
-            href={atlasHref(
-              {
-                ...location,
-                structure: location.structure ?? id,
-              },
-              { ...options, hash: "#atlas-model-workspace" },
-            )}
-          >
+        {returnToGuide && !placement && (
+          <Link className="btn" href={guideHref}>
             <Icon name="back" size={16} />
             Return to guided study
           </Link>
@@ -97,23 +114,20 @@ export function AtlasRecordActionLinks({
           Practice anatomy
         </Link>
       </div>
-      <div className={styles.secondary}>
-        {source && (
-          <Link href={source.href}>
-            <Icon name="back" size={16} />
-            Return to {source.title}
-          </Link>
-        )}
-        <Link
-          href={atlasHref(
-            { view: "text", topic: location.topic, from: location.from },
-            { ...options, hash: "#records" },
+      {(!placement || returnToGuide || source) && (
+        <div className={styles.secondary}>
+          {source && (!placement || returnToGuide) && (
+            <Link href={source.href}>
+              <Icon name="back" size={16} />
+              Return to {source.title}
+            </Link>
           )}
-        >
-          <Icon name="search" size={16} />
-          Browse the atlas
-        </Link>
-      </div>
+          <Link href={directoryHref}>
+            <Icon name="search" size={16} />
+            Browse the atlas
+          </Link>
+        </div>
+      )}
     </nav>
   );
 }
@@ -184,7 +198,7 @@ export function AtlasRelatedRecords({
             <Link
               href={`/atlas/${encodeURIComponent(record.id)}${workspace.search}`}
             >
-              {record.name}
+              {record.name} <Icon name="arrow" size={15} />
             </Link>
           ) : (
             record.name

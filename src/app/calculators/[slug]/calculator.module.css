@@ -7,6 +7,7 @@
 }
 
 .heading h1 {
+  margin-block-end: 10px;
   font-size: clamp(2.55rem, 5.1vw, 4.5rem);
   text-wrap: balance;
 }
@@ -16,6 +17,31 @@
   color: var(--muted);
   font-size: 1rem;
   margin: 0;
+}
+
+.jump,
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.jump {
+  margin-block-start: 6px;
+}
+
+.jump a,
+.next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.jump a {
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .workbench {
@@ -46,6 +72,42 @@
   letter-spacing: -0.02em;
 }
 
+.formHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 16px;
+}
+
+.formHeader h2 {
+  margin: 0;
+}
+
+.exampleAction {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  color: var(--link);
+  background: var(--bg-raise);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.exampleAction:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.exampleAction:disabled,
+.actions button:disabled {
+  opacity: 0.64;
+  cursor: wait;
+}
+
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -74,6 +136,7 @@
   background: var(--bg-raise);
   color: var(--ink);
   font-size: 1rem;
+  scroll-margin-block: 80px 20px;
 }
 
 .field small {
@@ -83,12 +146,26 @@
   font-size: 0.82rem;
 }
 
-.actions,
-.next {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.field input[aria-invalid="true"] {
+  border-color: var(--warn);
+}
+
+.field .fieldError {
+  color: var(--warn);
+  font-weight: 650;
+}
+
+.actions {
   margin-top: 16px;
+}
+
+.actions button {
+  min-height: 44px;
+}
+
+.edited p {
+  margin: 10px 0 0;
+  color: var(--muted);
 }
 
 .error,
@@ -97,6 +174,13 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 12px 14px;
+  scroll-margin-block: 80px 20px;
+}
+
+.error:focus,
+.result:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .error {
@@ -105,11 +189,17 @@
 }
 
 .result {
-  background: var(--sidebar);
+  background: var(--accent-soft);
 }
 
+.error h3,
 .result h3 {
   margin: 0;
+}
+
+.error p,
+.result > :last-child {
+  margin-block-end: 0;
 }
 
 .resultValue,
@@ -171,9 +261,16 @@
 }
 
 .formula {
-  border-top: 1px solid var(--line);
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-block: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-raise);
+}
+
+.formula h3 {
+  margin-block: 0 4px;
+  font-size: 0.825rem;
 }
 
 .formula p {
@@ -183,19 +280,22 @@
 
 .reading {
   max-width: 77ch;
-  margin-top: clamp(24px, 4vw, 40px);
+  margin-top: clamp(20px, 4vw, 36px);
 }
 
 .reading > * + * {
   margin-top: 24px;
 }
 
-.next a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-right: 12px;
-  text-decoration: underline;
+.next {
+  margin-block-start: 14px;
+  padding-block: 6px;
+  border-block: 1px solid var(--line);
+}
+
+.example h2,
+.reading h2 {
+  scroll-margin-block-start: 80px;
 }
 
 @media (max-width: 760px) {
@@ -207,5 +307,58 @@
 @media (max-width: 370px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions button {
+    width: 100%;
+  }
+}
+
+@media print {
+  .page {
+    color-scheme: light;
+    --ink: #111;
+    --muted: #333;
+    --link: #111;
+    --warn: #111;
+    --warn-bg: #fff;
+    --accent-soft: #fff;
+    --line: #aaa;
+    --line-strong: #777;
+    --bg-raise: #fff;
+    --sidebar: #fff;
+    padding: 0;
+  }
+
+  .workbench {
+    display: block;
+  }
+
+  .form:has(.result) {
+    margin-block-end: 12px;
+  }
+
+  .form:not(:has(.result)),
+  .actions,
+  .exampleAction,
+  .jump,
+  .next,
+  .edited {
+    display: none;
+  }
+
+  .example,
+  .field,
+  .formula,
+  .result {
+    break-inside: avoid;
+  }
+
+  .result:focus {
+    outline: none;
+  }
+
+  .resultLimits::details-content {
+    content-visibility: visible;
   }
 }
