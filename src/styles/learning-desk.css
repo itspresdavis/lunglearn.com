@@ -31,6 +31,52 @@
   padding: 0;
 }
 
+.learning-desk-review > h2,
+.learning-desk-storage > h2 {
+  scroll-margin-block-start: 92px;
+}
+
+.learning-desk-review-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.learning-desk-review-list li {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+
+.learning-desk-review-list h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.learning-desk-review-list p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.learning-desk-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  margin-top: 8px;
+}
+
+.learning-desk-review-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.learning-desk-account-review {
+  margin-block: 12px;
+}
+
 .learning-desk-settings > summary {
   width: fit-content;
   min-height: 44px;

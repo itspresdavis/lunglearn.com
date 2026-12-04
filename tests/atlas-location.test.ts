@@ -81,6 +81,24 @@ describe("atlas navigation and preferences", () => {
       "/atlas?mode=practice&view=text",
     );
   });
+  it("accepts only real diagrams and circulation stages as return context", () => {
+    for (const atlasFrom of [
+      "airways",
+      "gas-exchange",
+      "left-ventricle",
+    ] as const) {
+      const location = parseAtlasLocation({ atlasFrom, view: "text" });
+      expect(location.atlasFrom).toBe(atlasFrom);
+      expect(atlasHref(location)).toBe(
+        `/atlas?view=text&atlasFrom=${atlasFrom}`,
+      );
+    }
+    for (const atlasFrom of ["/patients", "https://other.test", ["airways"]])
+      expect(parseAtlasLocation({ atlasFrom }).atlasFrom).toBeUndefined();
+    expect(atlasHref({}, { search: "atlasFrom=unknown&keep=true" })).toBe(
+      "/atlas?keep=true",
+    );
+  });
   it("starts in text on a first visit and respects data saving after a remembered 3D choice", () => {
     const base = { saveData: false, reducedData: false };
     expect(shouldLoadAtlas(base)).toBe(false);

@@ -11,9 +11,11 @@ import {
 import { isPubliclyReadable } from "@/lib/editorial";
 
 export function AlveolarExchange({
+  alveolusHref,
   circulationHref = "#circulation",
   morePhysiologyHref = "/atlas/physiology",
 }: {
+  alveolusHref?: string;
   circulationHref?: string | null;
   morePhysiologyHref?: string | null;
 } = {}) {
@@ -26,6 +28,7 @@ export function AlveolarExchange({
       id="gas-exchange"
       className="alveolar-exchange"
       aria-labelledby={`${id}-heading`}
+      tabIndex={-1}
     >
       <header>
         <p className="kicker">Airways and circulation</p>
@@ -163,8 +166,16 @@ export function AlveolarExchange({
             Both ventilation and perfusion matter. This schematic does not
             calculate gas transfer or represent a patient.
           </p>
-          {(circulationHref || morePhysiologyHref) && (
+          {(alveolusHref || circulationHref || morePhysiologyHref) && (
             <p>
+              {alveolusHref && (
+                <>
+                  <Link href={alveolusHref}>
+                    Read the alveoli anatomy record
+                  </Link>
+                  {(circulationHref || morePhysiologyHref) && " · "}
+                </>
+              )}
               {circulationHref?.startsWith("#") ? (
                 <a href={circulationHref}>Continue to the blood-flow diagram</a>
               ) : circulationHref ? (

@@ -263,27 +263,39 @@
 .practice-one .practice-summary h2 {
   margin: 0;
 }
+.practice-one .practice-summary[data-outcome="missed"] h2 {
+  color: var(--warn);
+}
 .practice-one .practice-answer h3 {
   margin-block-start: 0;
 }
 .practice-one-next {
-  margin-block: 18px;
+  margin-block: 18px 12px;
   padding: clamp(12px, 3vw, 20px);
   border-radius: var(--radius);
   background: var(--sidebar);
 }
-.practice-one-next h3,
 .practice-one-next .actions {
+  margin: 0;
+}
+.practice-one-next > h4 {
   margin: 0 0 8px;
 }
-.practice-one-next > a {
+.practice-one-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+.practice-one-links a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   text-decoration: underline;
 }
-.practice-one-next + .practice-save {
-  margin-block-end: 8px;
+.practice-one .practice-save {
+  margin-block-start: 12px;
 }
 .practice-answer {
   padding: 32px 0;
@@ -295,12 +307,20 @@
   line-height: 1.5;
 }
 .practice-answer-key {
-  margin: 20px 0;
-  border-left: 3px solid var(--line);
-  padding-left: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+  margin: 16px 0;
 }
-.practice-answer-key > div + div {
-  margin-top: 12px;
+.practice-answer-key > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sidebar);
+}
+.practice-answer-key > div:first-child {
+  background: var(--accent-soft);
 }
 .practice-answer-key dt {
   font-size: 12px;
@@ -308,6 +328,12 @@
 }
 .practice-answer-key dd {
   margin: 2px 0 0;
+}
+.practice-reasoning {
+  max-width: 66ch;
+}
+.practice-reasoning p {
+  margin-block: 0 12px;
 }
 .practice-matched {
   color: var(--good);

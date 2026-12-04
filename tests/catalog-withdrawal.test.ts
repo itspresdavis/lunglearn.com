@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { quickAbgEditorial } from "@/content/abg-quick";
 import { diseases } from "@/content/diseases";
 import { questions } from "@/content/questions";
 import { documents, queryCatalog } from "@/lib/catalog";
@@ -6,10 +7,12 @@ import { publicationRecords } from "@/lib/publication-records";
 
 const originalDisease = diseases[0];
 const originalQuestion = questions[0];
+const originalAbgStatus = quickAbgEditorial.status;
 
 afterEach(() => {
   diseases[0] = originalDisease;
   questions[0] = originalQuestion;
+  quickAbgEditorial.status = originalAbgStatus;
 });
 
 describe("search publication status", () => {
@@ -47,6 +50,17 @@ describe("search publication status", () => {
       editorial: { ...originalQuestion.editorial, status: "archived" },
     };
     expect(queryCatalog(originalQuestion.stem, Infinity)).not.toContainEqual(
+      expect.objectContaining({ href }),
+    );
+  });
+
+  it("removes quick ABG practice from the catalog when the activity is withdrawn", () => {
+    const href = "/practice/abg/quick";
+    expect(queryCatalog("ABGs", Infinity)).toContainEqual(
+      expect.objectContaining({ href }),
+    );
+    quickAbgEditorial.status = "archived";
+    expect(queryCatalog("ABGs", Infinity)).not.toContainEqual(
       expect.objectContaining({ href }),
     );
   });

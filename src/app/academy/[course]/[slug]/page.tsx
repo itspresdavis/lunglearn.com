@@ -50,12 +50,6 @@ export async function generateMetadata({
   };
 }
 
-const lessonSections = [
-  ["key-concepts", "Read the lesson"],
-  ["knowledge-check", "Practice"],
-  ["references", "Sources"],
-] as const;
-
 export default async function LessonPage({
   params,
 }: {
@@ -67,6 +61,42 @@ export default async function LessonPage({
   const courseRecord = getCourse(lesson.course);
   const place = coursePlace(lesson);
   const lessonHref = `/academy/${course}/${slug}`;
+  const readingOutline = lesson.blocks.flatMap((block, index) => {
+    if (
+      block.type !== "h" &&
+      block.type !== "worked" &&
+      block.type !== "process"
+    )
+      return [];
+    return [
+      {
+        id: `lesson-section-${index + 1}`,
+        index,
+        title: block.type === "h" ? block.text : block.title,
+        isExample: block.type === "worked",
+      },
+    ];
+  });
+  const readingAnchors = new Map(
+    readingOutline.map(({ index, id }) => [index, id]),
+  );
+  const experiment = lesson.experiment === "oxygen-transport";
+  const exampleAnchor =
+    readingOutline.find(({ isExample }) => isExample)?.id ??
+    (lesson.example ? "worked-example" : undefined);
+  const jumpLinks = [
+    { id: "key-concepts", title: "Read the lesson" },
+    ...(exampleAnchor ? [{ id: exampleAnchor, title: "Example" }] : []),
+    ...(experiment
+      ? [{ id: "lesson-experiment", title: "Try the experiment" }]
+      : []),
+    ...(lesson.checks.length
+      ? [{ id: "knowledge-check", title: "Practice" }]
+      : []),
+    ...(lesson.references.length
+      ? [{ id: "references", title: "Sources" }]
+      : []),
+  ];
   const courseContinuation = place.next ? (
     <Link
       className="btn"
@@ -104,23 +134,52 @@ export default async function LessonPage({
           </div>
           <EditorialNote editorial={lesson.editorial} compact />
           <nav className="study-lesson-jump" aria-label="Lesson sections">
-            {lessonSections.map(([id, title]) =>
-              (id !== "knowledge-check" || lesson.checks.length > 0) &&
-              (id !== "references" || lesson.references.length > 0) ? (
-                <a key={id} href={`#${id}`}>
-                  {title}
-                </a>
-              ) : null,
-            )}
+            {jumpLinks.map(({ id, title }) => (
+              <a key={id} href={`#${id}`}>
+                {title}
+              </a>
+            ))}
           </nav>
         </header>
+        {readingOutline.length > 0 && (
+          <details className="study-reading-outline">
+            <summary>Lesson outline</summary>
+            <nav aria-label="Lesson outline">
+              <ul>
+                {readingOutline.map(({ id, title }) => (
+                  <li key={id}>
+                    <a href={`#${id}`}>{title}</a>
+                  </li>
+                ))}
+                {experiment && (
+                  <li>
+                    <a href="#lesson-experiment">
+                      Same saturation. Different delivery.
+                    </a>
+                  </li>
+                )}
+                {lesson.example && (
+                  <li>
+                    <a href="#worked-example">{lesson.example.title}</a>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          </details>
+        )}
         <div id="key-concepts" className="study-lesson-body" tabIndex={-1}>
-          <Blocks blocks={lesson.blocks} />
+          <Blocks blocks={lesson.blocks} anchors={readingAnchors} />
         </div>
-        {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
+        {experiment && (
+          <div id="lesson-experiment" tabIndex={-1}>
+            <OxygenExperiment />
+          </div>
+        )}
         {lesson.example ? (
           <section className="lesson-example">
-            <h2>{lesson.example.title}</h2>
+            <h2 id="worked-example" tabIndex={-1}>
+              {lesson.example.title}
+            </h2>
             <ol>
               {lesson.example.steps.map((step) => (
                 <li key={step}>{step}</li>
@@ -136,11 +195,18 @@ export default async function LessonPage({
             <h2 id="knowledge-check" tabIndex={-1}>
               Check your understanding
             </h2>
-            <LessonRecall checks={lesson.checks} />
+            <LessonRecall
+              key={lessonHref}
+              checks={lesson.checks}
+              reviewHref="#key-concepts"
+              continueHref="#next-step-title"
+            />
           </section>
         ) : null}
         <section className="lesson-next" aria-labelledby="next-step-title">
-          <h2 id="next-step-title">Continue studying</h2>
+          <h2 id="next-step-title" tabIndex={-1}>
+            Continue studying
+          </h2>
           <Suspense fallback={courseContinuation}>
             <TopicTrail
               topics={topicContexts}

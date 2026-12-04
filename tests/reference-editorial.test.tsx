@@ -4,9 +4,15 @@ import { PatientAirwayFigure } from "@/components/education/patient-airway-figur
 import PatientsPage from "@/app/patients/page";
 import PatientGuidePage, { generateMetadata } from "@/app/patients/[slug]/page";
 import DiseasesPage, { metadata as diseaseMetadata } from "@/app/diseases/page";
+import DiseasePage from "@/app/diseases/[slug]/page";
+import ReferenceArticlePage, {
+  generateMetadata as referenceMetadata,
+} from "@/app/reference/[slug]/page";
 import { patientGuides } from "@/content/patient-guides";
 import { diseases } from "@/content/diseases";
-import { isIndexable } from "@/lib/editorial";
+import { getReferenceArticle } from "@/content/tools";
+import { ventilationLab } from "@/content/ventilation-lab";
+import { isIndexable, type EditorialRecord } from "@/lib/editorial";
 
 describe("educational reference integrity", () => {
   it("includes all guide links in the directory before search is used", () => {
@@ -39,10 +45,32 @@ describe("educational reference integrity", () => {
     expect(html).toContain("Copy this question");
     expect(html).toContain('id="references"');
     expect(html).toContain(asthma.references[0].url);
+    expect(html.indexOf('id="references"')).toBeLessThan(
+      html.indexOf('id="related-guides"'),
+    );
+    expect(html).toContain('href="/patients/inhalers-and-spacers"');
+    expect(html).toContain('href="/patients/breathing-tests"');
     expect((await generateMetadata({ params })).robots).toEqual({
       index: false,
       follow: true,
     });
+  });
+
+  it("omits withdrawn related guides without removing other reading options", async () => {
+    const inhalers = patientGuides.find(
+      ({ slug }) => slug === "inhalers-and-spacers",
+    )!;
+    const original = inhalers.editorial.status;
+    try {
+      inhalers.editorial.status = "archived";
+      const params = Promise.resolve({ slug: "asthma" });
+      const html = renderToStaticMarkup(await PatientGuidePage({ params }));
+      expect(html).not.toContain('href="/patients/inhalers-and-spacers"');
+      expect(html).toContain('href="/patients/breathing-tests"');
+      expect(html).toContain('href="/patients"');
+    } finally {
+      inhalers.editorial.status = original;
+    }
   });
 
   it("lists each clinical condition once and links to the patient directory", () => {
@@ -53,6 +81,53 @@ describe("educational reference integrity", () => {
     expect(html).toContain('href="/patients"');
     expect(html).toContain("Clinical review pending.");
     expect(diseaseMetadata.robots).toEqual({ index: false, follow: true });
+  });
+
+  it("offers the matching patient guide only while it is readable", async () => {
+    const params = Promise.resolve({ slug: "asthma" });
+    const asthma = patientGuides.find(({ slug }) => slug === "asthma")!;
+    expect(renderToStaticMarkup(await DiseasePage({ params }))).toContain(
+      'href="/patients/asthma">Read the patient guide',
+    );
+    const original = asthma.editorial.status;
+    try {
+      asthma.editorial.status = "archived";
+      expect(renderToStaticMarkup(await DiseasePage({ params }))).not.toContain(
+        'href="/patients/asthma"',
+      );
+    } finally {
+      asthma.editorial.status = original;
+    }
+    expect(
+      renderToStaticMarkup(
+        await DiseasePage({ params: Promise.resolve({ slug: "ards" }) }),
+      ),
+    ).not.toContain("Read the patient guide");
+  });
+
+  it("links reference reading to its sources and an applicable practice lab", async () => {
+    const params = Promise.resolve({ slug: "waveforms" });
+    const article = getReferenceArticle("waveforms")!;
+    const html = renderToStaticMarkup(await ReferenceArticlePage({ params }));
+    expect(html).toContain('href="#references">Sources');
+    expect(html).toContain('id="references"');
+    expect(html).toContain(article.references[0].url);
+    expect(html).toContain('href="/practice/ventilation"');
+    expect((await referenceMetadata({ params })).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+    const labEditorial: EditorialRecord = ventilationLab.editorial;
+    const original = labEditorial.status;
+    try {
+      labEditorial.status = "archived";
+      const html = renderToStaticMarkup(await ReferenceArticlePage({ params }));
+      expect(html).not.toContain('href="/practice/ventilation"');
+      expect(html).not.toContain('href="#practice"');
+      expect(html).toContain('href="#references">Sources');
+    } finally {
+      labEditorial.status = original;
+    }
   });
 
   it("links the home oxygen guide directly to its existing fire safety text", async () => {

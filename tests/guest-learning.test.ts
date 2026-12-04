@@ -7,6 +7,7 @@ import {
   guestLessonHref,
   readGuestAnatomy,
   readGuestLearning,
+  recordGuestBoardQuestionResult,
   runGuestLearningAction,
   saveGuestAnatomy,
   saveGuestGoals,
@@ -45,7 +46,54 @@ describe("opt-in bounded browser learning", () => {
     saveGuestLesson(port, lesson);
     saveGuestStructure(port, "fma-7394", 10);
     saveGuestGoals(port, ["blood-gases"]);
+    recordGuestBoardQuestionResult(port, "q2", false);
     expect(writes).toEqual([]);
+  });
+  it("reads older documents and keeps learning history when the last missed question is answered correctly", () => {
+    const { port, values, writes } = memory();
+    enableGuestLearning(port);
+    saveGuestLesson(port, lesson);
+    expect(JSON.parse(values.get(GUEST_LEARNING_KEY)!)).not.toHaveProperty(
+      "boardReviewIds",
+    );
+    expect(readGuestLearning(port).data?.boardReviewIds).toEqual([]);
+    const writeCount = writes.length;
+    recordGuestBoardQuestionResult(port, "q2", true);
+    expect(writes).toHaveLength(writeCount);
+
+    recordGuestBoardQuestionResult(port, "q2", false);
+    expect(readGuestLearning({ ...port }).data?.boardReviewIds).toEqual(["q2"]);
+    recordGuestBoardQuestionResult(port, "q2", true);
+    expect(readGuestLearning(port).data).toMatchObject({
+      lessons: [lesson],
+      boardReviewIds: [],
+    });
+    expect(JSON.parse(values.get(GUEST_LEARNING_KEY)!)).not.toHaveProperty(
+      "boardReviewIds",
+    );
+  });
+  it("caps, deduplicates and clears missed board questions without storing checked answers", () => {
+    const { port, values, writes } = memory();
+    enableGuestLearning(port);
+    for (let index = 1; index <= 14; index++) {
+      recordGuestBoardQuestionResult(port, `q${index}`, false);
+    }
+    const earlier = Array.from({ length: 12 }, (_, index) => `q${14 - index}`);
+    expect(readGuestLearning(port).data?.boardReviewIds).toEqual(earlier);
+    recordGuestBoardQuestionResult(port, "q7", false);
+    const writeCount = writes.length;
+    recordGuestBoardQuestionResult(port, "q7", false);
+    recordGuestBoardQuestionResult(port, "../invalid", false);
+    expect(writes).toHaveLength(writeCount);
+    expect(JSON.parse(values.get(GUEST_LEARNING_KEY)!).boardReviewIds).toEqual([
+      "q7",
+      ...earlier.filter((id) => id !== "q7"),
+    ]);
+    expect(clearGuestLearning(port).status).toBe("off");
+    expect(recordGuestBoardQuestionResult(port, "q7", false).status).toBe(
+      "off",
+    );
+    expect(values.has(GUEST_LEARNING_KEY)).toBe(false);
   });
   it("restores lesson marks and current place across a fresh reader without cloud accounts", () => {
     const { port } = memory();
@@ -105,6 +153,7 @@ describe("opt-in bounded browser learning", () => {
     values.set(GUEST_LEARNING_KEY, future);
     expect(readGuestLearning(port).status).toBe("incompatible");
     saveGuestLesson(port, lesson);
+    recordGuestBoardQuestionResult(port, "q2", false);
     expect(values.get(GUEST_LEARNING_KEY)).toBe(future);
     expect(writes).toEqual([]);
     expect(enableGuestLearning(port).status).toBe("incompatible");

@@ -21,12 +21,14 @@ import { AlveolarExchange } from "@/components/learning/alveolar-exchange";
 import { HemodynamicsExplorer } from "@/components/learning/hemodynamics-explorer";
 import { useGuestLearning } from "@/components/learning/guest-learning";
 import {
+  atlasCirculationStage,
   atlasHref,
   atlasHistoryView,
   ATLAS_TOUR_START,
   parseAtlasLocation,
   shouldLoadAtlas,
   withAtlasHistoryView,
+  type AtlasDiagramSource,
   type AtlasMode,
   type AtlasTourId,
   type AtlasView,
@@ -42,7 +44,10 @@ import { alveolarExchange } from "@/content/alveolar-exchange";
 import { isPubliclyReadableItem } from "@/lib/editorial";
 import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { atlasTours, isPubliclyReadableTour } from "@/content/atlas-tours";
-import { circulationContent } from "@/content/circulation";
+import {
+  circulationContent,
+  type CirculationStageId,
+} from "@/content/circulation";
 import { hemodynamicsTeaching } from "@/content/hemodynamics";
 
 const NO_LESSONS: readonly LessonSource[] = [];
@@ -134,6 +139,7 @@ export function AtlasLoader({
   initialMode = "explore",
   initialTour = "airway",
   initialView,
+  initialDiagramSource,
   initialReturnSource = null,
   lessonSources = NO_LESSONS,
   topics = NO_TOPICS,
@@ -143,6 +149,7 @@ export function AtlasLoader({
   initialMode?: AtlasMode;
   initialTour?: AtlasTourId;
   initialView?: AtlasView;
+  initialDiagramSource?: AtlasDiagramSource;
   initialReturnSource?: LessonSource | null;
   lessonSources?: readonly LessonSource[];
   topics?: readonly TopicContext[];
@@ -165,6 +172,7 @@ export function AtlasLoader({
   const userChoice = useRef<AtlasView | undefined>(undefined);
   const [returnSource, setReturnSource] = useState(initialReturnSource);
   const [topic, setTopic] = useState<string | undefined>();
+  const [diagramSource, setDiagramSource] = useState(initialDiagramSource);
   const [recordSearch, setRecordSearch] = useState("");
   const rememberSelection = useCallback(
     (mesh?: string) => {
@@ -246,6 +254,7 @@ export function AtlasLoader({
       );
       setReturnSource(lessonReturnSource(location.from, lessonSources));
       setTopic(location.topic);
+      setDiagramSource(location.atlasFrom);
       setRecordSearch(window.location.search);
     };
     synchronize();
@@ -256,6 +265,7 @@ export function AtlasLoader({
     initialMode,
     initialTour,
     initialView,
+    initialDiagramSource,
     sources,
     lessonSources,
   ]);
@@ -265,16 +275,18 @@ export function AtlasLoader({
       const hash = window.location.hash;
       const id = hash.slice(1);
       if (!atlasFragments.has(id)) return;
-      const target = document.getElementById(id);
-      if (!target) return;
-      const disclosure = target.closest<HTMLDetailsElement>(
-        "details[data-atlas-expand]",
-      );
-      if (disclosure) disclosure.open = true;
       cancelAnimationFrame(scrollFrame);
       scrollFrame = requestAnimationFrame(() => {
-        if (window.location.hash === hash)
-          target.scrollIntoView({ block: "start", behavior: "instant" });
+        if (window.location.hash !== hash) return;
+        const target = document.getElementById(id);
+        if (!target) return;
+        const disclosure = target.closest<HTMLDetailsElement>(
+          "details[data-atlas-expand]",
+        );
+        if (disclosure) disclosure.open = true;
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+        if (document.activeElement === document.body)
+          target.focus({ preventScroll: true });
       });
     };
     revealSection();
@@ -283,7 +295,7 @@ export function AtlasLoader({
       cancelAnimationFrame(scrollFrame);
       window.removeEventListener("hashchange", revealSection);
     };
-  }, [loaded, mode, initialView]);
+  }, [diagramSource, loaded, mode, initialView]);
   const navigate = useCallback(
     (nextMode: AtlasMode, nextTour: AtlasTourId = tour) => {
       if (
@@ -376,27 +388,31 @@ export function AtlasLoader({
       value && mode === "explore" && !current.structure ? "records" : undefined,
     );
   };
-  const recordHref = (id: string) => {
-    if (
-      !manifest.meshes.some((item) => item.id === id) ||
-      !isPubliclyReadableItem(getAnatomy(id))
-    )
-      return "/atlas";
+  const recordHref = (id: string, atlasFrom?: AtlasDiagramSource) => {
+    if (!isPubliclyReadableItem(getAnatomy(id))) return "/atlas";
     const workspace = new URL(
       atlasHref(
         {
-          structure: mode === "guided" ? id : undefined,
+          structure: !atlasFrom && mode !== "practice" ? id : undefined,
           mode,
           tour,
           topic,
           from: returnSource?.href,
           view: loaded ? "3d" : "text",
+          atlasFrom,
         },
         { sources, search: recordSearch },
       ),
       "https://lunglearn.invalid",
     );
     return `/atlas/${id}${workspace.search}`;
+  };
+  const circulationStage = atlasCirculationStage(diagramSource);
+  const rememberCirculationStage = (stage: CirculationStageId) => {
+    const current = new URL(window.location.href);
+    current.searchParams.set("atlasFrom", stage);
+    current.hash = "circulation";
+    window.history.replaceState(window.history.state, "", current);
   };
   const focusedRecord = getAnatomy(
     manifest.meshes.find((item) => item.mesh === focus)?.id ?? "",
@@ -513,7 +529,7 @@ export function AtlasLoader({
               </Link>
             </div>
           )}
-          {displayRecord && hasAnatomyPlate(displayRecord.id) ? (
+          {displayRecord ? (
             <AnatomyPlate id={displayRecord.id} name={displayRecord.name} />
           ) : (
             <figure>
@@ -538,7 +554,7 @@ export function AtlasLoader({
                       }}
                     >
                       <Link
-                        href={recordHref(id)}
+                        href={recordHref(id, "airways")}
                         aria-label={`Anatomy notes: ${name}`}
                       >
                         <span>{name}</span>
@@ -547,7 +563,6 @@ export function AtlasLoader({
                   ))}
               </div>
               <figcaption>
-                {displayRecord && "Airway overview. "}
                 Front view. The patient’s right is on your left.
               </figcaption>
             </figure>
@@ -729,7 +744,13 @@ export function AtlasLoader({
         {(isPubliclyReadableItem(alveolarExchange) ||
           isPubliclyReadableItem(circulationContent) ||
           isPubliclyReadableItem(hemodynamicsTeaching)) && (
-          <details className="atlas-study-diagrams" data-atlas-expand="">
+          <details
+            className="atlas-study-diagrams"
+            data-atlas-expand=""
+            open={
+              Boolean(diagramSource && diagramSource !== "airways") || undefined
+            }
+          >
             <summary>Interactive diagrams</summary>
             <nav aria-label="Go to a diagram">
               {isPubliclyReadableItem(alveolarExchange) && (
@@ -742,9 +763,18 @@ export function AtlasLoader({
                 <a href="#hemodynamics">Pressure, flow and resistance</a>
               )}
             </nav>
-            <AlveolarExchange />
+            <AlveolarExchange
+              alveolusHref={
+                isPubliclyReadableItem(getAnatomy("text-alveolus"))
+                  ? recordHref("text-alveolus", "gas-exchange")
+                  : undefined
+              }
+            />
             {isPubliclyReadableItem(circulationContent) && (
               <CirculationExplorer
+                key={circulationStage ?? "initial"}
+                initialStage={circulationStage}
+                onStageChange={rememberCirculationStage}
                 recordHref={recordHref}
                 onSelect={(id) => {
                   const mesh = manifest.meshes.find((item) => item.id === id);

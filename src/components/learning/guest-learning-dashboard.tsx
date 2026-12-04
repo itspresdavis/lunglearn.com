@@ -6,6 +6,10 @@ import { Icon } from "@/components/ui/icon";
 import { restoreAnatomyPracticeSession } from "@/lib/anatomy-practice";
 import { guestLessonHref, readGuestAnatomy } from "@/lib/guest-learning";
 import {
+  GuestBoardReview,
+  type BoardReviewQuestion,
+} from "./guest-board-review";
+import {
   GuestStudyGoals,
   guestGoalTitles,
   useGuestLearning,
@@ -24,14 +28,14 @@ function BrowserSaving({ guest }: { guest: GuestLearning }) {
   const needsReplacement = incompatible || guest.status === "corrupt";
   const unavailable = guest.status === "unavailable";
   const message = guest.enabled
-    ? "On. Your lesson and anatomy history is saved in this browser."
+    ? "On. Reading history, anatomy practice, and missed board questions are saved in this browser."
     : incompatible
       ? "This browser has saved learning from a different version. You can study now and keep that data."
       : needsReplacement
         ? "This browser’s saved learning could not be read. You can study now and choose whether to replace that data."
         : unavailable
           ? "Browser saving is unavailable. You can still read and practice."
-          : "Save your reading history and anatomy practice on this device.";
+          : "Save your reading history, anatomy practice, and missed board questions on this device.";
 
   function enable() {
     guest.enable();
@@ -62,7 +66,7 @@ function BrowserSaving({ guest }: { guest: GuestLearning }) {
           </summary>
           <p>
             {guest.enabled
-              ? "Clearing removes the saved lessons, goals, and anatomy practice on this browser and turns saving off."
+              ? "Clearing removes saved lessons, goals, anatomy practice, and missed board questions from this browser and turns saving off."
               : "Starting fresh replaces existing browser learning data with an empty history."}
           </p>
           <button className="btn-warn" type="button" onClick={changeSaving}>
@@ -132,10 +136,12 @@ export function GuestLearningDashboard({
   courses,
   structures,
   practiceAvailable,
+  reviewQuestions,
 }: {
   courses: StudentCourseSummary[];
   structures: { id: string; name: string }[];
   practiceAvailable: boolean;
+  reviewQuestions: BoardReviewQuestion[];
 }) {
   const guest = useGuestLearning();
   if (!guest) return null;
@@ -233,10 +239,19 @@ export function GuestLearningDashboard({
       href: courseHref,
       title: courseStep.lesson.title,
     };
+  const hasReviewQuestions = reviewQuestions.some(({ id }) =>
+    guest.data?.boardReviewIds.includes(id),
+  );
   const primary =
     (recent[0] && { ...recent[0], action: "Continue reading" }) ||
     (practice?.phase !== "summary" && practiceDestination) ||
     courseDestination ||
+    (hasReviewQuestions && {
+      action: "Open saved question review",
+      description: "Revisit the topic or try the question again.",
+      href: "#learning-desk-review",
+      title: "Board questions to revisit",
+    }) ||
     practiceDestination;
 
   return (
@@ -266,6 +281,7 @@ export function GuestLearningDashboard({
         )}
       </section>
       <BrowserSaving guest={guest} />
+      <GuestBoardReview questions={reviewQuestions} />
       {guest.enabled && (
         <>
           <HistoryGroup

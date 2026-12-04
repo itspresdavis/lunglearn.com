@@ -9,6 +9,18 @@ export type PatientGuide = {
   references: Reference[];
   editorial: EditorialRecord;
 };
+
+export const patientTopicLabels: Partial<Record<string, string>> = {
+  copd: "Chronic obstructive pulmonary disease",
+  "pulmonary-fibrosis": "Lung scarring",
+  "pulmonary-hypertension": "High blood pressure in the lung vessels",
+  "pulmonary-embolism": "Usually a blood clot in a lung artery",
+  "sleep-apnea": "Sleep studies and positive airway pressure",
+  "inhalers-and-spacers": "Metered-dose and dry-powder inhalers",
+  "breathing-tests": "Lung function tests and spirometry",
+  "pulmonary-rehabilitation": "Supported exercise and education",
+};
+
 export const patientDraft: EditorialRecord = {
   status: "clinical_review_required",
   version: 1,

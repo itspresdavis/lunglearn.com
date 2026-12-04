@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
-import { patientGuides } from "@/content/patient-guides";
+import { patientGuides, patientTopicLabels } from "@/content/patient-guides";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import { PatientGuideDirectory } from "./patient-guide-directory";
 
 export const metadata: Metadata = {
@@ -10,17 +11,6 @@ export const metadata: Metadata = {
   description:
     "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.",
   alternates: { canonical: "/patients" },
-};
-
-const plainTopics: Partial<Record<string, string>> = {
-  copd: "Chronic obstructive pulmonary disease",
-  "pulmonary-fibrosis": "Lung scarring",
-  "pulmonary-hypertension": "High blood pressure in the lung vessels",
-  "pulmonary-embolism": "Usually a blood clot in a lung artery",
-  "sleep-apnea": "Sleep studies and positive airway pressure",
-  "inhalers-and-spacers": "Metered-dose and dry-powder inhalers",
-  "breathing-tests": "Lung function tests and spirometry",
-  "pulmonary-rehabilitation": "Supported exercise and education",
 };
 
 export default function PatientsPage() {
@@ -32,13 +22,15 @@ export default function PatientsPage() {
       </HubHeading>
 
       <PatientGuideDirectory
-        guides={patientGuides.map(({ category, slug, title, summary }) => ({
-          category,
-          slug,
-          title,
-          summary,
-          plainTopic: plainTopics[slug],
-        }))}
+        guides={patientGuides
+          .filter(isPubliclyReadableItem)
+          .map(({ category, slug, title, summary }) => ({
+            category,
+            slug,
+            title,
+            summary,
+            plainTopic: patientTopicLabels[slug],
+          }))}
       />
 
       <aside className="study-hub-note">

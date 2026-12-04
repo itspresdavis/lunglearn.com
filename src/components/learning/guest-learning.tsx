@@ -19,6 +19,7 @@ import {
   guestLessonHref,
   readGuestAnatomy,
   readGuestLearning,
+  recordGuestBoardQuestionResult,
   runGuestLearningAction,
   saveGuestAnatomy,
   saveGuestGoals,
@@ -96,6 +97,11 @@ function useGuestLearningState() {
     (goals: string[]) => run((target) => saveGuestGoals(target, goals)),
     [run],
   );
+  const recordBoardQuestionResult = useCallback(
+    (id: string, correct: boolean) =>
+      run((target) => recordGuestBoardQuestionResult(target, id, correct)),
+    [run],
+  );
   const saveAnatomySession = useCallback(
     <T,>(
       value: unknown,
@@ -116,6 +122,7 @@ function useGuestLearningState() {
       completeLesson,
       visitStructure,
       setGoals,
+      recordBoardQuestionResult,
       saveAnatomySession,
     }),
     [
@@ -127,6 +134,7 @@ function useGuestLearningState() {
       completeLesson,
       visitStructure,
       setGoals,
+      recordBoardQuestionResult,
       saveAnatomySession,
     ],
   );
@@ -171,7 +179,7 @@ export function GuestLearningControls({
       <p>
         {guest.enabled
           ? "Learning progress is saved in this browser only. It is not synced to an account."
-          : "Optional browser saving keeps your place, lesson marks and anatomy practice on this device. Nothing is uploaded."}
+          : "Optional browser saving keeps your place, lesson marks, anatomy practice, and missed board questions on this device. Nothing is uploaded."}
       </p>
       {issue && <p role="status">{issue}</p>}
       <button

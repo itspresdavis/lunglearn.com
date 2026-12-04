@@ -19,14 +19,22 @@ beforeEach(() => {
 });
 
 describe("correction report availability", () => {
-  it("does not offer a submission that the disabled deployment cannot accept", async () => {
+  it("offers the public issue tracker while the on-site form is disabled", async () => {
     const html = renderToStaticMarkup(
       await ReportPage({
-        searchParams: Promise.resolve({ href: "/patients/asthma" }),
+        searchParams: Promise.resolve({
+          href: "/patients/asthma?private=search#symptoms",
+        }),
       }),
     );
-    expect(html).toContain("Online reporting is not available yet");
-    expect(html).toContain("cannot submit a report");
+    expect(html).toContain("The Lung Learn reporting form is offline");
+    expect(html).toContain("public issue tracker with a GitHub account");
+    expect(html).toContain(
+      'href="https://github.com/itspresdavis/lunglearn.com/issues/new"',
+    );
+    expect(html).toMatch(/referrerpolicy="no-referrer"/i);
+    expect(html).not.toContain("private=search");
+    expect(html).not.toContain("#symptoms");
     expect(html).toContain('href="/patients/asthma"');
     expect(html).not.toContain("<form");
     expect(html).not.toContain("<textarea");

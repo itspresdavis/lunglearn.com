@@ -49,21 +49,34 @@ function excerpt(text: string, terms: string[]): string {
 // Curated equivalent terms only. No inference about a visitor's health.
 const aliases: Record<string, readonly string[]> = {
   abg: [
+    "abgs",
     "arterial blood gases",
     "arterial blood gas",
+    "blood gasses",
     "blood gases",
     "blood gas",
   ],
-  pft: ["pulmonary function tests", "pulmonary function", "spirometry"],
+  pft: [
+    "pfts",
+    "pulmonary function tests",
+    "pulmonary function test",
+    "pulmonary function",
+    "spirometry",
+  ],
   co2: ["carbon dioxide"],
   o2: ["oxygen"],
   paco2: ["arterial carbon dioxide", "paco2"],
   hco3: ["bicarbonate"],
   copd: ["chronic obstructive pulmonary disease"],
   peep: ["positive end expiratory pressure"],
+  ventilator: ["ventilators"],
   mainstem: ["mainstem bronchus", "main bronchus", "main bronchi"],
   modes: ["ventilator modes", "ventilation modes", "modes of ventilation"],
 };
+
+const aliasesByLength = Object.entries(aliases)
+  .flatMap(([key, terms]) => terms.map((term) => ({ key, term })))
+  .sort((a, b) => b.term.length - a.term.length);
 
 function normalize(text: string) {
   return text
@@ -77,10 +90,7 @@ function contains(text: string, term: string) {
 }
 function queryTerms(normalized: string) {
   let canonical = ` ${normalized} `;
-  const phrases = Object.entries(aliases)
-    .flatMap(([key, terms]) => terms.map((term) => ({ key, term })))
-    .sort((a, b) => b.term.length - a.term.length);
-  for (const { key, term } of phrases)
+  for (const { key, term } of aliasesByLength)
     canonical = canonical.replaceAll(` ${term} `, ` ${key} `);
   return [
     ...new Set(
@@ -97,7 +107,10 @@ export function searchDocuments(
   query: string,
   limit = 24,
 ): SearchHit[] {
-  const normalized = normalize(query);
+  const normalized = normalize(query).replace(
+    /^(?:what (?:is|are) (?:a |an |the )?|define )/,
+    "",
+  );
   const terms = queryTerms(normalized);
   if (terms.length === 0) return [];
   const groups = terms.map((term) => [term, ...(aliases[term] ?? [])]);

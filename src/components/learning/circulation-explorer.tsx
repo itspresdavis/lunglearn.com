@@ -193,13 +193,15 @@ function CirculationSchematic({ stage }: { stage: CirculationStageId }) {
 
 export function CirculationExplorer({
   onSelect,
+  onStageChange,
   initialStage,
   recordHref,
 }: {
   /** Stable atlas record ID (fma-*), never an invented or schematic-only mesh. */
   onSelect?: (recordId: string) => void;
+  onStageChange?: (stage: CirculationStageId) => void;
   initialStage?: CirculationStageId;
-  recordHref?: (recordId: string) => string;
+  recordHref?: (recordId: string, stage: CirculationStageId) => string;
 }) {
   const id = useId();
   const [selected, setSelected] = useState(
@@ -207,11 +209,16 @@ export function CirculationExplorer({
   );
   const current = circulationStage(selected);
   const index = circulationStages.findIndex((stage) => stage.id === selected);
+  function selectStage(stage: CirculationStageId) {
+    setSelected(stage);
+    onStageChange?.(stage);
+  }
   return (
     <section
       id="circulation"
       className="circulation-explorer"
       aria-labelledby={`${id}-title`}
+      tabIndex={-1}
     >
       <header className="circulation-heading">
         <p className="kicker">Cardiopulmonary circulation</p>
@@ -246,7 +253,7 @@ export function CirculationExplorer({
             id={`${id}-picker`}
             value={selected}
             onChange={(event) =>
-              setSelected(circulationStage(event.target.value).id)
+              selectStage(circulationStage(event.target.value).id)
             }
             aria-controls={`${id}-detail`}
           >
@@ -264,7 +271,7 @@ export function CirculationExplorer({
                 type="button"
                 aria-current={stage.id === selected ? "step" : undefined}
                 aria-controls={`${id}-detail`}
-                onClick={() => setSelected(stage.id)}
+                onClick={() => selectStage(stage.id)}
               >
                 <span className="circulation-step-number" aria-hidden="true">
                   {step + 1}
@@ -323,7 +330,9 @@ export function CirculationExplorer({
                       </Link>
                     )}
                     <Link
-                      href={recordHref?.(mesh.id) ?? `/atlas/${mesh.id}`}
+                      href={
+                        recordHref?.(mesh.id, selected) ?? `/atlas/${mesh.id}`
+                      }
                       aria-label={`Read record for ${mesh.name}`}
                     >
                       Read record
@@ -365,7 +374,7 @@ export function CirculationExplorer({
           type="button"
           className="btn-quiet"
           disabled={index === 0}
-          onClick={() => setSelected(adjacentCirculationStage(selected, -1))}
+          onClick={() => selectStage(adjacentCirculationStage(selected, -1))}
         >
           Previous stage
         </button>
@@ -373,7 +382,7 @@ export function CirculationExplorer({
           <button
             type="button"
             className="btn"
-            onClick={() => setSelected(adjacentCirculationStage(selected, 1))}
+            onClick={() => selectStage(adjacentCirculationStage(selected, 1))}
           >
             Next stage
           </button>
@@ -381,7 +390,7 @@ export function CirculationExplorer({
           <button
             type="button"
             className="btn"
-            onClick={() => setSelected(circulationStages[0].id)}
+            onClick={() => selectStage(circulationStages[0].id)}
           >
             Return to right ventricle
           </button>

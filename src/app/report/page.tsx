@@ -44,12 +44,21 @@ export default async function ReportPage({
         </>
       ) : (
         <>
-          <div className="banner" role="status">
-            <h2>Online reporting is not available yet</h2>
+          <div className="banner">
+            <h2>Report a website issue on GitHub</h2>
             <p>
-              This page cannot submit a report or add it to the correction
-              queue. Keep the page address and a short description so you can
-              report the problem when the service is available.
+              The Lung Learn reporting form is offline. You can use the
+              project’s public issue tracker with a GitHub account. Include the
+              page path and what happened.
+            </p>
+            <p className="actions">
+              <a
+                className="btn"
+                href="https://github.com/itspresdavis/lunglearn.com/issues/new"
+                referrerPolicy="no-referrer"
+              >
+                Open a public GitHub issue
+              </a>
             </p>
           </div>
           <dl className="facts">
