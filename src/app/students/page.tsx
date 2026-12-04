@@ -34,6 +34,7 @@ export default function StudentsPage() {
   const [firstLesson, ...foundations] = lessonsIn("foundations");
   const airway = getTopicPath("airway-anatomy");
   const firstAirwayStep = airway?.steps.find((step) => step.kind === "lesson");
+  const airwayQuestion = airway?.steps.find((step) => step.kind === "question");
   return (
     <div
       className={`section wrap-wide study-hub student-entry ${styles.entry}`}
@@ -67,6 +68,11 @@ export default function StudentsPage() {
             >
               Start airway lesson <Icon name="arrow" size={18} />
             </Link>
+            {airwayQuestion && (
+              <Link className={styles.secondary} href={airwayQuestion.href}>
+                Try one airway question
+              </Link>
+            )}
             <Link className={styles.secondary} href={`/topics/${airway.slug}`}>
               See the study steps
             </Link>

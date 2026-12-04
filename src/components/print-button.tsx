@@ -1,12 +1,16 @@
 "use client";
-export function PrintButton() {
+export function PrintButton({
+  label = "Print this guide",
+}: {
+  label?: string;
+}) {
   return (
     <button
       type="button"
       className="btn-quiet no-print"
       onClick={() => window.print()}
     >
-      Print this guide
+      {label}
     </button>
   );
 }

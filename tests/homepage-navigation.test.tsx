@@ -15,8 +15,13 @@ describe("homepage starting points", () => {
       [...startingActions.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
     ).toEqual([
       "/academy/cardiopulmonary/airway-nose-to-alveolus?topic=airway-anatomy",
-      "/academy",
+      "#blood-gas-question",
     ]);
+    const library = html.match(
+      /<nav[^>]*aria-label="Browse more study material">(.*?)<\/nav>/s,
+    )![1];
+    expect(library).toContain('href="/academy"');
+    expect(library).toContain('href="/topics"');
     const studyTools = html.match(
       /<section[^>]*aria-labelledby="home-tools-title">(.*?)<\/section>/s,
     )![1];
@@ -59,22 +64,23 @@ describe("homepage starting points", () => {
     expect(html).toContain(example.reasoning);
     expect(html).toContain('href="/practice/abg/quick#abg-quick-references"');
     expect(html).toContain("Clinical review pending.");
-    expect(html).toContain('<details class="home-practice">');
+    expect(html).toContain('id="blood-gas-question" class="home-practice"');
     expect(html.indexOf('class="home-practice"')).toBeGreaterThan(
       html.indexOf('id="learning-paths"'),
     );
   });
 
-  it("gives patients and families a direct link in the introduction and keeps the audience list", () => {
+  it("puts direct links for all four audiences ahead of the topic directory", () => {
     const html = renderToStaticMarkup(<HomePage />);
 
     expect(html).toContain('id="learning-paths"');
-    expect(html).toContain('href="/students"');
-    expect(html).toContain('href="/professionals"');
-    expect(html).toContain('href="/patients"');
-    expect(html).toContain('href="/educators"');
-    expect(html).toContain('aria-label="Resources by audience"');
-    expect(html.indexOf('class="home-patient-shortcut"')).toBeLessThan(
+    const audience = html.match(
+      /<nav[^>]*aria-label="Resources by audience">(.*?)<\/nav>/s,
+    )![1];
+    expect(
+      [...audience.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
+    ).toEqual(["/students", "/professionals", "/patients", "/educators"]);
+    expect(html.indexOf(audience)).toBeLessThan(
       html.indexOf('id="learning-paths"'),
     );
     expect(html).toContain("Patients and families");

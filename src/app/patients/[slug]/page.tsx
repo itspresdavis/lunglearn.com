@@ -8,6 +8,7 @@ import { EditorialNote, References } from "@/components/prose";
 import { PrintButton } from "@/components/print-button";
 import { Icon } from "@/components/ui/icon";
 import { isIndexable } from "@/lib/editorial";
+import { CopyQuestion } from "../copy-question";
 import styles from "../patient-reading.module.css";
 
 export function generateStaticParams() {
@@ -54,7 +55,10 @@ export default async function PatientGuidePage({
       ? (conditionHeadings[section.id] ?? section.title)
       : section.title,
   }));
-  const safety = sections.find(({ id }) => id === "safety");
+  const safety = sections.find(
+    ({ id }) => id === (guide.slug === "home-oxygen" ? "fire" : "safety"),
+  );
+  const start = sections.find(({ id }) => id !== safety?.id);
   const chapters =
     condition && safety
       ? [safety, ...sections.filter(({ id }) => id !== "safety")]
@@ -80,26 +84,30 @@ export default async function PatientGuidePage({
     <article
       className={`section wrap-wide reference-page patient-reference ${styles.reader}`}
     >
-      <Link className={`${styles.back} no-print`} href="/patients">
-        <Icon name="back" size={16} /> All patient guides
-      </Link>
+      <div className={`${styles.guideUtilities} no-print`}>
+        <Link className={styles.back} href="/patients">
+          <Icon name="back" size={16} /> All patient guides
+        </Link>
+        <PrintButton />
+      </div>
 
       <header className="reference-hero">
         <h1>{guide.title}</h1>
         <p className="reference-intro">{guide.summary}</p>
       </header>
 
-      <div className={`${styles.actions} no-print`}>
-        <nav aria-label="Guide shortcuts">
-          {safety && (
-            <a className={styles.safetyLink} href="#safety">
-              {safety.title}
-            </a>
-          )}
-          <a href="#questions">Questions to ask</a>
-        </nav>
-        <PrintButton />
-      </div>
+      <nav
+        className={`${styles.actions} no-print`}
+        aria-label="Guide shortcuts"
+      >
+        {safety && (
+          <a className={styles.safetyLink} href={`#${safety.id}`}>
+            {safety.title}
+          </a>
+        )}
+        {start && <a href={`#${start.id}`}>Read the guide</a>}
+        <a href="#questions">Questions to ask</a>
+      </nav>
 
       <EditorialNote editorial={guide.editorial} />
 
@@ -127,7 +135,7 @@ export default async function PatientGuidePage({
                   id={section.id}
                   tabIndex={-1}
                   className={
-                    section.id === "safety"
+                    section.id === safety?.id
                       ? `reference-chapter ${styles.safety}`
                       : "reference-chapter"
                   }
@@ -153,6 +161,7 @@ export default async function PatientGuidePage({
               <div className={styles.firstQuestion}>
                 <h3>Start with this question</h3>
                 <p>{firstQuestion}</p>
+                <CopyQuestion question={firstQuestion} />
               </div>
             )}
             {otherQuestions.length > 0 && (

@@ -33,6 +33,8 @@ describe("student starting routes", () => {
       'href="/academy/cardiopulmonary/airway-nose-to-alveolus?topic=airway-anatomy"',
     );
     expect(html).toContain('href="/topics/airway-anatomy"');
+    expect(html).toContain('href="/board-prep/questions/q2"');
+    expect(html).toContain("Try one airway question");
     expect(html.indexOf("Start airway lesson")).toBeLessThan(
       html.indexOf("Start foundations"),
     );

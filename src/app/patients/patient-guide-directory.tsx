@@ -6,22 +6,30 @@ import { Icon } from "@/components/ui/icon";
 import type { PatientGuide } from "@/content/patient-guides";
 import styles from "./patient-reading.module.css";
 
-type GuideEntry = Pick<PatientGuide, "category" | "slug" | "title"> & {
-  plainTopic?: string;
-};
+type GuideEntry = Pick<
+  PatientGuide,
+  "category" | "slug" | "title" | "summary"
+> & { plainTopic?: string };
 
 const categories = [
   {
     category: "Lung conditions",
     label: "Lung conditions",
+    action: "Understand a lung condition",
     id: "lung-conditions",
   },
   {
     category: "Equipment & tests",
     label: "Tests and equipment",
+    action: "Read about a test or device",
     id: "equipment-tests",
   },
-  { category: "Living well", label: "Living well", id: "living-well" },
+  {
+    category: "Living well",
+    label: "Living well",
+    action: "Explore rehabilitation",
+    id: "living-well",
+  },
 ] as const;
 
 export function PatientGuideDirectory({ guides }: { guides: GuideEntry[] }) {
@@ -31,9 +39,9 @@ export function PatientGuideDirectory({ guides }: { guides: GuideEntry[] }) {
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
-  const matching = guides.filter(({ slug, title, plainTopic }) => {
+  const matching = guides.filter(({ slug, title, plainTopic, summary }) => {
     const name =
-      `${title} ${plainTopic ?? ""} ${slug.replaceAll("-", " ")}`.toLowerCase();
+      `${title} ${plainTopic ?? ""} ${slug.replaceAll("-", " ")} ${summary}`.toLowerCase();
     return terms.every((term) => name.includes(term));
   });
 
@@ -79,9 +87,9 @@ export function PatientGuideDirectory({ guides }: { guides: GuideEntry[] }) {
           className={styles.categoryLinks}
           aria-label="Browse guides by topic"
         >
-          {categories.map(({ id, label }) => (
+          {categories.map(({ id, action }) => (
             <a key={id} href={`#${id}`}>
-              {label}
+              {action}
             </a>
           ))}
         </nav>

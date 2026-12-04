@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CeFinder } from "@/components/ce-finder";
+import { professionalOrganizerAvailable } from "@/server/professional-availability";
 import "@/styles/ce-finder.css";
 
 export const metadata: Metadata = {
@@ -60,12 +61,11 @@ export default function CeFinderPage() {
             </a>
           </li>
         </ul>
-        <p>
-          <Link href="/professionals/organizer">
-            About the CE record organizer
-          </Link>{" "}
-          · Account saving may be unavailable.
-        </p>
+        {professionalOrganizerAvailable() && (
+          <p>
+            <Link href="/professionals/organizer">Manage your CE records</Link>
+          </p>
+        )}
       </section>
     </section>
   );

@@ -4,16 +4,22 @@ import { EducatorPanel } from "@/components/account/educator-panel";
 import { InquiryForm } from "@/components/account/inquiry-form";
 import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
-import { lessons } from "@/content/curriculum";
+import { getLesson } from "@/content/curriculum";
 import { getTopicPath } from "@/content/topic-paths";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import { currentSession } from "@/lib/session";
+import { topicStepHref } from "@/lib/topic-navigation";
 import { accountsAvailable } from "@/server/runtime-store";
-import styles from "@/styles/audience-entry.module.css";
+import entryStyles from "@/styles/audience-entry.module.css";
+import styles from "./educator.module.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Educator resources",
+  title: "Teaching resources for respiratory care",
+  description:
+    "Find printable teaching outlines, classroom activities, and shareable respiratory care lessons.",
+  alternates: { canonical: "/educators" },
   robots: { index: false, follow: true },
 };
 
@@ -21,32 +27,65 @@ export default async function EducatorsPage() {
   const available = accountsAvailable();
   const session = available ? await currentSession() : null;
   const airway = getTopicPath("airway-anatomy");
+  const airwayLesson = getLesson("cardiopulmonary", "airway-nose-to-alveolus");
+  const activity = airway?.steps
+    .filter(
+      ({ kind }) =>
+        kind === "lesson" || kind === "anatomy" || kind === "question",
+    )
+    .slice(0, 3);
+
   return (
-    <div className={`section wrap-wide study-hub ${styles.entry}`}>
-      <HubHeading title="Educator resources">
-        Plan a class and share readings or practice with your students.
+    <div className={`section wrap-wide study-hub ${entryStyles.entry}`}>
+      <HubHeading title="For respiratory care educators">
+        Choose a lesson, find a classroom activity, and share it with your
+        students.
       </HubHeading>
-      <section className={styles.firstStep} aria-labelledby="educator-start">
-        <div>
-          <h2 id="educator-start">Choose a teaching outline</h2>
-          <p>Print an outline for any of the {lessons.length} lessons.</p>
-        </div>
-        <div className={styles.actions}>
+
+      <div className={styles.workspace}>
+        <section
+          className={`study-hub-panel study-hub-soft ${styles.outlines}`}
+          aria-labelledby="educator-start"
+        >
+          <h2 id="educator-start">Plan your next class</h2>
+          <p>
+            Pick a lesson for its learning objectives, a discussion question,
+            and a printable outline.
+          </p>
           <Link className="btn" href="/educators/resources">
-            Open lesson outlines <Icon name="arrow" size={18} />
+            Find teaching outlines <Icon name="arrow" size={18} />
           </Link>
-          {airway && (
-            <Link className={styles.secondary} href={`/topics/${airway.slug}`}>
-              See the airway study steps
-            </Link>
+        </section>
+        {airway &&
+          isPubliclyReadableItem(airwayLesson) &&
+          activity?.length === 3 && (
+            <section
+              className={`study-hub-panel ${styles.activity}`}
+              aria-labelledby="class-activity"
+            >
+              <h2 id="class-activity">Try an airway anatomy activity</h2>
+              <ol>
+                {activity.map((step) => (
+                  <li key={step.href}>
+                    <Link href={topicStepHref(airway.slug, step.href)}>
+                      <strong>{step.stage}</strong>
+                      <span>{step.purpose}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <Link
+                className={entryStyles.secondary}
+                href={`/topics/${airway.slug}`}
+              >
+                Open the full airway study path <Icon name="arrow" size={16} />
+              </Link>
+            </section>
           )}
-        </div>
-      </section>
-      <section
-        className={`${styles.share} study-hub-panel`}
-        aria-labelledby="educator-share"
-      >
+      </div>
+      <section className={styles.share} aria-labelledby="educator-share">
         <h2 id="educator-share">Share with your class</h2>
+        <p>No account or paid membership is needed for these resources.</p>
         <HubLinks
           links={[
             { href: "/academy", title: "Courses and lessons", icon: "book" },
@@ -55,10 +94,15 @@ export default async function EducatorsPage() {
               title: "Practice activities",
               icon: "practice",
             },
+            {
+              href: "/patients",
+              title: "Plain-language patient guides",
+              icon: "help",
+            },
           ]}
         />
-        <p>No account or paid membership is needed for these resources.</p>
       </section>
+
       <aside className="study-hub-note">
         <Icon name="info" size={19} />
         <p>
@@ -67,20 +111,16 @@ export default async function EducatorsPage() {
         </p>
         <Link href="/editorial">Editorial standards</Link>
       </aside>
+
       <section
         className="study-hub-section"
         aria-labelledby="educator-account-title"
       >
         <h2 id="educator-account-title">Classrooms and program inquiries</h2>
         {!available ? (
-          <div
-            className="study-hub-panel study-hub-soft study-hub-account"
-            role="status"
-          >
-            <p>
-              Classroom tools and program inquiries are currently unavailable.
-            </p>
-          </div>
+          <p>
+            Classroom tools and program inquiries are currently unavailable.
+          </p>
         ) : !session ? (
           <div className="study-hub-panel study-hub-account">
             <p>

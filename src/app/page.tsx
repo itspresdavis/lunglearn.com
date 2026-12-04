@@ -13,11 +13,21 @@ import { getTopicPath } from "@/content/topic-paths";
 import { isIndexable, isPubliclyReadable } from "@/lib/editorial";
 import { topicStepHref } from "@/lib/topic-navigation";
 
+const homeTitle = "Lung Learn | Free respiratory therapy education";
+const homeDescription =
+  "Free respiratory therapy lessons, an anatomy atlas, and blood gas practice for RT students and therapists, with breathing guides for patients and families.";
+
 export const metadata: Metadata = {
-  title: "Lung Learn | Free respiratory education",
-  description:
-    "Free respiratory therapy courses, an airway anatomy atlas, and arterial blood gas practice for students and respiratory therapists, with guides for patients and families.",
+  title: { absolute: homeTitle },
+  description: homeDescription,
   alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Lung Learn",
+    title: homeTitle,
+    description: homeDescription,
+    url: "/",
+  },
 };
 
 const featuredAbg = isPubliclyReadable(quickAbgEditorial.status)
@@ -31,6 +41,12 @@ const airwayStart =
     ? topicStepHref(airway.slug, airwayLesson.href)
     : undefined;
 const airwaySteps = airway?.steps.slice(0, 3) ?? [];
+const bloodGases = getTopicPath("blood-gases");
+const bloodGasLesson = bloodGases?.steps.find(({ kind }) => kind === "lesson");
+const bloodGasLessonHref =
+  bloodGases && bloodGasLesson
+    ? topicStepHref(bloodGases.slug, bloodGasLesson.href)
+    : undefined;
 const airwayLabels: Record<string, string> = {
   "/academy/cardiopulmonary/airway-nose-to-alveolus": "Read the airway lesson",
   "/atlas/fma-7394": "Find the trachea",
@@ -49,14 +65,26 @@ const featuredTopics = (
 });
 
 const audiences = [
-  { href: "/students", label: "RT students", icon: "book" },
+  {
+    href: "/students",
+    label: "RT students",
+    description: "Start a lesson or practice",
+  },
   {
     href: "/professionals",
     label: "Respiratory therapists",
-    icon: "briefcase",
+    description: "Find tools and references",
   },
-  { href: "/patients", label: "Patients and families", icon: "help" },
-  { href: "/educators", label: "Educators", icon: "layers" },
+  {
+    href: "/patients",
+    label: "Patients and families",
+    description: "Read about breathing conditions",
+  },
+  {
+    href: "/educators",
+    label: "Educators",
+    description: "Find activities for class",
+  },
 ] as const;
 
 const tools = [
@@ -70,61 +98,72 @@ const tools = [
 export default function HomePage() {
   return (
     <div className="learning-home">
-      <header className="home-hero">
-        <div className="home-hero-layout wrap">
-          <div className="home-hero-copy">
-            <h1>Learn respiratory care</h1>
-            <p>
-              Start with a lesson, see the anatomy, then check what you
-              remember.
-            </p>
-            <nav className="home-hero-actions" aria-label="Start studying">
-              {airwayStart && (
-                <Link className="btn" href={airwayStart}>
-                  Start with airway anatomy <Icon name="arrow" size={20} />
-                </Link>
-              )}
-              <Link className="home-course-link" href="/academy">
-                Browse courses
-              </Link>
-            </nav>
-            <Link className="home-patient-shortcut" href="/patients">
-              <Icon name="help" size={19} /> Patients and families
-              <Icon name="arrow" size={16} />
+      <div className="home-opening wrap">
+        <header className="home-hero-copy">
+          <h1>Learn respiratory care</h1>
+          <p>Free lessons, anatomy, and practice for respiratory therapy.</p>
+          <nav className="home-hero-actions" aria-label="Start studying">
+            <Link className="btn" href={airwayStart ?? "/academy"}>
+              {airwayStart ? "Start with airway anatomy" : "Browse courses"}
+              <Icon name="arrow" size={20} />
             </Link>
+            {featuredAbg && (
+              <Link className="home-try-link" href="#blood-gas-question">
+                Try one blood gas question <Icon name="chevron" size={16} />
+              </Link>
+            )}
+          </nav>
+        </header>
+
+        <section
+          className="home-audiences"
+          aria-labelledby="home-audience-title"
+        >
+          <h2 id="home-audience-title">Find your starting point</h2>
+          <nav aria-label="Resources by audience">
+            {audiences.map(({ href, label, description }) => (
+              <Link href={href} key={href}>
+                <strong>{label}</strong>
+                <span>{description}</span>
+              </Link>
+            ))}
+          </nav>
+        </section>
+
+        {airway && airwaySteps.length > 0 && (
+          <div className="home-airway-preview">
+            <ol aria-label="Airway anatomy study steps" role="list">
+              {airwaySteps.map((step, index) => (
+                <li key={step.href}>
+                  <Link href={topicStepHref(airway.slug, step.href)}>
+                    <span aria-hidden="true">{index + 1}</span>
+                    {airwayLabels[step.href] ?? step.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <figure className="home-airway-figure">
+              <Image
+                src="/anatomy/plates/landing-airway.webp"
+                width={1400}
+                height={1100}
+                sizes="(max-width: 760px) 138px, (max-width: 1100px) 240px, 320px"
+                alt="Front view of the larynx, trachea, and branching bronchi"
+                priority
+              />
+              <figcaption>
+                <a href="/anatomy/ATTRIBUTION.txt">BodyParts3D</a>
+              </figcaption>
+            </figure>
           </div>
-          {airway && airwaySteps.length > 0 && (
-            <div className="home-airway-preview">
-              <ol aria-label="Airway anatomy study steps" role="list">
-                {airwaySteps.map((step, index) => (
-                  <li key={step.href}>
-                    <Link href={topicStepHref(airway.slug, step.href)}>
-                      <span aria-hidden="true">{index + 1}</span>
-                      {airwayLabels[step.href] ?? step.title}
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-              <figure className="home-airway-figure">
-                <Image
-                  src="/anatomy/plates/landing-airway.webp"
-                  width={1400}
-                  height={1100}
-                  sizes="(max-width: 600px) 145px, 255px"
-                  alt="Front view of the larynx, trachea, and branching bronchi"
-                  priority
-                />
-                <figcaption>
-                  <a href="/anatomy/ATTRIBUTION.txt">BodyParts3D</a>
-                </figcaption>
-              </figure>
-            </div>
-          )}
-        </div>
-      </header>
+        )}
+      </div>
 
       <div className="home-content wrap">
-        <div className="home-directory">
+        <div
+          className="home-directory"
+          data-quick-question={Boolean(featuredAbg)}
+        >
           <section
             id="learning-paths"
             tabIndex={-1}
@@ -132,45 +171,43 @@ export default function HomePage() {
             className="home-topics"
           >
             <div className="home-section-heading">
-              <h2 id="learning-title">Choose what to study</h2>
-              <Link href="/topics">
-                All topics <Icon name="chevron" size={16} />
-              </Link>
+              <h2 id="learning-title">Study by topic</h2>
             </div>
             <PathPreview paths={featuredTopics} />
-          </section>
-          <section
-            className="home-audiences"
-            aria-labelledby="home-audience-title"
-          >
-            <h2 id="home-audience-title">For you</h2>
-            <nav aria-label="Resources by audience">
-              {audiences.map(({ href, label, icon }) => (
-                <Link href={href} key={href}>
-                  <Icon name={icon} size={20} /> {label}
-                  <Icon name="arrow" size={17} />
-                </Link>
-              ))}
+            <nav
+              className="home-library-links"
+              aria-label="Browse more study material"
+            >
+              <Link href="/topics">
+                View all topics <Icon name="chevron" size={16} />
+              </Link>
+              <Link href="/academy">
+                Browse courses <Icon name="chevron" size={16} />
+              </Link>
             </nav>
           </section>
+          {featuredAbg && (
+            <section
+              id="blood-gas-question"
+              className="home-practice"
+              tabIndex={-1}
+              aria-labelledby="home-question-title"
+            >
+              <h2 id="home-question-title">Try one blood gas question</h2>
+              <HomeAbgExample
+                example={featuredAbg}
+                lessonHref={bloodGasLessonHref}
+                reviewPending={
+                  !isIndexable({
+                    editorial: quickAbgEditorial,
+                    references: quickAbgReferences,
+                  })
+                }
+              />
+            </section>
+          )}
         </div>
 
-        {featuredAbg && (
-          <details className="home-practice">
-            <summary>
-              Try an ABG question <Icon name="chevron" size={18} />
-            </summary>
-            <HomeAbgExample
-              example={featuredAbg}
-              reviewPending={
-                !isIndexable({
-                  editorial: quickAbgEditorial,
-                  references: quickAbgReferences,
-                })
-              }
-            />
-          </details>
-        )}
         <section className="home-tools" aria-labelledby="home-tools-title">
           <h2 id="home-tools-title">Study tools</h2>
           <ul role="list">

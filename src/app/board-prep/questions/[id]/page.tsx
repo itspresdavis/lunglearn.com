@@ -8,6 +8,7 @@ import {
   publicQuestions,
   questions,
 } from "@/content/questions";
+import styles from "../../board-prep.module.css";
 
 type Params = { id: string };
 
@@ -40,10 +41,11 @@ export default async function QuestionPage({
   if (!question) notFound();
 
   return (
-    <article className="section wrap reading">
-      <p className="kicker">{question.topic}</p>
-      <h1>Practice item</h1>
-      <EditorialNote editorial={question.editorial} />
+    <article className={`section wrap ${styles.questionPage}`}>
+      <header className={styles.questionHeader}>
+        <h1>One practice question</h1>
+        <EditorialNote editorial={question.editorial} compact />
+      </header>
       <QuestionPractice item={question} />
       <References references={question.references} />
     </article>

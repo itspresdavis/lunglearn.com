@@ -72,17 +72,27 @@
 }
 
 .categoryLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
-  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 38rem;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .categoryLinks a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  font-size: 0.875rem;
+  justify-content: center;
+  min-height: 52px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--sidebar);
+  color: var(--link);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -145,12 +155,20 @@
   padding-block-start: clamp(12px, 2vw, 28px);
 }
 
+.guideUtilities {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-bottom: 8px;
   color: var(--link);
   font-size: 0.875rem;
   text-decoration: underline;
@@ -172,15 +190,11 @@
   line-height: 1.55;
 }
 
-.actions,
-.actions nav {
+.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-}
-
-.actions {
   margin-top: 10px;
 }
 
@@ -287,6 +301,19 @@
 .firstQuestion p {
   margin: 0;
   color: var(--ink);
+}
+
+.copyQuestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 10px;
+}
+
+.copyQuestion span {
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .reader .questions ul {

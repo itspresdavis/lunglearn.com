@@ -1,0 +1,140 @@
+.hub {
+  max-width: 1080px;
+}
+
+.starter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sidebar);
+}
+
+.starter h2,
+.directory h2,
+.examInformation h2 {
+  margin: 0;
+  font: 400 clamp(1.5rem, 3vw, 2.05rem) / 1.15 var(--display);
+}
+
+.starter p {
+  margin: 5px 0 0;
+  color: var(--muted);
+}
+
+.notice {
+  max-width: 74ch;
+  margin: 12px 0 24px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--warn);
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.directory {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.directory p {
+  margin: 4px 0 14px;
+  color: var(--muted);
+}
+
+.topics {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--line);
+}
+
+.topics > li {
+  border-block-end: 1px solid var(--line);
+}
+
+.topicLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding-block: 7px;
+}
+
+.topicLink > span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.topics details {
+  padding: 0 0 4px;
+  border: 0;
+}
+
+.topics summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 9px;
+  color: var(--link);
+  font-size: 0.83rem;
+}
+
+.examInformation {
+  margin-block-start: 28px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line);
+}
+
+.source {
+  margin-block-start: 24px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.questionPage {
+  max-width: 760px;
+}
+
+.questionHeader {
+  margin-block-end: 12px;
+}
+
+.questionHeader h1 {
+  margin: 0;
+  font: 400 clamp(2rem, 5.3vw, 3.6rem) / 1.02 var(--display);
+  letter-spacing: -0.024em;
+}
+
+.questionHeader :global(.lesson-editorial) {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--warn);
+  font-size: 0.83rem;
+}
+
+.questionHeader :global(.lesson-editorial) summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.questionHeader :global(.lesson-editorial) p {
+  margin: 0 0 5px;
+}
+
+@media (min-width: 760px) {
+  .directory {
+    grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.4fr);
+    gap: clamp(24px, 5vw, 56px);
+  }
+}

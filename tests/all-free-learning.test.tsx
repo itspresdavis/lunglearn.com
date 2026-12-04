@@ -183,12 +183,12 @@ describe("all-free learning without account or billing dependencies", () => {
     expect(question.access).toBe("premium");
     const params = Promise.resolve({ id: question.id });
     const html = renderToStaticMarkup(await QuestionPage({ params }));
-    expect(html).toContain("<h1>Practice item</h1>");
+    expect(html).toContain("<h1>One practice question</h1>");
     expect(html).toContain(question.stem);
     expect((html.match(/type="radio"/g) ?? []).length).toBe(
       question.choices.length,
     );
-    expect(html).toContain("Finish &amp; review");
+    expect(html).toContain("Check answer");
     expectNoPaywall(html);
     const metadata = await questionMetadata({ params });
     expect(metadata.alternates?.canonical).toBe(

@@ -1,39 +1,69 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { lessons } from "@/content/curriculum";
+import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
+import { Icon } from "@/components/ui/icon";
+import { courses, lessonsIn } from "@/content/curriculum";
+import { isPubliclyReadableItem } from "@/lib/editorial";
+import entryStyles from "@/styles/audience-entry.module.css";
+import styles from "./outlines.module.css";
 
 export const metadata: Metadata = {
   title: "Teaching outlines",
+  alternates: { canonical: "/educators/resources" },
   robots: { index: false, follow: true },
 };
 
 export default function TeachingResourcesPage() {
+  const groups = courses
+    .map((course) => ({
+      course,
+      lessons: lessonsIn(course.slug).filter(isPubliclyReadableItem),
+    }))
+    .filter(({ lessons }) => lessons.length > 0);
+
   return (
-    <section className="section wrap">
-      <h1>Teaching outlines</h1>
-      <p>
-        {lessons.length} outlines, generated from the lesson records. Print from
-        the browser. There is no separate slide deck, because none has been
-        reviewed.
-      </p>
-      <div className="stack">
-        {lessons.map((lesson) => (
-          <article key={lesson.slug} className="card">
-            <h2>{lesson.title}</h2>
-            <p className="muted">
-              {lesson.level} · {lesson.minutes} minutes ·{" "}
-              <Link href={`/academy/${lesson.course}/${lesson.slug}`}>
-                Open the lesson
-              </Link>
-            </p>
-            <ol>
-              {lesson.objectives.map((objective) => (
-                <li key={objective}>{objective}</li>
-              ))}
-            </ol>
-          </article>
-        ))}
-      </div>
+    <section
+      className={`section wrap study-hub ${entryStyles.entry} ${styles.index}`}
+    >
+      <Link className={styles.back} href="/educators">
+        <Icon name="back" size={17} /> Educator resources
+      </Link>
+      <HubHeading title="Teaching outlines">
+        Choose a lesson to see its learning objectives and a question you can
+        use in class.
+      </HubHeading>
+      {groups.length ? (
+        <>
+          <nav className="study-hub-jumps" aria-label="Courses">
+            {groups.map(({ course }) => (
+              <a key={course.slug} href={`#${course.slug}`}>
+                {course.title}
+              </a>
+            ))}
+          </nav>
+          <div className={styles.groups}>
+            {groups.map(({ course, lessons }) => (
+              <section
+                className="study-hub-panel"
+                id={course.slug}
+                key={course.slug}
+                aria-labelledby={`${course.slug}-title`}
+              >
+                <h2 id={`${course.slug}-title`}>{course.title}</h2>
+                <HubLinks
+                  links={lessons.map((lesson) => ({
+                    href: `/educators/resources/${course.slug}/${lesson.slug}`,
+                    title: lesson.title,
+                    description: `${lesson.minutes} min reading · ${lesson.level}`,
+                  }))}
+                />
+              </section>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p>Teaching outlines are currently unavailable.</p>
+      )}
     </section>
   );
 }

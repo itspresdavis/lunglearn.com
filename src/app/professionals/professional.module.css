@@ -1,0 +1,31 @@
+.shortcuts {
+  margin-block: 0 clamp(16px, 3vw, 26px);
+}
+
+.shortcuts :global(.study-hub-links) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+}
+
+.shortcuts :global(.study-hub-link) {
+  height: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sidebar);
+}
+
+.shortcuts :global(.study-hub-link:hover) {
+  border-color: var(--line-strong);
+  background: var(--accent-soft);
+}
+
+.shortcuts :global(.study-hub-link > span > span) {
+  margin-top: 0;
+}
+
+.page :global(.study-hub-note) {
+  margin-block: 10px 16px;
+}

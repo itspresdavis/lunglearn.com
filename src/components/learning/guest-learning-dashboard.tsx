@@ -11,9 +11,12 @@ import {
   useGuestLearning,
 } from "./guest-learning";
 import { HubLinks, type HubDestination } from "./hub-layout";
+import {
+  studentCourseProgress,
+  type StudentCourseSummary,
+} from "./student-course-progress";
 
 type GuestLearning = NonNullable<ReturnType<typeof useGuestLearning>>;
-type Lesson = { course: string; slug: string; title: string };
 
 function BrowserSaving({ guest }: { guest: GuestLearning }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -126,11 +129,11 @@ function HistoryGroup({
 }
 
 export function GuestLearningDashboard({
-  lessons,
+  courses,
   structures,
   practiceAvailable,
 }: {
-  lessons: Lesson[];
+  courses: StudentCourseSummary[];
   structures: { id: string; name: string }[];
   practiceAvailable: boolean;
 }) {
@@ -138,14 +141,19 @@ export function GuestLearningDashboard({
   if (!guest) return null;
 
   const knownLessons = new Map(
-    lessons.map((lesson) => [`${lesson.course}/${lesson.slug}`, lesson]),
+    courses.flatMap((course) =>
+      course.lessons.map(
+        (lesson) => [`${course.slug}/${lesson.slug}`, lesson] as const,
+      ),
+    ),
   );
+  const history = guest.data?.lessons ?? [];
   const savedLessons = new Map<
     string,
     HubDestination & { completed: boolean }
   >();
-  for (const item of guest.data?.lessons ?? []) {
-    const key = `${item.course}/${item.slug}`;
+  for (const item of history) {
+    const key = `${item.course}/${item.slug}` as const;
     const lesson = knownLessons.get(key);
     const href = guestLessonHref(item);
     if (!lesson || !href) continue;
@@ -208,10 +216,27 @@ export function GuestLearningDashboard({
           ? "Review saved practice"
           : "Open saved practice",
     };
+  const courseStep =
+    recent.length === 0 && completed.length > 0
+      ? studentCourseProgress(courses, history).destination
+      : undefined;
+  const courseHref =
+    courseStep &&
+    guestLessonHref({
+      course: courseStep.course.slug,
+      slug: courseStep.lesson.slug,
+    });
+  const courseDestination = courseStep &&
+    courseHref && {
+      action: courseStep.action,
+      description: courseStep.course.title,
+      href: courseHref,
+      title: courseStep.lesson.title,
+    };
   const primary =
     (recent[0] && { ...recent[0], action: "Continue reading" }) ||
     (practice?.phase !== "summary" && practiceDestination) ||
-    (completed[0] && { ...completed[0], action: "Revisit lesson" }) ||
+    courseDestination ||
     practiceDestination;
 
   return (

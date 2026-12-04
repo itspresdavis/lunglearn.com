@@ -20,11 +20,13 @@ export function ExamRunner({
   minutes,
   items,
   note,
+  singleQuestion = false,
 }: {
   title: string;
   minutes: number;
   items: Question[];
   note: string;
+  singleQuestion?: boolean;
 }) {
   const [session, setSession] = useState({ items, number: 0 });
 
@@ -35,6 +37,7 @@ export function ExamRunner({
       minutes={minutes}
       items={session.items}
       note={note}
+      singleQuestion={singleQuestion}
       isRetry={session.number > 0}
       retry={(nextItems) =>
         setSession((previous) => ({
@@ -52,6 +55,7 @@ function ExamSession({
   minutes,
   items,
   note,
+  singleQuestion,
   isRetry,
   retry,
   allItems,
@@ -60,6 +64,7 @@ function ExamSession({
   minutes: number;
   items: Question[];
   note: string;
+  singleQuestion: boolean;
   isRetry: boolean;
   retry: (items: Question[]) => void;
   allItems: Question[];
@@ -86,6 +91,11 @@ function ExamSession({
   const answered = items.filter((item) => picked[item.id] !== undefined).length;
   const score = items.filter((item) => picked[item.id] === item.answer).length;
   const remainingTime = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const timerText = timed
+    ? `${remainingTime} remaining`
+    : left < minutes * 60
+      ? `Timer paused. ${remainingTime} remaining`
+      : "Untimed practice";
   const retrySelection = practiceRetrySelection(items, picked);
   const savePending =
     accounts && (save.state === "idle" || save.state === "saving");
@@ -178,41 +188,130 @@ function ExamSession({
 
   if (!current) return <p>This form has no questions.</p>;
 
-  return (
-    <section className="practice-workspace" aria-label={title}>
-      <header className="practice-intro">
-        <p>{note}</p>
-        <p className="muted">
-          Choose an answer. Select <strong>Finish &amp; review</strong> when you
-          are ready to see the explanations. Answers stay on this page until you
-          leave or reload it.
+  const study = singleQuestion ? topicStudyLinks[current.topic] : undefined;
+  const reflection = (
+    <div className="practice-reflection">
+      <label className="field">
+        How confident are you?
+        <select
+          value={confidence[current.id] ?? ""}
+          onChange={(event) =>
+            setConfidence((value) => ({
+              ...value,
+              [current.id]: event.target.value,
+            }))
+          }
+        >
+          <option value="">Not marked</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        className="btn-quiet"
+        aria-pressed={bookmarks.includes(current.id)}
+        onClick={() =>
+          setBookmarks((marks) =>
+            marks.includes(current.id)
+              ? marks.filter((id) => id !== current.id)
+              : [...marks, current.id],
+          )
+        }
+      >
+        {bookmarks.includes(current.id)
+          ? "Marked for review"
+          : "Mark for review"}
+      </button>
+    </div>
+  );
+  const timer = (
+    <>
+      <label className="practice-timer">
+        <input
+          type="checkbox"
+          checked={timed}
+          onChange={(event) => {
+            if (!event.target.checked) {
+              const reading = clock.pause(Date.now());
+              setLeft(reading.remainingSeconds);
+              if (reading.expired) finishPractice("expired");
+            }
+            setTimed(event.target.checked);
+          }}
+        />{" "}
+        Use a timer
+      </label>
+      {!singleQuestion && (
+        <p className="muted" role="timer" aria-live="off">
+          {timerText}
         </p>
-      </header>
+      )}
+    </>
+  );
+  const saveFeedback = (
+    <PracticeSaveFeedback
+      save={save}
+      accounts={accounts}
+      retry={() => void saveResults()}
+    />
+  );
+
+  return (
+    <section
+      className={`practice-workspace${singleQuestion ? " practice-one" : ""}`}
+      aria-label={title}
+    >
+      {(!singleQuestion || !done) && (
+        <header className="practice-intro">
+          <p>{note}</p>
+          {!singleQuestion && (
+            <p className="muted">
+              Choose an answer. Select <strong>Finish &amp; review</strong> when
+              you are ready to see the explanations. Answers stay on this page
+              until you leave or reload it.
+            </p>
+          )}
+        </header>
+      )}
       {done ? (
         <div className="practice-review">
           <header className="practice-summary">
             <h2 ref={reviewTitle} tabIndex={-1}>
-              Your results
+              {singleQuestion
+                ? score
+                  ? "Correct"
+                  : "Review this answer"
+                : "Your results"}
             </h2>
             {expired ? (
               <p role="status">Time is up. Your answers are ready to review.</p>
             ) : null}
-            <p className="practice-score">
-              {score}
-              <span> / {items.length} correct</span>
-            </p>
-            <p>
-              {retrySelection.incorrect.length} incorrect ·{" "}
-              {retrySelection.unanswered.length} unanswered
-            </p>
-            <p className="muted">
-              Use the explanations below to decide what to practice next.
-            </p>
+            {!singleQuestion && (
+              <>
+                <p className="practice-score">
+                  {score}
+                  <span> / {items.length} correct</span>
+                </p>
+                <p>
+                  {retrySelection.incorrect.length} incorrect ·{" "}
+                  {retrySelection.unanswered.length} unanswered
+                </p>
+                <p className="muted">
+                  Use the explanations below to decide what to practice next.
+                </p>
+              </>
+            )}
           </header>
-          <h2>Answer review</h2>
-          <p className="muted">
-            Incorrect and unanswered questions appear first.
-          </p>
+          {!singleQuestion && (
+            <>
+              <h2>Answer review</h2>
+              <p className="muted">
+                Incorrect and unanswered questions appear first.
+              </p>
+            </>
+          )}
           {[...items]
             .sort(
               (a, b) =>
@@ -273,82 +372,128 @@ function ExamSession({
                       id={`practice-references-${item.id}`}
                       headingAs="h4"
                     />
-                    <Link href={`/board-prep/questions/${item.id}`}>
-                      Open this question
-                    </Link>
+                    {!singleQuestion && (
+                      <Link href={`/board-prep/questions/${item.id}`}>
+                        Open this question
+                      </Link>
+                    )}
                   </details>
                 </article>
               );
             })}
-          <section
-            aria-labelledby="practice-next-heading"
-            className="practice-next"
-          >
-            <h3 id="practice-next-heading">Where to focus next</h3>
-            <ul className="rows">
-              {topicTally(items, picked).map((row) => {
-                const link = topicStudyLinks[row.topic];
-                return (
-                  <li key={row.topic}>
-                    <div className="practice-topic">
-                      <span>
-                        <strong>{row.topic}</strong>
-                        <span className="row-meta">
-                          {row.matched} of {row.total} correct
+          {singleQuestion ? (
+            <div className="practice-one-next">
+              <h3>Keep studying</h3>
+              <div className="actions">
+                <button
+                  type="button"
+                  className={score && study ? "btn-quiet" : "btn"}
+                  disabled={savePending}
+                  onClick={() => retry(allItems)}
+                >
+                  Try this question again
+                </button>
+                {study && (
+                  <Link
+                    className={score ? "btn" : "btn-quiet"}
+                    href={`/academy/${study.course}/${study.slug}`}
+                  >
+                    {study.label}
+                  </Link>
+                )}
+              </div>
+              <Link href="/board-prep">Find more practice questions</Link>
+            </div>
+          ) : (
+            <section
+              aria-labelledby="practice-next-heading"
+              className="practice-next"
+            >
+              <h3 id="practice-next-heading">Where to focus next</h3>
+              <ul className="rows">
+                {topicTally(items, picked).map((row) => {
+                  const link = topicStudyLinks[row.topic];
+                  return (
+                    <li key={row.topic}>
+                      <div className="practice-topic">
+                        <span>
+                          <strong>{row.topic}</strong>
+                          <span className="row-meta">
+                            {row.matched} of {row.total} correct
+                          </span>
                         </span>
-                      </span>
-                      {link ? (
-                        <Link href={`/academy/${link.course}/${link.slug}`}>
-                          {row.missed ? "Revisit" : "Explore"} {link.label} →
-                        </Link>
-                      ) : null}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-          <PracticeSaveFeedback
-            save={save}
-            accounts={accounts}
-            retry={() => void saveResults()}
-          />
-          <p className="actions">
-            {retrySelection.retry.length ? (
+                        {link ? (
+                          <Link href={`/academy/${link.course}/${link.slug}`}>
+                            {row.missed ? "Revisit" : "Explore"} {link.label} →
+                          </Link>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+          {singleQuestion &&
+          accounts &&
+          save.state === "error" &&
+          save.status === 401 ? (
+            <details className="practice-one-options">
+              <summary>Save this answer to an account</summary>
+              {saveFeedback}
+            </details>
+          ) : (
+            saveFeedback
+          )}
+          {!singleQuestion && (
+            <p className="actions">
+              {retrySelection.retry.length ? (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={savePending}
+                  onClick={() => retry(retrySelection.retry)}
+                >
+                  Retry {retrySelection.retry.length} missed or unanswered
+                </button>
+              ) : null}
               <button
                 type="button"
-                className="btn"
+                className="btn-quiet"
                 disabled={savePending}
-                onClick={() => retry(retrySelection.retry)}
+                onClick={() => retry(allItems)}
               >
-                Retry {retrySelection.retry.length} missed or unanswered
+                Try the full set again
               </button>
-            ) : null}
-            <button
-              type="button"
-              className="btn-quiet"
-              disabled={savePending}
-              onClick={() => retry(allItems)}
-            >
-              Try the full set again
-            </button>
-            <Link className="btn" href="/practice">
-              Choose another activity
-            </Link>
-            <Link className="btn-quiet" href="/learn">
-              My learning
-            </Link>
-          </p>
+              <Link className="btn" href="/practice">
+                Choose another activity
+              </Link>
+              <Link className="btn-quiet" href="/learn">
+                My learning
+              </Link>
+            </p>
+          )}
           <p className="muted">Starting a new attempt clears this review.</p>
         </div>
       ) : (
         <div className="practice-layout">
           <div className="practice-question">
             <div className="practice-status">
-              <p className="kicker" aria-live="polite">
-                Question {index + 1} of {items.length}
-              </p>
-              <span className="muted">{current.topic}</span>
+              {singleQuestion ? (
+                <>
+                  <p className="kicker">{current.topic}</p>
+                  <span className="muted" role="timer" aria-live="off">
+                    {timerText}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <p className="kicker" aria-live="polite">
+                    Question {index + 1} of {items.length}
+                  </p>
+                  <span className="muted">{current.topic}</span>
+                </>
+              )}
             </div>
             <fieldset className="practice-options">
               <legend ref={questionTitle} tabIndex={-1}>
@@ -378,50 +523,18 @@ function ExamSession({
                 </label>
               ))}
             </fieldset>
-            <div className="practice-reflection">
-              <label className="field">
-                How confident are you?
-                <select
-                  value={confidence[current.id] ?? ""}
-                  onChange={(event) =>
-                    setConfidence((value) => ({
-                      ...value,
-                      [current.id]: event.target.value,
-                    }))
-                  }
-                >
-                  <option value="">Not marked</option>
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
-              </label>
-              <button
-                type="button"
-                className="btn-quiet"
-                aria-pressed={bookmarks.includes(current.id)}
-                onClick={() =>
-                  setBookmarks((marks) =>
-                    marks.includes(current.id)
-                      ? marks.filter((id) => id !== current.id)
-                      : [...marks, current.id],
-                  )
-                }
-              >
-                {bookmarks.includes(current.id)
-                  ? "Marked for review"
-                  : "Mark for review"}
-              </button>
-            </div>
+            {!singleQuestion && reflection}
             <div className="practice-navigation">
-              <button
-                type="button"
-                className="btn-quiet"
-                disabled={index === 0}
-                onClick={() => goTo(index - 1)}
-              >
-                Previous
-              </button>
+              {!singleQuestion && (
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  disabled={index === 0}
+                  onClick={() => goTo(index - 1)}
+                >
+                  Previous
+                </button>
+              )}
               {index < items.length - 1 ? (
                 <button
                   type="button"
@@ -434,80 +547,73 @@ function ExamSession({
                 <button
                   type="button"
                   className="btn"
+                  disabled={singleQuestion && picked[current.id] === undefined}
                   onClick={() => finishPractice("submitted")}
                 >
-                  Finish & review
+                  {singleQuestion ? "Check answer" : "Finish & review"}
                 </button>
               )}
             </div>
+            {singleQuestion && (
+              <details className="practice-one-options">
+                <summary>Timer and review options</summary>
+                {timer}
+                {reflection}
+                <p className="muted">
+                  Answers stay on this page until you leave or reload it.
+                </p>
+              </details>
+            )}
           </div>
-          <aside className="practice-outline" aria-label="Practice session">
-            <h2>Your session</h2>
-            <p>
-              {answered} of {items.length} answered
-            </p>
-            <progress
-              value={answered}
-              max={items.length}
-              aria-label="Questions answered"
-            />
-            <nav
-              className="practice-question-links"
-              aria-label="Questions in this set"
-            >
-              {items.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={
-                    picked[item.id] !== undefined ? "is-answered" : undefined
-                  }
-                  aria-current={index === i ? "step" : undefined}
-                  aria-label={`Question ${i + 1}, ${picked[item.id] !== undefined ? "answered" : "unanswered"}${bookmarks.includes(item.id) ? ", marked for review" : ""}`}
-                  onClick={() => goTo(i)}
-                >
-                  {i + 1}
-                  {bookmarks.includes(item.id) ? (
-                    <span aria-hidden="true">•</span>
-                  ) : null}
-                </button>
-              ))}
-            </nav>
-            <label className="practice-timer">
-              <input
-                type="checkbox"
-                checked={timed}
-                onChange={(event) => {
-                  if (!event.target.checked) {
-                    const reading = clock.pause(Date.now());
-                    setLeft(reading.remainingSeconds);
-                    if (reading.expired) finishPractice("expired");
-                  }
-                  setTimed(event.target.checked);
-                }}
-              />{" "}
-              Use a timer
-            </label>
-            <p className="muted" role="timer" aria-live="off">
-              {timed
-                ? `${remainingTime} remaining`
-                : left < minutes * 60
-                  ? `Timer paused. ${remainingTime} remaining`
-                  : "Untimed practice"}
-            </p>
-            <button
-              type="button"
-              className="btn-quiet"
-              onClick={() => finishPractice("submitted")}
-            >
-              Finish & review now
-            </button>
-            <p className="muted">
-              You can finish with unanswered questions. Review marks and
-              confidence are kept on this page only. While enabled, the timer
-              continues in other tabs. Turning it off pauses the remaining time.
-            </p>
-          </aside>
+          {!singleQuestion && (
+            <aside className="practice-outline" aria-label="Practice session">
+              <h2>Your session</h2>
+              <p>
+                {answered} of {items.length} answered
+              </p>
+              <progress
+                value={answered}
+                max={items.length}
+                aria-label="Questions answered"
+              />
+              <nav
+                className="practice-question-links"
+                aria-label="Questions in this set"
+              >
+                {items.map((item, i) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={
+                      picked[item.id] !== undefined ? "is-answered" : undefined
+                    }
+                    aria-current={index === i ? "step" : undefined}
+                    aria-label={`Question ${i + 1}, ${picked[item.id] !== undefined ? "answered" : "unanswered"}${bookmarks.includes(item.id) ? ", marked for review" : ""}`}
+                    onClick={() => goTo(i)}
+                  >
+                    {i + 1}
+                    {bookmarks.includes(item.id) ? (
+                      <span aria-hidden="true">•</span>
+                    ) : null}
+                  </button>
+                ))}
+              </nav>
+              {timer}
+              <button
+                type="button"
+                className="btn-quiet"
+                onClick={() => finishPractice("submitted")}
+              >
+                Finish & review now
+              </button>
+              <p className="muted">
+                You can finish with unanswered questions. Review marks and
+                confidence are kept on this page only. While enabled, the timer
+                continues in other tabs. Turning it off pauses the remaining
+                time.
+              </p>
+            </aside>
+          )}
         </div>
       )}
     </section>
@@ -558,7 +664,8 @@ export function QuestionPractice({ item }: { item: Question }) {
       title="Single question"
       minutes={4}
       items={[item]}
-      note="Review the explanation and sources after you answer."
+      note="Choose an answer, then check the reasoning."
+      singleQuestion
     />
   );
 }

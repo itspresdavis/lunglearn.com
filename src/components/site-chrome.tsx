@@ -32,7 +32,6 @@ const headerLinks = [
   ["/learn", "My learning"],
 ] as const;
 const secondary = [
-  ["/resources", "Site guide"],
   ["/explore", "Career pathways"],
   ["/diseases", "Disease library"],
   ["/pharmacology", "Medication library"],
@@ -143,34 +142,34 @@ export function SiteHeader() {
         >
           <Icon name="close" />
         </button>
-        <nav aria-label="Primary" className="sidebar-links">
-          {primaryNavigation.map(({ href, label: title, icon }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={
-                pathname === href
-                  ? "page"
-                  : location.primaryHref === href
-                    ? "location"
-                    : undefined
-              }
-              onClick={(event) => followNavigation(event, href)}
-            >
-              <Icon name={icon} />
-              <span>{title}</span>
-            </Link>
-          ))}
+        <nav className="sidebar-start" aria-label="Find and continue learning">
+          <Link
+            href="/search"
+            className="mobile-nav-search"
+            aria-current={pathname === "/search" ? "page" : undefined}
+            onClick={(event) => followNavigation(event, "/search")}
+          >
+            <Icon name="search" /> Search Lung Learn
+          </Link>
+          <Link
+            href="/resources"
+            aria-current={pathname === "/resources" ? "page" : undefined}
+            onClick={(event) => followNavigation(event, "/resources")}
+          >
+            <Icon name="help" /> Site guide
+          </Link>
+          <Link
+            href="/learn"
+            aria-current={pathname === "/learn" ? "page" : undefined}
+            onClick={(event) => followNavigation(event, "/learn")}
+          >
+            <Icon name="book" /> My learning
+          </Link>
         </nav>
-        <Link
-          href="/search"
-          className="mobile-nav-search"
-          onClick={(event) => followNavigation(event, "/search")}
-        >
-          <Icon name="search" />
-          Search Lung Learn
-        </Link>
         <div className="sidebar-audiences">
+          <p className="sidebar-section-label" aria-hidden="true">
+            Browse by audience
+          </p>
           <nav aria-label="Browse by audience">
             {audiences.map(([href, title]) => (
               <Link
@@ -190,6 +189,28 @@ export function SiteHeader() {
             ))}
           </nav>
         </div>
+        <nav aria-label="Primary" className="sidebar-links">
+          <p className="sidebar-section-label" aria-hidden="true">
+            Study tools
+          </p>
+          {primaryNavigation.map(({ href, label: title, icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={
+                pathname === href
+                  ? "page"
+                  : location.primaryHref === href
+                    ? "location"
+                    : undefined
+              }
+              onClick={(event) => followNavigation(event, href)}
+            >
+              <Icon name={icon} />
+              <span>{title}</span>
+            </Link>
+          ))}
+        </nav>
         <details
           className="sidebar-more"
           key={`more-${pathname}`}
@@ -216,12 +237,6 @@ export function SiteHeader() {
           </nav>
         </details>
         <div className="sidebar-bottom">
-          <Link
-            href="/learn"
-            onClick={(event) => followNavigation(event, "/learn")}
-          >
-            <Icon name="book" /> My learning
-          </Link>
           <Link
             href={`/report?${new URLSearchParams({ href: pathname })}`}
             onClick={(event) => followNavigation(event, "/report")}
@@ -274,6 +289,13 @@ export function SiteHeader() {
             <div
               className="toolbar-search"
               ref={searchRegion}
+              onBlur={(event) => {
+                if (
+                  event.relatedTarget &&
+                  !event.currentTarget.contains(event.relatedTarget)
+                )
+                  setSearchOpen(false);
+              }}
               onKeyDown={(event) => {
                 if (searchOpen && event.key === "Escape") {
                   event.preventDefault();
@@ -374,6 +396,7 @@ export function SiteFooter() {
             <strong>Lung Learn</strong>
           </Link>
           <nav aria-label="Footer">
+            <Link href="/search">Search Lung Learn</Link>
             <Link href="/resources">Site guide</Link>
             <Link href="/editorial">Editorial standards</Link>
             <Link href={`/report?${new URLSearchParams({ href: pathname })}`}>

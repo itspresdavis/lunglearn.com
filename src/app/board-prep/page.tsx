@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HubHeading } from "@/components/learning/hub-layout";
+import { Icon } from "@/components/ui/icon";
 import { publicPracticeForms, publicQuestions } from "@/content/questions";
 import { practiceTopics } from "@/lib/practice-topics";
+import styles from "./board-prep.module.css";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
@@ -17,63 +20,87 @@ export default function BoardPage() {
   const examInformation = questions.filter(
     (question) => question.topic === "Credential",
   );
+  const starter = topics
+    .find((topic) => topic.slug === "airway")
+    ?.questions.find((question) => question.difficulty === "basic");
   return (
-    <section className="section wrap">
-      <h1>Practice questions</h1>
-      <p className="lede">
-        Try a short set or practice one topic. After you answer, review the
-        reasoning and sources.
+    <section className={`section wrap-wide study-hub ${styles.hub}`}>
+      <HubHeading title="Practice questions">
+        Check one answer, work through a short set, or practice a topic.
+      </HubHeading>
+      {starter && (
+        <section className={styles.starter} aria-labelledby="practice-starter">
+          <div>
+            <h2 id="practice-starter">Try one question</h2>
+            <p>Check your answer right away and see what to study next.</p>
+          </div>
+          <Link className="btn" href={`/board-prep/questions/${starter.id}`}>
+            Start airway question <Icon name="arrow" size={17} />
+          </Link>
+        </section>
+      )}
+      <p className={styles.notice}>
+        Clinical review is pending. These original Lung Learn questions are for
+        study and do not represent complete examination coverage.
       </p>
-      <p className="muted">
-        {questions.length} original questions · {practiceForms.length} short
-        practice sets
-      </p>
-      <aside className="editorial-note">
-        Clinical review is pending. These are original Lung Learn questions for
-        study. The sets do not represent complete examination coverage.
-      </aside>
-      <h2>Choose a practice set</h2>
-      <ul className="rows">
-        {practiceForms.map((form) => (
-          <li key={form.id}>
-            <Link href={`/board-prep/forms/${form.id}`}>
-              <span className="row-title">{form.title}</span>
-              <span className="row-meta">
-                {form.access} · {form.minutes} minutes
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <h2>Practice one topic</h2>
-      <p>Topic practice is untimed by default.</p>
-      {topics.map((topic) => (
-        <section key={topic.slug}>
-          <h3>
-            <Link href={`/board-prep/topics/${topic.slug}`}>
-              {topic.title} · {topic.questions.length}{" "}
-              {topic.questions.length === 1 ? "question" : "questions"}
-            </Link>
-          </h3>
-          <details>
-            <summary>Preview questions</summary>
-            <ul className="rows notes">
-              {topic.questions.map((question) => (
-                <li key={question.id}>
-                  <Link href={`/board-prep/questions/${question.id}`}>
-                    <span className="row-title">{question.stem}</span>
+      <div className={styles.directory}>
+        {practiceForms.length > 0 && (
+          <section aria-labelledby="practice-sets">
+            <h2 id="practice-sets">Choose a practice set</h2>
+            <p>Check your reasoning after the set.</p>
+            <ul className="rows">
+              {practiceForms.map((form) => (
+                <li key={form.id}>
+                  <Link href={`/board-prep/forms/${form.id}`}>
+                    <span className="row-title">{form.title}</span>
                     <span className="row-meta">
-                      {question.difficulty} · {question.access}
+                      {form.minutes} minutes with the optional timer
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </details>
+          </section>
+        )}
+        <section aria-labelledby="practice-topics">
+          <h2 id="practice-topics">Practice one topic</h2>
+          <p>Topic practice is untimed by default.</p>
+          <ul className={styles.topics} role="list">
+            {topics.map((topic) => (
+              <li key={topic.slug}>
+                <Link
+                  className={styles.topicLink}
+                  href={`/board-prep/topics/${topic.slug}`}
+                >
+                  <strong>{topic.title}</strong>
+                  <span>
+                    {topic.questions.length}{" "}
+                    {topic.questions.length === 1 ? "question" : "questions"}
+                  </span>
+                  <Icon name="arrow" size={16} />
+                </Link>
+                <details>
+                  <summary>Preview questions</summary>
+                  <ul className="rows notes">
+                    {topic.questions.map((question) => (
+                      <li key={question.id}>
+                        <Link href={`/board-prep/questions/${question.id}`}>
+                          <span className="row-title">{question.stem}</span>
+                          <span className="row-meta">
+                            {question.difficulty}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
         </section>
-      ))}
+      </div>
       {examInformation.length ? (
-        <section>
+        <section className={styles.examInformation}>
           <h2>Examination information questions</h2>
           <p>
             <Link href="/board-prep/2027">
@@ -94,7 +121,7 @@ export default function BoardPage() {
           </ul>
         </section>
       ) : null}
-      <p>
+      <p className={styles.source}>
         Public source:{" "}
         <a href="https://www.nbrc.org/rt/">
           NBRC respiratory therapy examinations
