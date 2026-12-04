@@ -190,7 +190,7 @@ export default function ResourcesPage() {
             <dt>Practice answers</dt>
             <dd>
               You can answer questions and read explanations without signing in.
-              Practice rounds and individual answers are temporary.
+              Unsaved answers are lost when you leave or reload the page.
             </dd>
           </div>
           <div>
