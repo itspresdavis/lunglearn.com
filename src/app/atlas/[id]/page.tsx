@@ -21,6 +21,11 @@ import styles from "./structure.module.css";
 
 type Params = { id: string };
 
+const oppositeMainBronchus: Record<string, string | undefined> = {
+  "fma-68418": "fma-7396",
+  "fma-7396": "fma-68418",
+};
+
 export function generateStaticParams() {
   return anatomyRecords
     .filter(isPubliclyReadableItem)
@@ -63,6 +68,16 @@ export default async function AnatomyPage({
   const relatedRecords = record.related
     .map(getAnatomy)
     .filter(isPubliclyReadableItem);
+  const comparison = relatedRecords.find(
+    (related) =>
+      related.id === oppositeMainBronchus[id] && hasAnatomyPlate(related.id),
+  );
+  const comparisonRecords = comparison
+    ? id === "fma-68418"
+      ? [record, comparison]
+      : [comparison, record]
+    : [];
+  const [commonName, ...otherNames] = record.synonyms;
   const studyActionProps = {
     id: record.id,
     name: record.name,
@@ -81,62 +96,127 @@ export default async function AnatomyPage({
   const hasDiagram = record.id === "text-alveolus";
   const hasFigure = hasDiagram || hasAnatomyPlate(record.id);
   const hasIdentifiers =
-    record.latin || record.fma || record.uberon || record.mesh;
+    record.latin ||
+    record.fma ||
+    record.uberon ||
+    record.mesh ||
+    otherNames.length;
 
   return (
     <article className={`section wrap-wide ${styles.record}`}>
       <header className={styles.header}>
-        <h1>{record.name}</h1>
-        {record.synonyms.length > 0 && (
-          <p className={styles.names}>
-            Also called {record.synonyms.join(", ")}
-          </p>
-        )}
-        {record.editorial.status === "clinical_review_required" ? (
-          <p className={styles.status}>
-            <Icon name="info" size={15} /> Clinical review pending
-          </p>
-        ) : (
-          <EditorialNote editorial={record.editorial} />
-        )}
-        <Suspense fallback={<AtlasRecordActionLinks {...studyActionProps} />}>
-          <AtlasRecordActions {...studyActionProps} />
+        <Suspense
+          fallback={
+            <AtlasRecordActionLinks {...studyActionProps} placement="return" />
+          }
+        >
+          <AtlasRecordActions {...studyActionProps} placement="return" />
         </Suspense>
+        <h1>{record.name}</h1>
+        {commonName && <p className={styles.names}>Also called {commonName}</p>}
+        <div className={styles.reviewLine}>
+          {record.editorial.status === "clinical_review_required" ? (
+            <p className={styles.status}>
+              <Icon name="info" size={15} /> Clinical review pending
+            </p>
+          ) : (
+            <EditorialNote editorial={record.editorial} />
+          )}
+          {record.references.length > 0 && (
+            <a href="#anatomy-sources">Sources</a>
+          )}
+        </div>
       </header>
 
       <div className={styles.studyLayout} data-figure={hasFigure}>
         {hasFigure && (
           <div className={styles.figure}>
+            {comparison && (
+              <details className={styles.compare}>
+                <summary>Compare both main bronchi</summary>
+                <p className={styles.orientation}>
+                  Front view. The model’s right is on your left.
+                </p>
+                <div className={styles.compareGrid}>
+                  {comparisonRecords.map((entry) => (
+                    <section key={entry.id} className={styles.compareItem}>
+                      <h2>{entry.name}</h2>
+                      <AnatomyPlate id={entry.id} name={entry.name} compact />
+                      <p>{entry.location}</p>
+                    </section>
+                  ))}
+                </div>
+                <p className={styles.compareCoverage}>
+                  {comparisonRecords[0].geometryNote}
+                </p>
+                <div className={styles.compareLink}>
+                  <Suspense
+                    fallback={
+                      <Link href={`/atlas/${comparison.id}`}>
+                        Read the {comparison.name.toLowerCase()} record
+                      </Link>
+                    }
+                  >
+                    <AtlasRelatedRecords
+                      records={[
+                        {
+                          id: comparison.id,
+                          name: `Read the ${comparison.name.toLowerCase()} record`,
+                          available: true,
+                        },
+                      ]}
+                      lessonSources={lessonSources}
+                      topics={topicContexts}
+                    />
+                  </Suspense>
+                </div>
+              </details>
+            )}
             {hasDiagram ? (
               <AlveolusSchematic />
             ) : (
-              <AnatomyPlate id={id} name={record.name} />
+              <div className={styles.featuredPlate}>
+                <AnatomyPlate
+                  id={id}
+                  name={record.name}
+                  showOrientation={Boolean(comparison)}
+                />
+              </div>
             )}
           </div>
         )}
 
-        <section className={styles.summary} aria-label="Structure overview">
-          <dl>
-            <div>
-              <dt>
-                {record.editorial.contentClass === "anatomy_identity"
-                  ? "Reference structure"
-                  : "Where it is"}
-              </dt>
-              <dd>{record.location}</dd>
-            </div>
-            {record.function && (
+        <div className={styles.studyMain}>
+          <section className={styles.summary} aria-label="Structure overview">
+            <dl>
               <div>
-                <dt>What it does</dt>
-                <dd>{record.function}</dd>
+                <dt>
+                  {record.editorial.contentClass === "anatomy_identity"
+                    ? "Reference structure"
+                    : "Where it is"}
+                </dt>
+                <dd>{record.location}</dd>
+              </div>
+              {record.function && (
+                <div>
+                  <dt>What it does</dt>
+                  <dd>{record.function}</dd>
+                </div>
+              )}
+            </dl>
+            {(recallAnswer || relatedRecords.length > 0) && (
+              <div className={styles.studyShortcuts}>
+                {recallAnswer && (
+                  <a href="#structure-recall">Check your recall</a>
+                )}
+                {relatedRecords.length > 0 && (
+                  <a href="#related-anatomy">Related structures</a>
+                )}
               </div>
             )}
-          </dl>
-        </section>
-
-        <div className={styles.body}>
+          </section>
           {record.relationships.length > 0 && (
-            <section>
+            <section className={styles.observations}>
               <h2>What to notice</h2>
               <ul>
                 {record.relationships.map((item) => (
@@ -145,7 +225,66 @@ export default async function AnatomyPage({
               </ul>
             </section>
           )}
+          {recallAnswer && (
+            <section
+              className={styles.recall}
+              aria-labelledby="structure-recall"
+            >
+              <h2 id="structure-recall">Check your recall</h2>
+              <p>
+                {record.function
+                  ? "What does this structure do?"
+                  : "Name a nearby structure or describe a connection."}
+              </p>
+              <details className={styles.detail}>
+                <summary>Reveal an answer</summary>
+                <p>{recallAnswer}</p>
+              </details>
+            </section>
+          )}
+          {relatedRecords.length > 0 && (
+            <nav className={styles.related} aria-labelledby="related-anatomy">
+              <h2 id="related-anatomy">Related structures</h2>
+              <Suspense
+                fallback={
+                  <ul>
+                    {relatedRecords.map(({ id, name }) => (
+                      <li key={id}>
+                        <Link href={`/atlas/${id}`}>
+                          {name}
+                          <Icon name="arrow" size={15} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                }
+              >
+                <AtlasRelatedRecords
+                  records={relatedRecords.map(({ id, name }) => ({
+                    id,
+                    name,
+                    available: true,
+                  }))}
+                  lessonSources={lessonSources}
+                  topics={topicContexts}
+                />
+              </Suspense>
+            </nav>
+          )}
+          <Suspense
+            fallback={
+              <AtlasRecordActionLinks {...studyActionProps} placement="study" />
+            }
+          >
+            <AtlasRecordActions {...studyActionProps} placement="study" />
+          </Suspense>
+        </div>
+      </div>
 
+      {(record.clinical ||
+        record.respiratoryRelevance ||
+        anatomicalDetails.length > 0) && (
+        <div className={styles.continueStudy}>
           {(record.clinical || record.respiratoryRelevance) && (
             <section>
               <h2>In respiratory care</h2>
@@ -168,57 +307,6 @@ export default async function AnatomyPage({
                 ))}
               </dl>
             </details>
-          )}
-        </div>
-      </div>
-
-      {(recallAnswer || relatedRecords.length > 0) && (
-        <div className={styles.continueStudy}>
-          {recallAnswer && (
-            <section
-              className={styles.recall}
-              aria-labelledby="structure-recall"
-            >
-              <h2 id="structure-recall">Check your recall</h2>
-              <p>
-                {record.function
-                  ? "What does this structure do?"
-                  : "Name a nearby structure or describe a connection."}
-              </p>
-              <details className={styles.detail}>
-                <summary>Reveal an answer</summary>
-                <p>{recallAnswer}</p>
-              </details>
-            </section>
-          )}
-          {relatedRecords.length > 0 && (
-            <section
-              className={styles.related}
-              aria-labelledby="related-anatomy"
-            >
-              <h2 id="related-anatomy">Related structures</h2>
-              <Suspense
-                fallback={
-                  <ul>
-                    {relatedRecords.map(({ id, name }) => (
-                      <li key={id}>
-                        <Link href={`/atlas/${id}`}>{name}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                }
-              >
-                <AtlasRelatedRecords
-                  records={relatedRecords.map(({ id, name }) => ({
-                    id,
-                    name,
-                    available: true,
-                  }))}
-                  lessonSources={lessonSources}
-                  topics={topicContexts}
-                />
-              </Suspense>
-            </section>
           )}
         </div>
       )}
@@ -250,6 +338,12 @@ export default async function AnatomyPage({
           <p>{record.geometryNote}</p>
           {hasIdentifiers && (
             <dl className={styles.identifiers}>
+              {otherNames.length > 0 && (
+                <div>
+                  <dt>Other names</dt>
+                  <dd>{otherNames.join(", ")}</dd>
+                </div>
+              )}
               {record.latin && (
                 <div>
                   <dt>Latin name</dt>
@@ -283,7 +377,9 @@ export default async function AnatomyPage({
             </dl>
           )}
         </details>
-        <References references={record.references} />
+        <div id="anatomy-sources" className={styles.referenceLinks}>
+          <References references={record.references} />
+        </div>
         {record.editorial.status === "clinical_review_required" && (
           <p className={styles.version}>
             {record.editorial.author} · Version {record.editorial.version}

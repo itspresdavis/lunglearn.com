@@ -5,6 +5,22 @@
   gap: 3px 12px;
 }
 
+.context a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--link);
+  font-size: 0.89rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.context svg {
+  flex: none;
+}
+
 .primary,
 .secondary {
   display: flex;

@@ -37,6 +37,16 @@ describe("learning search", () => {
       ["exact", "long"],
     );
   });
+  it("ranks a title that starts with the query before an equally strong mention inside a title", () => {
+    const docs = [
+      document("case", "A fictional oxygen case"),
+      document("lesson", "Oxygen content and delivery"),
+    ];
+    expect(searchDocuments(docs, "oxygen").map(({ id }) => id)).toEqual([
+      "lesson",
+      "case",
+    ]);
+  });
   it("marks truncated excerpts even when only a title matches", () => {
     const hit = searchDocuments(
       [document("a", "Trachea", "A long explanation. ".repeat(20))],
@@ -83,7 +93,7 @@ describe("learning search", () => {
 });
 
 describe("search discovery", () => {
-  it("filters the complete result set before limiting and preserves the query in filter links", async () => {
+  it("filters the complete result set before limiting and preserves the query in the form", async () => {
     const all = queryCatalog("oxygen", Infinity);
     const expected = all.filter((hit) => hit.type === "Lesson");
     expect(expected.length).toBeGreaterThan(0);
@@ -96,6 +106,9 @@ describe("search discovery", () => {
       expect(html).toContain(`href="${lesson.href}"`);
     for (const other of all.filter((hit) => hit.type !== "Lesson"))
       expect(html).not.toContain(`href="${other.href}"`);
+    expect(html).toContain('name="q" value="oxygen"');
+    expect(html).toContain('id="search-result-type" name="type"');
+    expect(html).toContain('value="Lesson" selected=""');
     expect(html).toContain('href="/search?q=oxygen"');
     expect(html).toContain("Draft or review required");
   });

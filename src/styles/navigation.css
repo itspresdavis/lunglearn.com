@@ -616,26 +616,6 @@
 .lesson-next .lesson-actions {
   margin-bottom: 0;
 }
-.search-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 20px;
-}
-.search-filters a {
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font-size: 13px;
-  text-decoration: none;
-}
-.search-filters a[aria-current] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--link);
-  font-weight: 600;
-}
 .search-results {
   list-style: none;
   margin: 24px 0;

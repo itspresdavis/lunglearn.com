@@ -165,7 +165,7 @@ export function AtlasViewer({
   onTourChange: (tour: AtlasTourId) => void;
   onModeChange?: (mode: AtlasMode) => void;
   recordHref?: (id: string) => string;
-  onSelectionChange: (mesh: string) => void;
+  onSelectionChange: (mesh?: string) => void;
   practiceSession: AnatomyPracticeSession | null;
   onPracticeSessionChange: Dispatch<
     SetStateAction<AnatomyPracticeSession | null>
@@ -208,7 +208,9 @@ export function AtlasViewer({
     "anterior",
   );
   const [touchRotation, setTouchRotation] = useState(false);
+  const viewportId = useId();
   const movementHelpId = useId();
+  const structurePicker = useRef<HTMLSelectElement>(null);
   const [selected, setSelected] = useState<string[]>([focusMesh ?? "FMA7394"]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [enabled, setEnabled] = useState<string[]>([]);
@@ -278,9 +280,8 @@ export function AtlasViewer({
   useEffect(() => {
     const mesh = selected[0];
     if (
-      mesh &&
       mode !== "practice" &&
-      (!guided || atlasTourPosition(guided, mesh) >= 0)
+      (!guided || (mesh && atlasTourPosition(guided, mesh) >= 0))
     )
       onSelectionChange(mesh);
   }, [guided, mode, selected, onSelectionChange]);
@@ -1066,6 +1067,14 @@ export function AtlasViewer({
     setExplode(0);
     setActiveView(null);
   }
+
+  function clearSelection() {
+    if (beforeIsolation) toggleIsolation();
+    tourFocus.current = null;
+    setSelected([]);
+    structurePicker.current?.focus();
+  }
+
   function applyView(id: AtlasViewId) {
     const view = atlasViews.find((item) => item.id === id)!;
     setBeforeIsolation(null);
@@ -1195,6 +1204,7 @@ export function AtlasViewer({
           <div className="atlas-model-figure">
             <div
               className="viewport"
+              id={viewportId}
               ref={mountRef}
               data-touch-rotation={touchRotation}
               role="group"
@@ -1281,9 +1291,10 @@ export function AtlasViewer({
                     type="button"
                     className="atlas-touch-toggle"
                     aria-pressed={touchRotation}
+                    aria-controls={viewportId}
                     onClick={() => setTouchRotation((active) => !active)}
                   >
-                    {touchRotation ? "Done rotating" : "Rotate with touch"}
+                    Touch rotation
                   </button>
                 </div>
                 <div
@@ -1292,7 +1303,7 @@ export function AtlasViewer({
                   aria-label="Model controls"
                 >
                   <label className="atlas-model-view">
-                    <span className="sr-only">Orientation</span>
+                    <span>Orientation</span>
                     <select
                       value={cameraView}
                       onChange={(event) =>
@@ -1352,7 +1363,7 @@ export function AtlasViewer({
               {status}
             </p>
           )}
-          {ready && mode !== "practice" && (
+          {ready && mode !== "practice" && selected.length > 0 && (
             <p className="atlas-model-selection-key">
               <span aria-hidden="true" /> Gold marks the selected structure.
             </p>
@@ -1382,12 +1393,16 @@ export function AtlasViewer({
               <label className="atlas-structure-picker">
                 <span>Choose by name</span>
                 <select
+                  ref={structurePicker}
                   value={selected[0] ?? ""}
                   onChange={(event) => {
                     if (event.target.value) selectStructure(event.target.value);
+                    else clearSelection();
                   }}
                 >
-                  <option value="">Select a structure</option>
+                  <option value="">
+                    {selected.length ? "Clear selection" : "Select a structure"}
+                  </option>
                   {structureGroups.map(({ title }) => (
                     <optgroup label={title} key={title}>
                       {namedModelStructures
@@ -1455,16 +1470,25 @@ export function AtlasViewer({
                       Read anatomy and sources <Icon name="arrow" size={15} />
                     </Link>
                     {mode === "explore" && (
-                      <button
-                        type="button"
-                        className="btn-quiet"
-                        disabled={!ready}
-                        onClick={toggleIsolation}
-                      >
-                        {beforeIsolation
-                          ? "Show surrounding structures"
-                          : "Isolate structure"}
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="btn-quiet"
+                          disabled={!ready}
+                          aria-pressed={Boolean(beforeIsolation)}
+                          onClick={toggleIsolation}
+                        >
+                          Isolate structure
+                        </button>
+                        <button
+                          type="button"
+                          className="atlas-clear-selection"
+                          disabled={!ready}
+                          onClick={clearSelection}
+                        >
+                          Clear selection
+                        </button>
+                      </>
                     )}
                   </div>
                   {selectedRecords.length > 1 ? (

@@ -1,11 +1,13 @@
 import { interpretAcidBase } from "@/lib/acid-base";
 import * as formulas from "@/lib/calculators";
-import type { CalcResult, CalcValue } from "@/lib/calculators";
+import type { CalcError, CalcResult, CalcValue } from "@/lib/calculators";
 import type { CalculatorSpec } from "@/content/tools";
+
+type CalculatorOutput = CalcValue | (CalcError & { field?: string });
 
 export type CalculatorState = {
   values: Record<string, string>;
-  output: CalcResult | null;
+  output: CalculatorOutput | null;
   edited: boolean;
 };
 export const initialCalculatorState: CalculatorState = {
@@ -26,7 +28,7 @@ export function calculatorReducer(
     return {
       values: { ...state.values, [action.name]: action.value },
       output: null,
-      edited: state.edited || state.output !== null,
+      edited: state.edited || state.output?.ok === true,
     };
   const values =
     action.type === "use-example" ? action.spec.example.values : state.values;
@@ -40,7 +42,7 @@ export function calculatorReducer(
 export function calculate(
   spec: CalculatorSpec,
   values: Record<string, string>,
-): CalcResult {
+): CalculatorOutput {
   const resolvedValues = { ...values };
   for (const input of spec.inputs) {
     if (input.name === "sex" || input.name === "cylinder") continue;
@@ -48,6 +50,7 @@ export function calculate(
     if (!value)
       return {
         ok: false,
+        field: input.name,
         error: `Enter ${input.label.toLowerCase()}${input.unit ? ` in ${input.unit}` : ""}.`,
       };
     if (
@@ -56,6 +59,7 @@ export function calculate(
     )
       return {
         ok: false,
+        field: input.name,
         error: `${input.label} must be a number${input.unit ? ` in ${input.unit}` : ""}.`,
       };
     resolvedValues[input.name] = value;

@@ -1,32 +1,60 @@
-.learning-desk .guest-learning-desk.is-compact {
-  padding: 14px 0 0;
-  margin: 14px 0 0;
-  border-bottom: 0;
+.learning-desk-local {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
 }
 
-.learning-desk .guest-learning-desk a,
-.learning-desk .guest-learning-preferences summary {
+.learning-desk .learning-desk-focus > .learning-desk-focus-title {
+  font-size: clamp(1.05rem, 2vw, 1.32rem);
+  font-weight: 650;
+  line-height: 1.35;
+  margin-bottom: 14px;
+  color: var(--feature-ink);
+}
+
+.learning-desk .learning-desk-focus > .study-hub-feature-action svg {
+  flex: none;
+}
+
+.learning-desk .learning-desk-storage {
+  background: var(--sidebar);
+}
+
+.learning-desk .learning-desk-storage > h2,
+.learning-desk .learning-desk-history > h2 {
+  font-size: clamp(1.45rem, 2.5vw, 1.75rem);
+}
+
+.learning-desk .learning-desk-settings {
+  margin: 2px 0 0;
+  border: 0;
+  padding: 0;
+}
+
+.learning-desk-settings > summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--link);
+  font-size: 0.9rem;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.learning-desk .guest-learning-links li {
-  padding: 0;
-  border-top: 1px solid var(--line);
+.learning-desk-settings > p {
+  max-width: 55ch;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.learning-desk .guest-learning-links a {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
-  min-height: 44px;
-  padding-block: 7px;
-  text-decoration: none;
+.learning-desk-settings .guest-learning-goals {
+  margin: 4px 0 10px;
 }
 
-.learning-desk .guest-learning-links a strong {
-  text-decoration: underline;
+.learning-desk-settings .guest-learning-goals label {
+  font-size: 0.9rem;
 }
 
 .learning-desk .learning-courses {

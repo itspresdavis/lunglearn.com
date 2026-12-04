@@ -85,7 +85,7 @@ describe("anatomy learning continuity", () => {
     expect(html).toContain('<option value="all" selected="">');
     expect(html.match(/<li>/g)).toHaveLength(4);
     expect(html).toContain(`Showing 4 of ${anatomyRecords.length} structures`);
-    expect(html).toContain(`View all ${anatomyRecords.length} structures`);
+    expect(html).toContain("Show 8 more");
     expect(links(html)[0].pathname).toBe("/atlas/fma-7394");
   });
 
@@ -121,7 +121,7 @@ describe("anatomy learning continuity", () => {
   it("restores the directory search and group on return from a structure", () => {
     location.pathname = "/atlas";
     location.query = "atlasQuery=windpipe&atlasGroup=respiratory";
-    const [recordLink] = links(
+    const [recordLink, inspectLink] = links(
       renderToStaticMarkup(
         <AtlasRecords
           records={[
@@ -137,6 +137,12 @@ describe("anatomy learning continuity", () => {
       ),
     );
     expect(recordLink.pathname).toBe("/atlas/fma-7394");
+    expect(inspectLink.pathname).toBe("/atlas");
+    expect(inspectLink.searchParams.get("structure")).toBe("fma-7394");
+    expect(inspectLink.searchParams.get("view")).toBe("3d");
+    expect(inspectLink.searchParams.get("atlasQuery")).toBe("windpipe");
+    expect(inspectLink.searchParams.get("atlasGroup")).toBe("respiratory");
+    expect(inspectLink.hash).toBe("#atlas-model-workspace");
     location.pathname = recordLink.pathname;
     location.query = recordLink.search;
     const directory = links(
@@ -173,8 +179,8 @@ describe("anatomy learning continuity", () => {
     expect(html).toContain(
       'aria-describedby="directory-context-text-alveolus"',
     );
-    expect(html).toMatch(/<\/a><div[^>]+id="directory-context-text-alveolus"/);
-    expect(html).not.toContain("Open in 3D");
+    expect(html).toContain('id="directory-context-text-alveolus"');
+    expect(html).not.toContain("Inspect in 3D");
   });
   it("keeps valid topic and source context from a record into 3D and practice", () => {
     location.query = new URLSearchParams({
@@ -249,6 +255,40 @@ describe("anatomy learning continuity", () => {
       from: `${airwaySource.href}#key-concepts`,
       view: "text",
     });
+  });
+  it("puts one contextual return above the record and keeps study actions separate", () => {
+    location.query = new URLSearchParams({
+      mode: "guided",
+      tour: "airway",
+      view: "text",
+      structure: "fma-7394",
+      atlasQuery: "bronchus",
+      atlasGroup: "respiratory",
+      from: `${airwaySource.href}#key-concepts`,
+    }).toString();
+    const props = {
+      id: "fma-7396",
+      name: "Left main bronchus",
+      lessonSources,
+      topics: topicContexts,
+    };
+    const introduction = renderToStaticMarkup(
+      <AtlasRecordActions {...props} placement="return" />,
+    );
+    const actions = renderToStaticMarkup(
+      <AtlasRecordActions {...props} placement="study" />,
+    );
+    expect(links(introduction)).toHaveLength(1);
+    const [guide] = links(introduction);
+    expect(guide.searchParams.get("structure")).toBe("fma-7394");
+    expect(guide.hash).toBe("#atlas-model-workspace");
+    expect(actions).not.toContain("Return to guided study");
+    const [model, practice, lesson, directory] = links(actions);
+    expect(model.searchParams.get("structure")).toBe("fma-7396");
+    expect(practice.searchParams.get("mode")).toBe("practice");
+    expect(lesson.hash).toBe("#key-concepts");
+    expect(directory.searchParams.get("atlasQuery")).toBe("bronchus");
+    expect(directory.searchParams.get("atlasGroup")).toBe("respiratory");
   });
   it("does not render a return destination for external or unknown sources", () => {
     for (const from of [

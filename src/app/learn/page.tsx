@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
-import { GuestLearningDesk } from "@/components/learning/guest-learning";
+import { GuestLearningDashboard } from "@/components/learning/guest-learning-dashboard";
 import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { anatomyRecords } from "@/content/anatomy";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { courses, getLesson, lessons } from "@/content/curriculum";
 import { isPubliclyReadableItem } from "@/lib/editorial";
 import { topicStudyLinks } from "@/lib/study-links";
@@ -40,6 +41,7 @@ function StudyLinks() {
 
 export default async function LearnPage() {
   const session = await currentSession();
+  const readableLessons = lessons.filter(isPubliclyReadableItem);
   if (!session) {
     const canSignIn = accountsAvailable();
     return (
@@ -48,25 +50,17 @@ export default async function LearnPage() {
           Return to a lesson or choose something to practice.
         </HubHeading>
         <div className="study-hub-grid study-hub-grid-main">
-          <section
-            className="study-hub-panel study-hub-soft"
-            aria-labelledby="local-learning-title"
-          >
-            <h2 id="local-learning-title">On this device</h2>
-            <p>
-              Browser saving keeps your lesson and anatomy history on this
-              device.
-            </p>
-            <GuestLearningDesk
-              compact
-              lessons={lessons
-                .filter(isPubliclyReadableItem)
-                .map(({ course, slug, title }) => ({ course, slug, title }))}
-              structures={anatomyRecords
-                .filter(isPubliclyReadableItem)
-                .map(({ id, name }) => ({ id, name }))}
-            />
-          </section>
+          <GuestLearningDashboard
+            lessons={readableLessons.map(({ course, slug, title }) => ({
+              course,
+              slug,
+              title,
+            }))}
+            structures={anatomyRecords
+              .filter(isPubliclyReadableItem)
+              .map(({ id, name }) => ({ id, name }))}
+            practiceAvailable={isPubliclyReadableItem(anatomyPracticeActivity)}
+          />
           <StudyLinks />
         </div>
         <aside className="study-hub-note">
@@ -93,7 +87,7 @@ export default async function LearnPage() {
     store.latestMiss(session.user.id),
   ]);
   const done = new Set(progress.map((item) => item.lessonSlug));
-  const next = lessons.find(
+  const next = readableLessons.find(
     (lesson) => !done.has(`${lesson.course}/${lesson.slug}`),
   );
   const today = new Date().toISOString().slice(0, 10);
@@ -124,7 +118,9 @@ export default async function LearnPage() {
                 <Link href="/academy">
                   <span className="row-title">Lessons</span>
                   <span className="row-meta">
-                    Every lesson on your list is marked complete
+                    {readableLessons.length
+                      ? "Every lesson on your list is marked complete"
+                      : "Browse the course library"}
                   </span>
                 </Link>
               )}
@@ -142,7 +138,7 @@ export default async function LearnPage() {
               </Link>
             </li>
             <li>
-              {missLesson ? (
+              {isPubliclyReadableItem(missLesson) ? (
                 <Link href={`/academy/${missLesson.course}/${missLesson.slug}`}>
                   <span className="row-title">Revisit {miss?.topic}</span>
                   <span className="row-meta">
@@ -172,9 +168,10 @@ export default async function LearnPage() {
           measure clinical competence.
         </p>
         {courses.map((course) => {
-          const courseLessons = lessons.filter(
+          const courseLessons = readableLessons.filter(
             (lesson) => lesson.course === course.slug,
           );
+          if (!courseLessons.length) return null;
           const completed = courseLessons.filter((lesson) =>
             done.has(`${lesson.course}/${lesson.slug}`),
           ).length;

@@ -404,7 +404,8 @@ describe("ABG practice state and teaching integrity", () => {
     expect(html).toContain("Answers last only on this page");
     expect(html).toContain("mm Hg");
     expect(html).toContain("mEq/L");
-    expect(html).toContain("abg-sample-compact");
+    expect(html.match(/class="abg-values"/g)).toHaveLength(1);
+    expect(html).toContain("<summary>Case details and restart</summary>");
     expect(html).toContain("aria-labelledby=");
     expect(html).not.toContain("/sign-in");
   });

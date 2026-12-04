@@ -76,6 +76,7 @@ const airwayLandmarks = [
   { id: "fma-7396", name: "Left main bronchus", side: "right", x: 56, y: 56 },
 ] as const;
 const atlasFragments = new Set([
+  "atlas-model-workspace",
   "records",
   "circulation",
   "gas-exchange",
@@ -166,15 +167,16 @@ export function AtlasLoader({
   const [topic, setTopic] = useState<string | undefined>();
   const [recordSearch, setRecordSearch] = useState("");
   const rememberSelection = useCallback(
-    (mesh: string) => {
+    (mesh?: string) => {
       const structure = manifest.meshes.find((item) => item.mesh === mesh)?.id;
-      if (!structure) return;
+      if (mesh && !structure) return;
       const current = parseAtlasLocation(
         Object.fromEntries(new URLSearchParams(window.location.search)),
         sources,
       );
       if (current.mode === "practice") return;
-      if (browserSaving && visitStructure) visitStructure(structure);
+      if (structure && browserSaving && visitStructure)
+        visitStructure(structure);
       selectionRef.current = mesh;
       window.history.replaceState(
         withAtlasHistoryView(
@@ -671,14 +673,37 @@ export function AtlasLoader({
             ))}
         </nav>
         {loaded && (
-          <button
-            className="atlas-study-view"
-            type="button"
-            aria-controls="atlas-model-workspace"
-            onClick={() => rememberLightweight(true)}
-          >
-            Use text study
-          </button>
+          <div className="atlas-workspace-actions">
+            {mode === "explore" && (
+              <a
+                className="atlas-study-view"
+                href="#records"
+                onClick={(event) => {
+                  if (
+                    event.altKey ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey
+                  )
+                    return;
+                  const directory = document
+                    .getElementById("records")
+                    ?.closest<HTMLDetailsElement>("details[data-atlas-expand]");
+                  if (directory) directory.open = true;
+                }}
+              >
+                Find anatomy
+              </a>
+            )}
+            <button
+              className="atlas-study-view"
+              type="button"
+              aria-controls="atlas-model-workspace"
+              onClick={() => rememberLightweight(true)}
+            >
+              Use text study
+            </button>
+          </div>
         )}
       </div>
       {preferenceError && <p role="status">{preferenceError}</p>}

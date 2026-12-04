@@ -23,10 +23,11 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
   const [pendingChange, setPendingChange] = useState<PendingChange | null>(
     null,
   );
-  const item = cases.find((sample) => sample.id === session.caseId)!;
+  const caseIndex = cases.findIndex((sample) => sample.id === session.caseId);
+  const item = cases[caseIndex];
   const presentation = abgCasePresentation(
     item,
-    cases.indexOf(item),
+    caseIndex,
     session.mode,
     session.complete,
   );
@@ -43,7 +44,8 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
   }, [pendingChange]);
   useEffect(() => {
     if (focusRequested.current) {
-      headingRef.current?.focus();
+      headingRef.current?.focus({ preventScroll: true });
+      headingRef.current?.scrollIntoView({ block: "nearest" });
       focusRequested.current = false;
     }
   }, [session]);
@@ -69,11 +71,12 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
     } else applyChange(change);
   }
   const answered = session.answers.filter((answer) => answer !== null).length;
+
   return (
     <section className="abg-lab" aria-label="ABG practice workspace">
       <div className="abg-controls">
         <label className="field">
-          Practice sample
+          <span>Practice sample</span>
           <select
             value={item.id}
             onChange={(event) => {
@@ -97,30 +100,27 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
             ))}
           </select>
         </label>
-        <fieldset className="abg-mode">
-          <legend>Feedback mode</legend>
-          {(["guided", "independent"] as const).map((mode) => (
-            <label key={mode}>
-              <input
-                type="radio"
-                name={`${questionId}-mode`}
-                checked={session.mode === mode}
-                onChange={(event) =>
-                  requestChange({ type: "mode", mode }, event.currentTarget)
-                }
-              />
-              {mode === "guided" ? "Guided" : "Independent"}
-            </label>
-          ))}
-        </fieldset>
+        <label className="field">
+          <span>Feedback mode</span>
+          <select
+            value={session.mode}
+            onChange={(event) =>
+              requestChange(
+                { type: "mode", mode: event.target.value as AbgMode },
+                event.currentTarget,
+              )
+            }
+          >
+            <option value="guided">Guided</option>
+            <option value="independent">Independent</option>
+          </select>
+        </label>
+        <p className="abg-mode-note">
+          {session.mode === "guided"
+            ? "Review the reasoning after each answer."
+            : "Review the reasoning after you submit the sample."}
+        </p>
       </div>
-      <p className="abg-storage">
-        {session.mode === "guided"
-          ? "Review the reasoning after each answer."
-          : "Answer all four questions, then review the reasoning together."}{" "}
-        Answers last only on this page. Changing the sample or mode starts a new
-        attempt.
-      </p>
       {pendingChange && (
         <section
           className="abg-confirm"
@@ -155,61 +155,65 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
         </section>
       )}
       <div className="abg-workspace">
-        <aside className="abg-sample" aria-label="Fictional sample">
-          <p className="reference-eyebrow">
-            Fictional arterial sample · v{item.version}
-          </p>
-          <h2>{presentation.title}</h2>
-          <dl className="abg-values">
-            <div>
-              <dt>pH</dt>
-              <dd>{item.sample.pH.toFixed(2)}</dd>
-              <dd className="abg-interval">Teaching interval 7.35–7.45</dd>
+        <div className="abg-case">
+          <aside className="abg-sample" aria-label="Fictional sample">
+            <div className="abg-sample-heading">
+              <h2>{presentation.title}</h2>
+              <span>Teaching intervals</span>
             </div>
-            <div>
-              <dt>PaCO₂</dt>
-              <dd>
-                {item.sample.paCO2} <span>mm Hg</span>
-              </dd>
-              <dd className="abg-interval">Teaching interval 35–45</dd>
-            </div>
-            <div>
-              <dt>HCO₃⁻</dt>
-              <dd>
-                {item.sample.bicarbonate} <span>mEq/L</span>
-              </dd>
-              <dd className="abg-interval">Teaching interval 22–26</dd>
-            </div>
-          </dl>
-          <p>{item.context}</p>
-          {presentation.showObjective && (
-            <p className="abg-objective">
-              <strong>Your objective</strong>
-              {item.objective}
+            <dl className="abg-values">
+              <div>
+                <dt>pH</dt>
+                <dd>{item.sample.pH.toFixed(2)}</dd>
+                <dd className="abg-interval">
+                  <span className="sr-only">Teaching interval </span>7.35–7.45
+                </dd>
+              </div>
+              <div>
+                <dt>PaCO₂</dt>
+                <dd>
+                  {item.sample.paCO2} <span>mm Hg</span>
+                </dd>
+                <dd className="abg-interval">
+                  <span className="sr-only">Teaching interval </span>35–45
+                </dd>
+              </div>
+              <div>
+                <dt>HCO₃⁻</dt>
+                <dd>
+                  {item.sample.bicarbonate} <span>mEq/L</span>
+                </dd>
+                <dd className="abg-interval">
+                  <span className="sr-only">Teaching interval </span>22–26
+                </dd>
+              </div>
+            </dl>
+          </aside>
+          <details className="abg-case-notes">
+            <summary>Case details and restart</summary>
+            <p>{item.context}</p>
+            {presentation.showObjective && (
+              <p className="abg-objective">
+                <strong>Your objective</strong>
+                {item.objective}
+              </p>
+            )}
+            <p className="abg-storage">
+              Sample version {item.version}. Answers last only on this page.
+              Changing the sample or mode starts a new attempt.
             </p>
-          )}
-          <button
-            type="button"
-            className="btn-quiet"
-            onClick={(event) =>
-              requestChange({ type: "restart" }, event.currentTarget)
-            }
-          >
-            Restart sample
-          </button>
-        </aside>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={(event) =>
+                requestChange({ type: "restart" }, event.currentTarget)
+              }
+            >
+              Restart sample
+            </button>
+          </details>
+        </div>
         <div className="abg-reasoning">
-          <div className="abg-sample-compact" aria-hidden="true">
-            <span>
-              pH <strong>{item.sample.pH.toFixed(2)}</strong>
-            </span>
-            <span>
-              PaCO₂ <strong>{item.sample.paCO2}</strong> mm Hg
-            </span>
-            <span>
-              HCO₃⁻ <strong>{item.sample.bicarbonate}</strong> mEq/L
-            </span>
-          </div>
           <div className="abg-progress">
             <span>
               {session.complete
@@ -219,9 +223,9 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
             <span>{answered} answered</span>
           </div>
           <progress
-            value={session.complete ? item.steps.length : session.step}
+            value={answered}
             max={item.steps.length}
-            aria-label="Practice progression"
+            aria-label="Questions answered"
           />
           {session.complete ? (
             <section>
@@ -263,10 +267,10 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
                 })}
               </ol>
               <div className="actions">
-                {cases.indexOf(item) < cases.length - 1 ? (
+                {caseIndex < cases.length - 1 ? (
                   <button
                     className="btn"
-                    onClick={() => chooseCase(cases[cases.indexOf(item) + 1])}
+                    onClick={() => chooseCase(cases[caseIndex + 1])}
                   >
                     Next sample →
                   </button>
@@ -284,7 +288,11 @@ export function AbgLaboratory({ cases }: { cases: AbgCase[] }) {
               </div>
             </section>
           ) : session.reviewing && feedback ? (
-            <section aria-live="polite">
+            <section
+              className="abg-feedback"
+              data-correct={feedback.correct}
+              aria-live="polite"
+            >
               <h2 tabIndex={-1} ref={headingRef}>
                 {feedback.correct
                   ? "Your reasoning fits"
