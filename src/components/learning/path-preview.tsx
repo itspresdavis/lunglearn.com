@@ -18,12 +18,10 @@ export function PathPreview({ paths }: { paths: readonly PreviewPath[] }) {
         const overview = `/topics/${path.slug}`;
         return (
           <li key={path.slug}>
-            <div>
-              <h3>
-                <Link href={overview}>{path.title}</Link>
-              </h3>
+            <Link className="path-preview-info" href={overview}>
+              <h3>{path.title}</h3>
               <p>{path.summary}</p>
-            </div>
+            </Link>
             {firstStep && (
               <Link
                 href={topicStepHref(path.slug, firstStep.href)}

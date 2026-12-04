@@ -111,7 +111,7 @@ export function AtlasRecords({
               maxLength={directoryQueryLimit}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Try windpipe, lungs, or pleura"
+              placeholder="Try windpipe or pleura"
             />
             {query && (
               <button
@@ -125,7 +125,10 @@ export function AtlasRecords({
           </div>
         </div>
         <div className={styles.field}>
-          <label className="sr-only" htmlFor="anatomy-directory-group">
+          <label
+            className={styles.groupLabel}
+            htmlFor="anatomy-directory-group"
+          >
             Structure group
           </label>
           <select

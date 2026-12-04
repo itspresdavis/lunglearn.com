@@ -1,140 +1,123 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 import { accountsAvailable } from "@/server/runtime-store";
+import styles from "./resources.module.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Explore Lung Learn — what you can use",
+  title: "Site guide",
   description:
     "Find a starting point, understand each learning tool, and see which features require an account.",
   alternates: { canonical: "/resources" },
 };
 const resources = [
   {
-    href: "/topics",
-    title: "Follow a topic from reading to practice",
-    description:
-      "Connected paths through existing lessons, anatomy, calculations and cases. Your next step stays with you.",
-    type: "Study paths",
-  },
-  {
-    href: "/patients",
-    title: "Understand a lung condition",
-    description:
-      "Plain-language guides for patients and families, with questions for your care team.",
-    type: "Patient education",
-  },
-  {
     href: "/academy",
-    title: "Learn a topic step by step",
-    description:
-      "Read lessons and work through short comprehension checks. Reading does not require an account.",
-    type: "Courses",
+    title: "Courses and lessons",
+    description: "Read a lesson, then check what you understood.",
   },
   {
     href: "/atlas",
-    title: "See where structures belong",
+    title: "Anatomy atlas",
     description:
-      "Explore respiratory anatomy in 3D or use the text records. The 3D model loads only when you choose it.",
-    type: "Anatomy atlas",
+      "Browse labeled anatomy, structure notes, and optional 3D views.",
   },
   {
-    href: "/board-prep",
-    title: "Practice and read the reasoning",
+    href: "/practice/abg/quick",
+    title: "ABG practice",
     description:
-      "Try the small public question collection and read answer explanations. It is not a comprehensive exam-preparation bank.",
-    type: "Practice questions",
+      "Interpret example blood gases and read the reasoning after each answer.",
+  },
+  {
+    href: "/topics",
+    title: "Study by topic",
+    description:
+      "Follow a set of lessons, references, and practice activities in order.",
+  },
+  {
+    href: "/patients",
+    title: "Patient guides",
+    description:
+      "Read about lung conditions and find questions to ask your care team.",
   },
   {
     href: "/calculators",
-    title: "Understand a respiratory formula",
+    title: "Calculators",
     description:
-      "Enter example values and explore units, formulas and limitations. Educational calculations are not treatment orders.",
-    type: "Calculators",
+      "Work through respiratory formulas with example values and units.",
   },
   {
     href: "/reference",
-    title: "Look up a clinical concept",
+    title: "Clinical references",
     description:
-      "Browse educational references and their sources. Check the review status on each resource.",
-    type: "Reference library",
+      "Look up oxygen devices, ventilation, and related topics with source links.",
   },
   {
     href: "/pharmacology",
-    title: "Explore respiratory medicines",
+    title: "Medication library",
     description:
-      "Find medication summaries and source links for further reading.",
-    type: "Medication library",
+      "Find respiratory medication summaries and sources for further reading.",
+  },
+  {
+    href: "/board-prep",
+    title: "Board practice",
+    description:
+      "Try a short set of exam-style questions with answer explanations.",
   },
   {
     href: "/simulations",
-    title: "Work through a fictional case",
+    title: "Case simulations",
     description:
-      "Explore authored teaching scenarios with defined choices. They do not predict a real patient’s response.",
-    type: "Case simulations",
+      "Work through fictional cases and compare the choices you make.",
   },
   {
     href: "/schools",
-    title: "Explore training and careers",
-    description:
-      "Find respiratory therapy schools and compare career pathways.",
-    type: "Schools & careers",
+    title: "Schools and careers",
+    description: "Find respiratory therapy schools and explore career options.",
   },
 ];
 export default function ResourcesPage() {
   const accounts = accountsAvailable();
   return (
-    <div className="section wrap-wide resource-guide">
-      <header className="page-heading">
-        <p className="kicker">Start here</p>
-        <h1>What would you like to do?</h1>
-        <p className="lede">
-          Choose a task. We’ll take you to the right part of Lung Learn.
-        </p>
+    <div className={`section wrap-wide ${styles.page}`}>
+      <header className={styles.intro}>
+        <h1>Site guide</h1>
+        <p>Browse Lung Learn’s lessons and tools. All are free to use.</p>
       </header>
-      <aside className="availability-note">
-        <strong>Free to explore. No account needed.</strong>
-        <p>
-          All available lessons, patient guides, anatomy, practice activities
-          and reference tools are free. Clinical material is still awaiting
-          qualified human review; “available” does not mean clinically approved.
-        </p>
-      </aside>
-      <div className="resource-guide-list">
+      <ul className={styles.resources}>
         {resources.map((resource) => (
-          <Link href={resource.href} key={resource.href}>
-            <div>
-              <span className="kicker">{resource.type}</span>
+          <li key={resource.href}>
+            <Link href={resource.href}>
               <h2>{resource.title}</h2>
               <p>{resource.description}</p>
-            </div>
-            <span aria-hidden="true">→</span>
-          </Link>
+              <Icon name="arrow" size={19} />
+            </Link>
+          </li>
         ))}
-      </div>
-      <section
-        className="availability-details"
-        aria-labelledby="availability-title"
-      >
+      </ul>
+      <section className={styles.saving} aria-labelledby="availability-title">
         <h2 id="availability-title">Accounts and saving</h2>
         <dl>
           <div>
-            <dt>Notes, flashcards & saved progress</dt>
+            <dt>Notes, flashcards, and account progress</dt>
             <dd>
               {accounts ? (
                 <>
                   These use an account.{" "}
-                  <Link href="/learn">Open your learning workspace</Link> or{" "}
-                  <Link href="/sign-in">sign in</Link>.
+                  <Link href="/sign-in">Sign in to save your work</Link>.
                 </>
               ) : (
-                <>
-                  Currently unavailable. Sign-in, registration and saving study
-                  work are not enabled on this deployment. You can still read
-                  lessons and use public tools.
-                </>
+                <>Account saving is currently unavailable.</>
               )}
+            </dd>
+          </div>
+          <div>
+            <dt>Continue on this device</dt>
+            <dd>
+              <Link href="/learn">Open My learning</Link> to turn on browser
+              saving for your lesson and anatomy history.
             </dd>
           </div>
           <div>
@@ -151,18 +134,11 @@ export default function ResourcesPage() {
               another device.
             </dd>
           </div>
-          <div>
-            <dt>Cost</dt>
-            <dd>
-              All available learning resources and tools are free. No paid plan
-              is required. <Link href="/pricing">Read about free access</Link>.
-            </dd>
-          </div>
         </dl>
       </section>
-      <p>
-        Something unclear or not working?{" "}
-        <Link href="/report">Report a problem</Link>.
+      <p className={styles.review}>
+        Clinical drafts are awaiting review.{" "}
+        <Link href="/editorial">Editorial standards</Link>
       </p>
     </div>
   );

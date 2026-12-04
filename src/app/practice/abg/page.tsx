@@ -16,15 +16,10 @@ export default function AbgPage() {
   return (
     <article className="section wrap-wide abg-page">
       <AbgPracticeHeader active="lab" />
-      <div className="abg-lab-intro">
-        <p>
-          Work through four fictional arterial samples, from the pH finding to
-          the expected compensation.
-        </p>
-        <Link href="/academy/gases-and-ventilation/arterial-blood-gas-framework">
-          Read the ABG framework
-        </Link>
-      </div>
+      <p className="abg-lab-intro">
+        Work through four fictional arterial samples, from the pH finding to the
+        expected compensation.
+      </p>
       <EditorialNote editorial={abgLab.editorial} />
       <AbgLaboratory cases={abgCases} />
       <aside className="abg-limits">
@@ -37,12 +32,21 @@ export default function AbgPage() {
         </p>
       </aside>
       <References references={abgLab.references} />
-      <p>
-        <Link href="/calculators/acid-base">
-          Explore the calculation and consistency check
-        </Link>{" "}
-        · <Link href="/report?href=%2Fpractice%2Fabg">Report a correction</Link>
-      </p>
+      <ul className="abg-resources" aria-label="Further reading and feedback">
+        <li>
+          <Link href="/academy/gases-and-ventilation/arterial-blood-gas-framework">
+            Read the ABG framework
+          </Link>
+        </li>
+        <li>
+          <Link href="/calculators/acid-base">
+            Explore the calculation and consistency check
+          </Link>
+        </li>
+        <li>
+          <Link href="/report?href=%2Fpractice%2Fabg">Report a correction</Link>
+        </li>
+      </ul>
     </article>
   );
 }

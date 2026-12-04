@@ -3,6 +3,7 @@ import Link from "next/link";
 import { courses, lessonsIn } from "@/content/curriculum";
 import { TopicIndex } from "@/components/topic-index";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
+import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import "@/styles/student-learning.css";
 
@@ -22,17 +23,13 @@ const studyTools = [
 ] as const;
 
 export default function StudentsPage() {
-  const foundations = lessonsIn("foundations");
+  const [firstLesson, ...foundations] = lessonsIn("foundations");
   return (
-    <div className="section wrap-wide student-entry">
-      <header className="student-intro">
-        <h1>Respiratory therapy student library</h1>
-        <p>
-          Start with the foundations or choose the subject you’re studying
-          today.
-        </p>
-        <Link href="/academy">Browse all lessons</Link>
-      </header>
+    <div className="section wrap-wide study-hub student-entry">
+      <HubHeading title="Respiratory therapy students">
+        Start with the basics, find a topic from class, or take a few minutes to
+        practice.
+      </HubHeading>
       <StudentCourseProgress
         courses={courses.map((course) => ({
           slug: course.slug,
@@ -43,50 +40,58 @@ export default function StudentsPage() {
           })),
         }))}
       />
-      <div className="student-start">
+      <div className="study-hub-grid study-hub-grid-main">
         <section
-          className="student-first-course"
+          className="study-hub-panel study-hub-soft study-hub-foundations"
           aria-labelledby="student-first-course-title"
         >
-          <h2 id="student-first-course-title">
-            Foundations of respiratory care
-          </h2>
-          <ol role="list">
-            {foundations.map((lesson) => (
-              <li key={lesson.slug}>
-                <Link href={`/academy/${lesson.course}/${lesson.slug}`}>
-                  <strong>{lesson.title}</strong>
-                  <Icon name="arrow" size={17} />
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <h2 id="student-first-course-title">Foundations</h2>
+          <p>
+            Start with the role of the RT, terminology, and professional
+            responsibilities.
+          </p>
+          <Link
+            className="btn"
+            href={`/academy/${firstLesson.course}/${firstLesson.slug}`}
+          >
+            Start foundations <Icon name="arrow" size={18} />
+          </Link>
+          <details>
+            <summary>More foundations lessons</summary>
+            <HubLinks
+              links={foundations.map((lesson) => ({
+                href: `/academy/${lesson.course}/${lesson.slug}`,
+                title: lesson.title,
+              }))}
+            />
+          </details>
         </section>
         <section
-          className="student-study-tools"
+          className="study-hub-cards study-hub-student-tools"
           aria-labelledby="student-tools-title"
         >
-          <h2 id="student-tools-title">Study tools</h2>
-          <ul role="list">
-            {studyTools.map((tool) => (
-              <li key={tool.href}>
-                <Link href={tool.href}>
-                  <Icon name={tool.icon} size={19} />
-                  {tool.title}
-                  <Icon name="arrow" size={17} />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <h2 id="student-tools-title" className="sr-only">
+            Study tools
+          </h2>
+          <HubLinks links={studyTools} />
         </section>
       </div>
-      <section className="student-subjects" aria-labelledby="student-topics">
-        <h2 id="student-topics">Study by topic</h2>
+      <section
+        className="study-hub-section study-hub-topics"
+        aria-labelledby="student-topics"
+      >
+        <div className="study-hub-topline">
+          <h2 id="student-topics">Study by topic</h2>
+          <Link className="btn-quiet" href="/academy">
+            Browse all lessons <Icon name="arrow" size={18} />
+          </Link>
+        </div>
         <TopicIndex />
       </section>
-      <aside className="student-reading-note">
+      <aside className="study-hub-note">
+        <Icon name="info" size={19} />
         <p>Free to use without an account. Clinical review pending.</p>
-        <nav aria-label="Learning availability and editorial information">
+        <nav aria-label="Learning and editorial information">
           <Link href="/editorial">Editorial standards</Link>
           <Link href="/learn">My learning</Link>
         </nav>

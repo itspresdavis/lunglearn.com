@@ -2,17 +2,19 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section className="section wrap narrow">
-      <h1>That page is not in the library.</h1>
-      <p>The address may be mistyped, or the record was never published.</p>
-      <p className="actions">
-        <Link className="btn" href="/search">
-          Search the library
-        </Link>
-        <Link className="btn-quiet" href="/">
-          Back home
-        </Link>
-      </p>
+    <section className="section wrap">
+      <div className="missing-page">
+        <h1>Page not found</h1>
+        <p>Look for a lesson, structure, or tool by name.</p>
+        <div className="actions">
+          <Link className="btn" href="/search">
+            Search Lung Learn
+          </Link>
+          <Link className="btn-quiet" href="/">
+            Back home
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

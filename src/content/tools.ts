@@ -553,9 +553,9 @@ export type ReferenceArticle = {
 export const referenceArticles: ReferenceArticle[] = [
   {
     slug: "ventilator-modes",
-    title: "Ventilator modes, as ideas",
+    title: "Ventilator modes",
     description:
-      "What volume-targeted, pressure-targeted, and spontaneous breaths are trying to do.",
+      "Volume-targeted and pressure-targeted ventilation and support for spontaneous breaths.",
     editorial: clinical,
     references: [ardsnet, openstax],
     blocks: [
@@ -576,8 +576,7 @@ export const referenceArticles: ReferenceArticle[] = [
   {
     slug: "waveforms",
     title: "Reading a ventilator waveform",
-    description:
-      "Pressure, flow, and volume, and the two questions worth asking first.",
+    description: "How to read pressure, flow, and volume waveforms over time.",
     editorial: clinical,
     references: [openstax],
     blocks: [
@@ -593,9 +592,9 @@ export const referenceArticles: ReferenceArticle[] = [
   },
   {
     slug: "oxygen-devices",
-    title: "Oxygen devices compared",
+    title: "Oxygen delivery devices",
     description:
-      "A comparison of what each device can and cannot promise about FiO2.",
+      "How oxygen delivery varies by device, from low-flow cannulas to reservoir masks.",
     editorial: clinical,
     references: [openstax],
     blocks: [
@@ -615,9 +614,9 @@ export const referenceArticles: ReferenceArticle[] = [
   },
   {
     slug: "reference-intervals",
-    title: "Teaching intervals, not a laboratory handbook",
+    title: "ABG teaching intervals for adults",
     description:
-      "The adult intervals this site uses, and the reasons not to tattoo them on a protocol.",
+      "The pH, PaCO₂, and bicarbonate intervals used in Lung Learn exercises.",
     editorial: clinical,
     references: [openstax],
     blocks: [

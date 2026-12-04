@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TopicTrail } from "@/components/learning/topic-trail";
 import { topicContexts } from "@/content/topic-paths";
-import { Inter } from "next/font/google";
+import { Instrument_Serif, Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { FeatureAvailability } from "@/components/feature-availability";
 import { GuestLearningProvider } from "@/components/learning/guest-learning";
@@ -13,6 +13,12 @@ import "./globals.css";
 const sans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+const display = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -40,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={sans.variable}
+      className={`${sans.variable} ${display.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

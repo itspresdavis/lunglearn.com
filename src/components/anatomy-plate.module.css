@@ -1,14 +1,16 @@
 .plate {
   margin: 0;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid #3a5c58;
+  border-radius: 9px;
+  background: #113536;
 }
 
 .image {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
-  background: #113536;
 }
 
 .image img {
@@ -18,19 +20,30 @@
 }
 
 .plate[data-compact="true"] .image img {
-  width: auto;
-  max-height: 192px;
+  max-height: clamp(165px, 34vw, 240px);
   object-fit: contain;
 }
 
 .plate figcaption {
-  margin-block-start: 6px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
+  margin: 0;
+  padding: 10px clamp(12px, 2vw, 17px);
+  border-block-start: 1px solid #3a5c58;
+  color: #d5e1d9;
+  font-size: 0.79rem;
+  line-height: 1.45;
 }
 
 .plate figcaption a {
+  color: #bef0d2;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.plate figcaption a:focus-visible {
+  outline-color: #bef0d2;
+}
+
+:global(.atlas-study-overview) .plate {
+  border: 0;
+  border-radius: 0;
 }

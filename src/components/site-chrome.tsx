@@ -341,19 +341,30 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="app-footer">
-      <div>
-        <span>Education only</span>
-        <nav aria-label="Footer">
-          <Link href="/report">Help and feedback</Link>
-          <Link href="/pricing">Free access</Link>
-          <Link href="/legal/terms">Terms</Link>
-          <Link href="/legal/privacy">Privacy</Link>
-        </nav>
+      <div className="footer-inner wrap-wide">
+        <div className="footer-main">
+          <Link href="/" className="brand">
+            <Mark />
+            <strong>Lung Learn</strong>
+          </Link>
+          <nav aria-label="Footer">
+            <Link href="/resources">Site guide</Link>
+            <Link href="/editorial">Editorial standards</Link>
+            <Link href="/report">Help and feedback</Link>
+            <Link href="/pricing">Free access</Link>
+          </nav>
+        </div>
+        <div className="footer-fine-print">
+          <p>
+            Education only. Clinical drafts are pending review. Lung Learn is
+            independent of the NBRC, CoARC, and AARC.
+          </p>
+          <nav aria-label="Legal">
+            <Link href="/legal/terms">Terms</Link>
+            <Link href="/legal/privacy">Privacy</Link>
+          </nav>
+        </div>
       </div>
-      <p>
-        Clinical drafts are pending review. Not affiliated with the NBRC, CoARC,
-        or AARC.
-      </p>
     </footer>
   );
 }

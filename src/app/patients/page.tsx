@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
+import { Icon } from "@/components/ui/icon";
 import { patientGuides } from "@/content/patient-guides";
 
 export const metadata: Metadata = {
@@ -10,39 +12,37 @@ export const metadata: Metadata = {
 };
 
 const categories = [
-  { title: "Lung conditions", id: "lung-conditions" },
-  { title: "Equipment & tests", id: "equipment-tests" },
-  { title: "Living well", id: "living-well" },
+  { title: "Lung conditions", id: "lung-conditions", icon: "lungs" },
+  { title: "Equipment & tests", id: "equipment-tests", icon: "pulse" },
+  { title: "Living well", id: "living-well", icon: "home" },
 ] as const;
 
 export default function PatientsPage() {
   return (
-    <section className="section wrap-wide reference-library">
-      <header className="reference-hero reference-library-hero">
-        <p className="reference-eyebrow">Patients and families</p>
-        <h1>Understand your lungs.</h1>
-        <p className="reference-intro">
-          Clear explanations of lung conditions, tests, and equipment. Find
-          questions to bring to your care team, without creating an account.
-        </p>
-      </header>
+    <div className="section wrap-wide study-hub">
+      <HubHeading title="Patients and families">
+        Read about lung conditions, breathing tests, and equipment. Each guide
+        includes questions you can bring to your care team.
+      </HubHeading>
 
-      <nav
-        className="reference-library-jumps"
-        aria-label="Browse patient guides"
-      >
+      <nav className="study-hub-jumps" aria-label="Browse patient guides">
         {categories.map((category) => (
           <a key={category.id} href={"#" + category.id}>
+            <Icon name={category.icon} size={20} />
             {category.title}
           </a>
         ))}
-        <a href="#more-patient-resources">Medicines and anatomy</a>
+        <a href="#more-patient-resources">
+          <Icon name="book" size={20} /> Medicines and anatomy
+        </a>
       </nav>
 
-      <aside className="reference-library-disclosure">
-        These are educational drafts awaiting qualified clinical review. Check
-        original sources and discuss personal health questions with your care
-        team.
+      <aside className="study-hub-note">
+        <Icon name="info" size={19} />
+        <p>
+          Guides are awaiting clinical review. Ask your care team about your own
+          health or treatment.
+        </p>
         <Link href="/editorial">How we review content</Link>
       </aside>
 
@@ -50,56 +50,37 @@ export default function PatientsPage() {
         <section
           id={category.id}
           key={category.id}
-          className="reference-library-section"
+          className="study-hub-section study-hub-cards"
         >
-          <div className="reference-library-heading">
-            <h2>{category.title}</h2>
-            <span>
-              {
-                patientGuides.filter(
-                  (guide) => guide.category === category.title,
-                ).length
-              }{" "}
-              guides
-            </span>
-          </div>
-          <ol className="reference-library-list" role="list">
-            {patientGuides
+          <h2>{category.title}</h2>
+          <HubLinks
+            links={patientGuides
               .filter((guide) => guide.category === category.title)
-              .map((guide, index) => (
-                <li key={guide.slug}>
-                  <Link href={"/patients/" + guide.slug}>
-                    <span
-                      className="reference-library-number"
-                      aria-hidden="true"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="reference-library-description">
-                      <strong>{guide.title}</strong>
-                      <span>{guide.summary}</span>
-                    </span>
-                    <span className="reference-library-open" aria-hidden="true">
-                      Read guide
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ol>
+              .map((guide) => ({
+                href: `/patients/${guide.slug}`,
+                title: guide.title,
+                description: guide.summary,
+              }))}
+          />
         </section>
       ))}
 
-      <section id="more-patient-resources" className="reference-library-more">
-        <h2>Explore a little further</h2>
-        <p>
-          Looking for information about medicines or how the lungs work? These
-          free references are also available.
-        </p>
-        <div>
-          <Link href="/pharmacology">Medication library</Link>
-          <Link href="/atlas">Respiratory anatomy</Link>
-        </div>
+      <section
+        id="more-patient-resources"
+        className="study-hub-section study-hub-panel study-hub-soft"
+      >
+        <h2>Medicines and anatomy</h2>
+        <HubLinks
+          links={[
+            {
+              href: "/pharmacology",
+              title: "Medication library",
+              icon: "book",
+            },
+            { href: "/atlas", title: "Respiratory anatomy", icon: "lungs" },
+          ]}
+        />
       </section>
-    </section>
+    </div>
   );
 }

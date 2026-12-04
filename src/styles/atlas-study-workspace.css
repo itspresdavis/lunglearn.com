@@ -3,26 +3,31 @@
   --atlas-sage: var(--accent-soft);
   --atlas-divider: var(--line);
   --atlas-accent: var(--link);
-  padding-block-start: clamp(19px, 3.4vw, 44px);
+  --atlas-stage: #103536;
+  --atlas-stage-rule: #3a5c58;
+  --atlas-stage-ink: #fffefa;
+  --atlas-stage-muted: #d5e1d9;
+  --atlas-stage-action: #bef0d2;
+  padding-block-start: clamp(21px, 3.2vw, 34px);
 }
 
 .atlas-study-page .atlas-page-heading {
   display: block;
   max-width: none;
-  margin: 0 0 12px;
+  margin: 0 0 clamp(16px, 2vw, 18px);
 }
 
 .atlas-study-page .atlas-page-heading h1 {
   margin: 0;
-  font: 700 clamp(2rem, 4.6vw, 3.65rem) / 1.05 var(--display);
-  letter-spacing: -0.045em;
+  font: 400 clamp(2.6rem, 5.6vw, 4.25rem) / 0.98 var(--display);
+  letter-spacing: -0.035em;
 }
 
 .atlas-study-page .atlas-page-heading p {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: clamp(0.875rem, 1.2vw, 1rem);
-  line-height: 1.5;
+  font-size: clamp(0.9rem, 1.45vw, 1.05rem);
+  line-height: 1.45;
 }
 
 .atlas-study-page:has(
@@ -34,7 +39,7 @@
 }
 
 .atlas-return {
-  margin: 0;
+  margin: 0 0 6px;
 }
 
 .atlas-return a,
@@ -44,8 +49,8 @@
   align-items: center;
   gap: 7px;
   min-height: 44px;
-  font-size: 0.825rem;
-  font-weight: 600;
+  font-size: 0.85rem;
+  font-weight: 640;
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -53,9 +58,10 @@
 
 .atlas-study-view,
 .atlas-alternate-view {
-  padding: 4px 6px;
+  padding: 5px 10px;
   border: 0;
   background: transparent;
+  cursor: pointer;
 }
 
 .atlas-study-toolbar {
@@ -63,46 +69,63 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0 12px;
+  gap: 4px 14px;
+  margin-block-end: clamp(14px, 1.8vw, 19px);
+  padding-block-end: 9px;
   border-bottom: 1px solid var(--line);
-  margin-block-end: clamp(15px, 2.35vw, 29px);
 }
 
 .atlas-study-modes {
   display: flex;
-  gap: clamp(3px, 2vw, 22px);
+  gap: 3px;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
 }
 
 .atlas-study-modes button {
-  min-height: 44px;
-  padding: 4px clamp(7px, 1.45vw, 16px) 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 5px clamp(9px, 1.6vw, 17px) 4px;
   border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 620;
+  font: 630 0.9rem / 1.2 var(--sans);
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.atlas-study-modes button:is(:hover, [aria-pressed="true"]) {
-  border-bottom-color: var(--link);
+.atlas-study-modes button:hover {
   color: var(--link);
+  background: var(--atlas-paper);
+}
+
+.atlas-study-modes button[aria-pressed="true"] {
+  color: var(--link);
+  background: var(--atlas-sage);
+}
+
+.atlas-find-shortcut {
+  display: none;
 }
 
 .atlas-study-layout {
   display: grid;
   align-items: start;
-  gap: clamp(18px, 3.6vw, 46px);
+  gap: clamp(15px, 2.4vw, 28px);
 }
 
 .atlas-study-layout[data-inline="true"] {
-  grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   grid-template-areas: "work directory";
 }
 
-.atlas-study-layout[data-inline="true"] .atlas-study-directory {
+.atlas-study-layout[data-inline="true"] .atlas-study-sidebar {
   grid-area: directory;
 }
 
@@ -111,7 +134,7 @@
 }
 
 .atlas-study-workspace,
-.atlas-study-directory {
+.atlas-study-sidebar {
   min-width: 0;
 }
 
@@ -121,11 +144,17 @@
   scroll-margin-block-start: 14px;
 }
 
+.atlas-study-sidebar {
+  padding: clamp(14px, 2.1vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--atlas-paper);
+}
+
 .atlas-study-directory {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: transparent;
 }
 
@@ -133,8 +162,8 @@
   display: none;
 }
 
-.atlas-study-layout[data-inline="false"] .atlas-study-directory {
-  border-block: 1px solid var(--line);
+.atlas-study-layout[data-inline="false"] .atlas-study-sidebar {
+  padding-block: 0;
 }
 
 .atlas-study-layout[data-inline="false"] .atlas-study-directory[open] {
@@ -144,7 +173,12 @@
 .atlas-study-overview {
   display: grid;
   min-width: 0;
-  gap: 8px;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--atlas-stage-rule);
+  border-radius: 10px;
+  background: var(--atlas-stage);
+  color: var(--atlas-stage-ink);
 }
 
 .atlas-overview-heading {
@@ -152,27 +186,73 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding: clamp(9px, 1.35vw, 16px) clamp(13px, 2.1vw, 24px);
+  border-block-end: 1px solid var(--atlas-stage-rule);
 }
 
-.atlas-overview-heading button {
-  flex-shrink: 0;
-  color: var(--link);
+.atlas-overview-action {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  flex: none;
 }
 
-.atlas-study-overview h2,
-.atlas-study-pathways h2 {
+.atlas-open-model {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px clamp(10px, 1.3vw, 15px);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #142325;
+  background: var(--atlas-stage-action);
+  font: 670 0.875rem / 1.2 var(--sans);
+  cursor: pointer;
+}
+
+.atlas-open-model:hover {
+  background: #defae9;
+}
+
+.atlas-open-model:focus-visible,
+.atlas-overview-record a:focus-visible,
+.atlas-study-overview figcaption a:focus-visible {
+  outline: 2px solid var(--atlas-stage-action);
+  outline-offset: 4px;
+}
+
+.atlas-study-overview h2 {
   margin: 0;
-  font: 700 clamp(1.3rem, 2.25vw, 1.85rem) / 1.16 var(--display);
-  letter-spacing: -0.035em;
+  font: 400 clamp(1.75rem, 3.2vw, 2.55rem) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+
+.atlas-overview-record {
+  padding: 8px clamp(13px, 2.1vw, 24px) 0;
 }
 
 .atlas-overview-record p {
-  margin: 0 0 6px;
-  max-width: 58ch;
-  color: var(--muted);
+  margin: 0;
+  max-width: 55ch;
+  color: var(--atlas-stage-muted);
+  line-height: 1.52;
+}
+
+.atlas-overview-record a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--atlas-stage-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .atlas-study-overview figure {
+  min-width: 0;
   margin: 0;
 }
 
@@ -181,8 +261,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
-  background: #113536;
+  background: var(--atlas-stage);
 }
 
 .atlas-study-plate img {
@@ -202,12 +281,12 @@
 
 .atlas-plate-landmark[data-side="left"] {
   left: 0;
-  padding-left: 7px;
+  padding-left: clamp(6px, 1.15vw, 16px);
 }
 
 .atlas-plate-landmark[data-side="right"] {
   right: 0;
-  padding-right: 7px;
+  padding-right: clamp(6px, 1.15vw, 16px);
   flex-direction: row-reverse;
 }
 
@@ -215,7 +294,8 @@
   content: "";
   order: 1;
   flex: 1 0 7px;
-  border-top: 1px solid #d8e4d8;
+  border-top: 1px solid #c6d9cf;
+  pointer-events: none;
 }
 
 .atlas-plate-landmark::after {
@@ -225,179 +305,271 @@
   height: 5px;
   margin-inline: -4px;
   border-radius: 50%;
-  background: #fff4d2;
+  background: var(--atlas-stage-action);
+  pointer-events: none;
 }
 
 .atlas-plate-landmark a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  max-width: 76%;
-  padding: 3px;
-  color: #f8fbfa;
-  background: #113536;
-  font-size: clamp(0.705rem, 1.05vw, 0.85rem);
-  font-weight: 650;
+  max-width: 80%;
+  border-radius: 7px;
+  color: #142325;
+  font-size: clamp(0.7rem, 1.05vw, 0.875rem);
+  font-weight: 640;
   line-height: 1.2;
   text-underline-offset: 3px;
 }
 
+.atlas-plate-landmark a span {
+  padding: 5px 7px;
+  border: 1px solid #85b7a3;
+  border-radius: 6px;
+  background: #d6eee1;
+}
+
+.atlas-plate-landmark a:hover {
+  text-decoration: underline;
+}
+
 .atlas-plate-landmark a:focus-visible {
-  outline: 2px solid #e3f4e9;
+  outline: 2px solid var(--atlas-stage-action);
   outline-offset: -2px;
 }
 
 .atlas-study-overview figcaption,
 .atlas-model-download,
 .atlas-review-status {
-  color: var(--muted);
   font-size: 0.79rem;
   line-height: 1.45;
 }
 
 .atlas-study-overview figcaption {
-  margin-top: 6px;
+  margin: 0;
+  padding: 10px clamp(13px, 2.1vw, 24px);
+  border-block-start: 1px solid var(--atlas-stage-rule);
+  color: var(--atlas-stage-muted);
+}
+
+.atlas-study-overview figcaption a {
+  color: var(--atlas-stage-action);
 }
 
 .atlas-model-download {
   margin: 0;
+  color: var(--atlas-stage-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .atlas-study-reading {
-  max-width: 680px;
+  width: 100%;
+  max-width: 760px;
   margin-inline: auto;
+  padding: clamp(15px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--atlas-paper);
 }
 
-.atlas-study-pathways,
+.atlas-alternate-view {
+  margin-block-start: 12px;
+  padding-inline: 0;
+}
+
 .atlas-study-resources {
   margin-block-start: clamp(23px, 3.4vw, 42px);
 }
 
-.atlas-study-pathways ul {
+.atlas-directory-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 18px;
-  margin: 13px 0 0;
+  gap: 9px;
+}
+
+.atlas-study-sidebar .atlas-directory-actions {
+  margin-block-start: 17px;
+  padding-block-start: 15px;
+  border-block-start: 1px solid var(--line);
+}
+
+.atlas-study-pathways {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--atlas-sage);
+}
+
+.atlas-study-pathways ul {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.atlas-study-pathways li {
-  border-block-start: 1px solid var(--line);
+.atlas-study-pathways summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.atlas-study-pathways summary::-webkit-details-marker {
+  display: none;
+}
+
+.atlas-study-pathways[open] summary svg:last-child {
+  transform: rotate(90deg);
 }
 
 .atlas-study-pathways button,
+.atlas-study-pathways summary,
 .atlas-physiology-link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: clamp(9px, 1.2vw, 15px);
   min-height: 54px;
   width: 100%;
-  padding: 8px 1px;
-  border: 0;
+  padding: 9px clamp(10px, 1.4vw, 15px);
   text-align: start;
   color: var(--ink);
-  background: transparent;
   text-decoration: none;
 }
 
-.atlas-study-pathways button:hover,
-.atlas-physiology-link:hover {
-  color: var(--link);
-  text-decoration: underline;
+.atlas-study-pathways button {
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
 }
 
-.atlas-study-pathways button > span,
+.atlas-physiology-link {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--atlas-paper);
+}
+
+.atlas-study-pathways button:hover,
+.atlas-study-pathways summary:hover,
+.atlas-physiology-link:hover {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.atlas-study-pathways button:hover strong,
+.atlas-study-pathways summary:hover span,
+.atlas-physiology-link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.atlas-pathway-copy,
+.atlas-study-pathways summary > span,
 .atlas-physiology-link > span {
   display: grid;
-  gap: 2px;
+  flex: 1;
+  gap: 4px;
   min-width: 0;
 }
 
-.atlas-study-pathways button > span > span,
-.atlas-physiology-link > span > span {
+.atlas-study-pathways summary > span,
+.atlas-physiology-link > span {
+  font: 400 clamp(1.25rem, 2vw, 1.5rem) / 1.14 var(--display);
+}
+
+.atlas-pathway-copy > span {
   color: var(--muted);
   font-size: 0.84rem;
   line-height: 1.45;
 }
 
 .atlas-study-pathways svg,
-.atlas-physiology-link svg,
-.atlas-physiology-link strong {
+.atlas-physiology-link svg {
+  flex-shrink: 0;
   color: var(--link);
 }
 
-.atlas-physiology-link {
-  border-block-start: 1px solid var(--line);
-  justify-content: flex-start;
-}
-
-.atlas-physiology-link > span {
-  flex: 1;
-}
-
-.atlas-study-diagrams {
-  margin: 0;
-  padding-inline: 0;
-  border: 0;
-  border-block: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--bg);
+.atlas-study-diagrams,
+.atlas-study-page .atlas-attribution {
+  max-width: none;
+  margin: 9px 0 0;
+  padding: 0 clamp(12px, 2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--atlas-paper);
 }
 
 .atlas-study-directory > summary:not([hidden]),
 .atlas-study-diagrams > summary,
 .atlas-study-page .atlas-attribution summary {
-  cursor: pointer;
-  padding-block: 10px;
   min-height: 44px;
-  color: var(--ink);
+  padding-block: 11px;
+  color: var(--link);
   font-weight: 630;
+  cursor: pointer;
 }
 
 .atlas-study-diagrams nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 4px 16px;
   margin-block: 3px 14px;
 }
 
 .atlas-study-diagrams nav a {
-  padding-block: 7px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .atlas-review-status {
-  margin: 14px 0 0;
-}
-
-.atlas-study-page .atlas-attribution {
-  padding-block-start: 0;
+  margin: 15px 0 0;
+  color: var(--muted);
 }
 
 @media (max-width: 760px) {
   .atlas-study-layout[data-inline="true"] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "directory" "work";
+    grid-template-areas: "work" "directory";
   }
 
   .atlas-study-toolbar {
-    gap: 0 8px;
+    margin-block-end: 12px;
+    padding-block-end: 8px;
+  }
+
+  .atlas-study-modes {
+    gap: 4px;
   }
 
   .atlas-study-modes button {
-    padding-inline: 5px;
-    font-size: 0.85rem;
+    gap: 5px;
+    font-size: 0.84rem;
   }
 
-  .atlas-study-pathways ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+  .atlas-find-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    margin-block: -5px 7px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font: 650 0.86rem / 1.2 var(--sans);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .atlas-find-shortcut svg:last-child {
+    transform: rotate(90deg);
   }
 }
 
-@media (max-width: 355px) {
-  .atlas-study-toolbar:has(.atlas-study-view) .atlas-study-modes {
-    width: 100%;
+@media (max-width: 410px) {
+  .atlas-study-modes button > svg {
+    display: none;
   }
 }

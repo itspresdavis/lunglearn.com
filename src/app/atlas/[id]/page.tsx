@@ -105,6 +105,16 @@ export default async function AnatomyPage({
       </header>
 
       <div className={styles.studyLayout} data-figure={hasFigure}>
+        {hasFigure && (
+          <div className={styles.figure}>
+            {hasDiagram ? (
+              <AlveolusSchematic />
+            ) : (
+              <AnatomyPlate id={id} name={record.name} />
+            )}
+          </div>
+        )}
+
         <section className={styles.summary} aria-label="Structure overview">
           <dl>
             <div>
@@ -123,16 +133,6 @@ export default async function AnatomyPage({
             )}
           </dl>
         </section>
-
-        {hasFigure && (
-          <div className={styles.figure}>
-            {hasDiagram ? (
-              <AlveolusSchematic />
-            ) : (
-              <AnatomyPlate id={id} name={record.name} />
-            )}
-          </div>
-        )}
 
         <div className={styles.body}>
           {record.relationships.length > 0 && (
