@@ -53,7 +53,6 @@ export function AtlasRecords({
   const showDescriptions = Boolean(query.trim()) || group !== "all";
   const visible = matches.slice(0, limit);
   const remaining = matches.length - visible.length;
-  const nextCount = Math.min(RESULT_BATCH, remaining);
 
   useEffect(() => {
     if (nextResult.current) {
@@ -72,9 +71,9 @@ export function AtlasRecords({
     searchField.current?.focus();
   }
 
-  function showResults(count: number) {
+  function showAllResults() {
     nextResult.current = matches[limit].record.id;
-    setLimit(limit + count);
+    setLimit(matches.length);
   }
 
   function rememberDirectory() {
@@ -95,13 +94,12 @@ export function AtlasRecords({
       aria-labelledby="records-title"
       tabIndex={-1}
     >
-      <h2 id="records-title">Find a structure</h2>
-      <p className={styles.intro}>
-        Search by name, alternate name, or structure ID.
-      </p>
+      <h2 id="records-title">Find anatomy</h2>
       <search className={styles.filters} aria-label="Search anatomy records">
         <div className={styles.field}>
-          <label htmlFor="anatomy-directory-query">Search anatomy</label>
+          <label className="sr-only" htmlFor="anatomy-directory-query">
+            Search anatomy
+          </label>
           <div className={styles.searchField}>
             <Icon name="search" size={19} />
             <input
@@ -113,7 +111,7 @@ export function AtlasRecords({
               maxLength={directoryQueryLimit}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Try windpipe or pleura"
+              placeholder="Try windpipe, lungs, or pleura"
             />
             {query && (
               <button
@@ -127,7 +125,9 @@ export function AtlasRecords({
           </div>
         </div>
         <div className={styles.field}>
-          <label htmlFor="anatomy-directory-group">Structure group</label>
+          <label className="sr-only" htmlFor="anatomy-directory-group">
+            Structure group
+          </label>
           <select
             id="anatomy-directory-group"
             value={group}
@@ -161,43 +161,45 @@ export function AtlasRecords({
       </p>
       {matches.length ? (
         <ul className={styles.results} role="list">
-          {visible.map(({ record, matchedName }) => (
-            <li key={record.id}>
-              <div className={styles.recordBody}>
+          {visible.map(({ record, matchedName }) => {
+            const format = record.mesh
+              ? undefined
+              : record.id === "text-alveolus"
+                ? "Diagram"
+                : "Text";
+            const description = showDescriptions ? record.description : null;
+            const contextId =
+              format || matchedName || description
+                ? `directory-context-${record.id}`
+                : undefined;
+            return (
+              <li key={record.id}>
                 <Link
                   className={styles.record}
                   id={`directory-${record.id}`}
                   href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
                   onNavigate={rememberDirectory}
+                  aria-describedby={contextId}
                 >
-                  {record.name}
+                  <span className={styles.recordName}>{record.name}</span>
+                  <Icon name="arrow" size={17} />
                 </Link>
-                {matchedName && (
-                  <p className={styles.recordMatch}>Matched {matchedName}</p>
+                {contextId && (
+                  <div className={styles.recordMeta} id={contextId}>
+                    {format && <p className={styles.recordFormat}>{format}</p>}
+                    {matchedName && (
+                      <p className={styles.recordMatch}>
+                        Also called {matchedName}
+                      </p>
+                    )}
+                    {description && (
+                      <p className={styles.recordDescription}>{description}</p>
+                    )}
+                  </div>
                 )}
-                {showDescriptions && record.description ? (
-                  <p className={styles.recordDescription}>
-                    {record.description}
-                  </p>
-                ) : !record.mesh ? (
-                  <p className={styles.recordMatch}>Text record</p>
-                ) : null}
-              </div>
-              {record.mesh && (
-                <Link
-                  className={styles.model}
-                  aria-label={`Open in 3D: ${record.name}`}
-                  href={atlasHref(
-                    { ...context, structure: record.id, view: "3d" },
-                    { ...options, hash: "#atlas-model-workspace" },
-                  )}
-                  onNavigate={rememberDirectory}
-                >
-                  Open in 3D <Icon name="arrow" size={15} />
-                </Link>
-              )}
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className={styles.empty}>
@@ -215,24 +217,11 @@ export function AtlasRecords({
           </button>
         </div>
       )}
-      {nextCount > 0 && (
+      {remaining > 0 && (
         <div className={styles.more}>
-          <button
-            className="btn-quiet"
-            type="button"
-            onClick={() => showResults(nextCount)}
-          >
-            Show {nextCount} more
+          <button type="button" onClick={showAllResults}>
+            View all {matches.length} structures <Icon name="arrow" size={16} />
           </button>
-          {remaining > nextCount && (
-            <button
-              className="btn-quiet"
-              type="button"
-              onClick={() => showResults(remaining)}
-            >
-              Show all {matches.length}
-            </button>
-          )}
         </div>
       )}
     </section>

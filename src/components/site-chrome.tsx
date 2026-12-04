@@ -11,15 +11,23 @@ import {
 } from "react";
 import { Icon } from "@/components/ui/icon";
 import {
+  abgPracticeHref,
   isNavigationPath,
   manageMobileNavigation,
   primaryNavigation,
   siteNavigationLocation,
 } from "@/lib/site-navigation";
 const audiences = [
-  ["/patients", "Patients & families"],
   ["/students", "Students"],
-  ["/professionals", "Healthcare professionals"],
+  ["/professionals", "Professionals"],
+  ["/patients", "Patients & families"],
+  ["/educators", "Educators"],
+] as const;
+const headerLinks = [
+  ["/topics", "Learn"],
+  ["/atlas", "Anatomy atlas"],
+  [abgPracticeHref, "ABG practice"],
+  ["/resources", "Resources"],
 ] as const;
 const secondary = [
   ["/resources", "Tool guide"],
@@ -28,7 +36,6 @@ const secondary = [
   ["/pharmacology", "Medication library"],
   ["/simulations", "Case simulations"],
   ["/schools", "Find a school"],
-  ["/educators", "For educators"],
   ["/shift", "Quick reference"],
 ] as const;
 
@@ -39,10 +46,14 @@ export function Mark() {
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [theme, setTheme] = useState("light");
   const menuButton = useRef<HTMLButtonElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLElement>(null);
   const returnToTrigger = useRef(true);
+  const navigationPath = useRef(pathname);
   const current = (href: string) => isNavigationPath(pathname, href);
   const location = siteNavigationLocation(pathname);
 
@@ -74,17 +85,15 @@ export function SiteHeader() {
     }
   }, []);
   useEffect(() => {
+    if (navigationPath.current === pathname) return;
+    navigationPath.current = pathname;
     returnToTrigger.current = false;
     setOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
   useEffect(() => {
-    const viewport = window.matchMedia("(min-width: 761px)");
-    const resized = () => {
-      if (viewport.matches) setOpen(false);
-    };
-    viewport.addEventListener("change", resized);
-    return () => viewport.removeEventListener("change", resized);
-  }, []);
+    if (searchOpen) searchField.current?.focus();
+  }, [searchOpen]);
   useEffect(() => {
     if (!open || !panel.current) return;
     return manageMobileNavigation({
@@ -92,7 +101,7 @@ export function SiteHeader() {
       trigger: menuButton.current,
       background: [
         ...document.querySelectorAll<HTMLElement>(
-          "main, .app-toolbar, .app-footer, .skip",
+          "main, .app-toolbar, .toolbar-location, .app-footer, .skip",
         ),
       ],
       dismiss: closeNavigation,
@@ -171,7 +180,6 @@ export function SiteHeader() {
           Search Lung Learn
         </Link>
         <div className="sidebar-audiences">
-          <p>Find resources for</p>
           <nav aria-label="Browse by audience">
             {audiences.map(([href, title]) => (
               <Link
@@ -218,6 +226,12 @@ export function SiteHeader() {
         </details>
         <div className="sidebar-bottom">
           <Link
+            href="/learn"
+            onClick={(event) => followNavigation(event, "/learn")}
+          >
+            <Icon name="book" /> My learning
+          </Link>
+          <Link
             href="/report"
             onClick={(event) => followNavigation(event, "/report")}
           >
@@ -231,23 +245,114 @@ export function SiteHeader() {
         </div>
       </aside>
       <header className="app-toolbar">
-        <button
-          ref={menuButton}
-          className="mobile-toggle icon-button"
-          aria-label="Open navigation"
-          aria-expanded={open}
-          aria-controls="site-navigation"
-          onClick={() => {
-            returnToTrigger.current = true;
-            setOpen(true);
-          }}
-        >
-          <Icon name="menu" />
-        </button>
-        <Link href="/" className="mobile-brand brand">
-          <Mark />
-          <strong>Lung Learn</strong>
-        </Link>
+        <div className="app-toolbar-inner wrap-wide">
+          <Link href="/" className="brand">
+            <Mark />
+            <strong>Lung Learn</strong>
+          </Link>
+          <nav className="header-links" aria-label="Study destinations">
+            {headerLinks.map(([href, label]) => {
+              const selected =
+                current(href) ||
+                (href === abgPracticeHref && current("/practice/abg"));
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={
+                    selected
+                      ? pathname === href
+                        ? "page"
+                        : "location"
+                      : undefined
+                  }
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="toolbar-actions">
+            <div
+              className="toolbar-search"
+              onKeyDown={(event) => {
+                if (searchOpen && event.key === "Escape") {
+                  event.preventDefault();
+                  setSearchOpen(false);
+                  searchButton.current?.focus();
+                }
+              }}
+            >
+              <button
+                ref={searchButton}
+                type="button"
+                className="icon-button"
+                aria-label={searchOpen ? "Close search" : "Open search"}
+                aria-expanded={searchOpen}
+                aria-controls="site-search-form"
+                onClick={() => setSearchOpen((previous) => !previous)}
+              >
+                <Icon name={searchOpen ? "close" : "search"} size={21} />
+              </button>
+              <form
+                id="site-search-form"
+                action="/search"
+                method="get"
+                role="search"
+                className="global-search"
+                hidden={!searchOpen}
+              >
+                <label className="sr-only" htmlFor="site-search">
+                  Search Lung Learn
+                </label>
+                <input
+                  ref={searchField}
+                  id="site-search"
+                  type="search"
+                  name="q"
+                  maxLength={160}
+                  placeholder="Search a topic or tool"
+                  required
+                />
+                <button type="submit" aria-label="Search Lung Learn">
+                  <Icon name="arrow" size={19} />
+                </button>
+              </form>
+            </div>
+            <Link className="toolbar-desk" href="/learn">
+              My learning
+            </Link>
+            <button
+              ref={menuButton}
+              type="button"
+              className="mobile-toggle icon-button"
+              aria-label="Open navigation"
+              aria-expanded={open}
+              aria-controls="site-navigation"
+              onClick={() => {
+                returnToTrigger.current = true;
+                setSearchOpen(false);
+                setOpen(true);
+              }}
+            >
+              <Icon name="menu" size={23} />
+            </button>
+          </div>
+        </div>
+        <noscript>
+          <nav
+            className="toolbar-fallback wrap-wide"
+            aria-label="Study destinations"
+          >
+            {headerLinks.map(([href, label]) => (
+              <Link key={href} href={href}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </noscript>
+      </header>
+      {pathname !== "/" && !headerLinks.some(([href]) => href === pathname) && (
         <nav className="toolbar-location" aria-label="Breadcrumb">
           <ol>
             {pathname !== "/" && (
@@ -267,37 +372,7 @@ export function SiteHeader() {
             </li>
           </ol>
         </nav>
-        <form
-          action="/search"
-          method="get"
-          role="search"
-          className="global-search"
-        >
-          <Icon name="search" size={18} />
-          <label className="sr-only" htmlFor="site-search">
-            Search Lung Learn
-          </label>
-          <input
-            id="site-search"
-            type="search"
-            name="q"
-            maxLength={160}
-            placeholder="Search a topic or tool"
-            required
-          />
-          <button type="submit" aria-label="Search Lung Learn">
-            <Icon name="arrow" size={18} />
-          </button>
-        </form>
-        <Link
-          className="toolbar-desk"
-          href="/resources"
-          aria-label="Tool guide"
-        >
-          <Icon name="help" size={18} />
-          <span>Guide</span>
-        </Link>
-      </header>
+      )}
     </>
   );
 }

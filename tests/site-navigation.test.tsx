@@ -74,13 +74,25 @@ describe("site orientation", () => {
     expect(
       [...primary.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
     ).toEqual(primaryNavigation.map((item) => item.href));
-    expect(primaryNavigation).toHaveLength(7);
+    expect(primaryNavigation).toHaveLength(8);
     expect(html.match(/role="search"/g)).toHaveLength(1);
     expect(html).toContain('action="/search" method="get"');
     expect(html).toContain('for="site-search">Search Lung Learn</label>');
     expect(html).toContain('aria-controls="site-navigation"');
-    expect(html).toContain('aria-label="Tool guide"');
+    expect(html).toContain('aria-controls="site-search-form"');
+    expect(primary).toContain('href="/practice/abg/quick"');
     expect(html).not.toContain('href="/sign-up"');
+  });
+  it("marks the direct ABG drill as the only active drawer item", () => {
+    route.pathname = "/practice/abg/quick";
+    const html = renderToStaticMarkup(<SiteHeader />);
+    const primary = html.match(
+      /<nav aria-label="Primary"[^>]*>(.*?)<\/nav>/s,
+    )![1];
+    expect(primary.match(/aria-current=/g)).toHaveLength(1);
+    const active = primary.match(/<a[^>]*aria-current="page"[^>]*>/)![0];
+    expect(active).toContain('href="/practice/abg/quick"');
+    expect(siteNavigationLocation(route.pathname).title).toBe("ABG practice");
   });
   it("provides a direct CEU Finder link and marks it as the current page", () => {
     route.pathname = "/professionals/ce-finder";

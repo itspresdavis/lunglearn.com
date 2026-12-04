@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PathPreview } from "@/components/learning/path-preview";
+import { Icon } from "@/components/ui/icon";
 import { topicPaths } from "@/content/topic-paths";
-import { topicStepHref } from "@/lib/topic-navigation";
-import { GuestLearningDesk } from "@/components/learning/guest-learning";
-import { lessons } from "@/content/curriculum";
-import { anatomyRecords } from "@/content/anatomy";
-import { atlasHref } from "@/lib/atlas-location";
 
 export const metadata: Metadata = {
   title: "Lung Learn | Free respiratory education",
@@ -16,101 +12,92 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const studyTools = [
+  {
+    href: "/atlas",
+    icon: "lungs",
+    title: "Anatomy atlas",
+    description: "Find airways, the diaphragm, and pulmonary vessels.",
+  },
+  {
+    href: "/practice/abg/quick",
+    icon: "practice",
+    title: "ABG practice",
+    description: "Interpret a sample and check your acid–base reasoning.",
+  },
+  {
+    href: "/calculators",
+    icon: "calculator",
+    title: "Clinical calculators",
+    description: "Work through respiratory formulas and their assumptions.",
+  },
+] as const;
+
 export default function HomePage() {
   return (
     <div className="signature-home section wrap-wide">
       <section className="signature-hero" aria-labelledby="home-title">
         <div className="signature-copy">
-          <p className="kicker">Free respiratory education</p>
           <h1 id="home-title">
-            Understand
-            <br />
-            <em>respiratory care.</em>
+            <span>Respiratory care,</span> <span>one topic at a time.</span>
           </h1>
           <p className="signature-intro">
-            Learn respiratory concepts with lessons, anatomy, calculators and
-            practice. Find clear lung health information for patients and
-            families, too.
+            Free lessons, anatomy, and hands-on practice for respiratory care.
           </p>
           <div className="signature-actions">
             <Link className="btn" href="#learning-paths">
-              Choose a topic <span aria-hidden="true">↓</span>
+              Start learning
             </Link>
-            <Link className="btn-quiet" href="/atlas">
-              Open anatomy atlas <span aria-hidden="true">↗</span>
+            <Link className="signature-text-link" href="/atlas">
+              Browse the anatomy atlas
             </Link>
           </div>
-          <p className="signature-access">
-            All learning resources are free. No account required.
-          </p>
-          <nav className="home-audience-links" aria-label="Find resources for">
-            <span>What brings you here?</span>
-            <Link href="/students">I’m studying respiratory therapy</Link>
-            <Link href="/professionals">I’m a healthcare professional</Link>
-            <Link href="/patients">I want to understand lung health</Link>
-          </nav>
-          <nav
-            className="signature-shortcuts"
-            aria-label="Open a learning activity"
-          >
-            <Link href="/practice/abg">Blood gas lab</Link>
-            <Link href="/practice/ventilation">Ventilation lab</Link>
-            <Link href="/board-prep">Practice questions</Link>
-            <Link href="/calculators">Calculators</Link>
-          </nav>
-          <GuestLearningDesk
-            compact
-            lessons={lessons.map(({ course, slug, title }) => ({
-              course,
-              slug,
-              title,
-            }))}
-            structures={anatomyRecords.map(({ id, name }) => ({ id, name }))}
-          />
         </div>
         <figure className="signature-plate">
-          <div className="plate-heading">
-            <span>Anatomy atlas</span>
-            <span>Anterior view</span>
-          </div>
           <div className="plate-anatomy">
             <Image
-              src="/anatomy/thoracic-preview.png"
-              alt="Front view of the partial thoracic model, showing the rib cage and central airway."
-              width={576}
-              height={576}
+              src="/anatomy/thoracic-plate.webp"
+              alt="Front view of a partial thoracic model showing the rib cage and central airways."
+              width={1000}
+              height={750}
               priority
-              sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw"
+              sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1080px) 45vw, 500px"
             />
           </div>
           <figcaption>
-            <Link href="/atlas">
-              Explore the thorax in 3D <span aria-hidden="true">↗</span>
-            </Link>
-            <span>Partial adult male model. Clinical review pending.</span>
-            <nav
-              className="plate-structures"
-              aria-label="Explore a structure in 3D"
-            >
-              <Link href={atlasHref({ structure: "fma-7394", view: "3d" })}>
-                Trachea
-              </Link>
-              <Link href={atlasHref({ structure: "fma-68418", view: "3d" })}>
-                Right main bronchus
-              </Link>
-              <Link href={atlasHref({ structure: "fma-13295", view: "3d" })}>
-                Diaphragm
-              </Link>
-            </nav>
-            <small>
-              BodyParts3D © Database Center for Life Science ·{" "}
-              <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">
-                CC BY 4.0
-              </a>{" "}
-              · Simplified subset
-            </small>
+            Partial adult male thorax. Clinical review pending. BodyParts3D ©
+            Database Center for Life Science,{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            .
           </figcaption>
         </figure>
+      </section>
+      <section className="signature-tools" aria-labelledby="study-tools-title">
+        <h2 id="study-tools-title">Study tools</h2>
+        <ul role="list">
+          {studyTools.map((tool) => (
+            <li key={tool.href}>
+              <Link href={tool.href}>
+                <Icon name={tool.icon} size={25} />
+                <strong>{tool.title}</strong>
+                <span>{tool.description}</span>
+                <Icon className="tool-arrow" name="arrow" size={18} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section
+        className="signature-audiences"
+        aria-labelledby="home-audience-title"
+      >
+        <h2 id="home-audience-title">For you</h2>
+        <nav className="home-audience-links" aria-label="Find resources for">
+          <Link href="/students">Students</Link>
+          <Link href="/professionals">Professionals</Link>
+          <Link href="/patients">Patients and families</Link>
+          <Link href="/educators">Educators</Link>
+        </nav>
       </section>
       <section
         className="signature-learning"
@@ -118,49 +105,16 @@ export default function HomePage() {
         tabIndex={-1}
         aria-labelledby="learning-title"
       >
-        <header className="signature-section-heading">
-          <div>
-            <h2 id="learning-title">Choose a subject to study</h2>
-          </div>
-          <p>
-            Select a subject to see its lesson, related tools and practice. You
-            can follow the steps in order or open any activity.
-          </p>
-        </header>
-        <PathPreview
-          paths={topicPaths.map((path) => ({
-            slug: path.slug,
-            title: path.title,
-            summary: path.summary,
-            steps: path.steps.map((step) => ({
-              title: step.title,
-              stage: step.stage,
-              purpose: step.purpose,
-              href: topicStepHref(path.slug, step.href),
-            })),
-          }))}
-        />
+        <h2 id="learning-title">Study by topic</h2>
+        <PathPreview paths={topicPaths} />
       </section>
-      <aside className="home-standards" aria-labelledby="standards-title">
-        <div>
-          <h2 id="standards-title">Sources and clinical review</h2>
-          <p>
-            Clinical resources show their sources and review status. Drafts
-            await qualified human review. Read the source material and review
-            details alongside the teaching content.
-          </p>
-        </div>
-        <div>
-          <Link href="/editorial">
-            Editorial standards <span aria-hidden="true">↗</span>
-          </Link>
-          <Link href="/resources">
-            Available features <span aria-hidden="true">↗</span>
-          </Link>
-          <Link href="/pricing">
-            Free access <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
+      <aside
+        className="signature-editorial"
+        aria-label="Learning access and review"
+      >
+        <p>All learning resources are free. No account required.</p>
+        <Link href="/learn">My learning</Link>
+        <Link href="/editorial">Editorial standards</Link>
       </aside>
     </div>
   );

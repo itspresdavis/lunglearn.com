@@ -14,7 +14,6 @@ body {
 }
 main {
   min-height: calc(100svh - 184px);
-  margin-left: var(--sidebar-width);
 }
 a {
   color: var(--link);
@@ -22,6 +21,9 @@ a {
 }
 a:hover {
   color: var(--accent);
+}
+main :where(p, li, dd, figcaption) > a:not([class]) {
+  text-decoration: underline;
 }
 button,
 input,
@@ -121,11 +123,11 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 16px;
   border: 1px solid transparent;
-  border-radius: 7px;
-  font: 600 13px/1.5 var(--sans);
+  border-radius: 6px;
+  font: 600 0.875rem/1.35 var(--sans);
   text-decoration: none;
   transition:
     background var(--fast),
@@ -160,8 +162,8 @@ h3 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 8px;
   color: var(--ink);

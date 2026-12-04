@@ -1,13 +1,16 @@
 import type { IconName } from "@/components/ui/icon";
 
+export const abgPracticeHref = "/practice/abg/quick";
+
 export const primaryNavigation: {
   href: string;
   label: string;
   icon: IconName;
 }[] = [
   { href: "/topics", label: "Study by topic", icon: "book" },
-  { href: "/academy", label: "Courses & lessons", icon: "layers" },
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
+  { href: abgPracticeHref, label: "ABG practice", icon: "practice" },
+  { href: "/academy", label: "Courses & lessons", icon: "layers" },
   { href: "/practice", label: "Practice", icon: "practice" },
   { href: "/calculators", label: "Calculators", icon: "calculator" },
   { href: "/professionals/ce-finder", label: "CEU Finder", icon: "briefcase" },
@@ -43,6 +46,7 @@ const titles: Record<string, string> = {
   "/learn": "My learning",
   "/report": "Help & feedback",
   "/practice/abg": "ABG laboratory",
+  [abgPracticeHref]: "ABG practice",
   "/practice/ventilation": "Ventilation laboratory",
   "/atlas/physiology": "Physiology diagrams",
   "/board-prep": "Exam preparation",

@@ -4,6 +4,7 @@ import { AbgLaboratory } from "@/components/learning/abg-laboratory";
 import { EditorialNote, References } from "@/components/prose";
 import { abgCases, abgLab } from "@/content/abg-lab";
 import { isIndexable } from "@/lib/editorial";
+import { AbgPracticeHeader } from "./abg-practice-header";
 
 export const metadata: Metadata = {
   title: abgLab.title,
@@ -14,26 +15,16 @@ export const metadata: Metadata = {
 export default function AbgPage() {
   return (
     <article className="section wrap-wide abg-page">
-      <nav className="reference-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/topics/blood-gases">Blood gases</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Reasoning laboratory</span>
-      </nav>
-      <header className="abg-hero">
-        <p className="reference-eyebrow">Learn the process · Free practice</p>
-        <h1>
-          Read the values.
-          <br />
-          Understand the reasoning.
-        </h1>
+      <AbgPracticeHeader active="lab" />
+      <div className="abg-lab-intro">
         <p>
-          Four fictional blood-gas samples. Work from pH to compensation, learn
-          from each choice, and recognize what the numbers cannot tell you.
+          Work through four fictional arterial samples, from the pH finding to
+          the expected compensation.
         </p>
         <Link href="/academy/gases-and-ventilation/arterial-blood-gas-framework">
-          New to blood gases? Start with the lesson →
+          Read the ABG framework
         </Link>
-      </header>
+      </div>
       <EditorialNote editorial={abgLab.editorial} />
       <AbgLaboratory cases={abgCases} />
       <aside className="abg-limits">

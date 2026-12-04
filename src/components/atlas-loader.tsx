@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import type { AnatomyPracticeSession } from "@/lib/anatomy-practice";
+import { AnatomyPlate, hasAnatomyPlate } from "@/components/anatomy-plate";
 import { AnatomyPractice } from "@/components/anatomy-practice";
 import { Icon } from "@/components/ui/icon";
 import { AtlasTour } from "@/components/atlas-tour";
@@ -47,12 +48,12 @@ import { hemodynamicsTeaching } from "@/content/hemodynamics";
 const NO_LESSONS: readonly LessonSource[] = [];
 const NO_TOPICS: readonly TopicContext[] = [];
 const studyModes = {
-  explore: "Explore",
+  explore: "Browse",
   guided: "Guided study",
   practice: "Practice",
 } as const;
 const pathways = [
-  { tour: "landmarks", summary: "Find the epiglottis, larynx, and trachea." },
+  { tour: "airway", summary: "Follow the trachea into the main bronchi." },
   {
     tour: "breathing",
     summary: "See how the breathing muscle sits below the airways.",
@@ -61,6 +62,12 @@ const pathways = [
     tour: "pulmonary-circulation",
     summary: "Trace blood between the heart and lungs.",
   },
+] as const;
+// Positions projected from the source meshes in the anterior overview plate.
+const airwayLandmarks = [
+  { id: "fma-7394", name: "Trachea", side: "left", x: 49, y: 35 },
+  { id: "fma-68418", name: "Right main bronchus", side: "left", x: 45, y: 58 },
+  { id: "fma-7396", name: "Left main bronchus", side: "right", x: 56, y: 56 },
 ] as const;
 const atlasFragments = new Set([
   "records",
@@ -82,7 +89,7 @@ const Viewer = dynamic(
           width={576}
           height={576}
         />
-        <p role="status">Preparing the anatomy workspace…</p>
+        <p role="status">Opening the 3D model…</p>
       </div>
     ),
   },
@@ -166,7 +173,7 @@ export function AtlasLoader({
       window.history.replaceState(
         withAtlasHistoryView(
           window.history.state,
-          current.view ?? atlasHistoryView(window.history.state) ?? "3d",
+          current.view ?? atlasHistoryView(window.history.state) ?? "text",
         ),
         "",
         atlasHref(
@@ -296,7 +303,9 @@ export function AtlasLoader({
       window.history.pushState(
         withAtlasHistoryView(
           window.history.state,
-          current.view ?? atlasHistoryView(window.history.state) ?? "3d",
+          current.view ??
+            atlasHistoryView(window.history.state) ??
+            (loaded ? "3d" : "text"),
         ),
         "",
         atlasHref(
@@ -312,7 +321,7 @@ export function AtlasLoader({
         ),
       );
     },
-    [sources, tour],
+    [loaded, sources, tour],
   );
   const retry3D = () => {
     setFocus(selectionRef.current);
@@ -384,6 +393,9 @@ export function AtlasLoader({
   const focusedRecord = getAnatomy(
     manifest.meshes.find((item) => item.mesh === focus)?.id ?? "",
   );
+  const displayRecord = isPubliclyReadableItem(focusedRecord)
+    ? focusedRecord
+    : undefined;
   const inlineDirectory = mode === "explore" && !loaded;
   const directory = (
     <details
@@ -392,7 +404,7 @@ export function AtlasLoader({
       data-atlas-expand=""
       open={inlineDirectory || undefined}
     >
-      <summary hidden={inlineDirectory}>Structure directory</summary>
+      <summary hidden={inlineDirectory}>Find anatomy</summary>
       {children}
     </details>
   );
@@ -429,40 +441,66 @@ export function AtlasLoader({
           className="atlas-study-overview"
           aria-labelledby="atlas-overview-title"
         >
-          <h2 id="atlas-overview-title">
-            {isPubliclyReadableItem(focusedRecord)
-              ? focusedRecord.name
-              : "Model overview"}
-          </h2>
-          {isPubliclyReadableItem(focusedRecord) && (
+          <div className="atlas-overview-heading">
+            <h2 id="atlas-overview-title">
+              {displayRecord?.name ?? "Airways"}
+            </h2>
+            <button
+              className="btn-quiet"
+              type="button"
+              aria-describedby="atlas-model-download"
+              onClick={() => rememberLightweight(false)}
+            >
+              Open 3D <Icon name="arrow" size={16} />
+            </button>
+          </div>
+          {displayRecord && (
             <div className="atlas-overview-record">
-              <p>{focusedRecord.function ?? focusedRecord.location}</p>
-              <Link href={recordHref(focusedRecord.id)}>
+              <p>{displayRecord.location}</p>
+              <Link href={recordHref(displayRecord.id)}>
                 Read structure notes
               </Link>
             </div>
           )}
-          <figure>
-            <div className="atlas-study-plate">
-              <Image
-                src="/anatomy/thoracic-plate.webp"
-                alt="Front view of the reference rib cage and branching airways"
-                width={1000}
-                height={750}
-                sizes="(max-width: 760px) 100vw, 560px"
-              />
-            </div>
-            <figcaption>
-              <span>Partial adult male thoracic model</span>
-              <button
-                className="btn-quiet"
-                type="button"
-                onClick={() => rememberLightweight(false)}
-              >
-                Open 3D model <Icon name="arrow" size={16} />
-              </button>
-            </figcaption>
-          </figure>
+          {displayRecord && hasAnatomyPlate(displayRecord.id) ? (
+            <AnatomyPlate id={displayRecord.id} name={displayRecord.name} />
+          ) : (
+            <figure>
+              <div className="atlas-study-plate">
+                <Image
+                  src="/anatomy/plates/airway-overview.webp"
+                  alt="Front view of the larynx, trachea and branching bronchi in the partial BodyParts3D model"
+                  width={1000}
+                  height={734}
+                  sizes="(max-width: 760px) 100vw, 560px"
+                />
+                {airwayLandmarks
+                  .filter(({ id }) => isPubliclyReadableItem(getAnatomy(id)))
+                  .map(({ id, name, side, x, y }) => (
+                    <div
+                      className="atlas-plate-landmark"
+                      data-side={side}
+                      key={id}
+                      style={{
+                        top: `${y}%`,
+                        width: `${side === "left" ? x : 100 - x}%`,
+                      }}
+                    >
+                      <Link
+                        href={recordHref(id)}
+                        aria-label={`Anatomy notes: ${name}`}
+                      >
+                        {name}
+                      </Link>
+                    </div>
+                  ))}
+              </div>
+              <figcaption>Front view. Patient right is on the left.</figcaption>
+            </figure>
+          )}
+          <p id="atlas-model-download" className="atlas-model-download">
+            3D model download: 8 MB
+          </p>
         </section>
       ) : (
         <div className="atlas-reading-workspace atlas-study-reading">
@@ -483,12 +521,27 @@ export function AtlasLoader({
               onTourChange={(next) => navigate("guided", next)}
               onModeChange={openStudy}
               recordHref={recordHref}
+              renderPlate={(mesh) => {
+                const entry = getAnatomy(
+                  manifest.meshes.find((item) => item.mesh === mesh)?.id ?? "",
+                );
+                return isPubliclyReadableItem(entry) ? (
+                  <AnatomyPlate id={entry.id} name={entry.name} compact />
+                ) : null;
+              }}
               onSelect={(mesh) => {
                 setFocus(mesh);
                 rememberSelection(mesh);
               }}
             />
           )}
+          <button
+            className="atlas-alternate-view"
+            type="button"
+            onClick={() => rememberLightweight(false)}
+          >
+            Open this study in 3D <Icon name="arrow" size={15} />
+          </button>
         </div>
       )}
     </div>
@@ -527,15 +580,16 @@ export function AtlasLoader({
               </button>
             ))}
         </nav>
-        <button
-          className="btn-quiet atlas-study-view"
-          type="button"
-          aria-controls="atlas-model-workspace"
-          onClick={() => rememberLightweight(loaded)}
-        >
-          <Icon name={loaded ? "book" : "layers"} size={18} />
-          {loaded ? "Use text study" : "Load 3D model (8 MB)"}
-        </button>
+        {loaded && (
+          <button
+            className="atlas-study-view"
+            type="button"
+            aria-controls="atlas-model-workspace"
+            onClick={() => rememberLightweight(true)}
+          >
+            Use text study
+          </button>
+        )}
       </div>
       {preferenceError && <p role="status">{preferenceError}</p>}
       <div className="atlas-study-layout" data-inline={inlineDirectory}>
@@ -569,7 +623,7 @@ export function AtlasLoader({
         <Link className="atlas-physiology-link" href="/atlas/physiology">
           <Icon name="lungs" size={26} />
           <span>
-            <strong>Respiratory physiology</strong>
+            <strong>Physiology diagrams</strong>
             <span>Study breathing, gas exchange, and blood flow.</span>
           </span>
           <Icon name="arrow" size={18} />

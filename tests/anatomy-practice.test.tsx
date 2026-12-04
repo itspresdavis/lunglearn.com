@@ -404,8 +404,11 @@ describe("anatomy scene integration and accessible entry", () => {
     expect(markup).toContain("With text questions");
     expect(markup).not.toContain("With the 3D model");
     expect(markup).toContain("Start 5-question practice");
-    expect(markup).toContain("They are not saved to an account");
-    expect(markup).toContain("awaiting qualified clinical review");
+    expect(markup).toContain('<details class="anatomy-practice-customize">');
+    expect(markup).toContain(
+      "Answers stay on this page unless you turn on browser saving.",
+    );
+    expect(markup).toContain("Clinical review pending.");
     expect(markup).not.toContain("window.prompt");
     expect(markup).not.toContain("canvas");
   });
@@ -751,7 +754,10 @@ describe("new-session identity and method-specific feedback", () => {
       getAnatomy("fma-13295")!.function,
     );
     expect(anatomySelectionDescription("FMA7396")).toBe(
-      getAnatomy("fma-7396")!.location,
+      getAnatomy("fma-7396")!.function,
+    );
+    expect(anatomySelectionDescription("FMA68213")).toBe(
+      getAnatomy("fma-68213")!.location,
     );
     expect(anatomySelectionDescription("unknown-mesh")).toBeNull();
     const state = answer(start(["anatomy-locate-left-main"]), false);

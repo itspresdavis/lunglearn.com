@@ -1,6 +1,6 @@
 .navigation {
   display: grid;
-  gap: 6px;
+  gap: 2px;
 }
 
 .primary,
@@ -13,7 +13,8 @@
 }
 
 .primary :is(a, button),
-.secondary a {
+.secondary a,
+.quiet {
   min-height: 44px;
 }
 
@@ -28,6 +29,10 @@
   font-weight: 630;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.quiet {
+  padding-inline: 10px;
 }
 
 .secondary a svg {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { abgCases } from "@/content/abg-lab";
+import { abgPracticeHref } from "@/lib/site-navigation";
 import {
   questions,
   practiceForms,
@@ -29,8 +29,8 @@ export default function PracticePage() {
           reasoning behind your answer.
         </p>
         <p className="practice-hub-guest">
-          No account is required. Anatomy practice offers optional saving in
-          this browser. Other activities keep answers on the current page.
+          No account is required. Anatomy practice can save progress in this
+          browser when you enable it.
         </p>
       </header>
 
@@ -38,21 +38,23 @@ export default function PracticePage() {
         <h2 id="practice-activities-heading">Choose an activity</h2>
         <div className="practice-hub-activities">
           <article className="practice-hub-activity">
-            <p className="practice-hub-format">Guided or independent</p>
             <div>
-              <h3>Blood-gas interpretation</h3>
+              <h3>ABG practice</h3>
               <p>
-                Work from pH to compensation using {abgCases.length} fictional
-                samples. Compare your reasoning with an explanation for each
-                choice.
+                Identify the acid-base disturbance in a short drill, or work
+                through compensation step by step in the reasoning lab.
               </p>
-              <Link className="practice-hub-action" href="/practice/abg">
-                Open the ABG laboratory <span aria-hidden="true">→</span>
-              </Link>
+              <div className="practice-hub-actions">
+                <Link className="practice-hub-action" href={abgPracticeHref}>
+                  Start quick practice <span aria-hidden="true">→</span>
+                </Link>
+                <Link className="practice-hub-action" href="/practice/abg">
+                  Reasoning lab <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           </article>
           <article className="practice-hub-activity">
-            <p className="practice-hub-format">Explore, compare and explain</p>
             <div>
               <h3>Pressure, flow and volume</h3>
               <p>
@@ -70,7 +72,6 @@ export default function PracticePage() {
             </div>
           </article>
           <article className="practice-hub-activity">
-            <p className="practice-hub-format">Anatomy</p>
             <div>
               <h3>Respiratory structures</h3>
               <p>
@@ -83,9 +84,6 @@ export default function PracticePage() {
             </div>
           </article>
           <article className="practice-hub-activity">
-            <p className="practice-hub-format">
-              Questions, with an optional timer
-            </p>
             <div>
               <h3>Respiratory concepts</h3>
               <p>
@@ -111,7 +109,6 @@ export default function PracticePage() {
             </div>
           </article>
           <article className="practice-hub-activity">
-            <p className="practice-hub-format">Case decisions</p>
             <div>
               <h3>Clinical reasoning</h3>
               <p>

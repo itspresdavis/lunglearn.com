@@ -57,7 +57,13 @@ describe("honest account entrypoints", () => {
   it("lets guests start learning without a save operation", async () => {
     vi.mocked(currentSession).mockResolvedValue(null);
     const html = renderToStaticMarkup(await LearnPage());
-    for (const href of ["/academy", "/board-prep", "/atlas", "/calculators"])
+    for (const href of [
+      "/academy",
+      "/board-prep",
+      "/atlas",
+      "/practice/abg/quick",
+      "/calculators",
+    ])
       expect(html).toContain(`href="${href}"`);
     expect(html).not.toContain('href="/sign-in"');
     expect(html).toContain("Account syncing is not available");

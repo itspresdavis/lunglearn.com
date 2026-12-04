@@ -52,6 +52,42 @@ describe("atlas download lifecycle", () => {
       [3, 3],
     ]);
   });
+  it("uses the asset size when a transport reports a different encoded size", async () => {
+    const progress = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(new Uint8Array([1, 2, 3]), {
+          headers: { "content-length": "1", "content-encoding": "gzip" },
+        }),
+      ),
+    );
+    const bytes = await loadAtlasBytes(
+      "/model.glb",
+      new AbortController().signal,
+      100,
+      progress,
+      3,
+    );
+    expect([...new Uint8Array(bytes)]).toEqual([1, 2, 3]);
+    expect(progress).toHaveBeenLastCalledWith(3, 3);
+  });
+  it("rejects oversized and truncated model responses before parsing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3])))
+        .mockResolvedValueOnce(new Response(new Uint8Array([1]))),
+    );
+    const signal = new AbortController().signal;
+    await expect(
+      loadAtlasBytes("/model.glb", signal, 100, undefined, 2),
+    ).rejects.toThrow("exceeded its expected size");
+    await expect(
+      loadAtlasBytes("/model.glb", signal, 100, undefined, 2),
+    ).rejects.toThrow("download was incomplete");
+  });
   function hangingFetch() {
     vi.stubGlobal(
       "fetch",

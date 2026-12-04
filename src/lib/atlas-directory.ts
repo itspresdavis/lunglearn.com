@@ -11,7 +11,7 @@ export type AtlasRecordSummary = {
 export const atlasDirectoryGroups = [
   { value: "all", label: "All structures" },
   { value: "respiratory", label: "Respiratory anatomy" },
-  { value: "cardiovascular", label: "Heart & pulmonary vessels" },
+  { value: "cardiovascular", label: "Heart and vessels" },
   { value: "text", label: "Text & diagrams only" },
 ] as const;
 
@@ -105,7 +105,9 @@ export function findAtlasRecords(
       matches.push({
         record,
         rank: best.rank,
-        matchedName: best.name !== record.name ? best.name : undefined,
+        matchedName: record.synonyms.includes(best.name)
+          ? best.name
+          : undefined,
       });
     } else {
       const allNames = names.map(({ label }) => label).join(" ");

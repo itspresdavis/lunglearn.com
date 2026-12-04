@@ -10,6 +10,21 @@ export const abgEditorial: EditorialRecord = {
   publishedOn: null,
   corrections: [],
 };
+export const abgDisordersReference: Reference = {
+  title: "Acid-Base Disorders",
+  source: "Merck Manual Professional Edition",
+  url: "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
+  published: "Updated September 2026",
+  accessed: "2026-12-01",
+  note: "Terminology, mixed processes and interpretation limitations.",
+};
+export const abgCompensationReference: Reference = {
+  title: "Primary Changes and Compensations in Simple Acid-Base Disorders",
+  source: "Merck Manual Professional Edition",
+  url: "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders",
+  accessed: "2026-11-30",
+  note: "Approximate compensation relationships. The 0.03 pH consistency tolerance is a LungLearn teaching policy, not a threshold from this source.",
+};
 export const abgReferences: Reference[] = [
   {
     title: "Acid-Base Regulation",
@@ -19,21 +34,8 @@ export const abgReferences: Reference[] = [
     accessed: "2026-12-01",
     note: "Buffer physiology and Henderson–Hasselbalch relationship. Source review is not approval of LungLearn's teaching material.",
   },
-  {
-    title: "Acid-Base Disorders",
-    source: "Merck Manual Professional Edition",
-    url: "https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders",
-    published: "Updated September 2026",
-    accessed: "2026-12-01",
-    note: "Terminology, mixed processes and interpretation limitations.",
-  },
-  {
-    title: "Primary Changes and Compensations in Simple Acid-Base Disorders",
-    source: "Merck Manual Professional Edition",
-    url: "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders",
-    accessed: "2026-11-30",
-    note: "Approximate compensation relationships. The 0.03 pH consistency tolerance is a LungLearn teaching policy, not a threshold from this source.",
-  },
+  abgDisordersReference,
+  abgCompensationReference,
   {
     title: "Fundamentals of Arterial Blood Gas Interpretation",
     source: "Kidney360, 2022; 3:1458–1466",

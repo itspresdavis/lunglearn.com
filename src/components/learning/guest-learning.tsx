@@ -348,42 +348,37 @@ export function GuestLearningDesk({
               {recent.slice(0, 3).map((item) => (
                 <li key={`${item.course}/${item.slug}`}>
                   <Link href={guestLessonHref(item)!}>
-                    {item.completed ? "Revisit" : "Continue"}:{" "}
-                    {item.record!.title}
+                    <strong>{item.record!.title}</strong>
+                    <span>
+                      {item.completed ? "Revisit lesson" : "Continue reading"}
+                    </span>
                   </Link>
-                  {item.completed && <span>Marked complete</span>}
                 </li>
               ))}
             </ul>
-          ) : (
-            <p>Open a lesson to add a real starting point here.</p>
-          )}
+          ) : null}
           {hasPractice && (
             <p>
-              <Link href="/atlas?mode=practice">
-                Resume or review your saved anatomy session
-              </Link>
+              <Link href="/atlas?mode=practice">Continue anatomy practice</Link>
             </p>
           )}
-          {guest.data?.recentPractice.length ? (
+          {!hasPractice && guest.data?.recentPractice.length ? (
             <p>
-              {guest.data.recentPractice.length} recent anatomy{" "}
+              {guest.data.recentPractice.length} anatomy{" "}
               {guest.data.recentPractice.length === 1
-                ? "session is"
-                : "sessions are"}{" "}
-              saved in this browser. Open practice to review.
+                ? "session recorded"
+                : "sessions recorded"}{" "}
+              in this browser.
             </p>
           ) : null}
           {anatomy?.length ? (
-            <p>
-              Recently explored:{" "}
-              {anatomy.slice(0, 3).map((item, index) => (
-                <span key={item.id}>
-                  {index ? ", " : ""}
-                  <Link href={`/atlas?structure=${item.id}`}>{item.name}</Link>
-                </span>
+            <nav aria-label="Recently explored anatomy">
+              {anatomy.slice(0, 3).map((item) => (
+                <Link key={item.id} href={`/atlas/${item.id}`}>
+                  {item.name}
+                </Link>
               ))}
-            </p>
+            </nav>
           ) : null}
           {!compact && goals}
           {guest.data?.goals.length ? (
