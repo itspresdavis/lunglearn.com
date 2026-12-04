@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import {
@@ -10,6 +15,27 @@ import {
   type TopicContext,
 } from "@/lib/topic-navigation";
 import "@/styles/topic-trail.css";
+
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+export function HydratedTopicTrail({
+  topics,
+  footer,
+}: {
+  topics: TopicContext[];
+  footer?: boolean;
+}) {
+  // The shared layout persists during navigation. Its route-specific server
+  // markup can otherwise be hydrated with the destination's pathname.
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
+  return hydrated ? <TopicTrail topics={topics} footer={footer} /> : null;
+}
 
 export function TopicTrail({
   topics,

@@ -4,7 +4,10 @@ import {
   AtlasRecordActions,
   AtlasRelatedRecords,
 } from "@/components/learning/atlas-record-actions";
-import { TopicTrail } from "@/components/learning/topic-trail";
+import {
+  HydratedTopicTrail,
+  TopicTrail,
+} from "@/components/learning/topic-trail";
 import { AtlasRecords } from "@/components/atlas-records";
 import { topicContexts } from "@/content/topic-paths";
 import { lessons } from "@/content/curriculum";
@@ -366,6 +369,20 @@ describe("anatomy learning continuity", () => {
     expect(next.searchParams.get("topic")).toBe("airway-anatomy");
     expect(html).toContain("Step 2 of");
     expect(html).toContain("Next in topic: Airway question");
+  });
+  it("defers shared topic trails until the browser can render the current route", () => {
+    location.query = new URLSearchParams({
+      topic: "airway-anatomy",
+      from: airwaySource.href,
+    }).toString();
+    expect(
+      renderToStaticMarkup(
+        <>
+          <HydratedTopicTrail topics={topicContexts} />
+          <HydratedTopicTrail topics={topicContexts} footer />
+        </>,
+      ),
+    ).toBe("");
   });
   it("shows the named next topic activity beside lesson completion without a duplicate footer", () => {
     location.pathname = "/academy/cardiopulmonary/airway-nose-to-alveolus";
