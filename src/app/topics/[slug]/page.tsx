@@ -53,18 +53,14 @@ export default async function TopicPage({
           <ol className="study-pathway-steps" role="list">
             {topic.steps.map((step, index) => (
               <li key={step.href} id={`step-${index + 1}`}>
-                <Link
-                  href={topicStepHref(topic.slug, step.href)}
-                  aria-labelledby={`step-title-${index + 1}`}
-                  aria-describedby={`step-description-${index + 1}`}
-                >
+                <Link href={topicStepHref(topic.slug, step.href)}>
                   <span className="study-pathway-number" aria-hidden="true">
                     {index + 1}
                   </span>
                   <div>
                     <p className="study-pathway-stage">{step.stage}</p>
-                    <h3 id={`step-title-${index + 1}`}>{step.title}</h3>
-                    <p id={`step-description-${index + 1}`}>{step.purpose}</p>
+                    <h3>{step.title}</h3>
+                    <p>{step.purpose}</p>
                   </div>
                   <Icon name="arrow" size={21} />
                 </Link>
