@@ -5,8 +5,10 @@ import { InquiryForm } from "@/components/account/inquiry-form";
 import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { lessons } from "@/content/curriculum";
+import { getTopicPath } from "@/content/topic-paths";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable } from "@/server/runtime-store";
+import styles from "@/styles/audience-entry.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -18,39 +20,45 @@ export const metadata: Metadata = {
 export default async function EducatorsPage() {
   const available = accountsAvailable();
   const session = available ? await currentSession() : null;
+  const airway = getTopicPath("airway-anatomy");
   return (
-    <div className="section wrap-wide study-hub">
+    <div className={`section wrap-wide study-hub ${styles.entry}`}>
       <HubHeading title="Educator resources">
-        Prepare for class with lesson outlines and share readings or practice
-        activities with your students.
+        Plan a class and share readings or practice with your students.
       </HubHeading>
-      <div className="study-hub-grid study-hub-grid-main">
-        <section className="study-hub-panel study-hub-feature">
-          <Icon name="book" size={24} className="study-hub-feature-icon" />
-          <h2>Printable outlines</h2>
+      <section className={styles.firstStep} aria-labelledby="educator-start">
+        <div>
+          <h2 id="educator-start">Choose a teaching outline</h2>
           <p>Print an outline for any of the {lessons.length} lessons.</p>
-          <Link
-            className="study-hub-feature-action"
-            href="/educators/resources"
-          >
-            Browse lesson outlines <Icon name="arrow" size={18} />
+        </div>
+        <div className={styles.actions}>
+          <Link className="btn" href="/educators/resources">
+            Open lesson outlines <Icon name="arrow" size={18} />
           </Link>
-        </section>
-        <section className="study-hub-panel">
-          <h2>Share with your class</h2>
-          <HubLinks
-            links={[
-              { href: "/academy", title: "Courses and lessons", icon: "book" },
-              {
-                href: "/practice",
-                title: "Practice activities",
-                icon: "practice",
-              },
-            ]}
-          />
-          <p>No account or paid membership is needed for these resources.</p>
-        </section>
-      </div>
+          {airway && (
+            <Link className={styles.secondary} href={`/topics/${airway.slug}`}>
+              See the airway study steps
+            </Link>
+          )}
+        </div>
+      </section>
+      <section
+        className={`${styles.share} study-hub-panel`}
+        aria-labelledby="educator-share"
+      >
+        <h2 id="educator-share">Share with your class</h2>
+        <HubLinks
+          links={[
+            { href: "/academy", title: "Courses and lessons", icon: "book" },
+            {
+              href: "/practice",
+              title: "Practice activities",
+              icon: "practice",
+            },
+          ]}
+        />
+        <p>No account or paid membership is needed for these resources.</p>
+      </section>
       <aside className="study-hub-note">
         <Icon name="info" size={19} />
         <p>
@@ -70,8 +78,7 @@ export default async function EducatorsPage() {
             role="status"
           >
             <p>
-              Classrooms and program inquiries are not available yet because the
-              account service is not enabled on this deployment.
+              Classroom tools and program inquiries are currently unavailable.
             </p>
           </div>
         ) : !session ? (

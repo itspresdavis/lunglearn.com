@@ -11,10 +11,12 @@
 }
 
 .study-catalog-intro {
-  background: var(--accent-soft);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: clamp(20px, 3vw, 34px);
+  padding-block: 0 2px;
+}
+
+.study-catalog-intro h1 {
+  font-size: clamp(2.3rem, 5.2vw, 4.15rem);
+  margin-bottom: 8px;
 }
 
 .study-catalog-intro > p,
@@ -94,6 +96,7 @@
   gap: 11px;
   grid-template-columns: auto minmax(0, 1fr) auto;
   margin-top: 15px;
+  max-width: 43rem;
   padding: 12px;
   text-decoration: none;
 }
@@ -311,24 +314,19 @@
 
 /* Reading and lesson navigation */
 .study-lesson.lesson-layout {
-  gap: clamp(30px, 6vw, 88px);
-  grid-template-columns: minmax(0, 44rem) minmax(152px, 12rem);
+  grid-template-columns: minmax(0, 43rem);
   justify-content: center;
-  max-width: 1110px;
-  padding-block: clamp(18px, 3.5vw, 41px) 60px;
+  max-width: 48rem;
+  padding-block: clamp(15px, 3vw, 34px) 48px;
 }
 
 .study-lesson-header {
   border-bottom: 1px solid var(--line);
-  padding-bottom: 12px;
-}
-
-.study-lesson-header .study-back {
-  margin-bottom: 8px;
 }
 
 .study-lesson .study-lesson-header h1 {
-  font-size: clamp(2.65rem, 5.3vw, 4rem);
+  font-size: clamp(2.2rem, 7vw, 3.65rem);
+  margin-bottom: 8px;
   text-wrap: pretty;
 }
 
@@ -336,7 +334,7 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 16px;
+  gap: 2px 12px;
   justify-content: space-between;
 }
 
@@ -345,7 +343,7 @@
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 11px;
+  gap: 3px 9px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -354,75 +352,169 @@
 .study-lesson .study-lesson-meta li {
   align-items: center;
   display: flex;
-  font: 0.82rem / 1.5 var(--sans);
-  gap: 6px;
+  font: 0.8rem / 1.5 var(--sans);
+  gap: 5px;
 }
 
 .study-lesson .study-lesson-meta li + li {
   border-left: 1px solid var(--line);
-  padding-left: 11px;
+  padding-left: 9px;
 }
 
 .study-lesson-level {
   text-transform: capitalize;
 }
 
+.study-lesson .lesson-editorial {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.study-lesson .lesson-editorial summary,
+.study-lesson-jump a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 44px;
+  font-size: 0.87rem;
+}
+
+.study-lesson .lesson-editorial summary {
+  color: var(--muted);
+  gap: 6px;
+  cursor: pointer;
+}
+
+.study-lesson .lesson-editorial p {
+  color: var(--muted);
+  font-size: 0.87rem;
+  margin: 0 0 4px;
+}
+
+.study-lesson-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.study-lesson-jump a {
+  color: var(--link);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+}
+
+.study-lesson-body {
+  margin-top: 15px;
+}
+
 .study-lesson
   .course-reading
   :is(p, li, dd):not(
     .editorial-note p,
+    .lesson-editorial p,
     .study-lesson-meta li,
     .course-outline li
   ) {
   font-size: clamp(0.98rem, 1.6vw, 1.06rem);
-  line-height: 1.72;
+  line-height: 1.68;
 }
 
 .study-lesson .course-reading h2 {
-  font: 400 clamp(1.9rem, 3.6vw, 2.65rem) / 1.12 var(--display);
+  font: 400 clamp(1.57rem, 3.5vw, 2.35rem) / 1.13 var(--display);
   letter-spacing: -0.014em;
-  margin: 30px 0 9px;
+  margin: 24px 0 9px;
 }
 
 .study-lesson .course-reading h3 {
   line-height: 1.35;
 }
 
-.study-lesson .course-reading > .editorial-note {
-  border-radius: var(--radius);
-  margin: 0 0 20px;
-  padding: 12px 14px;
+.study-lesson .lesson-example {
+  border-left: 3px solid var(--line);
+  margin-block: 24px;
+  padding-left: clamp(12px, 2.6vw, 18px);
 }
 
-.study-lesson .course-reading > .editorial-note p {
+.study-lesson .lesson-example h2 {
+  margin-top: 0;
+}
+
+.study-lesson .study-lesson-check {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+
+.study-lesson .course-reading .lesson-recall-position {
+  color: var(--muted);
   font-size: 0.84rem;
-  line-height: 1.5;
-  margin: 1px 0 4px;
+  font-weight: 650;
+  margin: 0 0 0.5rem;
 }
 
-.study-lesson .course-outline {
-  background: transparent;
+.study-lesson .lesson-recall .lesson-check {
+  margin: 0;
+  min-inline-size: 0;
+  padding: clamp(10px, 3vw, 20px);
+}
+
+.study-lesson .lesson-recall .lesson-check legend {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  padding-inline: 4px;
+}
+
+.study-lesson .lesson-recall .answer-option {
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+
+.lesson-check-actions {
+  margin-top: 12px;
+}
+
+.study-lesson .lesson-next {
+  background: var(--bg-raise);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  margin: 14px 0;
+  margin-block: 24px 16px;
+  padding: clamp(14px, 3vw, 22px);
+}
+
+.study-lesson .course-reading .lesson-next h2 {
+  margin: 0 0 10px;
+}
+
+.study-lesson .lesson-next .lesson-actions {
+  margin-top: 12px;
+}
+
+.study-lesson details.lesson-supplement {
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-block: 8px;
   padding: 0 13px;
 }
 
-.study-lesson .course-outline summary {
+.study-lesson .lesson-supplement summary {
   align-items: center;
   color: var(--link);
+  cursor: pointer;
   display: flex;
   gap: 9px;
   list-style: none;
   min-height: 44px;
-  padding: 10px 2px;
+  padding: 8px 1px;
 }
 
-.study-lesson .course-outline summary::-webkit-details-marker {
+.study-lesson .lesson-supplement summary::-webkit-details-marker {
   display: none;
 }
 
-.study-lesson .course-outline summary::before {
+.study-lesson .lesson-supplement summary::before {
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
   content: "";
@@ -432,7 +524,7 @@
   width: 6px;
 }
 
-.study-lesson .course-outline[open] summary::before {
+.study-lesson .lesson-supplement[open] summary::before {
   transform: translateY(-2px) rotate(45deg);
 }
 
@@ -444,87 +536,15 @@
   color: var(--link);
 }
 
-.study-lesson .lesson-rail {
-  border-left: 1px solid var(--line);
-  margin-top: 54px;
-  padding: 13px 15px 9px;
-  top: 100px;
-}
-
-.study-lesson .lesson-rail h2 {
-  font: 400 1.4rem / 1.15 var(--display);
-  letter-spacing: 0;
-  margin: 0 0 6px;
-}
-
-.study-lesson .lesson-rail nav {
-  gap: 0;
-}
-
-.study-lesson .lesson-rail a {
-  align-items: center;
-  color: var(--link);
-  display: flex;
-  line-height: 1.35;
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-}
-
-.study-lesson-objectives,
-.study-lesson-glossary,
-.study-lesson .lesson-next {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  margin-block: 22px;
-  padding: clamp(15px, 3vw, 24px);
-}
-
-.study-lesson-objectives {
-  background: var(--accent-soft);
-}
-
-.study-lesson-glossary,
-.study-lesson .lesson-next {
-  background: var(--bg-raise);
-}
-
-.study-lesson details.lesson-prerequisites {
-  margin-block: 14px 20px;
-  padding-block: 0;
-}
-
-.study-lesson .lesson-prerequisites summary {
-  color: var(--link);
-  cursor: pointer;
-  font-weight: 600;
-  min-height: 44px;
-  padding-block: 10px;
-}
-
-.study-lesson
-  .course-reading
-  :is(.study-lesson-objectives, .study-lesson-glossary, .lesson-next)
-  > h2 {
-  margin: 0 0 10px;
-}
-
-.study-lesson-objectives > ul,
-.study-lesson-glossary > dl,
-.study-lesson .lesson-next .lesson-actions {
-  margin-bottom: 0;
-}
-
-.study-lesson-glossary dl > div + div {
+.study-lesson-glossary > div + div {
   border-top: 1px solid var(--line);
 }
 
-.study-lesson-glossary dl > div {
+.study-lesson-glossary > div {
   padding-block: 8px;
 }
 
-.study-lesson-glossary dl dt,
-.study-lesson-glossary dl dd {
+.study-lesson-glossary :is(dt, dd) {
   margin: 0;
 }
 
@@ -697,23 +717,6 @@
   margin-top: 7px;
 }
 
-@media (max-width: 850px) {
-  .study-lesson.lesson-layout {
-    grid-template-columns: minmax(0, 43rem);
-  }
-
-  .study-lesson .lesson-rail,
-  .study-lesson .course-outline-desktop-label {
-    display: none;
-  }
-
-  .study-lesson .course-outline-mobile-label,
-  .study-lesson .mobile-lesson-contents,
-  .study-lesson .mobile-lesson-contents-label {
-    display: block;
-  }
-}
-
 @media (max-width: 680px) {
   .study-catalog-layout,
   .study-topics .topic-index,
@@ -721,7 +724,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :is(.study-catalog-intro, .study-topic-intro) h1 {
+  .study-topic-intro h1 {
     font-size: clamp(2.7rem, 11vw, 3.65rem);
   }
 

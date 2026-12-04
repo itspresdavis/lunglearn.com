@@ -79,6 +79,46 @@ function AbgRationale({ item, mode }: { item: QuickAbgCase; mode: AbgRound }) {
   );
 }
 
+function AbgWalkthrough({ mode }: { mode: AbgRound }) {
+  return (
+    <details className={game.walkthrough}>
+      <summary>Walk me through it</summary>
+      <ol>
+        <li>
+          <strong>Read the pH.</strong> Is it below, within, or above the
+          7.35–7.45 teaching interval? Below is acidemia. Above is alkalemia.
+        </li>
+        {mode !== "ph" && (
+          <>
+            <li>
+              <strong>Find what moves pH.</strong> More carbon dioxide (PaCO₂)
+              tends to lower pH. More bicarbonate (HCO₃⁻) tends to raise it. The
+              directions reverse when those values fall. Compare PaCO₂ with
+              35–45 mm Hg and HCO₃⁻ with 22–26 mEq/L.
+            </li>
+            <li>
+              <strong>Check the other value.</strong> Compensation is a response
+              that tends to move pH toward its usual range. When both changes
+              move pH the same way, consider a mixed pattern. If pH is in range,
+              still check both other values.
+            </li>
+          </>
+        )}
+      </ol>
+    </details>
+  );
+}
+
+function nextPracticeTip(item: QuickAbgCase, mode: AbgRound) {
+  if (mode === "ph")
+    return "Compare the pH with both ends of 7.35–7.45 before reading the other values.";
+  if (item.answer === "within-intervals" || item.answer === "no-single-process")
+    return "Check PaCO₂ and HCO₃⁻ separately when the pH falls in range.";
+  if (item.category !== "primary")
+    return "Use the sample explanation to compare the observed response with the expected estimate.";
+  return "Start with the pH direction. Then ask whether PaCO₂ or HCO₃⁻ moves pH that way.";
+}
+
 function Results({
   points,
   correct,
@@ -167,6 +207,12 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
     ? []
     : attempt.cases.filter((_, position) => !score.outcomes[position]);
   const hasMixedPatterns = cases.some(({ category }) => category !== "primary");
+  const nextRound =
+    mode === "ph"
+      ? "patterns"
+      : mode === "patterns" && hasMixedPatterns
+        ? "compensation"
+        : null;
   return (
     <section aria-label="Quick ABG practice" className={game.drill}>
       <div className={game.topline}>
@@ -300,6 +346,14 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
                   </p>
                 )}
                 <AbgRationale item={item} mode={mode} />
+                {answer !== rightAnswer && (
+                  <div className={game.practiceTip}>
+                    <p>
+                      <strong>What to practice.</strong>{" "}
+                      {nextPracticeTip(item, mode)}
+                    </p>
+                  </div>
+                )}
               </section>
               <div className={game.actions}>
                 <button
@@ -313,7 +367,13 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
                   {finalSample ? "See results" : "Next sample"}
                   <Icon name="arrow" size={17} />
                 </button>
-                <a href="#abg-quick-references">References</a>
+                {answer === rightAnswer ? (
+                  <a href="#abg-quick-references">References</a>
+                ) : (
+                  <Link href="/practice/abg" prefetch={false}>
+                    Practice step by step in the lab
+                  </Link>
+                )}
               </div>
             </div>
           ) : (
@@ -334,6 +394,7 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
               {mode === "ph" && (
                 <p className={game.phGuide}>Teaching interval: 7.35–7.45</p>
               )}
+              <AbgWalkthrough mode={mode} />
               <fieldset className={game.choices} aria-labelledby={questionId}>
                 {(mode === "ph" ? phOptions : patternOptions).map((key) => (
                   <label key={key}>
@@ -371,8 +432,16 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
             count={attempt.cases.length}
             bestStreak={score.bestStreak}
           />
+          {missed.length > 0 && (
+            <div className={game.practiceTip}>
+              <p>
+                <strong>Focus your review.</strong>{" "}
+                {nextPracticeTip(missed[0], mode)}
+              </p>
+            </div>
+          )}
           <div className={game.actions}>
-            {missed.length > 0 && (
+            {missed.length > 0 ? (
               <button
                 type="button"
                 className="btn"
@@ -380,10 +449,24 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
               >
                 Review missed samples
               </button>
+            ) : nextRound ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => start(nextRound)}
+              >
+                {nextRound === "patterns"
+                  ? "Try the pattern round"
+                  : "Try mixed patterns"}
+              </button>
+            ) : (
+              <Link href="/practice/abg" prefetch={false} className="btn">
+                Work through the reasoning lab
+              </Link>
             )}
             <button
               type="button"
-              className={missed.length ? "btn-quiet" : "btn"}
+              className="btn-quiet"
               onClick={() => start(mode)}
             >
               Play again

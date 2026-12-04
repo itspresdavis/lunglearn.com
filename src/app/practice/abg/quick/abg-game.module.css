@@ -1,11 +1,12 @@
 .drill {
-  --game-ink: #11201e;
-  --game-mint: #c8f2b7;
-  --game-mint-tint: #c8f2b72b;
-  --game-surface: #1b302a;
-  --game-outline: #648678;
-  --game-muted: #c2d1c6;
-  --game-white: #f8fcf4;
+  --game-ink: #172536;
+  --game-teal: #8dd6d4;
+  --game-teal-tint: #8dd6d42b;
+  --game-success: #a6d8bd;
+  --game-surface: #25374a;
+  --game-outline: #688095;
+  --game-muted: #c7d7df;
+  --game-white: #f5fafc;
   margin-block-start: clamp(14px, 3vw, 22px);
 }
 
@@ -94,7 +95,7 @@
 
 .sampleRegion {
   margin-block-start: 10px;
-  border-color: #36564b;
+  border-color: var(--game-surface);
   background: var(--game-ink);
   color: var(--game-white);
   scroll-margin-top: 14px;
@@ -107,7 +108,7 @@
   justify-content: space-between;
   gap: 6px 12px;
   padding: 10px clamp(12px, 2.6vw, 22px);
-  border-block-end: 1px solid #36564b;
+  border-block-end: 1px solid var(--game-surface);
 }
 
 .progress p {
@@ -139,13 +140,13 @@
 }
 
 .progress li[data-state="current"] {
-  border-color: var(--game-mint);
-  background: var(--game-mint-tint);
+  border-color: var(--game-teal);
+  background: var(--game-teal-tint);
 }
 
 .progress li[data-state="correct"] {
-  border-color: var(--game-mint);
-  background: var(--game-mint);
+  border-color: var(--game-success);
+  background: var(--game-success);
   color: var(--game-ink);
 }
 
@@ -173,7 +174,7 @@
 
 .sample dt {
   margin-block-end: 3px;
-  color: var(--game-mint);
+  color: var(--game-teal);
   font-size: clamp(0.78rem, 2vw, 0.96rem);
   font-weight: 650;
   line-height: 1.25;
@@ -219,6 +220,55 @@
   margin-block: -4px 9px;
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.walkthrough {
+  margin: 0 0 10px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.walkthrough summary {
+  min-height: 44px;
+  padding-block: 11px;
+  color: var(--link);
+  font-size: 0.92rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.walkthrough::details-content {
+  transition: none;
+}
+
+.walkthrough ol {
+  max-width: 63ch;
+  margin: 0;
+  padding: 0 0 12px 20px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  list-style: decimal;
+}
+
+.walkthrough li + li {
+  margin-block-start: 7px;
+}
+
+.practiceTip {
+  margin-block: 12px;
+  padding: 10px 12px;
+  border-inline-start: 2px solid var(--accent);
+  background: var(--sidebar);
+}
+
+.practiceTip p,
+.feedback .practiceTip p {
+  max-width: 65ch;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
 }
 
 .choices {
@@ -285,8 +335,8 @@
 }
 
 :global([data-theme="dark"]) .primary:not(:disabled) {
-  border-color: var(--game-mint);
-  background: var(--game-mint);
+  border-color: var(--game-teal);
+  background: var(--game-teal);
   color: var(--game-ink);
 }
 
@@ -339,7 +389,7 @@
   margin-block-start: 0;
 }
 
-.actions a {
+.actions a:not(:global(.btn)) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

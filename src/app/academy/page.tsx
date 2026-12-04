@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { courses, lessonsIn } from "@/content/curriculum";
+import { courses, getLesson, lessonsIn } from "@/content/curriculum";
 import { CourseLibrary } from "@/components/learning/course-library";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
 import { Icon } from "@/components/ui/icon";
+import { topicStepHref } from "@/lib/topic-navigation";
 import "@/styles/student-learning.css";
 import "@/styles/study-courses.css";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default function AcademyPage() {
-  const firstLesson = lessonsIn("foundations")[0];
+  const firstLesson = getLesson("cardiopulmonary", "airway-nose-to-alveolus");
   const catalog = courses.map((course) => ({
     ...course,
     lessons: lessonsIn(course.slug).map(({ slug, title, minutes }) => ({
@@ -31,22 +32,27 @@ export default function AcademyPage() {
       <CourseLibrary
         courses={catalog}
         featured={
-          <Link
-            className="study-catalog-feature"
-            href={`/academy/${firstLesson.course}/${firstLesson.slug}`}
-          >
-            <span className="study-catalog-feature-icon">
-              <Icon name="book" size={21} />
-            </span>
-            <span>
-              <span className="study-catalog-feature-label">
-                New to respiratory care? Start here
+          firstLesson && (
+            <Link
+              className="study-catalog-feature"
+              href={topicStepHref(
+                "airway-anatomy",
+                `/academy/${firstLesson.course}/${firstLesson.slug}`,
+              )}
+            >
+              <span className="study-catalog-feature-icon">
+                <Icon name="book" size={21} />
               </span>
-              <strong>{firstLesson.title}</strong>
-              <span>{firstLesson.minutes} min lesson</span>
-            </span>
-            <Icon name="arrow" size={21} />
-          </Link>
+              <span>
+                <span className="study-catalog-feature-label">Start here</span>
+                <strong>{firstLesson.title}</strong>
+                <span>
+                  Read the lesson and try {firstLesson.checks.length} questions.
+                </span>
+              </span>
+              <Icon name="arrow" size={21} />
+            </Link>
+          )
         }
       >
         <StudentCourseProgress courses={catalog} />

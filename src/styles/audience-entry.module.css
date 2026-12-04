@@ -1,0 +1,108 @@
+.entry :global(.study-hub-heading) h1 {
+  font-size: clamp(2.15rem, 5.1vw, 4.15rem);
+  line-height: 1.02;
+}
+
+.firstStep {
+  display: grid;
+  align-items: center;
+  gap: 12px 28px;
+  padding: clamp(14px, 2.2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sidebar);
+}
+
+.firstStep h2 {
+  margin: 0 0 6px;
+  font: 400 clamp(1.55rem, 3vw, 2.15rem) / 1.12 var(--display);
+  letter-spacing: -0.017em;
+}
+
+.firstStep p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.actions :global(.btn),
+.secondary {
+  min-height: 44px;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  color: var(--link);
+  font-weight: 630;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lookup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-width: 44rem;
+  gap: 8px;
+}
+
+.entry .lookup > div {
+  width: auto;
+}
+
+.entry .lookup input {
+  font-size: 1rem;
+}
+
+.lookup button {
+  min-height: 46px;
+}
+
+.quickLinks {
+  margin-block: 12px 20px;
+}
+
+.quickLinks :global(.study-hub-links) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(8px, 3vw, 24px);
+  max-width: 44rem;
+}
+
+.quickLinks li {
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.quickLinks :global(.study-hub-link) {
+  height: 100%;
+  gap: 5px 10px;
+  color: var(--link);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+}
+
+.share {
+  max-width: 44rem;
+  margin-top: clamp(14px, 3vw, 24px);
+}
+
+@media (max-width: 400px) {
+  .quickLinks :global(.study-hub-link-arrow) {
+    display: none;
+  }
+}
+
+@media (min-width: 850px) {
+  .firstStep {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

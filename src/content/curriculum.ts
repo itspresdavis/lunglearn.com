@@ -17,6 +17,13 @@ const airwayStructures: Reference = {
   accessed: "2026-12-04",
 };
 
+const airwayAnatomy: Reference = {
+  title: "Anatomy, Airway",
+  source: "StatPearls, hosted by the National Library of Medicine",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK459258/",
+  accessed: "2026-12-04",
+};
+
 const oxygenTransport: Reference = {
   title: "22.5 Transport of Gases",
   source: "OpenStax, Anatomy and Physiology 2e",
@@ -406,6 +413,46 @@ export const lessons: Lesson[] = [
     ],
     checks: [
       {
+        question: "At the carina, the trachea divides into which structures?",
+        choices: [
+          "The right and left main bronchi",
+          "The two terminal bronchioles",
+          "The pharynx and larynx",
+        ],
+        answer: 0,
+        explanation:
+          "The carina marks the split into the right and left main bronchi. Smaller airways branch from those bronchi farther along the path.",
+        choiceRationales: [
+          "The main bronchi are the immediate branches of the trachea.",
+          "Terminal bronchioles are much farther downstream.",
+          "Air passes through the pharynx and larynx before reaching the trachea.",
+        ],
+        reference: {
+          href: airwayStructures.url,
+          label: airwayStructures.title,
+        },
+      },
+      {
+        question: "Which airways mark the start of the respiratory zone?",
+        choices: [
+          "Terminal bronchioles",
+          "Main bronchi",
+          "Respiratory bronchioles",
+        ],
+        answer: 2,
+        explanation:
+          "The respiratory zone starts at the respiratory bronchioles, where alveoli first appear along the airway walls.",
+        choiceRationales: [
+          "Terminal bronchioles are the last airways in the conducting zone.",
+          "The main bronchi conduct air into the lungs.",
+          "Alveoli first appear along the walls of the respiratory bronchioles.",
+        ],
+        reference: {
+          href: airwayStructures.url,
+          label: airwayStructures.title,
+        },
+      },
+      {
         question: "Which description of the main bronchi is the usual one?",
         choices: [
           "The left is shorter and more vertical.",
@@ -414,7 +461,13 @@ export const lessons: Lesson[] = [
         ],
         answer: 1,
         explanation:
-          "The right main bronchus is the shorter, wider, more vertical of the two.",
+          "The right main bronchus is usually shorter, wider, and more vertical. This helps explain why an inhaled object is more likely to enter the right bronchial tree. Either side can be involved.",
+        choiceRationales: [
+          "The right main bronchus usually has the shorter, more vertical course.",
+          "This describes the usual right main bronchus.",
+          "The two main bronchi differ in length, width, and angle.",
+        ],
+        reference: { href: airwayAnatomy.url, label: airwayAnatomy.title },
       },
     ],
     related: ["mechanics-of-breathing"],
@@ -429,12 +482,7 @@ export const lessons: Lesson[] = [
     references: [
       airwayStructures,
       lungs,
-      {
-        title: "Anatomy, Airway",
-        source: "StatPearls, hosted by the National Library of Medicine",
-        url: "https://www.ncbi.nlm.nih.gov/books/NBK459258/",
-        accessed: "2026-12-04",
-      },
+      airwayAnatomy,
       {
         title: "A rare complication of tracheal intubation",
         source: "Indian Journal of Critical Care Medicine",
@@ -445,11 +493,15 @@ export const lessons: Lesson[] = [
     ],
     editorial: {
       ...teaching,
-      version: 2,
+      version: 3,
       corrections: [
         {
           on: "2026-12-04",
           note: "Clarified the end of the conducting zone, the start of the respiratory zone, and why mainstem tube position matters.",
+        },
+        {
+          on: "2026-12-04",
+          note: "Added source-linked practice on the tracheal split and the start of the respiratory zone.",
         },
       ],
     },

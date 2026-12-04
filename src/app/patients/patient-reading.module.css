@@ -1,0 +1,356 @@
+.directory h2,
+.directoryGroup h3 {
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(1.45rem, 3vw, 2rem) / 1.16 var(--display);
+}
+
+.search {
+  display: block;
+  max-width: 38rem;
+  margin-top: 12px;
+}
+
+.search > label {
+  display: inline-block;
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg-raise);
+}
+
+.searchField:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.searchField svg {
+  flex: none;
+  color: var(--link);
+}
+
+.searchField input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.searchField input:focus-visible {
+  outline: none;
+}
+
+.searchField input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.searchField button {
+  min-height: 44px;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: 650 0.875rem / 1.2 var(--sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.categoryLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 8px;
+}
+
+.categoryLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resultsStatus {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.directoryGroup {
+  margin-top: 22px;
+  scroll-margin-top: 88px;
+}
+
+.directoryGroup h3 {
+  margin-bottom: 8px;
+}
+
+.guideList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guideList a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 7px 2px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  line-height: 1.38;
+  text-decoration: none;
+}
+
+.guideList a:hover strong,
+.guideList a:focus-visible strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guideList a span span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.guideList a svg {
+  flex: none;
+  color: var(--link);
+}
+
+.reader {
+  padding-block-start: clamp(12px, 2vw, 28px);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--link);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reader :global(.reference-hero) {
+  padding: 0 0 16px;
+}
+
+.reader :global(.reference-hero) h1 {
+  max-width: 20ch;
+  margin: 0 0 10px;
+  font-size: clamp(2.4rem, 6vw, 4.1rem);
+}
+
+.reader :global(.reference-intro) {
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.actions,
+.actions nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.actions {
+  margin-top: 10px;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actions .safetyLink {
+  padding: 6px 12px;
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.reader:global(.reference-page) > :global(.editorial-note) {
+  margin-block: 14px 18px;
+  padding: 10px 12px;
+  border-color: var(--line);
+  background: var(--sidebar);
+  color: var(--muted);
+}
+
+.mobileContents {
+  display: none;
+}
+
+.reader .desktopContents {
+  top: 88px;
+  padding-top: 13px;
+}
+
+.contents {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reader .contents a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 0;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reader :global(.reference-chapters) > :global(.reference-chapter) {
+  display: block;
+  padding: 18px 0 22px;
+}
+
+.reader :global(.reference-chapter) h2 {
+  margin: 0 0 7px;
+}
+
+.reader :global(.reference-chapter) p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.reader :global(.reference-chapters) > .safety {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--warn);
+  border-radius: 7px;
+  background: var(--warn-bg);
+}
+
+.reader .safety h2 {
+  color: var(--warn);
+}
+
+.reader :global(.reference-figure) {
+  margin-bottom: 24px;
+}
+
+.reader .questions {
+  padding-top: 19px;
+}
+
+.firstQuestion {
+  max-width: 60ch;
+  margin: 12px 0 10px;
+  padding: 13px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.firstQuestion h3 {
+  margin: 0 0 5px;
+  font: 640 0.88rem / 1.4 var(--sans);
+}
+
+.firstQuestion p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.reader .questions ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.reader .questions li {
+  display: list-item;
+  border: 0;
+  padding: 5px 0;
+}
+
+.reader .questions li::before {
+  content: none;
+}
+
+@media (max-width: 900px) {
+  .reader .desktopContents {
+    display: none;
+  }
+
+  .mobileContents {
+    display: block;
+    margin-bottom: 14px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+
+  .mobileContents summary {
+    min-height: 44px;
+    padding-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .mobileContents nav {
+    padding-bottom: 6px;
+  }
+
+  .reader :global(.reference-body) {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .guideList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .reader :global(.reference-hero) h1 {
+    font-size: 29pt;
+  }
+
+  .reader .safety,
+  .firstQuestion {
+    background: transparent;
+  }
+
+  .firstQuestion {
+    break-inside: avoid;
+  }
+}

@@ -9,6 +9,7 @@ import {
 } from "@/components/learning/student-course-progress";
 import { courses, getLesson, lessons, lessonsIn } from "@/content/curriculum";
 import type { GuestLesson } from "@/lib/guest-learning";
+import { canAccess } from "@/lib/entitlements";
 
 const summaries: StudentCourseSummary[] = courses.map((course) => ({
   slug: course.slug,
@@ -28,6 +29,13 @@ describe("student starting routes", () => {
     const html = renderToStaticMarkup(StudentsPage());
     const href = `/academy/${summaries[0].slug}/${first.slug}`;
     expect(html).toContain(`href="${href}"`);
+    expect(html).toContain(
+      'href="/academy/cardiopulmonary/airway-nose-to-alveolus?topic=airway-anatomy"',
+    );
+    expect(html).toContain('href="/topics/airway-anatomy"');
+    expect(html.indexOf("Start airway lesson")).toBeLessThan(
+      html.indexOf("Start foundations"),
+    );
     expect(getLesson(summaries[0].slug, first.slug)).toBeDefined();
     for (const path of [
       "/academy",
@@ -48,10 +56,12 @@ describe("student starting routes", () => {
   it("keeps every real course and lesson searchable in the complete directory", () => {
     const html = renderToStaticMarkup(AcademyPage());
     for (const course of courses) expect(html).toContain(`id="${course.slug}"`);
-    for (const lesson of lessons)
+    for (const lesson of lessons) {
       expect(html).toContain(`href="/academy/${lesson.course}/${lesson.slug}"`);
+      expect(canAccess("free", lesson.access)).toBe(true);
+    }
     expect(html).toContain('type="search"');
-    expect(html).toContain("All lessons are free");
+    expect(html).not.toMatch(/href="\/sign-(in|up)[?"]/);
     expect(academyMetadata.robots).toEqual({ index: false, follow: true });
     expect(academyMetadata.alternates?.canonical).toBe("/academy");
   });

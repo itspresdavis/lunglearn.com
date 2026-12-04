@@ -3,6 +3,8 @@ import Link from "next/link";
 import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { referenceArticles, calculators } from "@/content/tools";
+import { isPubliclyReadableItem } from "@/lib/editorial";
+import styles from "@/styles/audience-entry.module.css";
 
 export const metadata: Metadata = {
   title: "Healthcare professionals",
@@ -20,21 +22,19 @@ const commonCalculators = [
 ];
 
 export default function ProfessionalsPage() {
+  const references = referenceArticles.filter(isPubliclyReadableItem);
+  const oxygenDevices = references.find(
+    (item) => item.slug === "oxygen-devices",
+  );
   return (
-    <div className="section wrap-wide study-hub">
-      <div className="study-hub-topline">
-        <HubHeading title="Resources for respiratory clinicians">
-          Look up a concept, work through a calculation, or find material for a
-          teaching session.
-        </HubHeading>
-        <Link href="/professionals/ce-finder" className="btn">
-          CEU Finder <Icon name="arrow" size={18} />
-        </Link>
-      </div>
+    <div className={`section wrap-wide study-hub ${styles.entry}`}>
+      <HubHeading title="Respiratory clinicians">
+        Look up a concept, review a calculation, or find continuing education.
+      </HubHeading>
 
       <form
         action="/search"
-        className="study-hub-search"
+        className={`study-hub-search ${styles.lookup}`}
         role="search"
         aria-label="Find a clinical resource"
       >
@@ -47,7 +47,7 @@ export default function ProfessionalsPage() {
             id="professional-query"
             type="search"
             name="q"
-            placeholder="e.g. oxygen devices"
+            placeholder="Try oxygen devices"
             maxLength={160}
             required
           />
@@ -56,6 +56,22 @@ export default function ProfessionalsPage() {
           Search
         </button>
       </form>
+      <nav className={styles.quickLinks} aria-label="Professional shortcuts">
+        <HubLinks
+          links={[
+            ...(oxygenDevices
+              ? [
+                  {
+                    href: `/reference/${oxygenDevices.slug}`,
+                    title: "Oxygen devices",
+                  },
+                ]
+              : []),
+            { href: "/practice/abg/quick", title: "ABG practice" },
+            { href: "/professionals/ce-finder", title: "CEU Finder" },
+          ]}
+        />
+      </nav>
 
       <aside className="study-hub-note">
         <Icon name="info" size={19} />
@@ -71,7 +87,7 @@ export default function ProfessionalsPage() {
           <h2>Clinical reference</h2>
           <HubLinks
             links={[
-              ...referenceArticles.map((item) => ({
+              ...references.map((item) => ({
                 href: `/reference/${item.slug}`,
                 title: item.title,
               })),

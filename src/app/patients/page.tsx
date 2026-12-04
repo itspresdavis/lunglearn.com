@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { patientGuides } from "@/content/patient-guides";
+import { PatientGuideDirectory } from "./patient-guide-directory";
 
 export const metadata: Metadata = {
   title: "Patients & families",
@@ -11,31 +12,31 @@ export const metadata: Metadata = {
   alternates: { canonical: "/patients" },
 };
 
-const categories = [
-  { title: "Lung conditions", id: "lung-conditions", icon: "lungs" },
-  { title: "Equipment & tests", id: "equipment-tests", icon: "pulse" },
-  { title: "Living well", id: "living-well", icon: "home" },
-] as const;
+const plainTopics: Partial<Record<string, string>> = {
+  copd: "Chronic obstructive pulmonary disease",
+  "pulmonary-fibrosis": "Lung scarring",
+  "pulmonary-hypertension": "High blood pressure in the lung vessels",
+  "pulmonary-embolism": "Usually a blood clot in a lung artery",
+  "breathing-tests": "Lung function tests and spirometry",
+  "pulmonary-rehabilitation": "Supported exercise and education",
+};
 
 export default function PatientsPage() {
   return (
     <div className="section wrap-wide study-hub">
       <HubHeading title="Patients and families">
-        Read about lung conditions, breathing tests, and equipment. Each guide
-        includes questions you can bring to your care team.
+        Find a guide for a lung condition, a breathing test, or equipment you
+        use. Each guide gives you questions to bring to your care team.
       </HubHeading>
 
-      <nav className="study-hub-jumps" aria-label="Browse patient guides">
-        {categories.map((category) => (
-          <a key={category.id} href={"#" + category.id}>
-            <Icon name={category.icon} size={20} />
-            {category.title}
-          </a>
-        ))}
-        <a href="#more-patient-resources">
-          <Icon name="book" size={20} /> Medicines and anatomy
-        </a>
-      </nav>
+      <PatientGuideDirectory
+        guides={patientGuides.map(({ category, slug, title }) => ({
+          category,
+          slug,
+          title,
+          plainTopic: plainTopics[slug],
+        }))}
+      />
 
       <aside className="study-hub-note">
         <Icon name="info" size={19} />
@@ -45,25 +46,6 @@ export default function PatientsPage() {
         </p>
         <Link href="/editorial">How we review content</Link>
       </aside>
-
-      {categories.map((category) => (
-        <section
-          id={category.id}
-          key={category.id}
-          className="study-hub-section study-hub-cards"
-        >
-          <h2>{category.title}</h2>
-          <HubLinks
-            links={patientGuides
-              .filter((guide) => guide.category === category.title)
-              .map((guide) => ({
-                href: `/patients/${guide.slug}`,
-                title: guide.title,
-                description: guide.summary,
-              }))}
-          />
-        </section>
-      ))}
 
       <section
         id="more-patient-resources"

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { topicStepHref } from "@/lib/topic-navigation";
 
 type PreviewPath = {
@@ -7,30 +7,33 @@ type PreviewPath = {
   title: string;
   summary: string;
   steps: readonly { title: string; href: string }[];
+  icon?: IconName;
 };
 
 export function PathPreview({ paths }: { paths: readonly PreviewPath[] }) {
   if (!paths.length) return null;
   return (
-    <ul className="path-preview" role="list">
+    <ul className="home-topic-list" role="list">
       {paths.map((path) => {
         const firstStep = path.steps[0];
-        const overview = `/topics/${path.slug}`;
         return (
           <li key={path.slug}>
-            <Link className="path-preview-info" href={overview}>
-              <h3>{path.title}</h3>
-              <p>{path.summary}</p>
+            <Link
+              href={
+                firstStep
+                  ? topicStepHref(path.slug, firstStep.href)
+                  : `/topics/${path.slug}`
+              }
+            >
+              <span className="home-topic-icon">
+                <Icon name={path.icon ?? "book"} size={25} />
+              </span>
+              <span>
+                <strong>{path.title}</strong>
+                <span className="home-topic-summary">{path.summary}</span>
+              </span>
+              <Icon name="arrow" size={18} />
             </Link>
-            {firstStep && (
-              <Link
-                href={topicStepHref(path.slug, firstStep.href)}
-                className="path-preview-start"
-                aria-label={`Start ${path.title} with ${firstStep.title}`}
-              >
-                Start <Icon name="arrow" size={17} />
-              </Link>
-            )}
           </li>
         );
       })}

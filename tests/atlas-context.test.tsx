@@ -330,6 +330,9 @@ describe("anatomy learning continuity", () => {
   it("shows the named next topic activity beside lesson completion without a duplicate footer", () => {
     location.pathname = "/academy/cardiopulmonary/airway-nose-to-alveolus";
     location.query = "topic=airway-anatomy";
+    const heading = renderToStaticMarkup(<TopicTrail topics={topicContexts} />);
+    expect(heading).toContain("Step 1 of");
+    expect(heading).not.toContain("Next in topic");
     const html = renderToStaticMarkup(
       <TopicTrail topics={topicContexts} inLesson />,
     );
