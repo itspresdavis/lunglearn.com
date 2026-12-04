@@ -341,6 +341,17 @@
 }
 
 @media print {
+  .reader {
+    --ink: #111;
+    --muted: #3d4549;
+    --line: #a0a7aa;
+    --link: #111;
+    --warn: #533612;
+    --sidebar: #fff;
+    --accent: #224443;
+    --accent-soft: #fff;
+  }
+
   .reader :global(.reference-hero) h1 {
     font-size: 29pt;
   }
