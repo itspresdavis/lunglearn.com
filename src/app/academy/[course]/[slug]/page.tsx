@@ -24,6 +24,7 @@ import {
   lessons,
   lessonsIn,
 } from "@/content/curriculum";
+import "@/styles/study-courses.css";
 
 type Params = { course: string; slug: string };
 
@@ -82,21 +83,31 @@ export default async function LessonPage({
   const place = coursePlace(lesson);
 
   return (
-    <div className="section wrap lesson-layout">
-      <article className="reading">
+    <div className="section wrap lesson-layout study-lesson">
+      <article className="reading course-reading">
         <GuestLessonTracker course={course} slug={slug} />
-        <Link className="back-link" href={`/academy#${course}`}>
-          <Icon name="back" size={16} />
-          Back to course
-        </Link>
-        <p className="kicker">
-          Lesson {place.index + 1} of {place.total}
-        </p>
-        <h1>{lesson.title}</h1>
-        <p className="meta">
-          <span>{courseRecord?.title ?? "Academy"}</span>
-          <span>{lesson.level}</span>
-        </p>
+        <header className="study-lesson-header">
+          <Link className="study-back" href={`/academy#${course}`}>
+            <Icon name="back" size={17} />
+            {courseRecord?.title ?? "Courses"}
+          </Link>
+          <h1>{lesson.title}</h1>
+          <div className="study-lesson-properties">
+            <ul className="study-lesson-meta" aria-label="Lesson details">
+              <li>
+                Lesson {place.index + 1} of {place.total}
+              </li>
+              <li>
+                <Icon name="clock" size={16} /> {lesson.minutes} min
+              </li>
+              <li className="study-lesson-level">{lesson.level}</li>
+            </ul>
+            <BookmarkButton
+              href={`/academy/${lesson.course}/${lesson.slug}`}
+              title={lesson.title}
+            />
+          </div>
+        </header>
         <details className="course-outline">
           <summary>
             <span className="course-outline-desktop-label">Course outline</span>
@@ -105,7 +116,7 @@ export default async function LessonPage({
             </span>
           </summary>
           <div className="mobile-lesson-contents">
-            <p>In this lesson</p>
+            <p>On this page</p>
             <LessonContents label="Lesson sections" />
           </div>
           <nav aria-label="Lessons in this course">
@@ -120,9 +131,9 @@ export default async function LessonPage({
                     <span>
                       {index + 1}. {item.title}
                     </span>
-                    <small>
-                      {item.slug === slug ? "You are here" : "Open lesson"}
-                    </small>
+                    {item.slug === slug ? (
+                      <Icon name="check" size={16} />
+                    ) : null}
                   </Link>
                 </li>
               ))}
@@ -130,12 +141,6 @@ export default async function LessonPage({
           </nav>
         </details>
         <EditorialNote editorial={lesson.editorial} />
-        <p className="actions">
-          <BookmarkButton
-            href={`/academy/${lesson.course}/${lesson.slug}`}
-            title={lesson.title}
-          />
-        </p>
         {lesson.prerequisites?.length ? (
           <section className="lesson-prerequisites">
             <h2>Before you begin</h2>
@@ -156,18 +161,23 @@ export default async function LessonPage({
             </ul>
           </section>
         ) : null}
-        <h2 id="objectives">Objectives</h2>
-        <ul>
-          {lesson.objectives.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <section
+          className="study-lesson-objectives"
+          aria-labelledby="objectives"
+        >
+          <h2 id="objectives">What you’ll learn</h2>
+          <ul>
+            {lesson.objectives.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
         <div id="key-concepts">
           <Blocks blocks={lesson.blocks} />
         </div>
         {lesson.experiment === "oxygen-transport" ? <OxygenExperiment /> : null}
-        <h2 id="terms">Terms</h2>
-        <p className="actions">
+        <section className="study-lesson-glossary" aria-labelledby="terms">
+          <h2 id="terms">Terms to know</h2>
           <AddTermsButton
             sourceHref={`/academy/${lesson.course}/${lesson.slug}`}
             terms={lesson.terms.map((term) => ({
@@ -175,15 +185,15 @@ export default async function LessonPage({
               back: term.definition,
             }))}
           />
-        </p>
-        <dl>
-          {lesson.terms.map((term) => (
-            <div key={term.term}>
-              <dt>{term.term}</dt>
-              <dd>{term.definition}</dd>
-            </div>
-          ))}
-        </dl>
+          <dl>
+            {lesson.terms.map((term) => (
+              <div key={term.term}>
+                <dt>{term.term}</dt>
+                <dd>{term.definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <h2 id="clinical-notes">Clinical notes</h2>
         <ul>
           {lesson.clinical.map((item) => (
@@ -219,8 +229,13 @@ export default async function LessonPage({
             </ul>
           </section>
         ) : null}
-        <h2 id="knowledge-check">Check yourself</h2>
-        <LessonChecks checks={lesson.checks} />
+        <section
+          className="study-lesson-check"
+          aria-labelledby="knowledge-check"
+        >
+          <h2 id="knowledge-check">Check your understanding</h2>
+          <LessonChecks checks={lesson.checks} />
+        </section>
         {lesson.tools.length ? (
           <>
             <h2>Practice the arithmetic</h2>
@@ -237,13 +252,10 @@ export default async function LessonPage({
           </>
         ) : null}
         <section className="lesson-next" aria-labelledby="next-step-title">
-          <h2 id="next-step-title">Choose what to study next</h2>
+          <h2 id="next-step-title">Continue studying</h2>
           <Suspense fallback={null}>
             <TopicTrail topics={topicContexts} inLesson />
           </Suspense>
-          <p>
-            Continue through the course when you’re ready. No account is needed.
-          </p>
           <nav className="actions lesson-actions" aria-label="Lesson order">
             {place.previous ? (
               <Link
@@ -259,11 +271,11 @@ export default async function LessonPage({
                 className="btn"
                 href={`/academy/${place.next.course}/${place.next.slug}`}
               >
-                Next course lesson: {place.next.title}
+                Next lesson: {place.next.title} <Icon name="arrow" size={17} />
               </Link>
             ) : (
               <Link className="btn" href="/academy">
-                Choose another course →
+                Browse courses <Icon name="arrow" size={17} />
               </Link>
             )}
           </nav>
@@ -299,13 +311,8 @@ export default async function LessonPage({
         <References references={lesson.references} />
       </article>
       <aside className="lesson-rail">
-        <h2>In this lesson</h2>
+        <h2>On this page</h2>
         <LessonContents label="Lesson contents" />
-        <p>
-          Lesson {place.index + 1} of {place.total}
-          <br />
-          Self-paced study
-        </p>
       </aside>
     </div>
   );

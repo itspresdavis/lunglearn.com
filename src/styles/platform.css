@@ -677,13 +677,6 @@
   .tool-group {
     border: 0;
   }
-  .app-footer > div {
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .app-footer nav {
-    gap: 14px;
-  }
 }
 @media print {
   .app-sidebar,

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import {
   findTopicPosition,
   topicStepHref,
   type TopicContext,
 } from "@/lib/topic-navigation";
+import "@/styles/topic-trail.css";
 
 export function TopicTrail({
   topics,
@@ -65,10 +67,12 @@ export function TopicTrail({
       </div>
       {next ? (
         <Link href={topicStepHref(topic.slug, next.href, from)}>
-          Next in topic: {next.title} →
+          Next in topic: {next.title} <Icon name="arrow" size={17} />
         </Link>
       ) : (
-        <Link href={`/topics/${topic.slug}`}>Return to topic →</Link>
+        <Link href={`/topics/${topic.slug}`}>
+          Return to topic <Icon name="arrow" size={17} />
+        </Link>
       )}
     </nav>
   );

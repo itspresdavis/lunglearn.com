@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { courses, lessons, lessonsIn } from "@/content/curriculum";
+import { courses, lessonsIn } from "@/content/curriculum";
 import { CourseLibrary } from "@/components/learning/course-library";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
+import { Icon } from "@/components/ui/icon";
 import "@/styles/student-learning.css";
+import "@/styles/study-courses.css";
 
 export const metadata: Metadata = {
   title: "Courses and lessons",
@@ -15,74 +17,50 @@ export const metadata: Metadata = {
 
 export default function AcademyPage() {
   const firstLesson = lessonsIn("foundations")[0];
+  const catalog = courses.map((course) => ({
+    ...course,
+    lessons: lessonsIn(course.slug).map(({ slug, title, minutes }) => ({
+      slug,
+      title,
+      minutes,
+    })),
+  }));
+
   return (
-    <section className="section wrap-wide student-academy">
-      <header className="student-library-heading">
-        <div>
-          <p className="kicker">Free respiratory education</p>
-          <h1>Courses and lessons</h1>
-          <p>
-            Read a course in order, or find the lesson for the subject you need.
-            Use the links within a lesson to explore related learning
-            activities.
-          </p>
-        </div>
-        <dl className="student-library-counts">
-          <div>
-            <dt>Courses</dt>
-            <dd>{courses.length}</dd>
-          </div>
-          <div>
-            <dt>Lessons</dt>
-            <dd>{lessons.length}</dd>
-          </div>
-        </dl>
-      </header>
-      <div className="student-library-start">
-        <div>
-          <strong>New to respiratory care?</strong>
-          <p>
-            Begin with{" "}
-            <Link href={`/academy/${firstLesson.course}/${firstLesson.slug}`}>
-              {firstLesson.title}
-            </Link>
-            .
-          </p>
-        </div>
-        <Link
-          className="btn"
-          href={`/academy/${firstLesson.course}/${firstLesson.slug}`}
-        >
-          Start the first lesson
-        </Link>
-      </div>
-      <StudentCourseProgress
-        courses={courses.map((course) => ({
-          slug: course.slug,
-          title: course.title,
-          lessons: lessonsIn(course.slug).map(({ slug, title }) => ({
-            slug,
-            title,
-          })),
-        }))}
-      />
+    <section className="section wrap-wide student-academy study-catalog">
       <CourseLibrary
-        courses={courses.map((course) => ({
-          ...course,
-          lessons: lessonsIn(course.slug).map(
-            ({ slug, title, minutes, access }) => ({
-              slug,
-              title,
-              minutes,
-              access,
-            }),
-          ),
-        }))}
-      />
-      <nav className="student-library-footer" aria-label="Other ways to study">
-        <Link href="/topics">Study by topic</Link>
-        <Link href="/practice">Find a practice activity</Link>
-        <Link href="/atlas">Open the anatomy atlas</Link>
+        courses={catalog}
+        featured={
+          <Link
+            className="study-catalog-feature"
+            href={`/academy/${firstLesson.course}/${firstLesson.slug}`}
+          >
+            <span className="study-catalog-feature-icon">
+              <Icon name="book" size={21} />
+            </span>
+            <span>
+              <span className="study-catalog-feature-label">
+                New to respiratory care? Start here
+              </span>
+              <strong>{firstLesson.title}</strong>
+              <span>{firstLesson.minutes} min lesson</span>
+            </span>
+            <Icon name="arrow" size={21} />
+          </Link>
+        }
+      >
+        <StudentCourseProgress courses={catalog} />
+      </CourseLibrary>
+      <nav className="study-catalog-footer" aria-label="Other ways to study">
+        <Link href="/topics">
+          Study by topic <Icon name="arrow" size={17} />
+        </Link>
+        <Link href="/practice">
+          Find a practice activity <Icon name="arrow" size={17} />
+        </Link>
+        <Link href="/atlas">
+          Open the anatomy atlas <Icon name="arrow" size={17} />
+        </Link>
       </nav>
     </section>
   );

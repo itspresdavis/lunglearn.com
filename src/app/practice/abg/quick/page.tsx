@@ -20,7 +20,7 @@ export default function AbgQuickPage() {
       <AbgPracticeHeader active="quick" />
       <AbgQuickDrill cases={quickAbgCases} />
       <footer className={styles.studyNotes}>
-        <details open>
+        <details>
           <summary>Reference intervals and terminology</summary>
           <p>
             Adult arterial teaching intervals are pH 7.35–7.45, PaCO₂ 35–45 mm

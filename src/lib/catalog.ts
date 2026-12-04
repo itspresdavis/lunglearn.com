@@ -231,10 +231,14 @@ function buildDocuments(): SearchDocument[] {
     });
   }
   for (const question of questions) {
+    const title =
+      question.stem.length > 90
+        ? `${question.stem.slice(0, 90).replace(/\s+\S*$/, "")}…`
+        : question.stem;
     docs.push({
       id: question.id,
       type: "Question",
-      title: question.stem.slice(0, 90),
+      title,
       keywords: [question.topic],
       href: `/board-prep/questions/${question.id}`,
       text: question.topic,

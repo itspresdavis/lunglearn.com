@@ -59,7 +59,9 @@ export function ThemeToggle() {
       aria-pressed={theme === "dark"}
       onClick={toggleTheme}
     >
-      <Icon name="moon" size={17} /> Dark mode
+      <Icon name="moon" size={17} />
+      <span>Dark mode</span>
+      <span className="theme-indicator" aria-hidden="true" />
     </button>
   );
 }

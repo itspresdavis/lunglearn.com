@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 import { abgPracticeHref } from "@/lib/site-navigation";
 import {
   questions,
@@ -25,8 +26,8 @@ export default function PracticePage() {
       <header className="practice-hub-header">
         <h1>Practice</h1>
         <p className="lede">
-          Choose a subject, work through a question or case, and review the
-          reasoning behind your answer.
+          Read an arterial blood gas, identify a structure, or work through a
+          clinical case.
         </p>
         <p className="practice-hub-guest">
           No account is required. Anatomy practice can save progress in this
@@ -35,26 +36,30 @@ export default function PracticePage() {
       </header>
 
       <section aria-labelledby="practice-activities-heading">
-        <h2 id="practice-activities-heading">Choose an activity</h2>
+        <h2 id="practice-activities-heading" className="sr-only">
+          Choose an activity
+        </h2>
         <div className="practice-hub-activities">
-          <article className="practice-hub-activity">
+          <article className="practice-hub-activity practice-hub-feature">
+            <Icon name="pulse" size={30} />
             <div>
               <h3>ABG practice</h3>
               <p>
-                Identify the acid-base disturbance in a short drill, or work
-                through compensation step by step in the reasoning lab.
+                Identify the acid–base pattern in a quick drill. In the
+                reasoning lab, trace each finding through to compensation.
               </p>
               <div className="practice-hub-actions">
-                <Link className="practice-hub-action" href={abgPracticeHref}>
-                  Start quick practice <span aria-hidden="true">→</span>
+                <Link className="btn" href={abgPracticeHref}>
+                  Start quick practice <Icon name="arrow" size={17} />
                 </Link>
                 <Link className="practice-hub-action" href="/practice/abg">
-                  Reasoning lab <span aria-hidden="true">→</span>
+                  Reasoning lab <Icon name="arrow" size={17} />
                 </Link>
               </div>
             </div>
           </article>
           <article className="practice-hub-activity">
+            <Icon name="layers" size={24} />
             <div>
               <h3>Pressure, flow and volume</h3>
               <p>
@@ -66,12 +71,12 @@ export default function PracticePage() {
                 className="practice-hub-action"
                 href="/practice/ventilation"
               >
-                Open the ventilation laboratory{" "}
-                <span aria-hidden="true">→</span>
+                Open the ventilation lab <Icon name="arrow" size={17} />
               </Link>
             </div>
           </article>
           <article className="practice-hub-activity">
+            <Icon name="lungs" size={24} />
             <div>
               <h3>Respiratory structures</h3>
               <p>
@@ -79,11 +84,12 @@ export default function PracticePage() {
                 Use the available 3D model or the text-based activities.
               </p>
               <Link className="practice-hub-action" href="/atlas?mode=practice">
-                Start anatomy practice <span aria-hidden="true">→</span>
+                Start anatomy practice <Icon name="arrow" size={17} />
               </Link>
             </div>
           </article>
           <article className="practice-hub-activity">
+            <Icon name="practice" size={24} />
             <div>
               <h3>Respiratory concepts</h3>
               <p>
@@ -104,11 +110,12 @@ export default function PracticePage() {
                 ))}
               </ul>
               <Link className="practice-hub-action" href="/board-prep">
-                Browse individual questions <span aria-hidden="true">→</span>
+                Browse individual questions <Icon name="arrow" size={17} />
               </Link>
             </div>
           </article>
           <article className="practice-hub-activity">
+            <Icon name="briefcase" size={24} />
             <div>
               <h3>Clinical reasoning</h3>
               <p>
@@ -117,7 +124,7 @@ export default function PracticePage() {
                 before continuing.
               </p>
               <Link className="practice-hub-action" href="/simulations">
-                Choose a case <span aria-hidden="true">→</span>
+                Choose a case <Icon name="arrow" size={17} />
               </Link>
             </div>
           </article>

@@ -1,0 +1,43 @@
+nav.topic-trail {
+  align-items: center;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 0.84rem;
+  gap: 6px 24px;
+  padding: 10px clamp(16px, 4vw, 42px);
+}
+
+nav.topic-trail > div {
+  align-items: center;
+  gap: 0 16px;
+}
+
+nav.topic-trail a {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 8px;
+  min-height: 44px;
+}
+
+nav.topic-trail > a {
+  justify-content: space-between;
+}
+
+nav.topic-trail.topic-trail--inline {
+  border-radius: var(--radius);
+  margin: 0 0 16px;
+  padding: 8px 16px;
+}
+
+@media (max-width: 620px) {
+  nav.topic-trail {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  nav.topic-trail span {
+    padding-block: 3px;
+  }
+}

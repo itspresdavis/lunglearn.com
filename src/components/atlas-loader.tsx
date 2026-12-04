@@ -48,18 +48,24 @@ import { hemodynamicsTeaching } from "@/content/hemodynamics";
 const NO_LESSONS: readonly LessonSource[] = [];
 const NO_TOPICS: readonly TopicContext[] = [];
 const studyModes = {
-  explore: "Browse",
-  guided: "Guided study",
-  practice: "Practice",
+  explore: { label: "Browse", icon: "layers" },
+  guided: { label: "Guided study", icon: "book" },
+  practice: { label: "Practice", icon: "practice" },
 } as const;
 const pathways = [
-  { tour: "airway", summary: "Follow the trachea into the main bronchi." },
+  {
+    tour: "airway",
+    icon: "layers",
+    summary: "Follow the trachea into the main bronchi.",
+  },
   {
     tour: "breathing",
-    summary: "See how the breathing muscle sits below the airways.",
+    icon: "lungs",
+    summary: "See where the diaphragm sits below the airways.",
   },
   {
     tour: "pulmonary-circulation",
+    icon: "pulse",
     summary: "Trace blood between the heart and lungs.",
   },
 ] as const;
@@ -397,9 +403,41 @@ export function AtlasLoader({
     ? focusedRecord
     : undefined;
   const inlineDirectory = mode === "explore" && !loaded;
+  const availablePathways = pathways.filter(({ tour: id }) =>
+    isPubliclyReadableTour(id),
+  );
+  const pathwayChoices = mode === "explore" && availablePathways.length > 0 && (
+    <details className="atlas-study-pathways">
+      <summary>
+        <Icon name="book" size={23} />
+        <span>Study a pathway</span>
+        <Icon name="chevron" size={18} />
+      </summary>
+      <ul role="list">
+        {availablePathways.map(({ tour: id, icon, summary }) => (
+          <li key={id}>
+            <button type="button" onClick={() => openStudy("guided", id)}>
+              <Icon name={icon} size={20} />
+              <span className="atlas-pathway-copy">
+                <strong>{atlasTours[id].title}</strong>
+                <span>{summary}</span>
+              </span>
+              <Icon name="arrow" size={17} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+  const physiologyLink = (
+    <Link className="atlas-physiology-link" href="/atlas/physiology">
+      <Icon name="lungs" size={23} />
+      <span>Physiology diagrams</span>
+      <Icon name="chevron" size={18} />
+    </Link>
+  );
   const directory = (
     <details
-      key="directory"
       className="atlas-study-directory"
       data-atlas-expand=""
       open={inlineDirectory || undefined}
@@ -410,7 +448,6 @@ export function AtlasLoader({
   );
   const workspace = (
     <div
-      key="workspace"
       className="atlas-study-workspace"
       id="atlas-model-workspace"
       tabIndex={-1}
@@ -445,14 +482,19 @@ export function AtlasLoader({
             <h2 id="atlas-overview-title">
               {displayRecord?.name ?? "Airways"}
             </h2>
-            <button
-              className="btn-quiet"
-              type="button"
-              aria-describedby="atlas-model-download"
-              onClick={() => rememberLightweight(false)}
-            >
-              Open 3D <Icon name="arrow" size={16} />
-            </button>
+            <div className="atlas-overview-action">
+              <button
+                className="atlas-open-model"
+                type="button"
+                aria-describedby="atlas-model-download"
+                onClick={() => rememberLightweight(false)}
+              >
+                Open 3D <Icon name="arrow" size={16} />
+              </button>
+              <p id="atlas-model-download" className="atlas-model-download">
+                8 MB download
+              </p>
+            </div>
           </div>
           {displayRecord && (
             <div className="atlas-overview-record">
@@ -472,7 +514,7 @@ export function AtlasLoader({
                   alt="Front view of the larynx, trachea and branching bronchi in the partial BodyParts3D model"
                   width={1000}
                   height={734}
-                  sizes="(max-width: 760px) 100vw, 560px"
+                  sizes="(max-width: 760px) calc(100vw - 36px), (max-width: 1250px) 56vw, 660px"
                 />
                 {airwayLandmarks
                   .filter(({ id }) => isPubliclyReadableItem(getAnatomy(id)))
@@ -490,17 +532,17 @@ export function AtlasLoader({
                         href={recordHref(id)}
                         aria-label={`Anatomy notes: ${name}`}
                       >
-                        {name}
+                        <span>{name}</span>
                       </Link>
                     </div>
                   ))}
               </div>
-              <figcaption>Front view. Patient right is on the left.</figcaption>
+              <figcaption>
+                {displayRecord && "Airway overview. "}
+                Front view. The patient’s right is on your left.
+              </figcaption>
             </figure>
           )}
-          <p id="atlas-model-download" className="atlas-model-download">
-            3D model download: 8 MB
-          </p>
         </section>
       ) : (
         <div className="atlas-reading-workspace atlas-study-reading">
@@ -546,9 +588,6 @@ export function AtlasLoader({
       )}
     </div>
   );
-  const availablePathways = pathways.filter(({ tour: id }) =>
-    isPubliclyReadableTour(id),
-  );
   return (
     <div className="atlas-entry" data-mode={mode}>
       {returnSource && (
@@ -576,7 +615,8 @@ export function AtlasLoader({
                   if (item !== mode) navigate(item);
                 }}
               >
-                {studyModes[item]}
+                <Icon name={studyModes[item].icon} size={17} />
+                {studyModes[item].label}
               </button>
             ))}
         </nav>
@@ -592,42 +632,41 @@ export function AtlasLoader({
         )}
       </div>
       {preferenceError && <p role="status">{preferenceError}</p>}
-      <div className="atlas-study-layout" data-inline={inlineDirectory}>
-        {inlineDirectory ? [directory, workspace] : [workspace, directory]}
-      </div>
-      {mode === "explore" && availablePathways.length > 0 && (
-        <section
-          className="atlas-study-pathways"
-          aria-labelledby="atlas-pathways-heading"
+      {inlineDirectory && (
+        <button
+          className="atlas-find-shortcut"
+          type="button"
+          aria-controls="records"
+          onClick={() =>
+            document.getElementById("anatomy-directory-query")?.focus()
+          }
         >
-          <h2 id="atlas-pathways-heading">Study a pathway</h2>
-          <ul role="list">
-            {availablePathways.map(({ tour: id, summary }) => (
-              <li key={id}>
-                <button type="button" onClick={() => openStudy("guided", id)}>
-                  <span>
-                    <strong>{atlasTours[id].title}</strong>
-                    <span>{summary}</span>
-                  </span>
-                  <Icon name="arrow" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <Icon name="search" size={17} /> Find anatomy
+          <Icon name="arrow" size={16} />
+        </button>
       )}
+      <div className="atlas-study-layout" data-inline={inlineDirectory}>
+        {workspace}
+        <aside className="atlas-study-sidebar" aria-label="Anatomy directory">
+          {directory}
+          {inlineDirectory && (
+            <div className="atlas-directory-actions">
+              {pathwayChoices}
+              {physiologyLink}
+            </div>
+          )}
+        </aside>
+      </div>
       <section
         className="atlas-study-resources"
         aria-label="Anatomy and physiology resources"
       >
-        <Link className="atlas-physiology-link" href="/atlas/physiology">
-          <Icon name="lungs" size={26} />
-          <span>
-            <strong>Physiology diagrams</strong>
-            <span>Study breathing, gas exchange, and blood flow.</span>
-          </span>
-          <Icon name="arrow" size={18} />
-        </Link>
+        {!inlineDirectory && (
+          <div className="atlas-directory-actions">
+            {pathwayChoices}
+            {physiologyLink}
+          </div>
+        )}
         {(isPubliclyReadableItem(alveolarExchange) ||
           isPubliclyReadableItem(circulationContent) ||
           isPubliclyReadableItem(hemodynamicsTeaching)) && (

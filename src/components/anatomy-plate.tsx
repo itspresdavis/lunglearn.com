@@ -39,8 +39,7 @@ export function AnatomyPlate({
         />
       </div>
       <figcaption>
-        Front view <span aria-hidden="true">·</span> Gold marks the selected
-        mesh.{" "}
+        Front view. Gold highlights the structure.{" "}
         <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">
           BodyParts3D
         </a>

@@ -1,149 +1,149 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
+import { Icon } from "@/components/ui/icon";
 import { referenceArticles, calculators } from "@/content/tools";
+
 export const metadata: Metadata = {
   title: "Healthcare professionals",
   description:
     "Find free respiratory reference drafts, educational calculations, teaching sequences and official guideline sources.",
   alternates: { canonical: "/professionals" },
 };
+
+const commonCalculators = [
+  "predicted-body-weight",
+  "minute-ventilation",
+  "oxygen-content",
+  "static-compliance",
+  "acid-base",
+];
+
 export default function ProfessionalsPage() {
   return (
-    <section className="section wrap-wide editorial-page">
-      <header className="editorial-heading">
-        <h1>Respiratory care references and tools.</h1>
-        <p>
-          Find a concept, check a formula or prepare a teaching discussion. All
-          references and learning tools are free.
-        </p>
-        <p>
-          <Link href="/professionals/ce-finder">CEU Finder →</Link>
-        </p>
-      </header>
-      <p className="path-review">
-        Clinical review pending · Lung Learn’s drafts are educational overviews,
-        not approved clinical protocols. Check original sources and local
-        policy.
-      </p>
+    <div className="section wrap-wide study-hub">
+      <div className="study-hub-topline">
+        <HubHeading title="Resources for respiratory clinicians">
+          Look up a concept, work through a calculation, or find material for a
+          teaching session.
+        </HubHeading>
+        <Link href="/professionals/ce-finder" className="btn">
+          CEU Finder <Icon name="arrow" size={18} />
+        </Link>
+      </div>
+
       <form
         action="/search"
-        className="home-search"
+        className="study-hub-search"
         role="search"
         aria-label="Find a clinical resource"
       >
         <label className="sr-only" htmlFor="professional-query">
           Find a concept, formula or medicine
         </label>
-        <input
-          id="professional-query"
-          type="search"
-          name="q"
-          placeholder="Find a concept, formula or medicine"
-          maxLength={160}
-          required
-        />
+        <div>
+          <Icon name="search" size={19} />
+          <input
+            id="professional-query"
+            type="search"
+            name="q"
+            placeholder="e.g. oxygen devices"
+            maxLength={160}
+            required
+          />
+        </div>
         <button className="btn" type="submit">
           Search
         </button>
       </form>
-      <div className="reference-groups">
-        <section>
-          <h2>Concept references</h2>
-          <p>Start with the subject you need.</p>
-          <ul>
-            {referenceArticles.map((item) => (
-              <li key={item.slug}>
-                <Link href={`/reference/${item.slug}`}>{item.title}</Link>
-              </li>
-            ))}
-          </ul>
-          <Link href="/pharmacology">Medication library →</Link>
+
+      <aside className="study-hub-note">
+        <Icon name="info" size={19} />
+        <p>
+          Clinical review pending. For patient care, use original sources and
+          follow your local policies.
+        </p>
+        <Link href="/editorial">Editorial standards</Link>
+      </aside>
+
+      <div className="study-hub-grid">
+        <section className="study-hub-panel study-hub-soft">
+          <h2>Clinical reference</h2>
+          <HubLinks
+            links={[
+              ...referenceArticles.map((item) => ({
+                href: `/reference/${item.slug}`,
+                title: item.title,
+              })),
+              { href: "/pharmacology", title: "Medication library" },
+            ]}
+          />
         </section>
-        <section>
-          <h2>Work through a calculation</h2>
-          <p>Formulas, units, example inputs and limitations.</p>
-          <ul>
-            {calculators
-              .filter((item) =>
-                [
-                  "predicted-body-weight",
-                  "minute-ventilation",
-                  "oxygen-content",
-                  "static-compliance",
-                  "acid-base",
-                ].includes(item.slug),
-              )
-              .map((item) => (
-                <li key={item.slug}>
-                  <Link href={`/calculators/${item.slug}`}>{item.title}</Link>
-                </li>
-              ))}
-          </ul>
-          <Link href="/calculators">All calculators →</Link>
+        <section className="study-hub-panel">
+          <h2>Calculators</h2>
+          <HubLinks
+            links={[
+              ...calculators
+                .filter((item) => commonCalculators.includes(item.slug))
+                .map((item) => ({
+                  href: `/calculators/${item.slug}`,
+                  title: item.title,
+                })),
+              { href: "/calculators", title: "All calculators" },
+            ]}
+          />
         </section>
-        <section>
+        <section className="study-hub-panel">
           <h2>Resources for teaching</h2>
-          <p>Use existing resources in a sequence, or open a tool directly.</p>
-          <ul>
-            <li>
-              <Link href="/topics">Connected topic sequences</Link>
-            </li>
-            <li>
-              <Link href="/simulations">Fictional case discussions</Link>
-            </li>
-            <li>
-              <Link href="/atlas">Respiratory anatomy atlas</Link>
-            </li>
-            <li>
-              <Link href="/patients">Patient education & printable guides</Link>
-            </li>
-            <li>
-              <Link href="/educators">Classroom tools & availability</Link>
-            </li>
-          </ul>
+          <HubLinks
+            links={[
+              { href: "/topics", title: "Topics and related lessons" },
+              { href: "/simulations", title: "Case discussions" },
+              { href: "/atlas", title: "Respiratory anatomy atlas" },
+              { href: "/patients", title: "Patient education guides" },
+              { href: "/educators", title: "Educator resources" },
+            ]}
+          />
         </section>
-        <section>
-          <h2>Go to the original source</h2>
-          <p>
-            External organizations publish their own resources. These links do
-            not imply endorsement of Lung Learn.
-          </p>
-          <ul>
-            <li>
-              <a href="https://www.aarc.org/resource/clinical-practice-guidelines/">
-                AARC clinical practice guidelines ↗
-              </a>
-            </li>
-            <li>
-              <a href="https://www.nhlbi.nih.gov/health/lungs">
-                NHLBI: How the lungs work ↗
-              </a>
-            </li>
-            <li>
-              <a href="https://medlineplus.gov/lungdiseases.html">
-                MedlinePlus: Lung diseases ↗
-              </a>
-            </li>
-          </ul>
+        <section className="study-hub-panel">
+          <h2>Original sources</h2>
+          <HubLinks
+            links={[
+              {
+                href: "https://www.aarc.org/resource/clinical-practice-guidelines/",
+                title: "AARC clinical practice guidelines",
+              },
+              {
+                href: "https://www.nhlbi.nih.gov/health/lungs",
+                title: "How the lungs work",
+                description: "National Heart, Lung, and Blood Institute",
+              },
+              {
+                href: "https://medlineplus.gov/lungdiseases.html",
+                title: "Lung diseases",
+                description: "MedlinePlus",
+              },
+            ]}
+          />
         </section>
       </div>
-      <aside className="home-standards">
-        <div>
-          <h2>Continuing education</h2>
-          <p>
-            Lung Learn does not currently award accredited continuing education
-            credit or certificates of professional competence.
-          </p>
-        </div>
-        <div>
-          <Link href="/professionals/ce-finder">CEU Finder</Link>
-          <Link href="/editorial">Review & publication standards</Link>
-          <Link href="/professionals/organizer">
-            Continuing education organizer & availability
-          </Link>
-          <Link href="/resources">What is available</Link>
-        </div>
-      </aside>
-    </section>
+
+      <section className="study-hub-section study-hub-panel">
+        <h2>Continuing education</h2>
+        <p>
+          Lung Learn does not currently award accredited continuing education
+          credit or certificates of professional competence.
+        </p>
+        <HubLinks
+          links={[
+            {
+              href: "/professionals/organizer",
+              title: "Continuing education organizer",
+            },
+            { href: "/resources", title: "Find more resources" },
+          ]}
+        />
+      </section>
+    </div>
   );
 }

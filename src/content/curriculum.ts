@@ -74,7 +74,7 @@ export const courses: Course[] = [
     title: "Foundations of respiratory care",
     level: "beginner",
     summary:
-      "What the profession studies, the language it uses, and the obligations that come with the license.",
+      "The respiratory therapist’s role, common terms, and professional responsibilities.",
   },
   {
     slug: "cardiopulmonary",
@@ -329,8 +329,8 @@ export const lessons: Lesson[] = [
     minutes: 30,
     access: "free",
     objectives: [
-      "Trace conducting airways separately from gas-exchange regions.",
-      "Name the carina and the two main bronchi without inventing a depth for a tube.",
+      "Trace the path of air and distinguish the conducting airways from the regions where gas exchange occurs.",
+      "Locate the carina and identify the right and left main bronchi.",
     ],
     blocks: [
       {
@@ -341,7 +341,7 @@ export const lessons: Lesson[] = [
         type: "p",
         text: "The trachea ends at the carina, where it divides. The right main bronchus is wider, shorter, and more vertical. The left is longer and more horizontal. Lobar bronchi, then segmental bronchi, then smaller bronchi and bronchioles follow. Gas exchange begins as alveoli appear, in respiratory bronchioles and alveolar ducts, and it is the work of the alveolar region. Cartilage disappears as the airways get small. Smooth muscle does not, which is why a bronchiole can narrow.",
       },
-      { type: "h", text: "What the model on this site actually contains" },
+      { type: "h", text: "What to look for in the Atlas" },
       {
         type: "p",
         text: "The thoracic model includes a trachea, both main bronchi, many segmental bronchi, laryngeal cartilages, and the diaphragm, taken from BodyParts3D. It does not include lung tissue, pleura, or alveoli. Those structures have text records. A schematic of an alveolus is labeled as a schematic. Treating the bronchial tree as if it were the lung would be a mistake the site is built to avoid.",
@@ -363,7 +363,7 @@ export const lessons: Lesson[] = [
       "A tube past the carina into the right main bronchus leaves the left lung unventilated. Listen and look. Do not trust a centimeter mark alone.",
     ],
     example: {
-      title: "Why the right side",
+      title: "Why the right main bronchus matters",
       steps: [
         "The right main bronchus continues the line of the trachea more closely than the left.",
         "An object that falls down the airway, or a tube that is pushed too far, more often follows that line.",

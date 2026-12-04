@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 import { queryCatalog } from "@/lib/catalog";
 import { publicationRecords } from "@/lib/publication-records";
 import { getAnatomy } from "@/content/anatomy";
@@ -41,31 +42,31 @@ export default async function SearchPage({
   const hrefFor = (category: string) => searchHref(q, category);
   return (
     <section className="section wrap search-page">
-      <header className="page-heading">
+      <header className="search-intro">
         <h1>Search the library</h1>
-        <p>Find a lesson, anatomical structure, calculation or reference.</p>
+        <p>Find lessons, atlas structures, patient guides, and tools.</p>
+        <form
+          className="finder"
+          action="/search"
+          role="search"
+          aria-label="Library search"
+        >
+          <label className="sr-only" htmlFor="library-query">
+            Search topic
+          </label>
+          <input
+            id="library-query"
+            type="search"
+            name="q"
+            maxLength={160}
+            defaultValue={q}
+            placeholder="Try asthma, oxygen, or ABG"
+          />
+          <button className="btn" type="submit">
+            <Icon name="search" size={17} /> Search
+          </button>
+        </form>
       </header>
-      <form
-        className="finder"
-        action="/search"
-        role="search"
-        aria-label="Library search"
-      >
-        <label className="sr-only" htmlFor="library-query">
-          Search topic
-        </label>
-        <input
-          id="library-query"
-          type="search"
-          name="q"
-          maxLength={160}
-          defaultValue={q}
-          placeholder="Try asthma, oxygen or ABG"
-        />
-        <button className="btn" type="submit">
-          Search
-        </button>
-      </form>
       {allHits.length > 0 && (
         <nav className="search-filters" aria-label="Filter search results">
           <Link href={hrefFor("")} aria-current={!type ? "page" : undefined}>
@@ -83,19 +84,15 @@ export default async function SearchPage({
           ))}
         </nav>
       )}
-      <p className="muted" role="status">
-        {q
-          ? matches.length
+      {q && (
+        <p className="search-result-summary" role="status">
+          {matches.length
             ? `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${q}”${type ? ` · ${type}` : ""}.${results.pages > 1 ? ` Showing ${results.start}–${results.end}.` : ""}`
-            : `No results for “${q}”. Try a shorter topic or one of the suggestions below.`
-          : "Search free lessons, patient guides and reference tools. No account needed."}
-      </p>
+            : `No results for “${q}”. Try a shorter search or choose a topic below.`}
+        </p>
+      )}
       {hits.length ? (
         <>
-          <p className="review-caption">
-            Check each resource’s review status. Search results are educational
-            resources, not treatment advice.
-          </p>
           <ol className="search-results" start={results.start}>
             {hits.map((hit) => {
               const publication = publications.get(hit.href);
@@ -105,18 +102,21 @@ export default async function SearchPage({
               return (
                 <li key={hit.id}>
                   <Link href={hit.href}>
-                    <span className="search-result-type">
-                      {hit.type} · Free
-                    </span>
+                    <span className="search-result-type">{hit.type}</span>
                     <h2>{hit.title}</h2>
                     {hit.excerpt && <p>{hit.excerpt}</p>}
                     {(publication || hit.type === "Study path") && (
                       <span className="review-caption">
                         {publication && isIndexable(publication)
-                          ? "Editorially approved · See review details"
-                          : "Draft or review required · Check source details"}
+                          ? "Editorially approved"
+                          : "Draft or review required"}
                       </span>
                     )}
+                    <Icon
+                      className="search-result-arrow"
+                      name="arrow"
+                      size={19}
+                    />
                   </Link>
                   {anatomy?.mesh && (
                     <Link
@@ -164,7 +164,8 @@ export default async function SearchPage({
                 key={topic}
                 href={`/search?${new URLSearchParams({ q: topic })}`}
               >
-                {topic} →
+                {topic}
+                <Icon name="arrow" size={14} />
               </Link>
             ))}
           </div>
