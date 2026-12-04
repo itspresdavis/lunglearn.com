@@ -112,9 +112,9 @@ export function manageMobileNavigation({
     element.inert = true;
   });
   const frame = requestAnimationFrame(() => {
-    const current = panel.querySelector<HTMLElement>(
-      'nav [aria-current="page"], nav [aria-current="location"]',
-    );
+    const current =
+      panel.querySelector<HTMLElement>('nav [aria-current="page"]') ??
+      panel.querySelector<HTMLElement>('nav [aria-current="location"]');
     (current ?? panel.querySelector<HTMLElement>("nav a"))?.focus();
   });
   const keyboard = (event: KeyboardEvent) => {

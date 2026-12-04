@@ -1,0 +1,75 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(12px, 2vw, 20px);
+  align-items: start;
+}
+
+.outlines :global(.btn) {
+  min-height: 44px;
+}
+
+.activity ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+
+.activity li + li {
+  border-top: 1px solid var(--line);
+}
+
+.activity li a {
+  display: block;
+  padding: 8px 3px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.activity li a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.activity li strong {
+  display: inline-block;
+  margin-inline-end: 6px;
+  color: var(--link);
+  font-weight: 650;
+}
+
+.activity li span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.activity > a {
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.share {
+  margin-block-start: clamp(16px, 3vw, 28px);
+}
+
+.share h2 {
+  margin: 0;
+  font: 400 clamp(1.8rem, 3vw, 2.3rem) / 1.08 var(--display);
+}
+
+.share p {
+  margin-block: 7px 12px;
+  color: var(--muted);
+}
+
+.share :global(.study-hub-links) {
+  display: grid;
+  gap: 0 clamp(12px, 2.5vw, 26px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 670px) {
+  .workspace,
+  .share :global(.study-hub-links) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runInNewContext } from "node:vm";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SiteHeader } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import {
   isNavigationPath,
   manageMobileNavigation,
@@ -135,6 +135,28 @@ describe("site orientation", () => {
     expect(html).toContain('class="mobile-nav-search"');
     expect(html).toContain('href="/search"');
   });
+  it("prioritizes search, the guide and saved learning in the drawer and keeps a footer search link", () => {
+    route.pathname = "/learn";
+    const html = renderToStaticMarkup(<SiteHeader />);
+    const startingLinks = html.match(
+      /<nav [^>]*aria-label="Find and continue learning"[^>]*>(.*?)<\/nav>/s,
+    )![1];
+    expect(
+      [...startingLinks.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
+    ).toEqual(["/search", "/resources", "/learn"]);
+    expect(startingLinks).toMatch(
+      /<a[^>]*aria-current="page"[^>]*href="\/learn"/,
+    );
+    expect(html.indexOf("Find and continue learning")).toBeLessThan(
+      html.indexOf('aria-label="Browse by audience"'),
+    );
+    expect(html.indexOf('aria-label="Browse by audience"')).toBeLessThan(
+      html.indexOf('aria-label="Primary"'),
+    );
+    expect(renderToStaticMarkup(<SiteFooter />)).toContain(
+      'href="/search">Search Lung Learn</a>',
+    );
+  });
 });
 
 describe("theme before page paint", () => {
@@ -163,7 +185,7 @@ describe("theme before page paint", () => {
   );
 });
 
-function drawer() {
+function drawer(hasExactPage = false) {
   let active: unknown = null;
   const handlers = new Map<string, (event: KeyboardEvent) => void>();
   const frames = new Map<number, FrameRequestCallback>();
@@ -188,14 +210,24 @@ function drawer() {
   }
   const first = element();
   const current = element();
+  const exact = element();
   const hidden = element(false);
   const last = element();
   const trigger = element();
   const background = [element(true, true), element()];
-  const focusable = [first, current, hidden, last];
+  const focusable = [
+    first,
+    current,
+    ...(hasExactPage ? [exact] : []),
+    hidden,
+    last,
+  ];
   const panel = {
-    querySelector: (selector: string) =>
-      selector.includes("aria-current") ? current : first,
+    querySelector: (selector: string) => {
+      if (selector.includes('"page"')) return hasExactPage ? exact : null;
+      if (selector.includes('"location"')) return current;
+      return first;
+    },
     querySelectorAll: () => focusable,
     contains: (value: unknown) => focusable.includes(value as typeof first),
   };
@@ -213,6 +245,7 @@ function drawer() {
   return {
     first,
     current,
+    exact,
     hidden,
     last,
     trigger,
@@ -244,6 +277,13 @@ describe("mobile navigation focus and cleanup", () => {
     expect(state.background.every((item) => item.inert)).toBe(true);
     state.frames.get(1)?.(0);
     expect(state.current.focus).toHaveBeenCalledOnce();
+  });
+  it("focuses the exact current page ahead of an earlier active audience", () => {
+    const state = drawer(true);
+    state.open();
+    state.frames.get(1)?.(0);
+    expect(state.exact.focus).toHaveBeenCalledOnce();
+    expect(state.current.focus).not.toHaveBeenCalled();
   });
   it("wraps Tab and Shift+Tab and recovers focus that moves outside the drawer", () => {
     const state = drawer();

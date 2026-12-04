@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
+import { Icon } from "@/components/ui/icon";
 import { diseases } from "@/content/diseases";
 
 export const metadata: Metadata = {
@@ -8,35 +10,42 @@ export const metadata: Metadata = {
 };
 
 export default function DiseasesPage() {
-  const systems = [...new Set(diseases.flatMap((disease) => disease.systems))];
+  const entries = diseases.toSorted((a, b) => a.title.localeCompare(b.title));
   return (
-    <section className="section wrap">
-      <p className="kicker">Reference</p>
-      <h1>Disease library</h1>
-      <p className="lede">
-        {diseases.length} cardiopulmonary entries. Findings are typical teaching
-        patterns, not a description of every patient. None of these entries is
-        clinically approved.
-      </p>
-      {systems.map((system) => (
-        <section key={system}>
-          <h2>{system}</h2>
-          <ul className="rows">
-            {diseases
-              .filter((disease) => disease.systems.includes(system))
-              .map((disease) => (
-                <li key={disease.slug}>
-                  <Link href={`/diseases/${disease.slug}`}>
-                    <span className="row-title">{disease.title}</span>
-                    <span className="row-meta">
-                      {disease.categories.join(", ")}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
-    </section>
+    <div className="section wrap-wide study-hub">
+      <div className="study-hub-topline">
+        <HubHeading title="Disease library">
+          Study how cardiopulmonary conditions develop and how care teams assess
+          them. For plain-language information about a diagnosis, see the
+          patient guides.
+        </HubHeading>
+        <Link href="/patients" className="btn-quiet">
+          Patient and family guides <Icon name="arrow" size={17} />
+        </Link>
+      </div>
+      <aside className="study-hub-note" aria-label="Editorial status">
+        <Icon name="info" size={19} />
+        <p>
+          Clinical review pending. Entries describe typical teaching patterns.
+        </p>
+        <Link href="/editorial">Editorial standards</Link>
+      </aside>
+      <section
+        className="study-hub-section study-hub-cards"
+        aria-labelledby="condition-list-title"
+      >
+        <h2 id="condition-list-title">Conditions A–Z</h2>
+        <HubLinks
+          links={entries.map(({ slug, title, categories, systems }) => ({
+            href: `/diseases/${slug}`,
+            title,
+            description: [
+              ...categories,
+              ...systems.filter((system) => system !== "Respiratory"),
+            ].join(" · "),
+          }))}
+        />
+      </section>
+    </div>
   );
 }

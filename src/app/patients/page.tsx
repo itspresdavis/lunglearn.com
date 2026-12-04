@@ -17,6 +17,8 @@ const plainTopics: Partial<Record<string, string>> = {
   "pulmonary-fibrosis": "Lung scarring",
   "pulmonary-hypertension": "High blood pressure in the lung vessels",
   "pulmonary-embolism": "Usually a blood clot in a lung artery",
+  "sleep-apnea": "Sleep studies and positive airway pressure",
+  "inhalers-and-spacers": "Metered-dose and dry-powder inhalers",
   "breathing-tests": "Lung function tests and spirometry",
   "pulmonary-rehabilitation": "Supported exercise and education",
 };
@@ -30,10 +32,11 @@ export default function PatientsPage() {
       </HubHeading>
 
       <PatientGuideDirectory
-        guides={patientGuides.map(({ category, slug, title }) => ({
+        guides={patientGuides.map(({ category, slug, title, summary }) => ({
           category,
           slug,
           title,
+          summary,
           plainTopic: plainTopics[slug],
         }))}
       />

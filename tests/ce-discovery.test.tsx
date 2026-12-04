@@ -1,8 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ProfessionalsPage from "@/app/professionals/page";
 import { queryCatalog } from "@/lib/catalog";
 import { siteNavigationLocation } from "@/lib/site-navigation";
+import { professionalOrganizerAvailable } from "@/server/professional-availability";
+
+vi.mock("@/server/professional-availability", () => ({
+  professionalOrganizerAvailable: vi.fn(),
+}));
+
+beforeEach(() => {
+  vi.mocked(professionalOrganizerAvailable).mockReturnValue(false);
+});
 
 describe("continuing education discovery", () => {
   it("offers the free directory from professional resources and search", () => {
@@ -10,11 +19,12 @@ describe("continuing education discovery", () => {
     expect(html).toContain('href="/professionals/ce-finder"');
     const quickAccess = html.indexOf('aria-label="Professional shortcuts"');
     expect(quickAccess).toBeGreaterThan(-1);
-    expect(html.indexOf('action="/search"')).toBeLessThan(quickAccess);
+    expect(quickAccess).toBeLessThan(html.indexOf('action="/search"'));
     expect(html.indexOf('href="/reference/oxygen-devices"')).toBeLessThan(
       html.indexOf("Clinical reference"),
     );
     expect(html).toContain('href="/practice/abg/quick"');
+    expect(html).not.toContain('href="/professionals/organizer"');
     for (const query of ["CEU", "CRCE", "continuing education"]) {
       expect(
         queryCatalog(query).some(
@@ -24,6 +34,15 @@ describe("continuing education discovery", () => {
     }
     expect(siteNavigationLocation("/professionals/ce-finder").title).toBe(
       "CEU Finder",
+    );
+  });
+  it("shows personal CE records when the organizer can save", () => {
+    vi.mocked(professionalOrganizerAvailable).mockReturnValue(true);
+    expect(renderToStaticMarkup(<ProfessionalsPage />)).toContain(
+      'href="/professionals/organizer"',
+    );
+    expect(renderToStaticMarkup(<CeFinderPage />)).toContain(
+      'href="/professionals/organizer"',
     );
   });
 });
@@ -71,6 +90,7 @@ describe("public CE finder", () => {
       'aria-label="View Hamilton Medical e-Academy provider details"',
     );
     expect(html).not.toContain('href="/sign-in');
+    expect(html).not.toContain('href="/professionals/organizer"');
     expect(metadata.robots).toEqual({ index: false, follow: true });
   });
 });

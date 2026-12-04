@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StudyPathShare } from "@/components/learning/study-path-share";
 import { Icon } from "@/components/ui/icon";
 import { getTopicPath, topicPaths } from "@/content/topic-paths";
 import { topicStepHref } from "@/lib/topic-navigation";
@@ -17,10 +18,21 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const topic = getTopicPath((await params).slug);
+  const canonical = topic ? `/topics/${topic.slug}` : "/topics";
   return {
     title: topic?.title ?? "Study topic",
-    alternates: { canonical: topic ? `/topics/${topic.slug}` : "/topics" },
+    description: topic?.summary,
+    alternates: { canonical },
     robots: { index: false, follow: true },
+    ...(topic && {
+      openGraph: {
+        type: "website",
+        siteName: "Lung Learn",
+        title: `${topic.title} study path · Lung Learn`,
+        description: topic.summary,
+        url: canonical,
+      },
+    }),
   };
 }
 
@@ -107,6 +119,14 @@ export default async function TopicPage({
               </ul>
             </section>
           ) : null}
+          <StudyPathShare
+            url={
+              new URL(
+                `/topics/${topic.slug}`,
+                process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com",
+              ).href
+            }
+          />
           <nav
             className="study-pathway-related"
             aria-labelledby="topic-related-title"

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   ExamRunner,
   PracticeChoiceReview,
+  QuestionPractice,
 } from "@/components/practice/exam-runner";
 import { questions } from "@/content/questions";
 
@@ -69,5 +70,16 @@ describe("practice choice review", () => {
     expect(html).not.toContain("Why the other choices do not fit");
     expect(html).not.toContain(question.explanation);
     expect(html).not.toContain(question.whyWrong[0]);
+  });
+
+  it("offers one-question feedback without requiring optional setup or revealing the answer", () => {
+    const html = renderToStaticMarkup(<QuestionPractice item={question} />);
+    expect(html).toMatch(/disabled="">Check answer<\/button>/);
+    expect(html).toContain("Untimed practice");
+    expect(html).toMatch(
+      /<details class="practice-one-options"><summary>Timer and review options<\/summary>/,
+    );
+    expect(html).not.toContain(question.explanation);
+    expect(html).not.toContain("Finish &amp; review now");
   });
 });

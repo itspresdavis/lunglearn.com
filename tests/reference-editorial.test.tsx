@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PatientAirwayFigure } from "@/components/education/patient-airway-figure";
 import PatientsPage from "@/app/patients/page";
 import PatientGuidePage, { generateMetadata } from "@/app/patients/[slug]/page";
+import DiseasesPage, { metadata as diseaseMetadata } from "@/app/diseases/page";
 import { patientGuides } from "@/content/patient-guides";
 import { diseases } from "@/content/diseases";
 import { isIndexable } from "@/lib/editorial";
@@ -12,6 +13,7 @@ describe("educational reference integrity", () => {
     const html = renderToStaticMarkup(<PatientsPage />);
     expect(html).toContain('for="patient-guide-query"');
     expect(html).toContain("Lung scarring");
+    expect(html).toContain("Read about a test or device");
     for (const guide of patientGuides) {
       expect(html).toContain(`href="/patients/${guide.slug}"`);
     }
@@ -22,6 +24,7 @@ describe("educational reference integrity", () => {
     const html = renderToStaticMarkup(await PatientGuidePage({ params }));
     const asthma = patientGuides.find(({ slug }) => slug === "asthma")!;
     expect(html).toContain('href="#safety"');
+    expect(html).toContain('href="#symptoms">Read the guide');
     expect(html).toContain(
       asthma.sections.find(({ id }) => id === "safety")!.text,
     );
@@ -33,12 +36,30 @@ describe("educational reference integrity", () => {
     );
     expect(html).toContain('id="questions"');
     expect(html).toContain(asthma.questions[0]);
+    expect(html).toContain("Copy this question");
     expect(html).toContain('id="references"');
     expect(html).toContain(asthma.references[0].url);
     expect((await generateMetadata({ params })).robots).toEqual({
       index: false,
       follow: true,
     });
+  });
+
+  it("lists each clinical condition once and links to the patient directory", () => {
+    const html = renderToStaticMarkup(<DiseasesPage />);
+    for (const disease of diseases) {
+      expect(html.split(`href="/diseases/${disease.slug}"`)).toHaveLength(2);
+    }
+    expect(html).toContain('href="/patients"');
+    expect(html).toContain("Clinical review pending.");
+    expect(diseaseMetadata.robots).toEqual({ index: false, follow: true });
+  });
+
+  it("links the home oxygen guide directly to its existing fire safety text", async () => {
+    const params = Promise.resolve({ slug: "home-oxygen" });
+    const html = renderToStaticMarkup(await PatientGuidePage({ params }));
+    expect(html).toContain('href="#fire">Prevent fires');
+    expect(html).toContain('id="fire"');
   });
 
   it("provides an accessible, explicitly schematic asthma illustration", () => {

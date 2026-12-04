@@ -51,10 +51,15 @@ export default async function LearnPage() {
         </HubHeading>
         <div className="study-hub-grid study-hub-grid-main">
           <GuestLearningDashboard
-            lessons={readableLessons.map(({ course, slug, title }) => ({
-              course,
+            courses={courses.map(({ slug, title }) => ({
               slug,
               title,
+              lessons: readableLessons
+                .filter((lesson) => lesson.course === slug)
+                .map(({ slug: lessonSlug, title: lessonTitle }) => ({
+                  slug: lessonSlug,
+                  title: lessonTitle,
+                })),
             }))}
             structures={anatomyRecords
               .filter(isPubliclyReadableItem)
