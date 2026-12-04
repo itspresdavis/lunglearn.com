@@ -41,3 +41,23 @@
   --warn-bg: #332c20;
   --good: #8dd6b6;
 }
+
+/* Use the device theme even if the theme startup script can't run. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #111722;
+    --bg-raise: #182130;
+    --sidebar: #151d29;
+    --ink: #e8edf6;
+    --muted: #a5b2c5;
+    --line: #2d394c;
+    --link: #8dd6d4;
+    --accent: #8dd6d4;
+    --accent-hover: #b8ecea;
+    --accent-soft: #19373e;
+    --warn: #e7c58a;
+    --warn-bg: #332c20;
+    --good: #8dd6b6;
+  }
+}

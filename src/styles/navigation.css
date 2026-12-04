@@ -20,8 +20,8 @@
 
 .app-toolbar .brand strong,
 .app-sidebar .brand strong {
-  font: 700 clamp(1.25rem, 2.2vw, 1.68rem) / 1.1 var(--display);
-  letter-spacing: -0.04em;
+  font: 700 clamp(1.15rem, 2vw, 1.4rem) / 1.1 var(--sans);
+  letter-spacing: -0.035em;
 }
 
 .app-toolbar .brand svg,
@@ -41,8 +41,7 @@
   align-self: stretch;
 }
 
-.header-links a,
-.toolbar-desk {
+.header-links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -68,18 +67,29 @@
   margin-inline-start: auto;
 }
 
-.toolbar-desk {
-  padding-inline: 10px;
-  color: var(--link);
-}
-
-.toolbar-desk:hover {
-  text-decoration: underline;
-}
-
-.toolbar-fallback,
-.app-toolbar:has(.toolbar-fallback) .toolbar-actions {
+:root:not([data-theme]) .toolbar-actions {
   display: none;
+}
+
+.toolbar-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-raise);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.toolbar-theme:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--link);
 }
 
 .toolbar-search {
@@ -223,7 +233,7 @@
 
 .app-sidebar nav a,
 .mobile-nav-search,
-.sidebar-bottom :is(a, button),
+.sidebar-bottom a,
 .sidebar-more summary {
   min-height: 44px;
   padding: 8px 9px;
@@ -235,7 +245,7 @@
 
 .app-sidebar nav a,
 .mobile-nav-search,
-.sidebar-bottom :is(a, button) {
+.sidebar-bottom a {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -267,12 +277,6 @@
 
 .sidebar-more summary {
   line-height: 1.8;
-}
-
-.sidebar-bottom button {
-  width: 100%;
-  border: 0;
-  background: transparent;
 }
 
 .app-footer {
@@ -307,33 +311,48 @@
   margin: 6px 0 0;
 }
 
-@media (max-width: 850px) {
-  .header-links,
-  .toolbar-desk {
-    display: none;
-  }
-
+@media (max-width: 900px) {
   .app-toolbar-inner {
-    min-height: 58px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand actions" "links links";
+    gap: 0 7px;
+    padding-top: 5px;
   }
 
-  .toolbar-fallback {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 12px;
+  .app-toolbar-inner .brand {
+    grid-area: brand;
   }
 
-  .toolbar-fallback a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+  .header-links {
+    grid-area: links;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .header-links a {
     font-size: 0.825rem;
+  }
+
+  .toolbar-actions {
+    grid-area: actions;
   }
 
   .global-search {
     position: fixed;
     inset: 63px 16px auto;
     width: auto;
+  }
+}
+
+@media (max-width: 370px) {
+  .app-toolbar-inner .brand svg,
+  .toolbar-theme svg {
+    display: none;
+  }
+
+  .toolbar-actions {
+    gap: 2px;
   }
 }
 

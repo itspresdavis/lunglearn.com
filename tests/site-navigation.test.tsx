@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runInNewContext } from "node:vm";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SiteHeader } from "@/components/site-chrome";
 import {
@@ -7,6 +8,7 @@ import {
   primaryNavigation,
   siteNavigationLocation,
 } from "@/lib/site-navigation";
+import { initializeSiteTheme } from "@/lib/site-theme";
 
 const route = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
@@ -83,6 +85,16 @@ describe("site orientation", () => {
     expect(primary).toContain('href="/practice/abg/quick"');
     expect(html).not.toContain('href="/sign-up"');
   });
+  it("puts the theme control and direct learning links in the header", () => {
+    const html = renderToStaticMarkup(<SiteHeader />);
+    const header = html.match(
+      /<header class="app-toolbar">(.*?)<\/header>/s,
+    )![1];
+    expect(header).toContain('class="toolbar-theme" aria-pressed="false"');
+    expect(header).toContain("Dark mode");
+    expect(header).toContain('href="/academy">Courses</a>');
+    expect(header).toContain('href="/learn">My learning</a>');
+  });
   it("marks the direct ABG drill as the only active drawer item", () => {
     route.pathname = "/practice/abg/quick";
     const html = renderToStaticMarkup(<SiteHeader />);
@@ -123,6 +135,32 @@ describe("site orientation", () => {
     expect(html).toContain('class="mobile-nav-search"');
     expect(html).toContain('href="/search"');
   });
+});
+
+describe("theme before page paint", () => {
+  it.each([
+    [null, true, "dark"],
+    ["light", true, "light"],
+    ["dark", false, "dark"],
+    ["unknown", false, "light"],
+    [undefined, true, "dark"],
+  ])(
+    "resolves a saved value of %s with a dark device setting of %s",
+    (saved, dark, expected) => {
+      const dataset: { theme?: string } = {};
+      runInNewContext(initializeSiteTheme, {
+        localStorage: {
+          getItem: () => {
+            if (saved === undefined) throw new Error("Storage unavailable");
+            return saved;
+          },
+        },
+        document: { documentElement: { dataset } },
+        window: { matchMedia: () => ({ matches: dark }) },
+      });
+      expect(dataset.theme).toBe(expected);
+    },
+  );
 });
 
 function drawer() {

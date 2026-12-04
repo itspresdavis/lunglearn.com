@@ -7,10 +7,10 @@ export const primaryNavigation: {
   label: string;
   icon: IconName;
 }[] = [
-  { href: "/topics", label: "Study by topic", icon: "book" },
+  { href: "/academy", label: "Courses", icon: "layers" },
   { href: "/atlas", label: "Anatomy atlas", icon: "lungs" },
   { href: abgPracticeHref, label: "ABG practice", icon: "practice" },
-  { href: "/academy", label: "Courses & lessons", icon: "layers" },
+  { href: "/topics", label: "Study by topic", icon: "book" },
   { href: "/practice", label: "Practice", icon: "practice" },
   { href: "/calculators", label: "Calculators", icon: "calculator" },
   { href: "/professionals/ce-finder", label: "CEU Finder", icon: "briefcase" },
