@@ -25,7 +25,7 @@ const titles: Record<string, string> = {
   "/": "Home",
   "/search": "Search",
   "/pricing": "Free access",
-  "/resources": "Tool guide",
+  "/resources": "Site guide",
   "/patients": "Patients & families",
   "/students": "Students",
   "/professionals": "Healthcare professionals",

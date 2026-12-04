@@ -3,6 +3,7 @@ import * as z from "zod/mini";
 export const GUEST_LEARNING_KEY = "lunglearn.learning.v1";
 export const GUEST_LEARNING_EVENT = "lunglearn:learning-changed";
 const MAX_BYTES = 64_000;
+const MAX_BOARD_REVIEW = 12;
 const slug = z
   .string()
   .check(z.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), z.maxLength(100));
@@ -42,6 +43,10 @@ const documentSchema = z.strictObject({
   // interpreted, restored or written without that feature's validating codec.
   anatomyCheckpoint: z.nullable(z.string().check(z.maxLength(48_000))),
   recentPractice: z.array(summarySchema).check(z.maxLength(5)),
+  boardReviewIds: z._default(
+    z.array(slug).check(z.maxLength(MAX_BOARD_REVIEW)),
+    [],
+  ),
 });
 
 export type GuestLearning = z.infer<typeof documentSchema>;
@@ -65,6 +70,7 @@ function empty(): GuestLearning {
     goals: [],
     anatomyCheckpoint: null,
     recentPractice: [],
+    boardReviewIds: [],
   };
 }
 
@@ -98,7 +104,11 @@ function write(storage: GuestStorage, data: GuestLearning): GuestLearningRead {
   try {
     const parsed = documentSchema.safeParse(data);
     if (!parsed.success) return { status: "corrupt", data: null };
-    const raw = JSON.stringify(parsed.data);
+    const { boardReviewIds, ...legacyFields } = parsed.data;
+    // Keep the original document shape until there is a saved question.
+    const raw = JSON.stringify(
+      boardReviewIds.length ? parsed.data : legacyFields,
+    );
     if (raw.length > MAX_BYTES) return { status: "unavailable", data: null };
     storage.setItem(GUEST_LEARNING_KEY, raw);
     return { status: "ready", data: parsed.data };
@@ -151,9 +161,31 @@ function update(
   change: (data: GuestLearning) => GuestLearning,
 ): GuestLearningRead {
   const current = readGuestLearning(storage);
-  return current.status === "ready" && current.data
-    ? write(storage, change(current.data))
-    : current;
+  if (current.status !== "ready" || !current.data) return current;
+  const next = change(current.data);
+  return next === current.data ? current : write(storage, next);
+}
+
+/** Keep only the questions a learner chose an incorrect answer on. */
+export function recordGuestBoardQuestionResult(
+  storage: GuestStorage,
+  id: string,
+  correct: boolean,
+): GuestLearningRead {
+  if (!slug.safeParse(id).success) return readGuestLearning(storage);
+  return update(storage, (data) => {
+    if (correct && !data.boardReviewIds.includes(id)) return data;
+    if (!correct && data.boardReviewIds[0] === id) return data;
+    const remaining = data.boardReviewIds.filter(
+      (questionId) => questionId !== id,
+    );
+    return {
+      ...data,
+      boardReviewIds: correct
+        ? remaining
+        : [id, ...remaining].slice(0, MAX_BOARD_REVIEW),
+    };
+  });
 }
 export function saveGuestLesson(
   storage: GuestStorage,

@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Question } from "@/content/questions";
+import { useGuestLearning } from "@/components/learning/guest-learning";
 import { References } from "@/components/prose";
 import { useAccountAvailability } from "@/components/feature-availability";
 import { postJson } from "@/lib/client-api";
+import { isPubliclyReadable } from "@/lib/editorial";
 import { topicStudyLinks } from "@/lib/study-links";
 import { createPracticeTimer } from "@/lib/practice-timer";
 import { questionChoiceFeedback } from "@/lib/question-feedback";
@@ -70,6 +72,7 @@ function ExamSession({
   allItems: Question[];
 }) {
   const accounts = useAccountAvailability();
+  const guest = useGuestLearning();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [confidence, setConfidence] = useState<Record<string, string>>({});
@@ -80,6 +83,7 @@ function ExamSession({
   const [clock] = useState(() => createPracticeTimer(minutes * 60));
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [save, setSave] = useState<SaveState>({ state: "idle" });
+  const [clearedReview, setClearedReview] = useState(false);
   const attemptId = useRef<string | null>(null);
   const posted = useRef(false);
   const saving = useRef(false);
@@ -102,11 +106,13 @@ function ExamSession({
 
   const finishPractice = useCallback(
     (reason: "submitted" | "expired") => {
-      if (finished.current) return;
+      if (finished.current) return false;
       finished.current = true;
       const reading = clock.pause(Date.now());
-      setExpired(reason === "expired" || reading.expired);
+      const didExpire = reason === "expired" || reading.expired;
+      setExpired(didExpire);
       setDone(true);
+      return !didExpire;
     },
     [clock],
   );
@@ -189,6 +195,39 @@ function ExamSession({
   if (!current) return <p>This form has no questions.</p>;
 
   const study = singleQuestion ? topicStudyLinks[current.topic] : undefined;
+  const checkedChoice = picked[current.id];
+  const showStudyFeedback =
+    singleQuestion && !score && checkedChoice !== undefined;
+  const savedForReview =
+    singleQuestion &&
+    guest?.enabled &&
+    guest.data?.boardReviewIds.includes(current.id);
+
+  function submitAnswer() {
+    if (finished.current) return;
+    if (singleQuestion && checkedChoice === undefined) return;
+    const submittedInTime = finishPractice("submitted");
+    // An elapsed timer or a finished question set cannot queue a standalone miss.
+    if (
+      submittedInTime &&
+      singleQuestion &&
+      checkedChoice !== undefined &&
+      guest?.enabled &&
+      isPubliclyReadable(current.editorial.status)
+    ) {
+      const correct = checkedChoice === current.answer;
+      const result = guest.recordBoardQuestionResult(current.id, correct);
+      if (
+        correct &&
+        savedForReview &&
+        result.status === "ready" &&
+        !result.data?.boardReviewIds.includes(current.id)
+      ) {
+        setClearedReview(true);
+      }
+    }
+  }
+
   const reflection = (
     <div className="practice-reflection">
       <label className="field">
@@ -277,12 +316,21 @@ function ExamSession({
       )}
       {done ? (
         <div className="practice-review">
-          <header className="practice-summary">
+          <header
+            className="practice-summary"
+            data-outcome={
+              singleQuestion && !score && checkedChoice !== undefined
+                ? "missed"
+                : undefined
+            }
+          >
             <h2 ref={reviewTitle} tabIndex={-1}>
               {singleQuestion
                 ? score
                   ? "Correct"
-                  : "Review this answer"
+                  : checkedChoice === undefined
+                    ? "Unanswered"
+                    : "Incorrect"
                 : "Your results"}
             </h2>
             {expired ? (
@@ -298,9 +346,18 @@ function ExamSession({
                   {retrySelection.incorrect.length} incorrect ·{" "}
                   {retrySelection.unanswered.length} unanswered
                 </p>
-                <p className="muted">
-                  Use the explanations below to decide what to practice next.
-                </p>
+                {retrySelection.retry.length > 0 && (
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={savePending}
+                      onClick={() => retry(retrySelection.retry)}
+                    >
+                      Retry {retrySelection.retry.length} missed or unanswered
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </header>
@@ -321,6 +378,10 @@ function ExamSession({
             .map((item) => {
               const choice = picked[item.id];
               const correct = choice === item.answer;
+              const selectedFeedback =
+                !correct && choice !== undefined
+                  ? questionChoiceFeedback(item, choice)
+                  : null;
               return (
                 <article key={item.id} className="practice-answer">
                   <p className="kicker">
@@ -329,37 +390,96 @@ function ExamSession({
                   <h3>{item.stem}</h3>
                   <dl className="practice-answer-key">
                     <div>
-                      <dt>Your answer</dt>
-                      <dd>
-                        {choice === undefined
-                          ? "Not answered"
-                          : item.choices[choice]}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Answer key</dt>
+                      <dt>
+                        {correct ? "Your correct answer" : "Correct answer"}
+                      </dt>
                       <dd>{item.choices[item.answer]}</dd>
                     </div>
+                    {!correct && (
+                      <div>
+                        <dt>Your answer</dt>
+                        <dd>
+                          {choice === undefined
+                            ? "Not answered"
+                            : item.choices[choice]}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
-                  <p className={correct ? "practice-matched" : "muted"}>
-                    {correct
-                      ? "Correct"
-                      : choice === undefined
-                        ? "Unanswered"
-                        : "Incorrect"}
-                    {confidence[item.id]
-                      ? ` · ${confidence[item.id]} confidence`
-                      : ""}
-                    {bookmarks.includes(item.id) ? " · marked for review" : ""}
-                  </p>
-                  <p>{item.explanation}</p>
-                  {!correct && choice !== undefined ? (
-                    <p>
-                      <strong>About your choice: </strong>
-                      {questionChoiceFeedback(item, choice) ??
-                        "Review the explanation above."}
+                  {(!singleQuestion ||
+                    confidence[item.id] ||
+                    bookmarks.includes(item.id)) && (
+                    <p className={correct ? "practice-matched" : "muted"}>
+                      {[
+                        !singleQuestion &&
+                          (correct
+                            ? "Correct"
+                            : choice === undefined
+                              ? "Unanswered"
+                              : "Incorrect"),
+                        confidence[item.id] &&
+                          `${confidence[item.id]} confidence`,
+                        bookmarks.includes(item.id) && "marked for review",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
-                  ) : null}
+                  )}
+                  <div className="practice-reasoning">
+                    <h4>Why the correct answer fits</h4>
+                    <p>{item.explanation}</p>
+                    {selectedFeedback && (
+                      <>
+                        <h4>Why your answer does not fit</h4>
+                        <p>{selectedFeedback}</p>
+                      </>
+                    )}
+                  </div>
+                  {singleQuestion && (
+                    <div className="practice-one-next">
+                      <h4>Keep studying</h4>
+                      <div className="actions">
+                        <button
+                          type="button"
+                          className={score && study ? "btn-quiet" : "btn"}
+                          disabled={savePending}
+                          onClick={() => retry(allItems)}
+                        >
+                          Try this question again
+                        </button>
+                        {study && (
+                          <Link
+                            className={score ? "btn" : "btn-quiet"}
+                            href={`/academy/${study.course}/${study.slug}`}
+                          >
+                            {study.label}
+                          </Link>
+                        )}
+                      </div>
+                      <div className="practice-one-links">
+                        <Link href="/board-prep">
+                          Find more practice questions
+                        </Link>
+                        {showStudyFeedback && savedForReview && (
+                          <Link href="/learn#learning-desk-review">
+                            Open your saved review list
+                          </Link>
+                        )}
+                        {clearedReview && guest?.enabled && (
+                          <Link href="/learn#learning-desk-review">
+                            Cleared from browser review. Open your list.
+                          </Link>
+                        )}
+                        {showStudyFeedback &&
+                          guest?.loaded &&
+                          guest.status === "off" && (
+                            <Link href="/learn#local-learning-title">
+                              Set up browser review for future misses
+                            </Link>
+                          )}
+                      </div>
+                    </div>
+                  )}
                   <PracticeChoiceReview item={item} selected={choice} />
                   <details>
                     <summary>Sources and question details</summary>
@@ -381,30 +501,7 @@ function ExamSession({
                 </article>
               );
             })}
-          {singleQuestion ? (
-            <div className="practice-one-next">
-              <h3>Keep studying</h3>
-              <div className="actions">
-                <button
-                  type="button"
-                  className={score && study ? "btn-quiet" : "btn"}
-                  disabled={savePending}
-                  onClick={() => retry(allItems)}
-                >
-                  Try this question again
-                </button>
-                {study && (
-                  <Link
-                    className={score ? "btn" : "btn-quiet"}
-                    href={`/academy/${study.course}/${study.slug}`}
-                  >
-                    {study.label}
-                  </Link>
-                )}
-              </div>
-              <Link href="/board-prep">Find more practice questions</Link>
-            </div>
-          ) : (
+          {!singleQuestion && (
             <section
               aria-labelledby="practice-next-heading"
               className="practice-next"
@@ -447,16 +544,6 @@ function ExamSession({
           )}
           {!singleQuestion && (
             <p className="actions">
-              {retrySelection.retry.length ? (
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={savePending}
-                  onClick={() => retry(retrySelection.retry)}
-                >
-                  Retry {retrySelection.retry.length} missed or unanswered
-                </button>
-              ) : null}
               <button
                 type="button"
                 className="btn-quiet"
@@ -548,7 +635,7 @@ function ExamSession({
                   type="button"
                   className="btn"
                   disabled={singleQuestion && picked[current.id] === undefined}
-                  onClick={() => finishPractice("submitted")}
+                  onClick={submitAnswer}
                 >
                   {singleQuestion ? "Check answer" : "Finish & review"}
                 </button>
@@ -560,7 +647,7 @@ function ExamSession({
                 {timer}
                 {reflection}
                 <p className="muted">
-                  Answers stay on this page until you leave or reload it.
+                  Review marks and confidence stay in this attempt.
                 </p>
               </details>
             )}
@@ -698,8 +785,8 @@ export function PracticeSaveFeedback({
     <div className="practice-save" aria-busy={save.state === "saving"}>
       {!accounts && save.state !== "saved" ? (
         <p role="status">
-          Practice is available without an account. Your answers and
-          explanations remain on this page; saving is currently unavailable.{" "}
+          Account saving is currently unavailable. Your answers and explanations
+          remain on this page.{" "}
           <Link href="/resources#availability-title">About saved work</Link>
         </p>
       ) : save.state === "error" ? (

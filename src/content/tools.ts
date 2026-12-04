@@ -1049,7 +1049,16 @@ export const referenceArticles: ReferenceArticle[] = [
     title: "Reading a ventilator waveform",
     description: "How to read pressure, flow, and volume waveforms over time.",
     editorial: clinical,
-    references: [openstax],
+    references: [
+      {
+        title: "The Basics of Ventilator Waveforms",
+        source: "Elizabeth Emrath, Current Pediatrics Reports",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7782574/",
+        published: "2021-01-05",
+        accessed: "2026-12-04",
+        note: "Figure 2b shows incomplete exhalation on the flow-time graph. Figure 4b shows end-inspiratory beaking on the pressure–volume loop.",
+      },
+    ],
     blocks: [
       {
         type: "p",
@@ -1057,7 +1066,7 @@ export const referenceArticles: ReferenceArticle[] = [
       },
       {
         type: "p",
-        text: "Then ask whether flow returned to zero before the next breath. If expiratory flow is still going when inspiration starts, gas is trapped. A scoop or a beak on a pressure-volume loop is a teaching picture of overdistension, and it is easier to misread than the textbooks admit. When the picture and the person disagree, look at the person and the circuit.",
+        text: "On the flow-time graph, check whether expiratory flow returns to zero before the next breath. If air is still flowing out when inspiration starts, that suggests incomplete exhalation and air trapping. Near the end of inspiration, a beak can form on the pressure–volume loop when more pressure adds little volume. This is a clue to overdistension. Interpret the tracing in the context of the patient and ventilator circuit.",
       },
     ],
   },

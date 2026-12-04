@@ -386,7 +386,7 @@
 .study-lesson-jump {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 0 clamp(10px, 2.6vw, 16px);
 }
 
 .study-lesson-jump a {
@@ -394,6 +394,68 @@
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.19em;
+}
+
+.study-lesson
+  :is(
+    .study-lesson-body [id],
+    #key-concepts,
+    #knowledge-check,
+    #worked-example,
+    #lesson-experiment,
+    #next-step-title,
+    #references
+  ) {
+  scroll-margin-block-start: 16px;
+}
+
+.study-lesson
+  :is(
+    .study-lesson-body [id],
+    #knowledge-check,
+    #worked-example,
+    #next-step-title
+  ):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.study-lesson .study-reading-outline {
+  margin: 0;
+  padding: 0;
+  border-block-end: 1px solid var(--line);
+}
+
+.study-reading-outline > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--link);
+  font-size: 0.89rem;
+  font-weight: 650;
+}
+
+.study-reading-outline::details-content {
+  transition: none;
+}
+
+.study-lesson .study-reading-outline ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.study-reading-outline :is(a, summary):hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.study-reading-outline li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+  font-size: 0.9rem;
+  text-underline-offset: 0.17em;
 }
 
 .study-lesson-body {
@@ -464,6 +526,18 @@
 
 .lesson-check-actions {
   margin-top: 12px;
+}
+
+.lesson-recall-review {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--link);
+  font-size: 0.87rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .study-lesson .lesson-next {
@@ -556,6 +630,14 @@
 }
 
 @media (max-width: 370px) {
+  .study-lesson-jump {
+    gap: 0 8px;
+  }
+
+  .study-lesson-jump a {
+    font-size: 0.8rem;
+  }
+
   .study-catalog .study-course-lessons a {
     gap: 6px;
   }

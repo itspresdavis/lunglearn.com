@@ -119,6 +119,27 @@ function nextPracticeTip(item: QuickAbgCase, mode: AbgRound) {
   return "Start with the pH direction. Then ask whether PaCO₂ or HCO₃⁻ moves pH that way.";
 }
 
+function AbgAnswerComparison({
+  answer,
+  rightAnswer,
+}: {
+  answer: QuickAbgResponse;
+  rightAnswer: QuickAbgResponse;
+}) {
+  return (
+    <dl className={game.answerComparison}>
+      <div>
+        <dt>Correct answer</dt>
+        <dd>{labels[rightAnswer]}</dd>
+      </div>
+      <div>
+        <dt>Your answer</dt>
+        <dd>{labels[answer]}</dd>
+      </div>
+    </dl>
+  );
+}
+
 function Results({
   points,
   correct,
@@ -203,9 +224,21 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
     );
   }
 
-  const missed = item
+  const reviewedSamples = item
     ? []
-    : attempt.cases.filter((_, position) => !score.outcomes[position]);
+    : attempt.cases
+        .map((sample, position) => ({
+          sample,
+          position,
+          correct: score.outcomes[position],
+        }))
+        .sort((a, b) => Number(a.correct) - Number(b.correct));
+  const missed = reviewedSamples
+    .filter(({ correct }) => !correct)
+    .map(({ sample }) => sample);
+  const reviewTips = [
+    ...new Set(missed.map((sample) => nextPracticeTip(sample, mode))),
+  ];
   const hasMixedPatterns = cases.some(({ category }) => category !== "primary");
   const nextRound =
     mode === "ph"
@@ -332,18 +365,17 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
                     ref={focusTarget}
                     tabIndex={-1}
                   >
-                    {answer === rightAnswer
-                      ? "Correct"
-                      : "Review the reasoning"}
+                    {answer === rightAnswer ? "Correct" : "Incorrect"}
                   </h2>
                   {answer === rightAnswer && (
                     <p className={game.earned}>+{score.lastPoints} points</p>
                   )}
                 </div>
-                {answer !== rightAnswer && (
-                  <p className={game.chosenAnswer}>
-                    Your answer: {labels[answer]}
-                  </p>
+                {rightAnswer && answer !== rightAnswer && (
+                  <AbgAnswerComparison
+                    answer={answer}
+                    rightAnswer={rightAnswer}
+                  />
                 )}
                 <AbgRationale item={item} mode={mode} />
                 {answer !== rightAnswer && (
@@ -432,12 +464,16 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
             count={attempt.cases.length}
             bestStreak={score.bestStreak}
           />
-          {missed.length > 0 && (
+          {reviewTips.length > 0 && (
             <div className={game.practiceTip}>
               <p>
-                <strong>Focus your review.</strong>{" "}
-                {nextPracticeTip(missed[0], mode)}
+                <strong>Focus your review</strong>
               </p>
+              <ul>
+                {reviewTips.map((tip) => (
+                  <li key={tip}>{tip}</li>
+                ))}
+              </ul>
             </div>
           )}
           <div className={game.actions}>
@@ -469,15 +505,14 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
               className="btn-quiet"
               onClick={() => start(mode)}
             >
-              Play again
+              {replay ? "Play the full round" : "Play again"}
             </button>
             <a href="#abg-quick-references">References</a>
           </div>
           <h3 className={game.answerReviewHeading}>Review your answers</h3>
           <ol className={game.answerReview}>
-            {attempt.cases.map((sample, position) => {
+            {reviewedSamples.map(({ sample, position, correct }) => {
               const given = attempt.answers[position];
-              const correct = score.outcomes[position];
               return (
                 <li key={sample.id}>
                   <details>
@@ -501,9 +536,10 @@ export function AbgQuickDrill({ cases }: { cases: readonly QuickAbgCase[] }) {
                         {sample.sample.bicarbonate} mEq/L
                       </p>
                       {!correct && (
-                        <p className={game.chosenAnswer}>
-                          Your answer: {labels[given]}
-                        </p>
+                        <AbgAnswerComparison
+                          answer={given}
+                          rightAnswer={abgRoundAnswer(sample, mode)}
+                        />
                       )}
                       <AbgRationale item={sample} mode={mode} />
                     </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LibrarySearchForm } from "@/components/library-search-form";
 import { Icon } from "@/components/ui/icon";
 import { queryCatalog } from "@/lib/catalog";
 import { publicationRecords } from "@/lib/publication-records";
@@ -14,7 +15,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const suggestions = ["Asthma", "Oxygen", "ABG", "Inhalers", "Trachea"];
+const suggestions = [
+  "Asthma",
+  "Oxygen",
+  "ABG",
+  "Inhalers",
+  "Trachea",
+  "Breathing tests",
+];
 
 export default async function SearchPage({
   searchParams,
@@ -49,28 +57,7 @@ export default async function SearchPage({
         {!q && (
           <p>Find lessons, atlas structures, patient guides, and tools.</p>
         )}
-        <form
-          className="finder"
-          action="/search"
-          role="search"
-          aria-label="Library search"
-        >
-          <label className="sr-only" htmlFor="library-query">
-            Search topic
-          </label>
-          <input
-            key={q}
-            id="library-query"
-            type="search"
-            name="q"
-            maxLength={160}
-            defaultValue={q}
-            placeholder="Try asthma, oxygen, or ABG"
-          />
-          <button className="btn" type="submit">
-            <Icon name="search" size={17} /> Search
-          </button>
-        </form>
+        <LibrarySearchForm query={q} />
       </header>
       {q && (
         <div className="search-results-bar">
@@ -196,8 +183,7 @@ export default async function SearchPage({
             ))}
           </div>
           <p>
-            Prefer to browse?{" "}
-            <Link href="/resources">Choose a learning tool</Link> or{" "}
+            <Link href="/resources">Browse the site guide</Link> or{" "}
             <Link href="/academy">start a course</Link>.
           </p>
         </section>

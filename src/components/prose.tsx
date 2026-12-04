@@ -27,11 +27,23 @@ export function Rich({ text }: { text: string }) {
   );
 }
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+export function Blocks({
+  blocks,
+  anchors,
+}: {
+  blocks: Block[];
+  anchors?: ReadonlyMap<number, string>;
+}) {
   return (
     <div className="prose">
       {blocks.map((block, index) => {
-        if (block.type === "h") return <h2 key={index}>{block.text}</h2>;
+        const anchor = anchors?.get(index);
+        if (block.type === "h")
+          return (
+            <h2 key={index} id={anchor} tabIndex={anchor ? -1 : undefined}>
+              {block.text}
+            </h2>
+          );
         if (block.type === "equation")
           return (
             <figure className="lesson-equation" key={index}>
@@ -43,7 +55,9 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         if (block.type === "worked")
           return (
             <section className="lesson-worked" key={index}>
-              <h3>{block.title}</h3>
+              <h3 id={anchor} tabIndex={anchor ? -1 : undefined}>
+                {block.title}
+              </h3>
               <ol>
                 {block.steps.map((step) => (
                   <li key={step}>
@@ -56,7 +70,9 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
         if (block.type === "process")
           return (
             <section key={index}>
-              <h3>{block.title}</h3>
+              <h3 id={anchor} tabIndex={anchor ? -1 : undefined}>
+                {block.title}
+              </h3>
               <ol className="lesson-process">
                 {block.items.map((item) => (
                   <li key={item.title}>

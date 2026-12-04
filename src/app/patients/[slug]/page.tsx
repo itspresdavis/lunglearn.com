@@ -7,7 +7,7 @@ import { patientGuides, getPatientGuide } from "@/content/patient-guides";
 import { EditorialNote, References } from "@/components/prose";
 import { PrintButton } from "@/components/print-button";
 import { Icon } from "@/components/ui/icon";
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import { CopyQuestion } from "../copy-question";
 import styles from "../patient-reading.module.css";
 
@@ -40,6 +40,40 @@ const conditionHeadings: Record<string, string> = {
   safety: "Safety and when to get help",
 };
 
+const relatedReading: Record<string, { slug: string; reason: string }[]> = {
+  asthma: [
+    {
+      slug: "inhalers-and-spacers",
+      reason:
+        "See how inhaler techniques differ and what to ask your care team.",
+    },
+    {
+      slug: "breathing-tests",
+      reason: "See what happens during spirometry and what to ask beforehand.",
+    },
+  ],
+  copd: [
+    {
+      slug: "pulmonary-rehabilitation",
+      reason: "See what a program involves and how to ask about a referral.",
+    },
+    {
+      slug: "breathing-tests",
+      reason: "See what happens during spirometry and what to ask beforehand.",
+    },
+  ],
+  "pulmonary-fibrosis": [
+    {
+      slug: "breathing-tests",
+      reason: "Read about lung-volume and diffusion tests before your visit.",
+    },
+    {
+      slug: "pulmonary-rehabilitation",
+      reason: "See what a program involves and how to ask about a referral.",
+    },
+  ],
+};
+
 export default async function PatientGuidePage({
   params,
 }: {
@@ -48,6 +82,12 @@ export default async function PatientGuidePage({
   const { slug } = await params;
   const guide = getPatientGuide(slug);
   if (!guide) notFound();
+  const related = (relatedReading[guide.slug] ?? []).flatMap((entry) => {
+    const nextGuide = getPatientGuide(entry.slug);
+    return isPubliclyReadableItem(nextGuide)
+      ? [{ ...entry, title: nextGuide.title }]
+      : [];
+  });
   const condition = guide.category === "Lung conditions";
   const sections = guide.sections.map((section) => ({
     ...section,
@@ -77,6 +117,11 @@ export default async function PatientGuidePage({
       <li>
         <a href="#references">Sources</a>
       </li>
+      {related.length > 0 && (
+        <li>
+          <a href="#related-guides">Related patient guides</a>
+        </li>
+      )}
     </ul>
   );
 
@@ -181,19 +226,50 @@ export default async function PatientGuidePage({
           >
             <References id="references-title" references={guide.references} />
           </section>
+
+          {related.length > 0 && (
+            <section
+              className={`${styles.related} no-print`}
+              id="related-guides"
+              aria-labelledby="related-guides-title"
+              tabIndex={-1}
+            >
+              <h2 id="related-guides-title">Related patient guides</h2>
+              <ul role="list">
+                {related.map(({ slug, title, reason }) => (
+                  <li key={slug}>
+                    <Link href={`/patients/${slug}`}>
+                      <span>
+                        <strong>{title}</strong>
+                        <span>{reason}</span>
+                      </span>
+                      <Icon name="chevron" size={16} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <footer className="reference-bottom">
             <p>
               Educational draft, version {guide.editorial.version}. Clinical
               review is pending. Do not change medications or equipment settings
               based on this guide.
             </p>
-            <Link
-              href={
-                "/report?href=" + encodeURIComponent("/patients/" + guide.slug)
-              }
-            >
-              Report an issue with this guide
-            </Link>
+            <div className={styles.bottomLinks}>
+              <Link className={`${styles.back} no-print`} href="/patients">
+                <Icon name="back" size={16} /> All patient guides
+              </Link>
+              <Link
+                href={
+                  "/report?href=" +
+                  encodeURIComponent("/patients/" + guide.slug)
+                }
+              >
+                Report an issue with this guide
+              </Link>
+            </div>
           </footer>
         </div>
       </div>

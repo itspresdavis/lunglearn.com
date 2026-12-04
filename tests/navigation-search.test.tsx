@@ -90,6 +90,34 @@ describe("learning search", () => {
     expect(lesson?.excerpt).toContain("Open the ABG reasoning laboratory");
     expect(lesson?.excerpt).not.toContain("](/practice/abg)");
   });
+  it.each(["ABGs", "blood gasses", "what are arterial blood gases"])(
+    "finds the existing quick practice for %s",
+    (query) => {
+      expect(
+        queryCatalog(query).some((hit) => hit.href === "/practice/abg/quick"),
+      ).toBe(true);
+    },
+  );
+  it("handles plural shorthand and question wording using real learning routes", () => {
+    expect(
+      queryCatalog("PFTs").some(
+        (hit) => hit.href === "/patients/breathing-tests",
+      ),
+    ).toBe(true);
+    expect(
+      queryCatalog("what is PEEP").some(
+        (hit) => hit.href === "/practice/ventilation",
+      ),
+    ).toBe(true);
+    expect(
+      queryCatalog("ventilators").some(
+        (hit) => hit.href === "/topics/mechanical-ventilation",
+      ),
+    ).toBe(true);
+    expect(queryCatalog("teaching outlines")[0]?.href).toBe(
+      "/educators/resources",
+    );
+  });
 });
 
 describe("search discovery", () => {

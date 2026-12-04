@@ -1,4 +1,4 @@
-import { isIndexable } from "@/lib/editorial";
+import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,6 +11,8 @@ import { findLesson } from "@/content/curriculum";
 import { diseases, getDisease } from "@/content/diseases";
 import { getAnatomy } from "@/content/anatomy";
 import { getMedication } from "@/content/medications";
+import { getPatientGuide } from "@/content/patient-guides";
+import styles from "@/styles/reference-reading.module.css";
 
 type Params = { slug: string };
 
@@ -42,6 +44,7 @@ export default async function DiseasePage({
   const { slug } = await params;
   const disease = getDisease(slug);
   if (!disease) notFound();
+  const patientGuide = getPatientGuide(disease.slug);
 
   return (
     <article className="section wrap-wide reference-page clinical-reference">
@@ -57,6 +60,14 @@ export default async function DiseasePage({
         </p>
         <h1>{disease.title}</h1>
         <p className="reference-intro">{disease.definition}</p>
+        {isPubliclyReadableItem(patientGuide) && (
+          <Link
+            className={`${styles.guideLink} no-print`}
+            href={`/patients/${patientGuide.slug}`}
+          >
+            Read the patient guide
+          </Link>
+        )}
       </header>
 
       <EditorialNote editorial={disease.editorial} />

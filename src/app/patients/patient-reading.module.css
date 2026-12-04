@@ -331,6 +331,60 @@
   content: none;
 }
 
+.related {
+  margin-top: 22px;
+  padding: 14px 16px 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--sidebar);
+  scroll-margin-top: 88px;
+}
+
+.related h2 {
+  margin: 0 0 10px;
+  font: 400 1.5rem / 1.2 var(--display);
+}
+
+.related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+  color: var(--link);
+  text-decoration: none;
+}
+
+.related a strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.related a span span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.related a svg {
+  flex: none;
+}
+
+.bottomLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
 @media (max-width: 900px) {
   .reader .desktopContents {
     display: none;

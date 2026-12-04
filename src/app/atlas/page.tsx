@@ -51,6 +51,7 @@ export default async function AtlasPage({
         initialMode={location.mode}
         initialTour={location.tour}
         initialView={location.view}
+        initialDiagramSource={location.atlasFrom}
         initialReturnSource={lessonReturnSource(location.from, lessonSources)}
         lessonSources={lessonSources}
         topics={topicContexts}

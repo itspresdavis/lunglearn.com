@@ -5,11 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useAccountAvailability } from "@/components/feature-availability";
 import { Icon } from "@/components/ui/icon";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import {
   atlasDirectorySelection,
   withAtlasDirectorySelection,
 } from "@/lib/atlas-directory";
 import { atlasHref, parseAtlasLocation } from "@/lib/atlas-location";
+import { isPubliclyReadableItem } from "@/lib/editorial";
 import {
   lessonReturnSource,
   type LessonSource,
@@ -42,6 +44,7 @@ export function AtlasRecordActionLinks({
   const location = parseAtlasLocation(Object.fromEntries(params), sources);
   const source = lessonReturnSource(location.from, lessonSources);
   const returnToGuide = location.mode === "guided";
+  const practiceAvailable = isPubliclyReadableItem(anatomyPracticeActivity);
   const options = {
     search: withAtlasDirectorySelection(
       params.toString(),
@@ -49,26 +52,59 @@ export function AtlasRecordActionLinks({
     ),
     sources,
   };
-  const guideHref = atlasHref(
+  const workspaceHref = atlasHref(
     { ...location, structure: location.structure ?? id },
     { ...options, hash: "#atlas-model-workspace" },
   );
+  const diagramReturn =
+    location.atlasFrom === "airways"
+      ? {
+          hash: "#atlas-model-workspace",
+          label: "Return to the airway diagram",
+        }
+      : location.atlasFrom === "gas-exchange"
+        ? { hash: "#gas-exchange", label: "Return to the gas-exchange diagram" }
+        : location.atlasFrom
+          ? { hash: "#circulation", label: "Return to the blood-flow diagram" }
+          : null;
   const directoryHref = atlasHref(
     { view: "text", topic: location.topic, from: location.from },
     { ...options, hash: "#records" },
   );
+  const practiceHref = atlasHref(
+    {
+      mode: "practice",
+      view: location.view,
+      topic: location.topic,
+      from: location.from,
+    },
+    { ...options, hash: "#atlas-model-workspace" },
+  );
+  const returnToPractice = location.mode === "practice" && practiceAvailable;
+  const returnToAtlas =
+    returnToGuide || returnToPractice || diagramReturn || location.structure;
   if (placement === "return") {
+    let href = source?.href ?? directoryHref;
+    let label = source ? `Return to ${source.title}` : "Browse the atlas";
+    if (diagramReturn) {
+      href = atlasHref(location, { ...options, hash: diagramReturn.hash });
+      label = diagramReturn.label;
+    } else if (returnToPractice) {
+      href = practiceHref;
+      label = "Return to anatomy practice";
+    } else if (returnToGuide || location.structure) {
+      href = workspaceHref;
+      label = returnToGuide
+        ? "Return to guided study"
+        : location.view === "3d"
+          ? "Return to the 3D model"
+          : "Return to the structure overview";
+    }
     return (
       <nav className={styles.context} aria-label="Return to study">
-        <Link
-          href={returnToGuide ? guideHref : (source?.href ?? directoryHref)}
-        >
+        <Link href={href}>
           <Icon name="back" size={16} />
-          {returnToGuide
-            ? "Return to guided study"
-            : source
-              ? `Return to ${source.title}`
-              : "Browse the atlas"}
+          {label}
         </Link>
       </nav>
     );
@@ -77,7 +113,7 @@ export function AtlasRecordActionLinks({
     <nav className={styles.navigation} aria-label="Study this structure">
       <div className={styles.primary}>
         {returnToGuide && !placement && (
-          <Link className="btn" href={guideHref}>
+          <Link className="btn" href={workspaceHref}>
             <Icon name="back" size={16} />
             Return to guided study
           </Link>
@@ -99,24 +135,18 @@ export function AtlasRecordActionLinks({
             View in 3D
           </Link>
         )}
-        <Link
-          className={hasMesh || returnToGuide ? styles.quiet : "btn"}
-          href={atlasHref(
-            {
-              mode: "practice",
-              view: location.view,
-              topic: location.topic,
-              from: location.from,
-            },
-            options,
-          )}
-        >
-          Practice anatomy
-        </Link>
+        {practiceAvailable && (
+          <Link
+            className={hasMesh || returnToGuide ? styles.quiet : "btn"}
+            href={practiceHref}
+          >
+            Practice anatomy
+          </Link>
+        )}
       </div>
-      {(!placement || returnToGuide || source) && (
+      {(!placement || returnToAtlas || source) && (
         <div className={styles.secondary}>
-          {source && (!placement || returnToGuide) && (
+          {source && (!placement || returnToAtlas) && (
             <Link href={source.href}>
               <Icon name="back" size={16} />
               Return to {source.title}

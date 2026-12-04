@@ -4,6 +4,10 @@ import {
   atlasTours,
   type AtlasTourId,
 } from "@/content/atlas-tours";
+import {
+  CIRCULATION_STAGE_IDS,
+  type CirculationStageId,
+} from "@/content/circulation";
 export { isCirculationTour } from "@/content/atlas-tours";
 export type { AtlasTourId } from "@/content/atlas-tours";
 import {
@@ -17,6 +21,12 @@ export const ATLAS_MODES = ["explore", "guided", "practice"] as const;
 export type AtlasMode = (typeof ATLAS_MODES)[number];
 export const ATLAS_TOURS = atlasTourIds;
 export type AtlasView = "text" | "3d";
+export type AtlasDiagramSource =
+  "airways" | "gas-exchange" | CirculationStageId;
+
+export function atlasCirculationStage(value: unknown) {
+  return CIRCULATION_STAGE_IDS.find((stage) => stage === value);
+}
 const HISTORY_VIEW_KEY = "lunglearnAtlasView";
 export function atlasHistoryView(state: unknown): AtlasView | undefined {
   const value =
@@ -49,6 +59,7 @@ export type AtlasLocation = {
   view?: AtlasView;
   topic?: string;
   from?: string;
+  atlasFrom?: AtlasDiagramSource;
 };
 const structures = new Map(manifest.meshes.map((mesh) => [mesh.id, mesh.mesh]));
 
@@ -61,6 +72,7 @@ export function parseAtlasLocation(
     view?: unknown;
     topic?: unknown;
     from?: unknown;
+    atlasFrom?: unknown;
   },
   sources: AtlasNavigationSources = {},
 ): AtlasLocation {
@@ -77,6 +89,10 @@ export function parseAtlasLocation(
   const view =
     params.view === "text" || params.view === "3d" ? params.view : undefined;
   const from = lessonReturnSource(params.from, sources.lessons ?? [])?.href;
+  const atlasFrom =
+    params.atlasFrom === "airways" || params.atlasFrom === "gas-exchange"
+      ? params.atlasFrom
+      : atlasCirculationStage(params.atlasFrom);
   const topic =
     typeof params.topic === "string" &&
     (findTopicPosition(
@@ -101,6 +117,7 @@ export function parseAtlasLocation(
     view,
     topic,
     from,
+    atlasFrom,
   };
 }
 export function atlasHref(
@@ -112,6 +129,7 @@ export function atlasHref(
     view?: AtlasView;
     topic?: string;
     from?: string;
+    atlasFrom?: AtlasDiagramSource;
   } = {},
   options: {
     search?: string | URLSearchParams;
@@ -121,7 +139,15 @@ export function atlasHref(
 ) {
   const location = parseAtlasLocation(input, options.sources);
   const params = new URLSearchParams(options.search);
-  const owned = new Set(["structure", "mode", "tour", "view", "topic", "from"]);
+  const owned = new Set([
+    "structure",
+    "mode",
+    "tour",
+    "view",
+    "topic",
+    "from",
+    "atlasFrom",
+  ]);
   for (const [key, value] of [...params])
     if (
       owned.has(key) ||
@@ -138,6 +164,7 @@ export function atlasHref(
   if (view === "text" || view === "3d") params.set("view", view);
   if (location.topic) params.set("topic", location.topic);
   if (location.from) params.set("from", location.from);
+  if (location.atlasFrom) params.set("atlasFrom", location.atlasFrom);
   const query = params.toString();
   const hash =
     options.hash?.startsWith("#") && !/[\u0000-\u001f\u007f]/.test(options.hash)

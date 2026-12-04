@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/account/sign-out-button";
+import { GuestBoardReview } from "@/components/learning/guest-board-review";
 import { GuestLearningDashboard } from "@/components/learning/guest-learning-dashboard";
 import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { anatomyRecords } from "@/content/anatomy";
 import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { courses, getLesson, lessons } from "@/content/curriculum";
+import { publicQuestions } from "@/content/questions";
 import { isPubliclyReadableItem } from "@/lib/editorial";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
@@ -42,6 +44,23 @@ function StudyLinks() {
 export default async function LearnPage() {
   const session = await currentSession();
   const readableLessons = lessons.filter(isPubliclyReadableItem);
+  const reviewQuestions = publicQuestions().map(({ id, topic, stem }) => {
+    const target = topicStudyLinks[topic];
+    const lesson =
+      target &&
+      readableLessons.find(
+        (item) => item.course === target.course && item.slug === target.slug,
+      );
+    return {
+      id,
+      topic,
+      stem,
+      lesson: lesson && {
+        href: `/academy/${lesson.course}/${lesson.slug}`,
+        title: lesson.title,
+      },
+    };
+  });
   if (!session) {
     const canSignIn = accountsAvailable();
     return (
@@ -65,6 +84,7 @@ export default async function LearnPage() {
               .filter(isPubliclyReadableItem)
               .map(({ id, name }) => ({ id, name }))}
             practiceAvailable={isPubliclyReadableItem(anatomyPracticeActivity)}
+            reviewQuestions={reviewQuestions}
           />
           <StudyLinks />
         </div>
@@ -162,6 +182,9 @@ export default async function LearnPage() {
           </ul>
         </section>
         <StudyLinks />
+      </div>
+      <div className="learning-desk-local learning-desk-account-review">
+        <GuestBoardReview questions={reviewQuestions} showSaving />
       </div>
       <section
         className="learning-courses study-hub-section"

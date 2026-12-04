@@ -259,6 +259,68 @@ describe("anatomy learning continuity", () => {
       view: "text",
     });
   });
+  it("returns to the original model selection through a related record", () => {
+    location.query = "structure=fma-7394&view=3d";
+    const [related] = links(
+      renderToStaticMarkup(
+        <AtlasRelatedRecords
+          records={[
+            { id: "fma-7396", name: "Left main bronchus", available: true },
+          ]}
+          lessonSources={lessonSources}
+          topics={topicContexts}
+        />,
+      ),
+    );
+    location.query = related.search;
+    const html = renderToStaticMarkup(
+      <AtlasRecordActions
+        id="fma-7396"
+        name="Left main bronchus"
+        lessonSources={lessonSources}
+        topics={topicContexts}
+        placement="return"
+      />,
+    );
+    expect(html).toContain("Return to the 3D model");
+    const [back] = links(html);
+    expect(back.pathname + back.search + back.hash).toBe(
+      "/atlas?structure=fma-7394&view=3d#atlas-model-workspace",
+    );
+  });
+  it.each([
+    ["airways", "the airway diagram", "#atlas-model-workspace"],
+    ["gas-exchange", "the gas-exchange diagram", "#gas-exchange"],
+    ["left-ventricle", "the blood-flow diagram", "#circulation"],
+  ])(
+    "returns to the %s diagram and opens practice at its controls",
+    (atlasFrom, label, hash) => {
+      location.query = `atlasFrom=${atlasFrom}&view=text`;
+      const props = {
+        id: "text-alveolus",
+        name: "Pulmonary alveoli",
+        hasMesh: false,
+        lessonSources,
+        topics: topicContexts,
+      };
+      const html = renderToStaticMarkup(
+        <AtlasRecordActions {...props} placement="return" />,
+      );
+      expect(html).toContain(`Return to ${label}`);
+      const [back] = links(html);
+      expect(back.hash).toBe(hash);
+      expect(back.searchParams.get("atlasFrom")).toBe(atlasFrom);
+      expect(back.searchParams.get("view")).toBe("text");
+      const study = renderToStaticMarkup(
+        <AtlasRecordActions {...props} placement="study" />,
+      );
+      expect(study).not.toContain("View in 3D");
+      const [practice] = links(study);
+      expect(practice.pathname + practice.search + practice.hash).toBe(
+        "/atlas?mode=practice&view=text#atlas-model-workspace",
+      );
+    },
+  );
   it("puts one contextual return above the record and keeps study actions separate", () => {
     location.query = new URLSearchParams({
       mode: "guided",

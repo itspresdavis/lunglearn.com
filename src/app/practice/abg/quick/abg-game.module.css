@@ -264,11 +264,18 @@
 }
 
 .practiceTip p,
-.feedback .practiceTip p {
+.feedback .practiceTip p,
+.practiceTip ul {
   max-width: 65ch;
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.55;
+}
+
+.practiceTip ul {
+  margin-block-start: 5px;
+  padding-inline-start: 18px;
+  list-style: disc;
 }
 
 .choices {
@@ -360,6 +367,10 @@
   color: var(--link);
 }
 
+.feedback[data-correct="false"] h2 {
+  color: var(--warn);
+}
+
 .feedback p {
   max-width: 66ch;
   margin: 0 0 8px;
@@ -376,6 +387,36 @@
 
 .chosenAnswer {
   color: var(--muted);
+}
+
+.answerComparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 6px;
+  max-width: 66ch;
+  margin: 0 0 10px;
+}
+
+.answerComparison > div {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sidebar);
+}
+
+.answerComparison > div:first-child {
+  background: var(--accent-soft);
+}
+
+.answerComparison dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.answerComparison dd {
+  margin: 2px 0 0;
+  font-size: 0.93rem;
+  font-weight: 600;
 }
 
 .actions {

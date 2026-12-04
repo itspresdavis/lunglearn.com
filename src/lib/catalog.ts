@@ -3,7 +3,7 @@ import { abgLab } from "@/content/abg-lab";
 import { ventilationLab } from "@/content/ventilation-lab";
 import { circulationContent } from "@/content/circulation";
 import { topicPaths } from "@/content/topic-paths";
-import { patientGuides } from "@/content/patient-guides";
+import { patientGuides, patientTopicLabels } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
 import { anatomyRecords } from "@/content/anatomy";
 import { allCareerArticles, specialties } from "@/content/career";
@@ -34,10 +34,32 @@ function buildDocuments(): SearchDocument[] {
     type: "Study path",
     title: topic.title,
     href: `/topics/${topic.slug}`,
-    text: `${topic.summary} ${topic.steps.map((step) => step.title).join(" ")} Educational drafts awaiting clinical review.`,
+    text: topic.summary,
+    keywords: [
+      ...topic.steps.map((step) => step.title),
+      ...(topic.slug === "mechanical-ventilation" ? ["ventilator basics"] : []),
+    ],
     access: "free",
   }));
   docs.push(
+    {
+      id: "library-site-guide",
+      type: "Directory",
+      title: "Lung Learn site guide",
+      href: "/resources",
+      text: "Choose a place to study, practice, or look up respiratory therapy material.",
+      keywords: ["resources", "learning tools", "browser saving"],
+      access: "free",
+    },
+    {
+      id: "educator-outlines",
+      type: "Directory",
+      title: "Teaching outlines",
+      href: "/educators/resources",
+      text: "Find individual, printable lesson outlines with learning objectives, classroom questions, and references.",
+      keywords: ["teaching", "classroom", "educators", "lesson plans"],
+      access: "free",
+    },
     {
       id: "continuing-education-finder",
       type: "Directory",
@@ -93,6 +115,7 @@ function buildDocuments(): SearchDocument[] {
     text: ventilationLab.description,
     keywords: [
       "ventilator waveforms",
+      "ventilator",
       "pressure flow volume",
       "compliance",
       "resistance",
@@ -114,6 +137,15 @@ function buildDocuments(): SearchDocument[] {
       "PaCO2",
       "HCO3",
     ],
+    access: "free",
+  });
+  docs.push({
+    id: "quick-abg-practice",
+    type: "Practice",
+    title: "Quick ABG practice",
+    href: "/practice/abg/quick",
+    text: "Work through short rounds of fictional blood gases and read the explanation for each answer.",
+    keywords: ["blood gases", "acid-base practice", "pH practice"],
     access: "free",
   });
   for (const article of allCareerArticles()) {
@@ -155,6 +187,7 @@ function buildDocuments(): SearchDocument[] {
       title: lesson.title,
       href: `/academy/${lesson.course}/${lesson.slug}`,
       text: lesson.blocks.map(blockText).join(" "),
+      keywords: lesson.terms.map(({ term }) => term),
       access: "free",
     });
   }
@@ -164,7 +197,13 @@ function buildDocuments(): SearchDocument[] {
       type: "Patient guide",
       title: guide.title,
       href: `/patients/${guide.slug}`,
-      text: `${guide.summary} ${guide.sections.map((section) => section.text).join(" ")}`,
+      text: [guide.summary, ...guide.sections.map(({ text }) => text)].join(
+        " ",
+      ),
+      keywords: [
+        ...guide.sections.map(({ title }) => title),
+        patientTopicLabels[guide.slug] ?? "",
+      ],
       access: "free",
     });
   for (const disease of diseases) {

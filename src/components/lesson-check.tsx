@@ -5,6 +5,9 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { lessonFeedback, type LessonCheckItem } from "@/lib/lesson-feedback";
 export type { LessonCheckItem } from "@/lib/lesson-feedback";
 
+type AnswerAttempt = { choice: number | null; submitted: boolean };
+const unanswered: AnswerAttempt = { choice: null, submitted: false };
+
 function KnowledgeCheck({
   check,
   number,
@@ -13,31 +16,44 @@ function KnowledgeCheck({
   check: LessonCheckItem;
   number: number;
   sequence?: {
+    attempt: AnswerAttempt;
+    onAttemptChange: (attempt: AnswerAttempt) => void;
     questionRef: RefObject<HTMLLegendElement | null>;
     advance?: () => void;
+    previous?: () => void;
+    reviewHref?: string;
+    continueHref?: string;
   };
 }) {
   const id = useId();
   const firstChoice = useRef<HTMLInputElement>(null);
   const feedbackRegion = useRef<HTMLDivElement>(null);
+  const feedbackRequested = useRef(false);
   const retryRequested = useRef(false);
-  const [choice, setChoice] = useState<number | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [localAttempt, setLocalAttempt] = useState(unanswered);
+  const { choice, submitted } = sequence?.attempt ?? localAttempt;
+  const setAttempt = sequence?.onAttemptChange ?? setLocalAttempt;
   const feedback = submitted ? lessonFeedback(check, choice) : null;
-  const sequential = Boolean(sequence);
 
   useEffect(() => {
-    if (submitted && sequential) feedbackRegion.current?.focus();
-    else if (!submitted && retryRequested.current) {
+    if (submitted && feedbackRequested.current) {
+      feedbackRegion.current?.focus();
+      feedbackRequested.current = false;
+    } else if (!submitted && retryRequested.current) {
       firstChoice.current?.focus();
       retryRequested.current = false;
     }
-  }, [submitted, sequential]);
+  }, [submitted]);
 
   function retry() {
     retryRequested.current = true;
-    setChoice(null);
-    setSubmitted(false);
+    setAttempt(unanswered);
+  }
+
+  function submit() {
+    if (choice === null) return;
+    feedbackRequested.current = Boolean(sequence);
+    setAttempt({ choice, submitted: true });
   }
 
   return (
@@ -58,7 +74,7 @@ function KnowledgeCheck({
               value={index}
               checked={choice === index}
               disabled={submitted}
-              onChange={() => setChoice(index)}
+              onChange={() => setAttempt({ choice: index, submitted: false })}
             />
             {label}
           </label>
@@ -69,7 +85,7 @@ function KnowledgeCheck({
           className={submitted ? "btn-quiet" : "btn"}
           type="button"
           disabled={!submitted && choice === null}
-          onClick={submitted ? retry : () => setSubmitted(true)}
+          onClick={submitted ? retry : submit}
         >
           {submitted ? "Try again" : "Check answer"}
         </button>
@@ -119,17 +135,38 @@ function KnowledgeCheck({
           </div>
         )}
       </div>
-      {sequence && submitted && (
+      {sequence && (submitted || sequence.previous) && (
         <div className="actions lesson-check-actions">
-          {sequence.advance ? (
+          {submitted && sequence.advance && (
             <button className="btn" type="button" onClick={sequence.advance}>
               Next question
             </button>
-          ) : null}
-          <button className="btn-quiet" type="button" onClick={retry}>
-            Try again
-          </button>
+          )}
+          {submitted && sequence.continueHref && (
+            <a className="btn" href={sequence.continueHref}>
+              Continue studying
+            </a>
+          )}
+          {submitted && (
+            <button className="btn-quiet" type="button" onClick={retry}>
+              Try again
+            </button>
+          )}
+          {sequence.previous && (
+            <button
+              className="btn-quiet"
+              type="button"
+              onClick={sequence.previous}
+            >
+              Previous question
+            </button>
+          )}
         </div>
+      )}
+      {submitted && sequence?.reviewHref && (
+        <a className="lesson-recall-review" href={sequence.reviewHref}>
+          Review the lesson
+        </a>
       )}
     </fieldset>
   );
@@ -153,8 +190,19 @@ export function LessonChecks({ checks }: { checks: LessonCheckItem[] }) {
   );
 }
 
-export function LessonRecall({ checks }: { checks: LessonCheckItem[] }) {
+export function LessonRecall({
+  checks,
+  reviewHref,
+  continueHref,
+}: {
+  checks: LessonCheckItem[];
+  reviewHref?: string;
+  continueHref?: string;
+}) {
   const [index, setIndex] = useState(0);
+  const [attempts, setAttempts] = useState<
+    Partial<Record<number, AnswerAttempt>>
+  >({});
   const questionRef = useRef<HTMLLegendElement>(null);
   const moveFocus = useRef(false);
   const check = checks[index];
@@ -167,6 +215,13 @@ export function LessonRecall({ checks }: { checks: LessonCheckItem[] }) {
   }, [index]);
 
   if (!check) return null;
+  const hasNext = index + 1 < checks.length;
+
+  function goToQuestion(next: number) {
+    moveFocus.current = true;
+    setIndex(next);
+  }
+
   return (
     <div className="lesson-recall">
       <p className="lesson-recall-position">
@@ -177,14 +232,14 @@ export function LessonRecall({ checks }: { checks: LessonCheckItem[] }) {
         check={check}
         number={index + 1}
         sequence={{
+          attempt: attempts[index] ?? unanswered,
+          onAttemptChange: (attempt) =>
+            setAttempts((current) => ({ ...current, [index]: attempt })),
           questionRef,
-          advance:
-            index + 1 < checks.length
-              ? () => {
-                  moveFocus.current = true;
-                  setIndex(index + 1);
-                }
-              : undefined,
+          advance: hasNext ? () => goToQuestion(index + 1) : undefined,
+          previous: index > 0 ? () => goToQuestion(index - 1) : undefined,
+          reviewHref,
+          continueHref: hasNext ? undefined : continueHref,
         }}
       />
     </div>
