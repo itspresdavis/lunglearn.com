@@ -59,6 +59,8 @@
 .home-study-links strong {
   font-size: 1rem;
   font-weight: 690;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .home-study-links a > span > span {

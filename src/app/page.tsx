@@ -49,7 +49,7 @@ export default function HomePage() {
         <ul role="list">
           {studyTools.map((tool) => (
             <li key={tool.href}>
-              <Link href={tool.href}>
+              <Link className="home-study-link" href={tool.href}>
                 <Icon name={tool.icon} size={22} />
                 <span>
                   <strong>{tool.title}</strong>
@@ -63,7 +63,6 @@ export default function HomePage() {
       </nav>
       <div className="home-quick-links">
         <Link href="#learning-paths">Study by topic</Link>
-        <Link href="/learn">My learning</Link>
       </div>
       <section className="home-audiences" aria-labelledby="home-audience-title">
         <h2 id="home-audience-title">Resources by audience</h2>
