@@ -111,9 +111,7 @@ export default async function LessonPage({
         <details className="course-outline">
           <summary>
             <span className="course-outline-desktop-label">Course outline</span>
-            <span className="course-outline-mobile-label">
-              Course and lesson contents
-            </span>
+            <span className="course-outline-mobile-label">Lesson contents</span>
           </summary>
           <div className="mobile-lesson-contents">
             <p>On this page</p>
@@ -141,10 +139,20 @@ export default async function LessonPage({
           </nav>
         </details>
         <EditorialNote editorial={lesson.editorial} />
+        <section
+          className="study-lesson-objectives"
+          aria-labelledby="objectives"
+        >
+          <h2 id="objectives">What you’ll learn</h2>
+          <ul>
+            {lesson.objectives.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
         {lesson.prerequisites?.length ? (
-          <section className="lesson-prerequisites">
-            <h2>Before you begin</h2>
-            <p>New to the terminology? Start with these foundations.</p>
+          <details className="lesson-prerequisites">
+            <summary>Review earlier lessons</summary>
             <ul>
               {lesson.prerequisites.map((id) => {
                 const prerequisite = findLesson(id);
@@ -159,19 +167,8 @@ export default async function LessonPage({
                 ) : null;
               })}
             </ul>
-          </section>
+          </details>
         ) : null}
-        <section
-          className="study-lesson-objectives"
-          aria-labelledby="objectives"
-        >
-          <h2 id="objectives">What you’ll learn</h2>
-          <ul>
-            {lesson.objectives.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
         <div id="key-concepts">
           <Blocks blocks={lesson.blocks} />
         </div>

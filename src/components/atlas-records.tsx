@@ -47,10 +47,12 @@ export function AtlasRecords({
     "https://lunglearn.invalid",
   ).search;
   const [limit, setLimit] = useState(RESULT_BATCH);
+  const [showDirectory, setShowDirectory] = useState(false);
   const searchField = useRef<HTMLInputElement>(null);
   const nextResult = useRef<string | null>(null);
   const matches = findAtlasRecords(records, { query, group });
   const showDescriptions = Boolean(query.trim()) || group !== "all";
+  const directoryOpen = showDirectory || showDescriptions;
   const visible = matches.slice(0, limit);
   const remaining = matches.length - visible.length;
 
@@ -91,6 +93,7 @@ export function AtlasRecords({
     <section
       id="records"
       className={styles.directory}
+      data-expanded={directoryOpen}
       aria-labelledby="records-title"
       tabIndex={-1}
     >
@@ -111,7 +114,7 @@ export function AtlasRecords({
               maxLength={directoryQueryLimit}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Try windpipe or pleura"
+              placeholder="Search the atlas"
             />
             {query && (
               <button
@@ -124,7 +127,7 @@ export function AtlasRecords({
             )}
           </div>
         </div>
-        <div className={styles.field}>
+        <div className={`${styles.field} ${styles.groupField}`}>
           <label
             className={styles.groupLabel}
             htmlFor="anatomy-directory-group"
@@ -155,78 +158,92 @@ export function AtlasRecords({
           </select>
         </div>
       </search>
-      <p role="status" className={styles.resultCount}>
-        {matches.length === 0
-          ? "No structures match."
-          : visible.length < matches.length
-            ? `Showing ${visible.length} of ${matches.length} structures`
-            : `${matches.length} ${matches.length === 1 ? "structure" : "structures"}`}
-      </p>
-      {matches.length ? (
-        <ul className={styles.results} role="list">
-          {visible.map(({ record, matchedName }) => {
-            const format = record.mesh
-              ? undefined
-              : record.id === "text-alveolus"
-                ? "Diagram"
-                : "Text";
-            const description = showDescriptions ? record.description : null;
-            const contextId =
-              format || matchedName || description
-                ? `directory-context-${record.id}`
-                : undefined;
-            return (
-              <li key={record.id}>
-                <Link
-                  className={styles.record}
-                  id={`directory-${record.id}`}
-                  href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
-                  onNavigate={rememberDirectory}
-                  aria-describedby={contextId}
-                >
-                  <span className={styles.recordName}>{record.name}</span>
-                  <Icon name="arrow" size={17} />
-                </Link>
-                {contextId && (
-                  <div className={styles.recordMeta} id={contextId}>
-                    {format && <p className={styles.recordFormat}>{format}</p>}
-                    {matchedName && (
-                      <p className={styles.recordMatch}>
-                        Also called {matchedName}
-                      </p>
-                    )}
-                    {description && (
-                      <p className={styles.recordDescription}>{description}</p>
-                    )}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <div className={styles.empty}>
-          <p>Try a shorter name or search across all structures.</p>
-          <button
-            className="btn-quiet"
-            type="button"
-            onClick={() => {
-              setSelection({ query: "", group: "all" });
-              setLimit(RESULT_BATCH);
-              searchField.current?.focus();
-            }}
-          >
-            Reset filters
-          </button>
-        </div>
+      {!showDescriptions && (
+        <button
+          className={styles.browse}
+          type="button"
+          aria-expanded={showDirectory}
+          aria-controls="anatomy-directory-results"
+          onClick={() => setShowDirectory((current) => !current)}
+        >
+          {showDirectory ? "Hide structure list" : "Browse structures"}
+          <Icon name="chevron" size={16} />
+        </button>
       )}
-      {remaining > 0 && (
-        <div className={styles.more}>
-          <button type="button" onClick={showAllResults}>
-            View all {matches.length} structures <Icon name="arrow" size={16} />
-          </button>
-        </div>
-      )}
+      <div className={styles.searchResults} id="anatomy-directory-results">
+        <p role="status" className={styles.resultCount}>
+          {matches.length === 0
+            ? "No structures match."
+            : visible.length < matches.length
+              ? `Showing ${visible.length} of ${matches.length} structures`
+              : `${matches.length} ${matches.length === 1 ? "structure" : "structures"}`}
+        </p>
+        {matches.length ? (
+          <ul className={styles.results} role="list">
+            {visible.map(({ record, matchedName }) => {
+              const format = record.mesh
+                ? undefined
+                : record.id === "text-alveolus"
+                  ? "Diagram"
+                  : "Text";
+              const description = showDescriptions ? record.description : null;
+              const contextId =
+                format || matchedName || description
+                  ? `directory-context-${record.id}`
+                  : undefined;
+              return (
+                <li key={record.id}>
+                  <Link
+                    className={styles.record}
+                    id={`directory-${record.id}`}
+                    href={`/atlas/${encodeURIComponent(record.id)}${recordSearch}`}
+                    onNavigate={rememberDirectory}
+                    aria-describedby={contextId}
+                  >
+                    <span className={styles.recordName}>{record.name}</span>
+                    <Icon name="arrow" size={17} />
+                  </Link>
+                  {contextId && (
+                    <div className={styles.recordMeta} id={contextId}>
+                      {format && <p className={styles.recordFormat}>{format}</p>}
+                      {matchedName && (
+                        <p className={styles.recordMatch}>
+                          Also called {matchedName}
+                        </p>
+                      )}
+                      {description && (
+                        <p className={styles.recordDescription}>{description}</p>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className={styles.empty}>
+            <p>Try a shorter name or search across all structures.</p>
+            <button
+              className="btn-quiet"
+              type="button"
+              onClick={() => {
+                setSelection({ query: "", group: "all" });
+                setLimit(RESULT_BATCH);
+                searchField.current?.focus();
+              }}
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
+        {remaining > 0 && (
+          <div className={styles.more}>
+            <button type="button" onClick={showAllResults}>
+              View all {matches.length} structures <Icon name="arrow" size={16} />
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

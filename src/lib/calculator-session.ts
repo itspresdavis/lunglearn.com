@@ -1,6 +1,6 @@
 import { interpretAcidBase } from "@/lib/acid-base";
 import * as formulas from "@/lib/calculators";
-import type { CalcResult } from "@/lib/calculators";
+import type { CalcResult, CalcValue } from "@/lib/calculators";
 import type { CalculatorSpec } from "@/content/tools";
 
 export type CalculatorState = {
@@ -15,6 +15,7 @@ export const initialCalculatorState: CalculatorState = {
 };
 export type CalculatorAction =
   | { type: "edit"; name: string; value: string }
+  | { type: "use-example"; spec: CalculatorSpec }
   | { type: "calculate"; spec: CalculatorSpec };
 
 export function calculatorReducer(
@@ -27,9 +28,11 @@ export function calculatorReducer(
       output: null,
       edited: state.edited || state.output !== null,
     };
+  const values =
+    action.type === "use-example" ? action.spec.example.values : state.values;
   return {
-    ...state,
-    output: calculate(action.spec, state.values),
+    values,
+    output: calculate(action.spec, values),
     edited: false,
   };
 }
@@ -38,20 +41,26 @@ export function calculate(
   spec: CalculatorSpec,
   values: Record<string, string>,
 ): CalcResult {
+  const resolvedValues = { ...values };
   for (const input of spec.inputs) {
     if (input.name === "sex" || input.name === "cylinder") continue;
-    const value = values[input.name]?.trim();
+    const value = values[input.name]?.trim() || input.defaultValue;
     if (!value)
       return {
         ok: false,
         error: `Enter ${input.label.toLowerCase()}${input.unit ? ` in ${input.unit}` : ""}.`,
       };
-    if (!Number.isFinite(Number(value)))
+    if (
+      !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) ||
+      !Number.isFinite(Number(value))
+    )
       return {
         ok: false,
         error: `${input.label} must be a number${input.unit ? ` in ${input.unit}` : ""}.`,
       };
+    resolvedValues[input.name] = value;
   }
+  values = resolvedValues;
   const sex = values.sex === "female" ? "female" : "male";
   const cylinder = values.cylinder === "H" ? "H" : "E";
   const table: Record<string, () => CalcResult | { ok: false; error: string }> =
@@ -74,14 +83,16 @@ export function calculate(
         formulas.alveolarPo2({
           fiO2Fraction: numberFrom(values, "fiO2"),
           paCO2: numberFrom(values, "paCO2"),
-          barometricPressure: values.pb ? numberFrom(values, "pb") : undefined,
-          respiratoryQuotient: values.r ? numberFrom(values, "r") : undefined,
+          barometricPressure: numberFrom(values, "pb"),
+          respiratoryQuotient: numberFrom(values, "r"),
         }),
       "aa-gradient": () =>
         formulas.aaGradient({
           paO2: numberFrom(values, "paO2"),
           fiO2Fraction: numberFrom(values, "fiO2"),
           paCO2: numberFrom(values, "paCO2"),
+          barometricPressure: numberFrom(values, "pb"),
+          respiratoryQuotient: numberFrom(values, "r"),
         }),
       "oxygen-content": () =>
         formulas.oxygenContent(
@@ -148,6 +159,7 @@ export function calculate(
           numberFrom(values, "psi"),
           numberFrom(values, "flow"),
           cylinder,
+          numberFrom(values, "reservePsi"),
         ),
       "time-constant": () =>
         formulas.timeConstant(
@@ -201,10 +213,17 @@ export function calculate(
         unit: "pH entered",
         steps: report.details,
         reading: [report.summary, ...report.limits].join(" "),
+        interpretation: { summary: report.summary, limits: report.limits },
       };
   }
   const fn = table[spec.slug];
   return fn ? fn() : { ok: false, error: "This calculator is unavailable." };
+}
+
+export function formatCalculatorValue({ value, unit }: CalcValue): string {
+  if (unit === "index") return String(value);
+  if (unit === "fraction") return `${value} (${formulas.round(value * 100)}%)`;
+  return `${value} ${unit}`;
 }
 
 function numberFrom(values: Record<string, string>, name: string) {

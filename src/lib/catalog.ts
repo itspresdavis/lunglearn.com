@@ -205,8 +205,9 @@ function buildDocuments(): SearchDocument[] {
       id: `calc-${calculator.slug}`,
       type: "Calculator",
       title: calculator.title,
+      keywords: calculator.searchTerms?.split(" "),
       href: `/calculators/${calculator.slug}`,
-      text: calculator.formula,
+      text: `${calculator.whenToUse} ${calculator.formula}`,
       access: "free",
     });
   }

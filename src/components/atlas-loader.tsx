@@ -437,17 +437,24 @@ export function AtlasLoader({
     </Link>
   );
   const directory = (
-    <details
-      className="atlas-study-directory"
-      data-atlas-expand=""
-      open={inlineDirectory || undefined}
+    <aside
+      key="directory"
+      className="atlas-study-sidebar"
+      aria-label="Anatomy directory"
     >
-      <summary hidden={inlineDirectory}>Find anatomy</summary>
-      {children}
-    </details>
+      <details
+        className="atlas-study-directory"
+        data-atlas-expand=""
+        open={inlineDirectory || undefined}
+      >
+        <summary hidden={inlineDirectory}>Find anatomy</summary>
+        {children}
+      </details>
+    </aside>
   );
   const workspace = (
     <div
+      key="workspace"
       className="atlas-study-workspace"
       id="atlas-model-workspace"
       tabIndex={-1}
@@ -589,7 +596,7 @@ export function AtlasLoader({
     </div>
   );
   return (
-    <div className="atlas-entry" data-mode={mode}>
+    <div className="atlas-entry" data-mode={mode} data-model={loaded}>
       {returnSource && (
         <p className="atlas-return">
           <Link href={returnSource.href}>
@@ -632,30 +639,14 @@ export function AtlasLoader({
         )}
       </div>
       {preferenceError && <p role="status">{preferenceError}</p>}
-      {inlineDirectory && (
-        <button
-          className="atlas-find-shortcut"
-          type="button"
-          aria-controls="records"
-          onClick={() =>
-            document.getElementById("anatomy-directory-query")?.focus()
-          }
-        >
-          <Icon name="search" size={17} /> Find anatomy
-          <Icon name="arrow" size={16} />
-        </button>
-      )}
       <div className="atlas-study-layout" data-inline={inlineDirectory}>
-        {workspace}
-        <aside className="atlas-study-sidebar" aria-label="Anatomy directory">
-          {directory}
-          {inlineDirectory && (
-            <div className="atlas-directory-actions">
-              {pathwayChoices}
-              {physiologyLink}
-            </div>
-          )}
-        </aside>
+        {inlineDirectory ? [directory, workspace] : [workspace, directory]}
+        {inlineDirectory && (
+          <div className="atlas-directory-actions atlas-inline-actions">
+            {pathwayChoices}
+            {physiologyLink}
+          </div>
+        )}
       </div>
       <section
         className="atlas-study-resources"

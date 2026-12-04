@@ -55,14 +55,21 @@ export default function CalculatorsPage() {
     <section className={`section wrap-wide ${styles.page}`}>
       <header className={styles.heading}>
         <h1>Respiratory calculators</h1>
-        <p>Use a formula, follow a worked example, and check the units.</p>
+        <p>
+          Find a calculator for the measurement you have. Every tool includes a
+          worked example and sources.
+        </p>
       </header>
       <CalculatorLibrary
-        items={calculators.map(({ slug, title, unit }) => ({
-          slug,
-          title,
-          unit,
-        }))}
+        items={calculators.map(
+          ({ slug, title, unit, whenToUse, searchTerms }) => ({
+            slug,
+            title,
+            unit,
+            whenToUse,
+            searchTerms,
+          }),
+        )}
         subjects={subjects}
       />
       <p className={styles.scope}>

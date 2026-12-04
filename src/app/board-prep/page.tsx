@@ -19,31 +19,19 @@ export default function BoardPage() {
   );
   return (
     <section className="section wrap">
-      <p className="kicker">Practice</p>
       <h1>Practice questions</h1>
       <p className="lede">
-        Practice core concepts, understand each answer, and find the lesson
-        behind the question.
+        Try a short set or practice one topic. After you answer, review the
+        reasoning and sources.
       </p>
       <p className="muted">
         {questions.length} original questions · {practiceForms.length} short
         practice sets
       </p>
       <aside className="editorial-note">
-        These educational drafts await clinical review. Practice sets are not
-        full-length examinations or a prediction of your board score. Lung Learn
-        is not affiliated with the NBRC.
+        Clinical review is pending. These are original Lung Learn questions for
+        study. The sets do not represent complete examination coverage.
       </aside>
-      <section aria-labelledby="exam-guide-heading">
-        <h2 id="exam-guide-heading">The January 2027 RT examination</h2>
-        <p>
-          Learn how the NBRC describes the examination and its content outline.
-          Our short practice sets do not cover the whole blueprint.
-        </p>
-        <p>
-          <Link href="/board-prep/2027">Explore the 2027 exam guide</Link>
-        </p>
-      </section>
       <h2>Choose a practice set</h2>
       <ul className="rows">
         {practiceForms.map((form) => (
@@ -58,10 +46,7 @@ export default function BoardPage() {
         ))}
       </ul>
       <h2>Practice one topic</h2>
-      <p>
-        Use the questions available for one subject. These small exercises are
-        untimed by default and do not represent complete examination coverage.
-      </p>
+      <p>Topic practice is untimed by default.</p>
       {topics.map((topic) => (
         <section key={topic.slug}>
           <h3>
@@ -91,9 +76,12 @@ export default function BoardPage() {
         <section>
           <h2>Examination information questions</h2>
           <p>
-            These questions cover credentialing and exam format. They are
-            separate from the respiratory-topic exercises above; historical
-            questions state the dates they describe.
+            <Link href="/board-prep/2027">
+              Read the January 2027 RT exam guide
+            </Link>
+          </p>
+          <p>
+            Review the credentialing rules and exam format for your test date.
           </p>
           <ul className="rows notes">
             {examInformation.map((question) => (

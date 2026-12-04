@@ -111,7 +111,9 @@ function colorForLayers(layers: string[], mesh?: string): THREE.Color {
   const oxygenation = mesh ? circulationOxygenation(mesh) : null;
   if (oxygenation)
     return new THREE.Color(oxygenation === "poorer" ? "#527fbd" : "#d76a65");
-  if (layers.includes("respiratory")) return new THREE.Color("#d9b7b0");
+  if (mesh === "FMA13295") return new THREE.Color("#c28272");
+  if (layers.includes("respiratory"))
+    return new THREE.Color(layers.includes("cartilage") ? "#cfb098" : "#dfc7a8");
   if (layers.includes("coronary")) return new THREE.Color("#8d3030");
   if (layers.includes("veins")) return new THREE.Color("#3d5f8a");
   if (layers.includes("arteries") || layers.includes("cardiovascular"))
@@ -184,7 +186,6 @@ export function AtlasViewer({
     explode: 0,
     depth: 4,
     breathe: false,
-    concealLabels: false,
     practice: false,
     acceptsPick: false,
     guided,
@@ -226,7 +227,6 @@ export function AtlasViewer({
   );
   const [notice, setNotice] = useState("");
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
   const [practicePresentation, setPracticePresentation] =
     useState<AtlasPracticePresentation | null>(null);
   const [practiceSetupOpen, setPracticeSetupOpen] = useState(false);
@@ -324,7 +324,16 @@ export function AtlasViewer({
   }, [mode]);
 
   useEffect(() => {
-    if (!touchRotation) apiRef.current?.cancelGesture();
+    if (!touchRotation) {
+      apiRef.current?.cancelGesture();
+      return;
+    }
+    const engagedAt = window.scrollY;
+    const allowScroll = () => {
+      if (Math.abs(window.scrollY - engagedAt) > 2) setTouchRotation(false);
+    };
+    window.addEventListener("scroll", allowScroll, { passive: true });
+    return () => window.removeEventListener("scroll", allowScroll);
   }, [touchRotation]);
 
   useEffect(() => {
@@ -337,8 +346,6 @@ export function AtlasViewer({
       explode,
       depth,
       breathe,
-      concealLabels:
-        mode === "practice" && Boolean(practicePresentation?.concealLabels),
       practice: mode === "practice",
       acceptsPick:
         mode === "practice" &&
@@ -406,7 +413,8 @@ export function AtlasViewer({
     let height = Math.max(1, mount.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
-    renderer.setClearColor(0x102226);
+    renderer.setClearColor(0x142e32);
+    renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.localClippingEnabled = true;
     mount.appendChild(renderer.domElement);
 
@@ -435,6 +443,7 @@ export function AtlasViewer({
       {
         mesh: THREE.Mesh;
         material: THREE.MeshStandardMaterial;
+        color: THREE.Color;
         position: THREE.Vector3;
         outward: THREE.Vector3;
         scale: THREE.Vector3;
@@ -443,13 +452,14 @@ export function AtlasViewer({
     const root = new THREE.Group();
     root.scale.x = atlasDisplayAxes.scaleX;
     scene.add(root);
-    scene.add(new THREE.HemisphereLight(0xf2f7f7, 0x1a2a2e, 1.1));
-    const key = new THREE.DirectionalLight(0xffffff, 1.3);
-    key.position.set(1, 2, -2);
+    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x74918a, 1.65));
+    const key = new THREE.DirectionalLight(0xfff7e8, 2.15);
+    key.position.set(-1.8, 2.1, 2.7 * atlasDisplayAxes.anteriorZ);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xcde8f4, 0.7);
-    fill.position.set(-1, 0.5, 2);
+    const fill = new THREE.DirectionalLight(0xd3e9f6, 1.15);
+    fill.position.set(2, 0.6, -2.2 * atlasDisplayAxes.anteriorZ);
     scene.add(fill);
+    const selectionColor = new THREE.Color("#e9ae4e");
 
     let frame = 0;
     let stopped = false;
@@ -556,8 +566,7 @@ export function AtlasViewer({
           const color = colorForLayers(info?.layers ?? [], info?.mesh);
           const material = new THREE.MeshStandardMaterial({
             color,
-            roughness: 0.62,
-            metalness: 0.02,
+            roughness: 0.83,
             side: THREE.DoubleSide,
             clippingPlanes: planes,
           });
@@ -574,6 +583,7 @@ export function AtlasViewer({
           parts.set(mesh.name, {
             mesh,
             material,
+            color,
             position: mesh.position.clone(),
             outward: root.worldToLocal(center).normalize(),
             scale: mesh.scale.clone(),
@@ -865,6 +875,7 @@ export function AtlasViewer({
       for (const {
         mesh,
         material,
+        color,
         position,
         outward,
         scale,
@@ -887,8 +898,9 @@ export function AtlasViewer({
             material.transparent = transparent;
             material.needsUpdate = true;
           }
-          material.emissive.set(selected ? "#f2d27a" : "#000000");
-          material.emissiveIntensity = selected ? 0.45 : 0;
+          material.color.copy(selected ? selectionColor : color);
+          material.emissive.set(selected ? 0x695027 : 0);
+          material.emissiveIntensity = selected ? 0.2 : 0;
         }
       }
     }
@@ -900,8 +912,6 @@ export function AtlasViewer({
       }
       return state;
     }
-    const worldCenter = new THREE.Vector3();
-    const projected = new THREE.Vector3();
     function tick() {
       frame = 0;
       if (stopped) return;
@@ -923,29 +933,6 @@ export function AtlasViewer({
       if (currentView !== orientation) {
         orientation = currentView;
         setCameraView(currentView);
-      }
-      const focus = state.selected[0];
-      const focusedMesh = parts.get(focus)?.mesh;
-      const bounds = focusedMesh?.geometry.boundingBox;
-      const chip = labelRef.current;
-      if (chip && focusedMesh?.visible && bounds && !state.concealLabels) {
-        focusedMesh.updateWorldMatrix(true, false);
-        bounds.getCenter(worldCenter).applyMatrix4(focusedMesh.matrixWorld);
-        projected.copy(worldCenter).project(camera);
-        chip.hidden =
-          projected.z > 1 ||
-          projected.z < -1 ||
-          Math.abs(projected.x) > 1 ||
-          Math.abs(projected.y) > 1 ||
-          planes.some((plane) => plane.distanceToPoint(worldCenter) < 0);
-        const sideMargin = Math.min(width / 2, 112);
-        chip.style.left = `${Math.max(sideMargin, Math.min(width - sideMargin, (projected.x * 0.5 + 0.5) * width))}px`;
-        chip.style.top = `${Math.max(66, Math.min(height - 62, (-projected.y * 0.5 + 0.5) * height))}px`;
-        const info = BY_ID.get(focus);
-        const text = info ? (getAnatomy(info.id)?.name ?? info.name) : focus;
-        if (text !== chip.textContent) chip.textContent = text;
-      } else if (chip) {
-        chip.hidden = true;
       }
       if (render() && ((state.breathe && diaphragm?.mesh.visible) || dirty))
         invalidate();
@@ -996,7 +983,6 @@ export function AtlasViewer({
       renderer.dispose();
       if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
       canvas.remove();
-      if (labelRef.current) labelRef.current.hidden = true;
       apiRef.current = null;
     }
     return stopScene;
@@ -1204,160 +1190,191 @@ export function AtlasViewer({
               </label>
             )}
           </div>
-          <div
-            className="viewport"
-            ref={mountRef}
-            data-touch-rotation={touchRotation}
-            role="group"
-            tabIndex={ready ? 0 : undefined}
-            aria-label="Interactive adult male thoracic model"
-            aria-describedby={ready ? movementHelpId : undefined}
-          >
-            {!ready && (
-              <div className="atlas-stage-message">
-                <Image
-                  src="/anatomy/thoracic-preview.png"
-                  alt=""
-                  width={576}
-                  height={576}
-                  className="atlas-loading-image"
-                />
-                <strong>
-                  {webgl ? "Preparing 3D" : "3D display unavailable"}
-                </strong>
-                <p role="status">{status}</p>
-                {downloadProgress !== null && (
-                  <progress
-                    className="atlas-model-progress"
-                    aria-label="Model download"
-                    value={downloadProgress}
-                    max={100}
+          <div className="atlas-model-figure">
+            <div
+              className="viewport"
+              ref={mountRef}
+              data-touch-rotation={touchRotation}
+              role="group"
+              tabIndex={ready ? 0 : undefined}
+              aria-label="Interactive adult male thoracic model"
+              aria-describedby={ready ? movementHelpId : undefined}
+            >
+              {!ready && (
+                <div className="atlas-stage-message">
+                  <Image
+                    src="/anatomy/thoracic-preview.png"
+                    alt=""
+                    width={576}
+                    height={576}
+                    className="atlas-loading-image"
                   />
-                )}
-                <div className="atlas-model-recovery">
-                  {!webgl && (
-                    <button type="button" className="btn" onClick={onRetry}>
-                      Retry 3D
-                    </button>
+                  <strong>
+                    {webgl ? "Preparing 3D" : "3D display unavailable"}
+                  </strong>
+                  <p role="status">{status}</p>
+                  {downloadProgress !== null && (
+                    <progress
+                      className="atlas-model-progress"
+                      aria-label="Model download"
+                      value={downloadProgress}
+                      max={100}
+                    />
                   )}
-                  {onLightweight ? (
-                    <button
-                      type="button"
-                      className="btn-quiet"
-                      onClick={onLightweight}
+                  <div className="atlas-model-recovery">
+                    {!webgl && (
+                      <button type="button" className="btn" onClick={onRetry}>
+                        Retry 3D
+                      </button>
+                    )}
+                    {onLightweight ? (
+                      <button
+                        type="button"
+                        className="btn-quiet"
+                        onClick={onLightweight}
+                      >
+                        Study without 3D
+                      </button>
+                    ) : (
+                      <a href="#records">Read anatomy records</a>
+                    )}
+                  </div>
+                </div>
+              )}
+              {ready && (
+                <>
+                  <span className="atlas-orientation">{cameraLabel}</span>
+                  {frontal && (
+                    <div className="atlas-model-sides" aria-hidden="true">
+                      <span>{cameraView === "anterior" ? "R" : "L"}</span>
+                      <span>{cameraView === "anterior" ? "L" : "R"}</span>
+                    </div>
+                  )}
+                </>
+              )}
+              {noVisibleParts && (
+                <div className="atlas-model-no-parts">
+                  <p role="status">No structures are visible.</p>
+                  <button
+                    type="button"
+                    className="btn-quiet"
+                    onClick={() => applyView("airways")}
+                  >
+                    Show the airways
+                  </button>
+                </div>
+              )}
+            </div>
+            {ready && (
+              <div className="atlas-model-controls-panel">
+                <div className="atlas-model-touch-controls">
+                  <p className="atlas-touch-help" aria-live="polite">
+                    {touchRotation
+                      ? "Drag to turn. Pinch to zoom."
+                      : guided
+                        ? "Scroll here or choose a study step."
+                        : "Tap to select. Swipe to scroll."}
+                  </p>
+                  <button
+                    type="button"
+                    className="atlas-touch-toggle"
+                    aria-pressed={touchRotation}
+                    onClick={() => setTouchRotation((active) => !active)}
+                  >
+                    {touchRotation ? "Done rotating" : "Rotate with touch"}
+                  </button>
+                </div>
+                <div
+                  className="atlas-model-toolbar"
+                  role="group"
+                  aria-label="Model controls"
+                >
+                  <label className="atlas-model-view">
+                    <span className="sr-only">Orientation</span>
+                    <select
+                      value={cameraView}
+                      onChange={(event) =>
+                        changeCamera(event.target.value as AtlasCameraView)
+                      }
                     >
-                      Study without 3D
-                    </button>
-                  ) : (
-                    <a href="#records">Read anatomy records</a>
-                  )}
+                      {cameraView === "rotated" && (
+                        <option value="rotated" disabled>
+                          Rotated view
+                        </option>
+                      )}
+                      {atlasCameraViewNames.map((view) => (
+                        <option value={view} key={view}>
+                          {atlasCameraViews[view].label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn-quiet atlas-model-zoom"
+                    aria-label="Zoom out"
+                    onClick={() => apiRef.current?.zoom(1.25)}
+                  >
+                    <span aria-hidden="true">−</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-quiet atlas-model-zoom"
+                    aria-label="Zoom in"
+                    onClick={() => apiRef.current?.zoom(0.8)}
+                  >
+                    <span aria-hidden="true">+</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-quiet atlas-model-reset"
+                    aria-label="Fit visible model"
+                    onClick={() => apiRef.current?.view()}
+                  >
+                    Fit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-quiet atlas-model-reset"
+                    aria-label="Reset camera"
+                    onClick={() => changeCamera("anterior")}
+                  >
+                    Reset
+                  </button>
                 </div>
               </div>
             )}
-            {ready && (
-              <>
-                <span className="atlas-orientation">{cameraLabel}</span>
-                {frontal && (
-                  <div className="atlas-model-sides" aria-hidden="true">
-                    <span>{cameraView === "anterior" ? "R" : "L"}</span>
-                    <span>{cameraView === "anterior" ? "L" : "R"}</span>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="atlas-touch-toggle"
-                  aria-pressed={touchRotation}
-                  onClick={() => setTouchRotation((active) => !active)}
-                >
-                  {touchRotation ? "Done rotating" : "Rotate with touch"}
-                </button>
-              </>
-            )}
-            {noVisibleParts && (
-              <div className="atlas-model-no-parts">
-                <p role="status">No structures are visible.</p>
-                <button
-                  type="button"
-                  className="btn-quiet"
-                  onClick={() => applyView("airways")}
-                >
-                  Show the airways
-                </button>
-              </div>
-            )}
-            <span
-              ref={labelRef}
-              className="label-chip"
-              aria-hidden="true"
-              hidden
-            />
           </div>
-          {ready && (
-            <p className="atlas-touch-help" aria-live="polite">
-              {touchRotation
-                ? "Drag to rotate or pinch to zoom. Choose Done rotating to scroll here."
-                : guided
-                  ? "Swipe to scroll. Use the study steps to select a landmark."
-                  : "Tap a structure to select it. Swipe to scroll."}
-            </p>
-          )}
           {ready && (
             <p className="sr-only" role="status">
               {status}
             </p>
           )}
-          {ready && (
-            <div
-              className="atlas-model-toolbar"
-              role="group"
-              aria-label="Model controls"
-            >
-              <label className="atlas-model-view">
-                <span>Orientation</span>
-                <select
-                  value={cameraView}
-                  onChange={(event) =>
-                    changeCamera(event.target.value as AtlasCameraView)
-                  }
-                >
-                  {cameraView === "rotated" && (
-                    <option value="rotated" disabled>
-                      Rotated view
-                    </option>
-                  )}
-                  {atlasCameraViewNames.map((view) => (
-                    <option value={view} key={view}>
-                      {atlasCameraViews[view].label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                className="btn-quiet atlas-model-zoom"
-                aria-label="Zoom out"
-                onClick={() => apiRef.current?.zoom(1.25)}
-              >
-                <span aria-hidden="true">−</span>
-              </button>
-              <button
-                type="button"
-                className="btn-quiet atlas-model-zoom"
-                aria-label="Zoom in"
-                onClick={() => apiRef.current?.zoom(0.8)}
-              >
-                <span aria-hidden="true">+</span>
-              </button>
-              <button
-                type="button"
-                className="btn-quiet atlas-model-reset"
-                aria-label="Reset camera"
-                onClick={() => changeCamera("anterior")}
-              >
-                Reset
-              </button>
-            </div>
+          {ready && mode !== "practice" && (
+            <p className="atlas-model-selection-key">
+              <span aria-hidden="true" /> Gold marks the selected structure.
+            </p>
           )}
+          <p className="sr-only" id={movementHelpId}>
+            Use arrow keys to rotate and plus or minus to zoom. Camera and
+            selection controls are available below. R and L mark the patient’s
+            right and left in front and back views.
+          </p>
+          {ready && mode !== "explore" && (
+            <details className="atlas-instructions">
+              <summary>How to move and select</summary>
+              <p>
+                Drag to rotate. On a touch screen, switch on rotation before you
+                drag or pinch. When the model has keyboard focus, use the arrow
+                keys to rotate or plus and minus to zoom.
+              </p>
+            </details>
+          )}
+        </div>
+        <aside
+          className="atlas-inspector atlas-model-inspector"
+          aria-label="Structure details"
+        >
           {ready && mode === "explore" && (
             <div className="atlas-model-find">
               <label className="atlas-structure-picker">
@@ -1393,26 +1410,6 @@ export function AtlasViewer({
               </button>
             </div>
           )}
-          <p className="sr-only" id={movementHelpId}>
-            Use arrow keys to rotate and plus or minus to zoom. Camera and
-            selection controls are available below. R and L mark the patient’s
-            right and left in front and back views.
-          </p>
-          {ready && mode !== "explore" && (
-            <details className="atlas-instructions">
-              <summary>How to move and select</summary>
-              <p>
-                Drag to rotate. On a touch screen, switch on rotation before you
-                drag or pinch. When the model has keyboard focus, use the arrow
-                keys to rotate or plus and minus to zoom.
-              </p>
-            </details>
-          )}
-        </div>
-        <aside
-          className="atlas-inspector atlas-model-inspector"
-          aria-label="Structure details"
-        >
           {mode === "practice" ? (
             <AnatomyPractice
               recordHref={recordHref}

@@ -183,74 +183,35 @@ function ExamSession({
       <header className="practice-intro">
         <p>{note}</p>
         <p className="muted">
-          Choose an answer, then review the explanations when you finish.
-          Answers stay on this page until you leave or reload it.
+          Choose an answer. Select <strong>Finish &amp; review</strong> when you
+          are ready to see the explanations. Answers stay on this page until you
+          leave or reload it.
         </p>
       </header>
       {done ? (
         <div className="practice-review">
           <header className="practice-summary">
-            <p className="kicker">Practice complete</p>
             <h2 ref={reviewTitle} tabIndex={-1}>
-              Review your reasoning
+              Your results
             </h2>
             {expired ? (
               <p role="status">Time is up. Your answers are ready to review.</p>
             ) : null}
             <p className="practice-score">
               {score}
-              <span> / {items.length} matched the answer key</span>
+              <span> / {items.length} correct</span>
             </p>
             <p>
-              {answered} answered · {items.length - answered} left unanswered
-            </p>
-            <p>
-              {retrySelection.incorrect.length} did not match the key ·{" "}
+              {retrySelection.incorrect.length} incorrect ·{" "}
               {retrySelection.unanswered.length} unanswered
             </p>
             <p className="muted">
-              This is a learning exercise, not an examination score or a
-              prediction of a credential. Review the explanations and sources,
-              especially for draft questions.
+              Use the explanations below to decide what to practice next.
             </p>
-            <PracticeSaveFeedback
-              save={save}
-              accounts={accounts}
-              retry={() => void saveResults()}
-            />
           </header>
-          <section
-            aria-labelledby="practice-next-heading"
-            className="practice-next"
-          >
-            <h3 id="practice-next-heading">Where to focus next</h3>
-            <ul className="rows">
-              {topicTally(items, picked).map((row) => {
-                const link = topicStudyLinks[row.topic];
-                return (
-                  <li key={row.topic}>
-                    <div className="practice-topic">
-                      <span>
-                        <strong>{row.topic}</strong>
-                        <span className="row-meta">
-                          {row.matched} of {row.total} matched the key
-                        </span>
-                      </span>
-                      {link ? (
-                        <Link href={`/academy/${link.course}/${link.slug}`}>
-                          {row.missed ? "Revisit" : "Explore"} {link.label} →
-                        </Link>
-                      ) : null}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
           <h2>Answer review</h2>
           <p className="muted">
-            Unanswered items and answers that did not match the key appear
-            first.
+            Incorrect and unanswered questions appear first.
           </p>
           {[...items]
             .sort(
@@ -282,7 +243,11 @@ function ExamSession({
                     </div>
                   </dl>
                   <p className={correct ? "practice-matched" : "muted"}>
-                    {correct ? "Matched the key" : "Review this concept"}
+                    {correct
+                      ? "Correct"
+                      : choice === undefined
+                        ? "Unanswered"
+                        : "Incorrect"}
                     {confidence[item.id]
                       ? ` · ${confidence[item.id]} confidence`
                       : ""}
@@ -291,6 +256,7 @@ function ExamSession({
                   <p>{item.explanation}</p>
                   {!correct && choice !== undefined ? (
                     <p>
+                      <strong>About your choice: </strong>
                       {questionChoiceFeedback(item, choice) ??
                         "Review the explanation above."}
                     </p>
@@ -314,6 +280,39 @@ function ExamSession({
                 </article>
               );
             })}
+          <section
+            aria-labelledby="practice-next-heading"
+            className="practice-next"
+          >
+            <h3 id="practice-next-heading">Where to focus next</h3>
+            <ul className="rows">
+              {topicTally(items, picked).map((row) => {
+                const link = topicStudyLinks[row.topic];
+                return (
+                  <li key={row.topic}>
+                    <div className="practice-topic">
+                      <span>
+                        <strong>{row.topic}</strong>
+                        <span className="row-meta">
+                          {row.matched} of {row.total} correct
+                        </span>
+                      </span>
+                      {link ? (
+                        <Link href={`/academy/${link.course}/${link.slug}`}>
+                          {row.missed ? "Revisit" : "Explore"} {link.label} →
+                        </Link>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          <PracticeSaveFeedback
+            save={save}
+            accounts={accounts}
+            retry={() => void saveResults()}
+          />
           <p className="actions">
             {retrySelection.retry.length ? (
               <button
@@ -340,10 +339,7 @@ function ExamSession({
               My learning
             </Link>
           </p>
-          <p className="muted">
-            A new session clears this review and starts with a fresh optional
-            timer. Save or copy anything you want to keep before continuing.
-          </p>
+          <p className="muted">Starting a new attempt clears this review.</p>
         </div>
       ) : (
         <div className="practice-layout">
@@ -562,7 +558,7 @@ export function QuestionPractice({ item }: { item: Question }) {
       title="Single question"
       minutes={4}
       items={[item]}
-      note="One original practice question. It is not an NBRC examination item."
+      note="Review the explanation and sources after you answer."
     />
   );
 }

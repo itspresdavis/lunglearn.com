@@ -5,21 +5,32 @@ export const quickAbgChoices = {
   "respiratory-alkalosis": "Respiratory alkalosis",
   "metabolic-acidosis": "Metabolic acidosis",
   "metabolic-alkalosis": "Metabolic alkalosis",
-  "no-single-process": "No single primary process fits",
+  "mixed-acidosis": "Mixed metabolic and respiratory acidosis",
+  "mixed-alkalosis": "Mixed metabolic and respiratory alkalosis",
+  "no-single-process": "In-range pH with abnormal values",
   "within-intervals": "All three within teaching intervals",
 } as const;
 
 export type QuickAbgChoice = keyof typeof quickAbgChoices;
 
+export const quickAbgPhChoices = {
+  acidemia: "Acidemia",
+  alkalemia: "Alkalemia",
+  "in-range-ph": "pH within the teaching interval",
+} as const;
+
+export type QuickAbgPhChoice = keyof typeof quickAbgPhChoices;
+export type QuickAbgResponse = QuickAbgChoice | QuickAbgPhChoice;
+
 type QuickAbgAttempt = {
   cases: readonly QuickAbgCase[];
   index: number;
-  selected: QuickAbgChoice | null;
-  answers: readonly QuickAbgChoice[];
+  selected: QuickAbgResponse | null;
+  answers: readonly QuickAbgResponse[];
 };
 
 type QuickAbgAction =
-  | { type: "choose"; index: number; choice: QuickAbgChoice }
+  | { type: "choose"; index: number; choice: QuickAbgResponse }
   | { type: "check" | "next"; index: number }
   | { type: "start"; cases: readonly QuickAbgCase[] };
 

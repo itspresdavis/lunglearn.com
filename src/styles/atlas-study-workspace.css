@@ -31,7 +31,7 @@
 }
 
 .atlas-study-page:has(
-    .atlas-entry:is([data-mode="guided"], [data-mode="practice"])
+    .atlas-entry:is([data-mode="guided"], [data-mode="practice"], [data-model="true"])
   )
   .atlas-page-heading
   p {
@@ -110,10 +110,6 @@
   background: var(--atlas-sage);
 }
 
-.atlas-find-shortcut {
-  display: none;
-}
-
 .atlas-study-layout {
   display: grid;
   align-items: start;
@@ -122,7 +118,9 @@
 
 .atlas-study-layout[data-inline="true"] {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  grid-template-areas: "work directory";
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "work directory" "work actions";
+  row-gap: 13px;
 }
 
 .atlas-study-layout[data-inline="true"] .atlas-study-sidebar {
@@ -131,6 +129,10 @@
 
 .atlas-study-layout[data-inline="true"] .atlas-study-workspace {
   grid-area: work;
+}
+
+.atlas-inline-actions {
+  grid-area: actions;
 }
 
 .atlas-study-workspace,
@@ -386,12 +388,6 @@
   gap: 9px;
 }
 
-.atlas-study-sidebar .atlas-directory-actions {
-  margin-block-start: 17px;
-  padding-block-start: 15px;
-  border-block-start: 1px solid var(--line);
-}
-
 .atlas-study-pathways {
   margin: 0;
   padding: 0;
@@ -530,7 +526,15 @@
 @media (max-width: 760px) {
   .atlas-study-layout[data-inline="true"] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "work" "directory";
+    grid-template-rows: auto;
+    grid-template-areas: "directory" "work" "actions";
+    row-gap: 8px;
+  }
+
+  .atlas-study-layout[data-inline="true"] .atlas-study-sidebar {
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 
   .atlas-study-toolbar {
@@ -547,24 +551,9 @@
     font-size: 0.84rem;
   }
 
-  .atlas-find-shortcut {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 44px;
-    margin-block: -5px 7px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--link);
-    font: 650 0.86rem / 1.2 var(--sans);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
-  .atlas-find-shortcut svg:last-child {
-    transform: rotate(90deg);
+  .atlas-entry[data-model="true"] .atlas-study-toolbar {
+    padding-block-end: 4px;
+    gap: 0 6px;
   }
 }
 

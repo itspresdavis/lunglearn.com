@@ -5,8 +5,23 @@ import { useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import styles from "./calculator-index.module.css";
 
-type CalculatorItem = { slug: string; title: string; unit: string };
+type CalculatorItem = {
+  slug: string;
+  title: string;
+  unit: string;
+  whenToUse: string;
+  searchTerms?: string;
+};
 type CalculatorSubject = { name: string; slugs: string[] };
+
+function tokens(text: string) {
+  return (
+    text
+      .normalize("NFKC")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  );
+}
 
 export function CalculatorLibrary({
   items,
@@ -18,7 +33,7 @@ export function CalculatorLibrary({
   const [query, setQuery] = useState("");
   const searchId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
-  const term = query.trim().toLowerCase();
+  const terms = tokens(query);
   const groups = [...subjects.map(({ name }) => name), "Other calculators"].map(
     (name) => ({ name, items: [] as CalculatorItem[] }),
   );
@@ -28,8 +43,12 @@ export function CalculatorLibrary({
       slugs.includes(item.slug),
     );
     const group = groups[position === -1 ? groups.length - 1 : position];
-    const searchable = `${item.title} ${item.slug.replaceAll("-", " ")} ${item.unit} ${group.name}`;
-    if (searchable.toLowerCase().includes(term)) {
+    const searchable = tokens(
+      `${item.title} ${item.slug} ${item.unit} ${item.whenToUse} ${item.searchTerms ?? ""} ${group.name}`,
+    );
+    if (
+      terms.every((term) => searchable.some((word) => word.startsWith(term)))
+    ) {
       group.items.push(item);
       matchCount += 1;
     }
@@ -50,7 +69,7 @@ export function CalculatorLibrary({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             maxLength={160}
-            placeholder="Find a calculator…"
+            placeholder="Try ‘weaning’ or ‘PaCO₂’"
           />
         </div>
         <p className={styles.count} role="status">
@@ -63,11 +82,16 @@ export function CalculatorLibrary({
             <section className={styles.group} key={name}>
               <h2>{name}</h2>
               <ul>
-                {groupItems.map(({ slug, title, unit }) => (
+                {groupItems.map(({ slug, title, whenToUse }) => (
                   <li key={slug}>
-                    <Link href={`/calculators/${slug}`}>
-                      <strong>{title}</strong>
-                      <span>{unit}</span>
+                    <Link
+                      href={`/calculators/${slug}`}
+                      className={styles.entry}
+                    >
+                      <span>
+                        <strong>{title}</strong>
+                        <span className={styles.useCase}>{whenToUse}</span>
+                      </span>
                       <Icon name="arrow" size={18} />
                     </Link>
                   </li>
@@ -80,7 +104,7 @@ export function CalculatorLibrary({
       {!matchCount && (
         <div className={styles.empty}>
           <h2>No matching calculators</h2>
-          <p>Try part of the calculator name, such as “compliance”.</p>
+          <p>Try a shorter term, such as “compliance” or “oxygen”.</p>
           <button
             type="button"
             className="btn-quiet"

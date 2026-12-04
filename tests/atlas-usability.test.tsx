@@ -40,12 +40,12 @@ describe("respiratory exploration", () => {
       ),
     ).not.toContain("FMA13295");
   });
-  it("excludes the detached nasal meshes from the airway-tree fit but can reveal either by name", () => {
+  it("excludes the three detached nasal meshes from the airway view and can reveal each by name", () => {
     const preset = atlasViews[0];
     const enabled = [...preset.layers];
     const hidden = [...preset.exclude];
     const visible = visibleMeshIds(manifest.meshes, enabled, hidden);
-    for (const id of ["FMA54737", "FMA54738"]) {
+    for (const id of ["FMA54737", "FMA54738", "FMA59503"]) {
       expect(visible).not.toContain(id);
       const revealed = revealStructure(id, enabled, hidden);
       expect(

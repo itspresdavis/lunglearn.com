@@ -3,18 +3,25 @@ import type { LessonCheckItem } from "@/lib/lesson-feedback";
 import type { EditorialRecord, Reference } from "@/lib/editorial";
 import type { Block } from "@/content/career";
 
-const openstax: Reference = {
-  title: "Anatomy and Physiology 2e",
-  source: "OpenStax",
-  url: "https://openstax.org/details/books/anatomy-and-physiology-2e",
-  accessed: "2026-11-23",
-};
-
 const lungs: Reference = {
   title: "Anatomy and Physiology 2e, The Lungs",
   source: "OpenStax",
   url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs",
   accessed: "2026-11-23",
+};
+
+const airwayStructures: Reference = {
+  title: "22.1 Organs and Structures of the Respiratory System",
+  source: "OpenStax, Anatomy and Physiology 2e",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system",
+  accessed: "2026-12-04",
+};
+
+const oxygenTransport: Reference = {
+  title: "22.5 Transport of Gases",
+  source: "OpenStax, Anatomy and Physiology 2e",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+  accessed: "2026-12-04",
 };
 
 const ardsnet: Reference = {
@@ -80,14 +87,15 @@ export const courses: Course[] = [
     slug: "cardiopulmonary",
     title: "Cardiopulmonary anatomy and physiology",
     level: "beginner",
-    summary: "The airway, the lungs, and the mechanics of a quiet breath.",
+    summary:
+      "Follow air through the lungs and see how pressure moves it during a breath.",
   },
   {
     slug: "gases-and-ventilation",
     title: "Gases, blood, and ventilation",
     level: "intermediate",
     summary:
-      "Oxygen content, blood gases, and a first look at invasive ventilation.",
+      "Calculate oxygen content and delivery, read blood gases, and learn how ventilator pressures are measured.",
   },
 ];
 
@@ -107,12 +115,12 @@ export const lessons: Lesson[] = [
     blocks: [
       {
         type: "p",
-        text: "Respiratory therapists care for people who have breathing or other cardiopulmonary problems. Their work can include assessing patients, performing breathing tests, giving prescribed therapies, monitoring responses and teaching people how to use respiratory equipment. Many work in hospitals; others work in settings such as physicians’ offices or home care.",
+        text: "A respiratory therapist might assess someone who is short of breath, perform a lung function test, give a prescribed breathing treatment, or teach a patient to use respiratory equipment at home. Many respiratory therapists work in hospitals. Others work in clinics or home care.",
       },
       { type: "h", text: "Working as part of a care team" },
       {
         type: "p",
-        text: "Respiratory therapists bring specialized knowledge of breathing, gas exchange and respiratory equipment to a team that may also include nurses, physicians and other professionals. Team members share observations and coordinate care. Responsibilities depend on the setting, the clinician’s qualifications, and applicable law and institutional policy.",
+        text: "Respiratory therapists work with nurses, physicians and other clinicians. They share changes in a patient’s breathing, how the patient responded to treatment, and what the equipment is showing. Their responsibilities depend on their qualifications, the care setting and local requirements.",
       },
       { type: "h", text: "Education, credentials and licensure" },
       {
@@ -145,11 +153,11 @@ export const lessons: Lesson[] = [
       "This lesson describes the profession for learners; it does not define an individual therapist’s legal scope of practice.",
     ],
     example: {
-      title: "Example: sharing an observation",
+      title: "What to share at handoff",
       steps: [
-        "A respiratory therapist assesses a patient and notices a change in breathing during a scheduled visit.",
-        "The therapist communicates the observation to the appropriate members of the care team and documents it according to local policy.",
-        "The team considers the observation alongside the rest of the assessment. Individual responsibilities and next steps depend on the situation and applicable policies.",
+        "During a scheduled assessment, a therapist notices the patient is breathing faster than at the previous check.",
+        "The therapist reports the current rate, when it changed and what they observed about the patient’s breathing. They document the assessment according to local policy.",
+        "The team can compare those observations with earlier measurements and the rest of the assessment.",
       ],
     },
     misconceptions: [
@@ -250,23 +258,24 @@ export const lessons: Lesson[] = [
     blocks: [
       {
         type: "p",
-        text: "The vocabulary is mostly Latin and Greek parts stacked together. Pulmo- refers to the lung. Pneumo- can refer to air or to the lung, which is why pneumothorax and pneumonia are not the same word. -itis means inflammation. -ectomy means removal. Brady- is slow and tachy- is fast. Hypo- is below and hyper- is above, and both of them need a noun: hypoxia is not the same measurement as hypoxemia.",
+        text: "Start with words you will hear in a handoff. In tachypnea, tachy- means fast and -pnea refers to breathing. Hypercapnia means high carbon dioxide in arterial blood. Word parts help you read a term. The measurement and the rest of the assessment tell you what it means for the patient.",
       },
+      { type: "h", text: "Hypoxemia and hypoxia" },
       {
         type: "p",
-        text: "Hypoxemia means a low oxygen tension or content in the blood. Hypoxia means that tissues are short of oxygen. A person can have one without the other, for example when anemia limits content while the PaO2 is ordinary, or when a cold extremity is poorly perfused while the arterial blood is well oxygenated. The words are only useful if you keep the distinction.",
+        text: "Hypoxemia means the oxygen pressure in arterial blood, PaO₂, is abnormally low. Hypoxia means tissues have too little oxygen for their needs. Severe anemia can reduce the amount of oxygen blood carries even when PaO₂ is normal. Poor blood flow can also leave tissues short of oxygen despite adequate arterial oxygenation.",
       },
       { type: "h", text: "Ventilation and oxygenation" },
       {
         type: "p",
-        text: "Ventilation is the movement of air. Oxygenation, in bedside speech, usually means how well that air raises the oxygen in arterial blood. A person can move a great deal of air and still oxygenate poorly if the air is not meeting blood, and can oxygenate acceptably while failing to clear carbon dioxide. The two words are not compliments you pay a ventilator.",
+        text: "Ventilation moves air in and out of the lungs. Alveolar ventilation is the air that reaches the gas-exchanging regions and helps clear carbon dioxide. Arterial oxygenation describes the oxygen level in arterial blood. A patient receiving supplemental oxygen can have an acceptable saturation and still retain carbon dioxide.",
       },
     ],
     terms: [
       {
         term: "Hypoxemia",
         definition:
-          "Low oxygen in the blood, usually discussed as a low PaO2 or a low saturation.",
+          "Abnormally low arterial oxygen pressure (PaO₂). A low oxygen saturation can be a clue.",
       },
       {
         term: "Hypercapnia",
@@ -283,33 +292,34 @@ export const lessons: Lesson[] = [
       },
     ],
     clinical: [
-      "Write the number and the unit. “Oxygen was low” is not a result a colleague can use.",
+      "In a handoff, name the measurement and give the value and unit. For example, report whether you measured SpO₂ as a percentage or PaO₂ in mm Hg.",
     ],
     example: {
-      title: "Reading a phrase",
+      title: "Read a handoff note",
       steps: [
-        "“Tachypnea with hypoxemia” says the rate is high and the blood oxygen is low.",
-        "It does not say why, and it does not say which device to reach for.",
+        "“Tachypnea with hypoxemia” describes fast breathing and a low arterial oxygen pressure.",
+        "Look for the measured respiratory rate and oxygen values. Those words alone do not identify the cause.",
       ],
     },
     misconceptions: [
       {
         myth: "Saturation and PaO2 are the same fact.",
         correction:
-          "Saturation is the percent of available hemoglobin that is carrying oxygen. PaO2 is a dissolved-gas tension. They move together on the oxyhemoglobin curve, and they are not interchangeable.",
+          "Saturation is the percentage of hemoglobin’s available oxygen-binding sites that are occupied. PaO₂ is the pressure of oxygen dissolved in arterial blood. The oxygen–hemoglobin dissociation curve relates the two measures.",
       },
     ],
     checks: [
       {
-        question: "Which pair is the accurate distinction?",
+        question:
+          "Which statement correctly distinguishes hypoxemia from hypoxia?",
         choices: [
           "Hypoxemia is tissue oxygen; hypoxia is the PaO2.",
-          "Hypoxemia refers to blood oxygen; hypoxia refers to tissue oxygen.",
+          "Hypoxemia is low arterial oxygen pressure. Hypoxia is insufficient oxygen in tissues.",
           "The two words are synonyms and may be swapped in a chart.",
         ],
         answer: 1,
         explanation:
-          "The prefixes point at the same problem, but the words locate it in blood or in tissue.",
+          "Hypoxemia describes low arterial oxygen pressure. Hypoxia describes inadequate oxygen in tissues.",
       },
     ],
     related: [
@@ -318,8 +328,25 @@ export const lessons: Lesson[] = [
     ],
     anatomy: ["text-alveolus"],
     tools: [],
-    references: [openstax],
-    editorial: teaching,
+    references: [
+      {
+        title: "Hypoxia and Hypoxemia",
+        source: "StatPearls, hosted by the National Library of Medicine",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK482316/",
+        accessed: "2026-12-04",
+      },
+      oxygenTransport,
+    ],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-04",
+          note: "Corrected the definition of hypoxemia to distinguish arterial oxygen pressure, oxygen content and tissue oxygenation.",
+        },
+      ],
+    },
   },
   {
     slug: "airway-nose-to-alveolus",
@@ -335,16 +362,16 @@ export const lessons: Lesson[] = [
     blocks: [
       {
         type: "p",
-        text: "Air enters through the nose or the mouth. The nose warms, humidifies, and filters. The pharynx is a shared corridor for air and food. The larynx guards the opening to the trachea and holds the vocal folds. Below the cricoid cartilage, the trachea is a stack of C-shaped cartilages with a soft posterior wall against the esophagus.",
+        text: "Follow one breath. Air enters through the nose or mouth and passes through the pharynx and larynx to reach the trachea. The nasal passages warm, humidify and filter air. The larynx contains the vocal folds and helps protect the airway during swallowing. C-shaped cartilage rings support the trachea, with the open side of each ring facing the esophagus.",
       },
       {
         type: "p",
-        text: "The trachea ends at the carina, where it divides. The right main bronchus is wider, shorter, and more vertical. The left is longer and more horizontal. Lobar bronchi, then segmental bronchi, then smaller bronchi and bronchioles follow. Gas exchange begins as alveoli appear, in respiratory bronchioles and alveolar ducts, and it is the work of the alveolar region. Cartilage disappears as the airways get small. Smooth muscle does not, which is why a bronchiole can narrow.",
+        text: "At the carina, the trachea divides into the right and left main bronchi. These branch into lobar bronchi, then segmental bronchi, then smaller airways. The conducting zone ends at the terminal bronchioles. The respiratory zone starts at the respiratory bronchioles, where alveoli first appear along the airway walls.",
       },
       { type: "h", text: "What to look for in the Atlas" },
       {
         type: "p",
-        text: "The thoracic model includes a trachea, both main bronchi, many segmental bronchi, laryngeal cartilages, and the diaphragm, taken from BodyParts3D. It does not include lung tissue, pleura, or alveoli. Those structures have text records. A schematic of an alveolus is labeled as a schematic. Treating the bronchial tree as if it were the lung would be a mistake the site is built to avoid.",
+        text: "In the Atlas, start with the [trachea](/atlas/fma-7394) and follow it to the right and left main bronchi. The 3D model shows the larger conducting airways. Open the [alveoli record](/atlas/text-alveolus) to see where gas exchange occurs.",
       },
     ],
     terms: [
@@ -360,21 +387,21 @@ export const lessons: Lesson[] = [
       },
     ],
     clinical: [
-      "A tube past the carina into the right main bronchus leaves the left lung unventilated. Listen and look. Do not trust a centimeter mark alone.",
+      "A tube that enters a main bronchus can leave the opposite lung poorly ventilated. This is why the carina matters when clinicians evaluate tube position.",
     ],
     example: {
       title: "Why the right main bronchus matters",
       steps: [
-        "The right main bronchus continues the line of the trachea more closely than the left.",
-        "An object that falls down the airway, or a tube that is pushed too far, more often follows that line.",
-        "More often is a statement about anatomy, not a guarantee about the person in front of you.",
+        "The right main bronchus is usually shorter, wider and more vertical than the left.",
+        "An aspirated object is more likely to enter the right bronchial tree.",
+        "Objects can enter either side. Anatomy describes the usual pattern.",
       ],
     },
     misconceptions: [
       {
         myth: "The entire lung is visible once the bronchi are on the screen.",
         correction:
-          "Bronchi are airways. The lung parenchyma and the pleura are separate structures, and they are absent from the current mesh set.",
+          "The visible branches are bronchi. Lung tissue and its pleural covering have separate Atlas records.",
       },
     ],
     checks: [
@@ -399,8 +426,33 @@ export const lessons: Lesson[] = [
       "text-alveolus",
     ],
     tools: [],
-    references: [lungs, openstax],
-    editorial: teaching,
+    references: [
+      airwayStructures,
+      lungs,
+      {
+        title: "Anatomy, Airway",
+        source: "StatPearls, hosted by the National Library of Medicine",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK459258/",
+        accessed: "2026-12-04",
+      },
+      {
+        title: "A rare complication of tracheal intubation",
+        source: "Indian Journal of Critical Care Medicine",
+        url: "https://pubmed.ncbi.nlm.nih.gov/27275080/",
+        published: "2016",
+        accessed: "2026-12-04",
+      },
+    ],
+    editorial: {
+      ...teaching,
+      version: 2,
+      corrections: [
+        {
+          on: "2026-12-04",
+          note: "Clarified the end of the conducting zone, the start of the respiratory zone, and why mainstem tube position matters.",
+        },
+      ],
+    },
   },
   {
     slug: "mechanics-of-breathing",
@@ -424,7 +476,7 @@ export const lessons: Lesson[] = [
     blocks: [
       {
         type: "p",
-        text: "A breath depends on two related questions: what creates the pressure difference that moves air, and how readily does the respiratory system expand as air enters? Compliance and resistance describe different parts of that work.",
+        text: "Air moves because pressure at the airway opening differs from pressure in the alveoli. During a quiet breath your muscles create that difference. Compliance describes how the lungs and chest wall expand. Resistance describes what it takes to move air through the airways.",
       },
       { type: "h", text: "How air moves during a quiet breath" },
       {
@@ -689,15 +741,15 @@ export const lessons: Lesson[] = [
     minutes: 30,
     prerequisites: ["cardiopulmonary-terminology", "airway-nose-to-alveolus"],
     takeaways: [
-      "State whether you mean oxygen pressure, saturation, content or delivery; the units describe different quantities.",
-      "Content combines a hemoglobin-bound term with a dissolved term. Declare your constants and convert percent saturation to a fraction.",
-      "Delivery adds blood flow to the calculation. A saturation alone cannot supply hemoglobin or cardiac output.",
+      "Keep the units straight. PaO₂ is a pressure, SaO₂ is a percentage, and CaO₂ is an amount per deciliter of blood.",
+      "To get content, add oxygen bound to hemoglobin and oxygen dissolved in blood. Use saturation as a fraction in the equation.",
+      "To get delivery per minute, multiply arterial oxygen content by blood flow and convert liters to deciliters.",
     ],
     experiment: "oxygen-transport",
     access: "free",
     objectives: [
-      "Calculate arterial oxygen content with the constants this site declares.",
-      "Explain why saturation alone misses anemia and cardiac output.",
+      "Calculate arterial oxygen content from hemoglobin, saturation and PaO₂.",
+      "Explain how anemia or low cardiac output can reduce oxygen delivery even when saturation is normal.",
     ],
     blocks: [
       { type: "h", text: "Start with four different questions" },
@@ -717,22 +769,26 @@ export const lessons: Lesson[] = [
       },
       {
         type: "p",
-        text: "Delivery to the tissues is content times cardiac output, with a factor of 10 to convert dL to L. A saturation of 100 percent and a hemoglobin of 6 g/dL is not the same delivery as a saturation of 100 percent and a hemoglobin of 14. A normal content and a cardiac output of 2 L/min is not the same delivery as a cardiac output of 5. The pulse oximeter cannot see either problem.",
+        text: "At the same saturation and PaO₂, blood with less hemoglobin carries less oxygen. Blood flow matters too. If oxygen content stays the same, halving cardiac output halves calculated oxygen delivery. A pulse oximeter estimates saturation. It does not measure hemoglobin concentration or cardiac output.",
       },
       {
-        type: "note",
-        text: "The calculator will not tell you to transfuse or to start a drug. It will do arithmetic and list the assumptions.",
+        type: "equation",
+        title: "Systemic oxygen delivery",
+        text: "DO₂ = CaO₂ × cardiac output × 10",
+        caption:
+          "Use CaO₂ in mL of oxygen per dL and cardiac output in L/min. The factor of 10 represents 10 dL/L, so the result is mL of oxygen per minute.",
       },
     ],
     terms: [
       { term: "CaO2", definition: "Arterial oxygen content." },
       {
         term: "DO2",
-        definition: "Oxygen delivery, content times cardiac output.",
+        definition:
+          "Amount of oxygen carried to the tissues by arterial blood each minute.",
       },
     ],
     clinical: [
-      "Read hemoglobin and cardiac output before you declare that oxygenation is fine because the saturation is 98 percent.",
+      "A saturation of 98% describes how much of the available hemoglobin is carrying oxygen. Use hemoglobin to understand content and blood flow to understand delivery.",
     ],
     example: {
       title: "Bound plus dissolved",
@@ -747,7 +803,7 @@ export const lessons: Lesson[] = [
       {
         myth: "Raising FiO2 always fixes low oxygen delivery.",
         correction:
-          "FiO2 raises PaO2 and, if saturation was low, the bound portion. It does not raise hemoglobin or cardiac output.",
+          "Increasing FiO₂ can raise PaO₂ and may raise saturation when it is low. It does not increase hemoglobin concentration or cardiac output by itself.",
       },
     ],
     checks: [
@@ -817,19 +873,26 @@ export const lessons: Lesson[] = [
       { href: "/calculators/oxygen-delivery", label: "Oxygen delivery" },
     ],
     references: [
-      openstax,
+      oxygenTransport,
       {
-        title: "22.5 Transport of Gases",
-        source: "OpenStax, Anatomy and Physiology 2e",
-        url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
-        accessed: "2026-11-30",
-        note: "Supports the distinction between hemoglobin-bound and dissolved oxygen and the definition of saturation. The interactive arithmetic retains the site’s declared 1.34 and 0.0031 conventions; independent clinical review remains required.",
+        title:
+          "Impact of red blood cell transfusion on global and regional measures of oxygenation",
+        source:
+          "Roberson and Bennett-Guerrero, Mount Sinai Journal of Medicine",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3261580/",
+        published: "2012",
+        accessed: "2026-12-04",
+        note: "Supports the oxygen-delivery equation and its unit conversion.",
       },
     ],
     editorial: {
       ...teaching,
-      version: 3,
+      version: 4,
       corrections: [
+        {
+          on: "2026-12-04",
+          note: "Clarified how the oxygen delivery equation converts liters to deciliters and separated oxygen saturation from oxygen delivery.",
+        },
         {
           on: "2026-11-30",
           note: "Added answer-specific arithmetic feedback and linked practice to two checks. Clinical review remains pending.",
@@ -856,7 +919,7 @@ export const lessons: Lesson[] = [
     blocks: [
       {
         type: "p",
-        text: "An invasive ventilator delivers gas through an artificial airway using positive pressure. In a simplified volume-targeted breath, pressure depends on the delivered volume, flow and respiratory mechanics. In a pressure-targeted breath, delivered volume depends on the applied pressure, mechanics and timing. These descriptions do not cover every ventilator mode. Neither approach guarantees adequate ventilation or protection from injury; assessment and individual clinical decisions remain necessary.",
+        text: "An invasive ventilator uses positive pressure to move gas through an artificial airway. With volume control, the pressure needed depends on the volume, flow and the patient’s respiratory mechanics. With pressure control, the delivered volume can change even if the pressure setting stays the same. For example, it can fall when the respiratory system becomes less compliant.",
       },
       {
         type: "p",
@@ -865,7 +928,11 @@ export const lessons: Lesson[] = [
       { type: "h", text: "Two pressures worth naming" },
       {
         type: "p",
-        text: "Peak inspiratory pressure is the highest airway pressure during a breath. Under passive, constant-inspiratory-flow conditions, the difference between peak and plateau pressure divided by flow in liters per second estimates inspiratory resistance. Static respiratory-system compliance is tidal volume divided by the difference between plateau pressure and total PEEP, using appropriate zero-flow measurements. Patient effort, leaks and measurement technique can affect interpretation. The related fictional case asks you to compare observations before choosing an explanation.",
+        text: "Peak inspiratory pressure includes the pressure needed to move gas while it is flowing. Plateau pressure is measured after inspiratory flow stops during a pause. In a passive breath with constant inspiratory flow, divide peak minus plateau by flow in L/s to estimate inspiratory resistance.",
+      },
+      {
+        type: "p",
+        text: "For static respiratory-system compliance, divide tidal volume by plateau pressure minus total PEEP. Both pressures need valid zero-flow measurements. Patient effort or a leak can make these estimates unreliable.",
       },
     ],
     terms: [
@@ -881,7 +948,7 @@ export const lessons: Lesson[] = [
       },
     ],
     clinical: [
-      "Always ask whose height the weight was calculated from, and whether the person is in the population the equation was built for.",
+      "For the predicted body weight calculation, start by checking the recorded height. The trial used predicted body weight to scale its study protocol in adults with acute lung injury or ARDS.",
     ],
     example: {
       title: "Predicted weight, not a tidal volume order",
@@ -956,21 +1023,21 @@ export const lessons: Lesson[] = [
     minutes: 20,
     access: "free",
     objectives: [
-      "Separate education on this site from an order for a patient.",
-      "Name the duty to speak up about a number that does not make sense.",
+      "Explain what to document and whom to tell when a measurement conflicts with an assessment.",
+      "Distinguish a teaching exercise from a clinical order.",
     ],
     blocks: [
       {
         type: "p",
-        text: "A respiratory therapist handles information that can hurt someone if it is casual: blood gases, ventilator settings, and the story a family tells at two in the morning. The duty is ordinary. Record what you did. Do not record what you meant to do. If a number disagrees with the person in the bed, believe that you might be the one who is wrong and check the sample, the device, and the patient before you build a theory.",
+        text: "Document what you measured, what you did and how the patient responded. If a result conflicts with your assessment, report the discrepancy. The care team can review the patient’s condition and how the measurement was taken before relying on the result.",
       },
       {
         type: "p",
-        text: "This website is not a medical device and it is not a covering clinician. Calculators refuse to produce an order. Simulations use fictional people and say so. If you are a student, your clinical instructor and the hospital's protocol outrank a lesson. If you are licensed, your own scope and the patient's physician outrank it too.",
+        text: "During clinical training, follow your instructor’s supervision and the facility’s policies. In practice, work within your scope, the applicable laws and the orders for the patient. Use Lung Learn cases and calculations to practice the reasoning you discuss with your team.",
       },
       {
         type: "p",
-        text: "There is also a duty to the next reader of this site. If a page is wrong, use the correction link. The editorial queue can unpublish a page. Leaving a known error up because it is useful for an examination is not a kindness.",
+        text: "Protect patient information when discussing a case for education. If you report a mistake in a lesson, include the page, the wording you want checked and the source that led you to question it. Leave out patient identifiers.",
       },
     ],
     terms: [
@@ -981,7 +1048,7 @@ export const lessons: Lesson[] = [
       },
     ],
     clinical: [
-      "An educational example that uses round numbers is not a chart you can copy.",
+      "In the chart, record the actual measurement and its context. For example, include the support in use when the oxygen saturation was measured.",
     ],
     example: null,
     misconceptions: [
@@ -1016,6 +1083,12 @@ export const lessons: Lesson[] = [
         url: "https://www.bls.gov/ooh/healthcare/respiratory-therapists.htm",
         accessed: "2026-11-23",
         note: "Cited for the occupational context of the work, not as an ethics code.",
+      },
+      {
+        title: "AARC Statement of Ethics and Professional Conduct",
+        source: "American Association for Respiratory Care",
+        url: "https://www.aarc.org/wp-content/uploads/documents/aarc-statement-of-ethics-and-professional-conduct.pdf",
+        accessed: "2026-12-04",
       },
     ],
     editorial: teaching,

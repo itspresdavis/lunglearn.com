@@ -1,4 +1,5 @@
 import { abgLab } from "@/content/abg-lab";
+import { quickAbgEditorial, quickAbgReferences } from "@/content/abg-quick";
 import { alveolarExchange } from "@/content/alveolar-exchange";
 import { circulationContent } from "@/content/circulation";
 import { circulationTourActivities } from "@/content/atlas-tours";
@@ -45,6 +46,11 @@ export function publicationRecords(): PublicationRecord[] {
       item,
     })),
     { title: abgLab.title, href: abgLab.href, item: abgLab },
+    {
+      title: "Quick ABG practice",
+      href: "/practice/abg/quick",
+      item: { editorial: quickAbgEditorial, references: quickAbgReferences },
+    },
     {
       title: ventilationLab.title,
       href: ventilationLab.href,

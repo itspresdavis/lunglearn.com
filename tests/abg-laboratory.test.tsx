@@ -139,6 +139,32 @@ describe("acid-base relationships (independent teaching examples)", () => {
   it("recognizes a below-band response when pH remains acidemic", () => {
     const result = report({ pH: 7.32, paCO2: 20, bicarbonate: 10 });
     expect(result.details.join(" ")).toContain("below Winter's band");
+    expect(result.summary).toContain(
+      "possible additional respiratory alkalosis",
+    );
+  });
+  it("puts the additional respiratory process in the result even when PaCO2 is inside its reference interval", () => {
+    const result = report({ pH: 7.1, paCO2: 40, bicarbonate: 12 });
+    expect(result.summary).toContain(
+      "possible additional respiratory acidosis",
+    );
+    expect(result.details.join(" ")).toContain("24–28 mm Hg");
+  });
+  it("compares fractional PaCO2 with Winter's original limits before rounding for display", () => {
+    // 1.5 × 12.004 + 8 ± 2 gives 24.006–28.006 mm Hg, not 24.01–28.01.
+    const nearLower = report({ pH: 7.32, paCO2: 24.008, bicarbonate: 12.004 });
+    expect(nearLower.details.join(" ")).toContain("inside Winter's band");
+    const nearUpper = report({ pH: 7.25, paCO2: 28.008, bicarbonate: 12.004 });
+    expect(nearUpper.details.join(" ")).toContain("above Winter's band");
+    expect(nearUpper.details.join(" ")).toContain("24.01–28.01 mm Hg");
+    expect(nearUpper.details.join(" ")).toContain("uses unrounded limits");
+  });
+  it("does not imply indeterminate values have in-range pH", () => {
+    const result = report({ pH: 7.46, paCO2: 38, bicarbonate: 26 });
+    expect(result.pattern).toBe("indeterminate");
+    expect(result.details.join(" ")).toContain(
+      "pH is outside the teaching interval",
+    );
   });
   it("keeps metabolic alkalosis estimates and their extrapolation limit together", () => {
     const result = report({ pH: 7.5, paCO2: 48, bicarbonate: 36 });
@@ -176,7 +202,7 @@ describe("acid-base relationships (independent teaching examples)", () => {
     if (!output.ok) return;
     expect(output.steps.join(" ")).toContain("No metabolic alkalosis estimate");
     expect(output.steps.join(" ")).not.toContain("67.6–74.5");
-    expect(calculator!.editorial.version).toBe(3);
+    expect(calculator!.editorial.version).toBe(4);
     expect(calculator!.editorial.status).toBe("clinical_review_required");
     expect(isIndexable(calculator!)).toBe(false);
   });
@@ -196,6 +222,52 @@ describe("acid-base relationships (independent teaching examples)", () => {
 
 describe("ABG practice state and teaching integrity", () => {
   const item = abgCases[0];
+  it.each([
+    [
+      "respiratory-pattern",
+      [
+        "Acidemia",
+        "High PaCO2: a respiratory acidosis pattern",
+        "26–28 mEq/L",
+        "These values are insufficient to assess it",
+      ],
+    ],
+    [
+      "expected-response",
+      [
+        "Acidemia",
+        "The lower bicarbonate",
+        "24–28 mm Hg",
+        "No; sodium and chloride are missing",
+      ],
+    ],
+    [
+      "mixed-response",
+      [
+        "Acidemia",
+        "No; compare it with the sample-specific 24–28 band",
+        "Possible additional respiratory acidosis",
+        "Review the calculation and identify missing clinical context",
+      ],
+    ],
+    [
+      "normal-ph",
+      [
+        "Inside the teaching interval",
+        "Bicarbonate and dissolved CO2 rise in a similar proportion",
+        "30–32 mEq/L",
+        "The pattern needs context and consideration of mixed processes",
+      ],
+    ],
+  ] as const)(
+    "matches the independently reviewed keys for %s",
+    (id, answers) => {
+      const sample = abgCases.find((item) => item.id === id);
+      expect(sample?.steps.map((step) => step.choices[step.answer])).toEqual(
+        answers,
+      );
+    },
+  );
   it("does not reveal authored interpretations in independent sample labels until review", () => {
     const revealingSample = abgCases.find(
       (sample) => sample.id === "mixed-response",

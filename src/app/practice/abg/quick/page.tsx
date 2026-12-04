@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { References } from "@/components/prose";
-import { quickAbgCases, quickAbgReferences } from "@/content/abg-quick";
+import {
+  quickAbgCases,
+  quickAbgEditorial,
+  quickAbgReferences,
+} from "@/content/abg-quick";
+import { isIndexable, isPubliclyReadable } from "@/lib/editorial";
 import { AbgPracticeHeader } from "../abg-practice-header";
 import styles from "../abg-practice.module.css";
 import { AbgQuickDrill } from "./abg-quick-drill";
@@ -9,17 +14,30 @@ import { AbgQuickDrill } from "./abg-quick-drill";
 export const metadata: Metadata = {
   title: "Quick ABG practice",
   description:
-    "Read a fictional arterial blood gas and identify the acid–base pattern. Get a rationale after each answer.",
+    "Play short rounds with fictional arterial blood gases. Practice reading pH, naming acid–base patterns, and spotting mixed disorders.",
   alternates: { canonical: "/practice/abg/quick" },
   robots: { index: false, follow: true },
 };
 
 export default function AbgQuickPage() {
+  const readable = isPubliclyReadable(quickAbgEditorial.status);
+  const reviewed = isIndexable({
+    editorial: quickAbgEditorial,
+    references: quickAbgReferences,
+  });
   return (
     <article className={`section wrap ${styles.page}`}>
       <AbgPracticeHeader active="quick" />
-      <AbgQuickDrill cases={quickAbgCases} />
+      {readable ? (
+        <AbgQuickDrill cases={quickAbgCases} />
+      ) : (
+        <p>This practice is currently unavailable.</p>
+      )}
       <footer className={styles.studyNotes}>
+        <p className={styles.notice}>
+          Fictional adult arterial samples.
+          {!reviewed && " Clinical review pending."}
+        </p>
         <details>
           <summary>Reference intervals and terminology</summary>
           <p>
@@ -48,9 +66,6 @@ export default function AbgQuickPage() {
           </p>
         </details>
         <References id="abg-quick-references" references={quickAbgReferences} />
-        <p className={styles.notice}>
-          Fictional adult arterial samples. Clinical review pending.
-        </p>
         <Link href="/report?href=%2Fpractice%2Fabg%2Fquick">
           Report a correction
         </Link>

@@ -34,11 +34,36 @@ export type Question = {
   editorial: EditorialRecord;
 };
 
-const openstax: Reference = {
-  title: "Anatomy and Physiology 2e",
-  source: "OpenStax",
-  url: "https://openstax.org/details/books/anatomy-and-physiology-2e",
-  accessed: "2026-11-23",
+function revisedQuestion(note: string): EditorialRecord {
+  return {
+    ...editorial,
+    version: 2,
+    corrections: [{ on: "2026-12-04", note }],
+  };
+}
+
+const airwayAnatomy: Reference = {
+  title: "Anatomy, Airway",
+  source: "StatPearls, hosted by the National Library of Medicine",
+  url: "https://www.ncbi.nlm.nih.gov/books/NBK459258/",
+  accessed: "2026-12-04",
+};
+
+const acidBaseCompensation: Reference = {
+  title: "Primary Changes and Compensations in Simple Acid-Base Disorders",
+  source: "Merck Manual Professional Edition",
+  url: "https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders",
+  accessed: "2026-12-04",
+};
+
+const ventilatorPressures: Reference = {
+  title:
+    "Go with the flow—clinical importance of flow curves during mechanical ventilation",
+  source: "Hamahata, Sato and Daoud, Canadian Journal of Respiratory Therapy",
+  url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7427988/",
+  published: "2020",
+  accessed: "2026-12-04",
+  note: "Describes the equation of motion and the contribution of intrinsic PEEP.",
 };
 
 const pulmonaryCirculation: Reference = {
@@ -63,6 +88,13 @@ const oxygenDelivery: Reference = {
   published: "2012",
   accessed: "2026-12-01",
   note: "The paper describes oxygen delivery as cardiac output multiplied by arterial oxygen content, with a unit-conversion factor of 10.",
+};
+
+const oxygenTransport: Reference = {
+  title: "22.5 Transport of Gases",
+  source: "OpenStax, Anatomy and Physiology 2e",
+  url: "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+  accessed: "2026-12-04",
 };
 
 const pulmonaryResistance: Reference = {
@@ -95,7 +127,7 @@ const respiratoryMechanics: Reference = {
 export const questions: Question[] = [
   {
     id: "q1",
-    stem: "A quiet inspiration begins. Which pressure change actually draws air into the alveoli?",
+    stem: "During a quiet breath in, which pressure change causes air to flow toward the alveoli?",
     choices: [
       "Alveolar pressure rises above atmospheric pressure.",
       "Alveolar pressure falls slightly below atmospheric pressure.",
@@ -108,36 +140,38 @@ export const questions: Question[] = [
     whyWrong: [
       "A rise in alveolar pressure would push air out.",
       "Pleural pressure becomes more negative in ordinary inspiration, not positive.",
-      "The atmosphere is not the thing that changed.",
+      "In this example atmospheric pressure remains steady. Alveolar pressure falls below it.",
     ],
     topic: "Mechanics",
     difficulty: "basic",
     access: "free",
-    references: [openstax],
+    references: [breathingMechanics],
     editorial,
   },
   {
     id: "q2",
-    stem: "Which main bronchus is shorter, wider, and more vertical?",
+    stem: "In usual adult anatomy, what distinguishes the right main bronchus from the left?",
     choices: [
-      "Left",
-      "Right",
-      "They are symmetrical",
-      "Neither. Both leave at the same angle.",
+      "It is narrower and more horizontal.",
+      "It is shorter, wider, and more vertical.",
+      "It is wider but longer and more horizontal.",
+      "It leaves the trachea at the same angle and has the same width.",
     ],
     answer: 1,
     explanation:
-      "The right main bronchus continues the line of the trachea more closely. That is why aspirated material and a deep tube more often enter it.",
+      "The right main bronchus takes a more direct path from the trachea. An aspirated object is more likely to enter the right bronchial tree.",
     whyWrong: [
-      "The left is longer and more horizontal.",
-      "They are not symmetrical.",
-      "The angles differ.",
+      "The right main bronchus is wider and more vertical. This choice describes features of the left side.",
+      "The right main bronchus is wider, shorter and more vertical.",
+      "The right main bronchus is wider and branches at a more vertical angle.",
     ],
     topic: "Airway",
     difficulty: "basic",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [airwayAnatomy],
+    editorial: revisedQuestion(
+      "Separated overlapping choices and linked the section on tracheal branching.",
+    ),
   },
   {
     id: "q3",
@@ -150,7 +184,7 @@ export const questions: Question[] = [
     ],
     answer: 1,
     explanation:
-      "The equations use sex and height in centimeters. Actual weight includes tissue that is not lung.",
+      "The trial estimated predicted body weight from height in centimeters and sex, then used that weight to scale tidal volume.",
     whyWrong: [
       "Actual weight is the quantity the trial avoided as the denominator.",
       "A visual estimate is not the equation.",
@@ -173,72 +207,78 @@ export const questions: Question[] = [
   },
   {
     id: "q4",
-    stem: "Static compliance uses which pressure difference in the denominator?",
+    stem: "For a passive ventilated breath with valid zero-flow measurements, which pressure difference goes in the denominator for static respiratory-system compliance?",
     choices: [
-      "Peak inspiratory pressure minus PEEP",
-      "Plateau pressure minus PEEP",
+      "Peak inspiratory pressure minus total PEEP",
+      "Plateau pressure minus total PEEP",
       "Peak minus plateau",
-      "Mean airway pressure minus PEEP",
+      "Mean airway pressure minus total PEEP",
     ],
     answer: 1,
     explanation:
-      "Plateau pressure is measured with no flow, so it reflects elastic recoil. Compliance is tidal volume divided by plateau minus PEEP.",
+      "Divide tidal volume by plateau pressure minus total PEEP. Total PEEP includes both applied and intrinsic PEEP. The two pressures are measured at zero flow to estimate the pressure change associated with the delivered volume.",
     whyWrong: [
-      "Peak minus PEEP estimates dynamic compliance.",
-      "Peak minus plateau is the numerator of a resistance estimate.",
-      "Mean airway pressure is a different teaching equation.",
+      "Peak pressure includes the pressure needed to move gas while it flows. The static measurement uses plateau pressure.",
+      "Peak minus plateau is used to estimate inspiratory resistance when flow is known under the measurement assumptions.",
+      "Mean airway pressure averages the breath cycle. Static compliance uses end-inspiratory plateau pressure.",
     ],
     topic: "Mechanics",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [ventilatorPressures, respiratoryMechanics],
+    editorial: revisedQuestion(
+      "Specified total PEEP and passive, zero-flow measurement conditions.",
+    ),
   },
   {
     id: "q5",
-    stem: "Hemoglobin is 7 g/dL and arterial saturation is 100 percent. Which statement is accurate?",
+    stem: "Two fictional samples have the same arterial oxygen saturation (98%) and PaO₂ (100 mm Hg). Hemoglobin is 7 g/dL in sample A and 15 g/dL in sample B. How does arterial oxygen content compare?",
     choices: [
-      "Oxygen content is normal because saturation is normal.",
-      "Oxygen content is reduced because there is less hemoglobin to bind oxygen.",
-      "Dissolved oxygen fully replaces the missing hemoglobin.",
-      "The PaO2 must be low.",
+      "Both samples have the same oxygen content because their saturation is the same.",
+      "Sample A has lower oxygen content because it has less hemoglobin.",
+      "Sample A has higher oxygen content because it has more dissolved oxygen.",
+      "Oxygen content cannot differ when the PaO₂ is the same.",
     ],
     answer: 1,
     explanation:
-      "Content depends mostly on hemoglobin times saturation. A normal saturation on a small amount of hemoglobin is still a small amount of oxygen. Dissolved oxygen is a minor term at ordinary PaO2.",
+      "At the same saturation, the sample with less hemoglobin has fewer binding sites carrying oxygen. The dissolved oxygen is the same in both samples because their PaO₂ is the same.",
     whyWrong: [
-      "Saturation is not content.",
-      "Dissolved oxygen does not replace a missing 8 g/dL of hemoglobin.",
-      "PaO2 can be normal. The problem is the hemoglobin.",
+      "Saturation describes the proportion of hemoglobin binding sites occupied. The samples have different amounts of hemoglobin.",
+      "Both samples have the same PaO₂, so their dissolved oxygen contributions are equal.",
+      "PaO₂ describes dissolved oxygen tension. Total arterial oxygen content also includes oxygen carried by hemoglobin.",
     ],
     topic: "Oxygenation",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [oxygenTransport, oxygenDelivery],
+    editorial: revisedQuestion(
+      "Controlled PaO₂ and saturation so only hemoglobin explains the difference in oxygen content.",
+    ),
   },
   {
     id: "q6",
-    stem: "pH 7.25, PaCO2 60 mm Hg, bicarbonate 26 mEq/L. Which teaching label fits best?",
+    stem: "An ABG shows pH 7.26, PaCO₂ 60 mm Hg and HCO₃⁻ 26 mEq/L. Which primary acid–base disorder and compensation pattern best fit these values?",
     choices: [
       "Metabolic acidosis with respiratory compensation",
-      "Respiratory acidosis, with little metabolic compensation yet",
-      "Fully compensated metabolic alkalosis",
-      "Laboratory error, because these values cannot coexist",
+      "Respiratory acidosis with an acute compensation pattern",
+      "Respiratory acidosis with a chronic compensation pattern",
+      "Metabolic alkalosis with respiratory compensation",
     ],
     answer: 1,
     explanation:
-      "The pH is low and the PaCO2 is high, so the leading process is respiratory. The bicarbonate has barely moved, which fits an acute time course better than a chronic one.",
+      "The pH shows acidemia and the elevated PaCO₂ points to respiratory acidosis. PaCO₂ is 20 mm Hg above a baseline of 40. An acute rise of about 1–2 mEq/L in bicarbonate per 10 mm Hg gives an expected HCO₃⁻ of about 26–28 mEq/L from a baseline of 24. The values fit an acute pattern. The patient’s history is needed to establish the actual timing.",
     whyWrong: [
-      "The bicarbonate is not the low value that would lead a metabolic acidosis.",
-      "The pH is not normal, so this is not full compensation, and the bicarbonate is not high.",
-      "The values are physiologically compatible.",
+      "A primary metabolic acidosis lowers bicarbonate. Its respiratory compensation lowers PaCO₂.",
+      "For a 20 mm Hg rise in PaCO₂, the chronic rule predicts bicarbonate around 30–32 mEq/L from a baseline of 24.",
+      "A primary metabolic alkalosis raises pH. The measured pH here is acidemic.",
     ],
     topic: "Blood gas",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [acidBaseCompensation],
+    editorial: revisedQuestion(
+      "Aligned the rounded pH with the given carbon dioxide and bicarbonate values and clarified the expected acute compensation range.",
+    ),
   },
   {
     id: "q7",
@@ -296,26 +336,28 @@ export const questions: Question[] = [
   },
   {
     id: "q9",
-    stem: "A ventilator breath shows peak pressure 48 cm H2O and plateau pressure 22 cm H2O. Which problem does that gap point toward?",
+    stem: "Compare two passive, volume-controlled breaths. Tidal volume and total PEEP are the same, and the ventilator delivers the same constant inspiratory flow. The gap between peak and plateau pressure is larger on the second breath. Which change best explains the larger gap?",
     choices: [
-      "A stiff lung",
-      "Increased airway resistance or a problem in the tube",
-      "Not enough PEEP",
-      "Low cardiac output",
+      "Lower respiratory-system compliance",
+      "Higher resistance to inspiratory flow",
+      "Higher total PEEP",
+      "Lower cardiac output",
     ],
     answer: 1,
     explanation:
-      "The pressure that disappears when flow stops was spent overcoming resistance. A stiff lung would raise the plateau.",
+      "In this constant-flow example, a larger peak-to-plateau difference means more pressure was needed to move gas at the same flow. The finding points to higher inspiratory resistance. It does not locate the source of the resistance.",
     whyWrong: [
-      "Stiffness raises plateau pressure.",
-      "PEEP is not diagnosed from the peak-to-plateau gap.",
-      "Cardiac output is not what this pressure gap measures.",
+      "Lower compliance would raise the plateau at the same volume and total PEEP. It does not explain an isolated rise in the resistive pressure difference.",
+      "The stem holds total PEEP constant. Both peak and plateau include the end-expiratory baseline pressure.",
+      "The gap compares pressures during flow and at zero flow. It does not measure blood flow.",
     ],
     topic: "Ventilation",
     difficulty: "intermediate",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [respiratoryMechanics, ventilatorPressures],
+    editorial: revisedQuestion(
+      "Added a controlled comparison so the key follows from a change in resistance rather than a single pressure pair.",
+    ),
   },
   {
     id: "q10",
@@ -330,9 +372,9 @@ export const questions: Question[] = [
     explanation:
       "Yang and Tobin described frequency divided by tidal volume in liters. A single value does not decide extubation.",
     whyWrong: [
-      "That ratio is inverted.",
-      "That is the P/F ratio.",
-      "That resembles a corrected minute ventilation, which is a different teaching equation.",
+      "This swaps the numerator and denominator. Respiratory rate goes on top.",
+      "PaO₂ divided by FiO₂ is the P/F ratio, a measure of oxygenation.",
+      "PaCO₂ is not used in the rapid shallow breathing index. The denominator is tidal volume in liters.",
     ],
     topic: "Ventilation",
     difficulty: "intermediate",
@@ -344,6 +386,14 @@ export const questions: Question[] = [
         source: "Yang KL, Tobin MJ. New England Journal of Medicine",
         url: "https://doi.org/10.1056/NEJM199105233242101",
         published: "1991",
+      },
+      {
+        title:
+          "AARC Clinical Practice Guideline: Spontaneous Breathing Trials for Liberation From Adult Mechanical Ventilation",
+        source: "American Association for Respiratory Care, Respiratory Care",
+        url: "https://pubmed.ncbi.nlm.nih.gov/38443142/",
+        published: "2024",
+        accessed: "2026-12-04",
       },
     ],
     editorial,
@@ -391,26 +441,45 @@ export const questions: Question[] = [
   },
   {
     id: "q12",
-    stem: "A large pleural effusion and a completely collapsed lung from an obstructed bronchus shift the mediastinum in which directions?",
+    stem: "Consider two separate chest radiographs. One shows a large unilateral pleural effusion with mass effect. The other shows volume loss from a completely obstructed main bronchus. In which direction would the mediastinum typically shift in each case?",
     choices: [
-      "Both shift it toward the diseased side.",
-      "Effusion shifts it away from the fluid. Collapse shifts it toward the collapse.",
+      "Toward the affected side in both cases.",
+      "Away from the effusion and toward the side with volume loss.",
       "Neither shifts the mediastinum.",
       "Effusion shifts it toward the fluid. Collapse shifts it away.",
     ],
     answer: 1,
     explanation:
-      "Fluid pushes. Collapse pulls. The direction of the shift is a basic radiograph distinction.",
+      "A large effusion can add volume on one side of the chest and push the mediastinum away. A collapsed lung loses volume on its side and can draw the mediastinum toward it. When fluid and volume loss occur together, the direction depends on their combined effects.",
     whyWrong: [
-      "They do not behave the same way.",
-      "A large one-sided process does shift the mediastinum.",
-      "The directions in that choice are reversed.",
+      "Loss of lung volume can cause a shift toward the affected side. An effusion with mass effect can shift the mediastinum away.",
+      "Either finding can shift the mediastinum when the change in volume on one side is large enough.",
+      "An effusion with mass effect adds volume. Obstructive atelectasis removes volume. This choice reverses those effects.",
     ],
     topic: "Imaging concepts",
     difficulty: "advanced",
     access: "free",
-    references: [openstax],
-    editorial,
+    references: [
+      {
+        title: "Diseases of the Chest Wall, Pleura, and Diaphragm",
+        source:
+          "Diseases of the Chest, Breast, Heart and Vessels 2019–2022, hosted by the National Library of Medicine",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK553862/",
+        published: "2019",
+        accessed: "2026-12-04",
+      },
+      {
+        title: "A Systematic Approach to Chest Radiographic Analysis",
+        source:
+          "Diseases of the Chest, Breast, Heart and Vessels 2019–2022, hosted by the National Library of Medicine",
+        url: "https://www.ncbi.nlm.nih.gov/books/NBK553874/",
+        published: "2019",
+        accessed: "2026-12-04",
+      },
+    ],
+    editorial: revisedQuestion(
+      "Separated the two radiographs and distinguished mass effect from obstructive volume loss.",
+    ),
   },
   {
     id: "q13",
@@ -590,7 +659,7 @@ export const practiceForms = [
     access: "free" as const,
     minutes: 12,
     questionIds: ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"],
-    note: "An original educational form. It is not an NBRC examination, not a 185-item mock, and not a prediction of a score.",
+    note: "Eight original questions on respiratory care and credentialing, with explanations and sources.",
   },
   {
     id: "short-form-premium",
@@ -611,7 +680,7 @@ export const practiceForms = [
       "q11",
       "q12",
     ],
-    note: "Still a short original form. A full-length 185-item examination is not published, because a reviewed bank of that size does not exist here yet.",
+    note: "Twelve original questions, including ventilation, asthma and chest radiograph concepts.",
   },
 ];
 

@@ -26,8 +26,8 @@ export default function PracticePage() {
       <header className="practice-hub-header">
         <h1>Practice</h1>
         <p className="lede">
-          Read an arterial blood gas, identify a structure, or work through a
-          clinical case.
+          Pick a skill to practice. Each activity gives you a way to check your
+          reasoning as you go.
         </p>
         <p className="practice-hub-guest">
           No account is required. Anatomy practice can save progress in this
@@ -45,12 +45,12 @@ export default function PracticePage() {
             <div>
               <h3>ABG practice</h3>
               <p>
-                Identify the acid–base pattern in a quick drill. In the
-                reasoning lab, trace each finding through to compensation.
+                Warm up with pH, play a round of acid–base cases, or work
+                through compensation step by step in the reasoning lab.
               </p>
               <div className="practice-hub-actions">
                 <Link className="btn" href={abgPracticeHref}>
-                  Start quick practice <Icon name="arrow" size={17} />
+                  Play an ABG round <Icon name="arrow" size={17} />
                 </Link>
                 <Link className="practice-hub-action" href="/practice/abg">
                   Reasoning lab <Icon name="arrow" size={17} />
@@ -61,11 +61,10 @@ export default function PracticePage() {
           <article className="practice-hub-activity">
             <Icon name="layers" size={24} />
             <div>
-              <h3>Pressure, flow and volume</h3>
+              <h3>Ventilator waveforms</h3>
               <p>
-                Change resistance, compliance and timing in a passive teaching
-                model. Compare the calculated waveforms and explain the
-                differences.
+                Change resistance, compliance, or timing and see what happens to
+                the pressure, flow, and volume curves.
               </p>
               <Link
                 className="practice-hub-action"
@@ -78,10 +77,10 @@ export default function PracticePage() {
           <article className="practice-hub-activity">
             <Icon name="lungs" size={24} />
             <div>
-              <h3>Respiratory structures</h3>
+              <h3>Anatomy practice</h3>
               <p>
-                Practice identifying structures and explaining their function.
-                Use the available 3D model or the text-based activities.
+                Name airway structures and recall what they do. Practice with
+                the labeled atlas or switch to text.
               </p>
               <Link className="practice-hub-action" href="/atlas?mode=practice">
                 Start anatomy practice <Icon name="arrow" size={17} />
@@ -91,11 +90,11 @@ export default function PracticePage() {
           <article className="practice-hub-activity">
             <Icon name="practice" size={24} />
             <div>
-              <h3>Respiratory concepts</h3>
+              <h3>Board-style questions</h3>
               <p>
-                {availableQuestions.length} original questions on mechanics,
-                airways, oxygenation and related concepts. Review the answer
-                key, distractor explanations and sources after submitting.
+                {availableQuestions.length} questions covering oxygenation,
+                airway care, ventilator mechanics, and more. See why each answer
+                fits or falls short.
               </p>
               <ul className="practice-hub-sets">
                 {availableForms.map((form) => (
@@ -117,11 +116,10 @@ export default function PracticePage() {
           <article className="practice-hub-activity">
             <Icon name="briefcase" size={24} />
             <div>
-              <h3>Clinical reasoning</h3>
+              <h3>Case simulations</h3>
               <p>
-                {simulations.length} fictional cases with defined assumptions.
-                Choose an action, read the reasoning, and reconsider a decision
-                before continuing.
+                Work through {simulations.length} fictional cases. Choose what
+                to check next, then see what the new findings tell you.
               </p>
               <Link className="practice-hub-action" href="/simulations">
                 Choose a case <Icon name="arrow" size={17} />
@@ -147,7 +145,7 @@ export default function PracticePage() {
           </li>
           <li>
             <Link href="/calculators">
-              Respiratory equations and worked calculations
+              Respiratory calculators and examples
             </Link>
           </li>
           <li>
@@ -158,9 +156,9 @@ export default function PracticePage() {
         </ul>
       </aside>
       <p className="practice-hub-editorial">
-        Clinical teaching material awaits qualified review. These activities
-        support learning and do not assess clinical competence or predict an
-        examination result. <Link href="/editorial">About content review</Link>
+        Clinical review is pending for these activities. Scores show how you did
+        on the questions in this round.{" "}
+        <Link href="/editorial">About content review</Link>
       </p>
     </section>
   );
