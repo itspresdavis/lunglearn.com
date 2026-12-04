@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Suspense,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -34,7 +35,14 @@ export function HydratedTopicTrail({
     getClientSnapshot,
     getServerSnapshot,
   );
-  return hydrated ? <TopicTrail topics={topics} footer={footer} /> : null;
+  if (!hydrated) return null;
+
+  // Keep the search parameter boundary out of the initial server markup.
+  return (
+    <Suspense fallback={null}>
+      <TopicTrail topics={topics} footer={footer} />
+    </Suspense>
+  );
 }
 
 export function TopicTrail({
