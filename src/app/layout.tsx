@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { HydratedTopicTrail } from "@/components/learning/topic-trail";
 import { topicContexts } from "@/content/topic-paths";
 import { Instrument_Serif, Inter } from "next/font/google";
@@ -57,21 +56,17 @@ export default function RootLayout({
         <a className="skip" href="#content">
           Skip to content
         </a>
-        <GuestLearningProvider>
-          <FeatureAvailability accounts={accountsAvailable()}>
-            <SiteHeader />
-            <main id="content">
-              <Suspense fallback={null}>
-                <HydratedTopicTrail topics={topicContexts} />
-              </Suspense>
+        <SiteHeader />
+        <main id="content">
+          <GuestLearningProvider>
+            <FeatureAvailability accounts={accountsAvailable()}>
+              <HydratedTopicTrail topics={topicContexts} />
               {children}
-              <Suspense fallback={null}>
-                <HydratedTopicTrail topics={topicContexts} footer />
-              </Suspense>
-            </main>
-            <SiteFooter />
-          </FeatureAvailability>
-        </GuestLearningProvider>
+              <HydratedTopicTrail topics={topicContexts} footer />
+            </FeatureAvailability>
+          </GuestLearningProvider>
+        </main>
+        <SiteFooter />
       </body>
     </html>
   );
