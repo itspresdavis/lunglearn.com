@@ -57,9 +57,11 @@ export function ThemeToggle() {
       type="button"
       className="toolbar-theme"
       aria-pressed={theme === "dark"}
+      aria-label="Dark mode"
       onClick={toggleTheme}
     >
-      <Icon name="moon" size={17} />
+      <Icon name="moon" size={17} className="toolbar-theme-moon" />
+      <Icon name="sun" size={17} className="toolbar-theme-sun" />
       <span>Dark mode</span>
       <span className="theme-indicator" aria-hidden="true" />
     </button>

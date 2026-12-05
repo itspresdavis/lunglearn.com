@@ -14,9 +14,32 @@ import {
   topicStepHref,
 } from "@/lib/topic-navigation";
 import TopicPage, { generateMetadata } from "@/app/topics/[slug]/page";
+import TopicsPage from "@/app/topics/page";
 import SearchPage from "@/app/search/page";
 
 describe("connected topic resources", () => {
+  it("lets the topic directory open the authored first activity or the full path", () => {
+    const html = renderToStaticMarkup(<TopicsPage />);
+    for (const topic of topicPaths) {
+      const [first] = topic.steps;
+      const entry = html
+        .split(`aria-labelledby="study-topic-${topic.slug}"`)[1]
+        ?.split("</article>")[0];
+      const firstHref = topicStepHref(topic.slug, first.href).replaceAll(
+        "&",
+        "&amp;",
+      );
+      expect(entry).toContain(`href="${firstHref}"`);
+      expect(entry).toContain(`href="/topics/${topic.slug}"`);
+      expect(entry).toContain(first.title);
+      if (first.kind === "lesson") {
+        const lesson = findLesson(first.id)!;
+        expect(entry).toContain(`${lesson.minutes} min`);
+      }
+    }
+    expect(html).toContain("Clinical review pending");
+  });
+
   it("connects circulation anatomy, practice, hemodynamics and oxygen delivery", () => {
     const topic = getTopicPath("cardiopulmonary-circulation")!;
     expect(topic.patient?.href).toBe("/patients/pulmonary-hypertension");

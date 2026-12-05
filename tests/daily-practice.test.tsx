@@ -95,7 +95,33 @@ describe("daily practice", () => {
     expect(html).toContain(item.stem);
     expect(html).toContain("Untimed practice");
     expect(html).toMatch(/disabled="">Check answer<\/button>/);
-    expect(html).not.toContain(item.explanation);
+    expect(html.split("<noscript>")[0]).not.toContain(item.explanation);
     expect(html).toContain('href="/board-prep">Browse the question library');
+  });
+
+  it("offers the same question, answer and references in a closed native reveal without JavaScript", () => {
+    const now = new Date("2026-12-05T12:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    const item = dailyPracticeQuestion(now)!;
+    const html = renderToStaticMarkup(<DailyPracticePage />);
+    const fallback = html.match(/<noscript>(.*?)<\/noscript>/s)?.[1];
+
+    expect(fallback).toContain(item.stem);
+    for (const choice of item.choices) {
+      expect(fallback).toContain(`<li>${choice}</li>`);
+    }
+    expect(fallback).toMatch(
+      /<details[^>]*><summary>Reveal answer and reasoning<\/summary>/,
+    );
+    expect(fallback).not.toMatch(/<details[^>]*\bopen\b/);
+    expect(fallback).toContain(
+      `<h3>Correct answer</h3><p>${item.choices[item.answer]}</p>`,
+    );
+    expect(fallback).toContain(item.explanation);
+    expect(fallback).not.toContain("<input");
+    for (const reference of item.references) {
+      expect(fallback).toContain(`href="${reference.url}"`);
+    }
   });
 });
