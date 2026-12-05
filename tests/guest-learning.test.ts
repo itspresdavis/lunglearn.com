@@ -43,7 +43,7 @@ describe("opt-in bounded browser learning", () => {
   it("does not create data or record visits before explicit opt-in", () => {
     const { port, writes } = memory();
     expect(readGuestLearning(port).status).toBe("off");
-    saveGuestLesson(port, lesson);
+    saveGuestLesson(port, { ...lesson, topic: "airway-anatomy" });
     saveGuestStructure(port, "fma-7394", 10);
     saveGuestGoals(port, ["blood-gases"]);
     recordGuestBoardQuestionResult(port, "q2", false);
@@ -107,6 +107,45 @@ describe("opt-in bounded browser learning", () => {
     expect(guestLessonHref(restored.data!.lessons[0])).toBe(
       "/academy/cardiopulmonary/airway-nose-to-alveolus",
     );
+  });
+  it("stores only the latest topic ID on a lesson, retaining the existing reading mark", () => {
+    const { port, values } = memory();
+    const sharedLesson = {
+      course: "gases-and-ventilation",
+      slug: "oxygen-content-and-delivery",
+      viewedAt: 100,
+    };
+    saveGuestLesson(port, {
+      ...sharedLesson,
+      completed: false,
+      topic: "oxygenation",
+    });
+    expect(values.has(GUEST_LEARNING_KEY)).toBe(false);
+    completeGuestLesson(port, { ...sharedLesson, topic: "oxygenation" });
+    saveGuestLesson(port, {
+      ...sharedLesson,
+      completed: false,
+      topic: "cardiopulmonary-circulation",
+      viewedAt: 200,
+    });
+    expect(readGuestLearning(port).data?.lessons).toEqual([
+      {
+        ...sharedLesson,
+        completed: true,
+        topic: "cardiopulmonary-circulation",
+        viewedAt: 200,
+      },
+    ]);
+    saveGuestLesson(port, {
+      ...sharedLesson,
+      completed: false,
+      viewedAt: 300,
+    });
+    expect(readGuestLearning(port).data?.lessons).toEqual([
+      { ...sharedLesson, completed: true, viewedAt: 300 },
+    ]);
+    expect(clearGuestLearning(port).status).toBe("off");
+    expect(values.has(GUEST_LEARNING_KEY)).toBe(false);
   });
   it("bounds and deduplicates lesson and structure history", () => {
     const { port } = memory();

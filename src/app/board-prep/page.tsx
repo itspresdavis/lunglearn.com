@@ -3,7 +3,9 @@ import Link from "next/link";
 import { HubHeading } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { publicPracticeForms, publicQuestions } from "@/content/questions";
+import { hasDailyPractice } from "@/lib/daily-practice";
 import { practiceTopics } from "@/lib/practice-topics";
+import { dailyPracticeHref } from "@/lib/site-navigation";
 import styles from "./board-prep.module.css";
 
 export const metadata: Metadata = {
@@ -23,19 +25,26 @@ export default function BoardPage() {
   const starter = topics
     .find((topic) => topic.slug === "airway")
     ?.questions.find((question) => question.difficulty === "basic");
+  const daily = hasDailyPractice(questions);
+  const starterHref = daily
+    ? dailyPracticeHref
+    : starter && `/board-prep/questions/${starter.id}`;
   return (
     <section className={`section wrap-wide study-hub ${styles.hub}`}>
       <HubHeading title="Practice questions">
         Check one answer, work through a short set, or practice a topic.
       </HubHeading>
-      {starter && (
+      {starterHref && (
         <section className={styles.starter} aria-labelledby="practice-starter">
           <div>
-            <h2 id="practice-starter">Try one question</h2>
+            <h2 id="practice-starter">
+              {daily ? "Daily practice" : "Try one question"}
+            </h2>
             <p>Check your answer right away and see what to study next.</p>
           </div>
-          <Link className="btn" href={`/board-prep/questions/${starter.id}`}>
-            Start airway question <Icon name="arrow" size={17} />
+          <Link className="btn" href={starterHref}>
+            {daily ? "Try today’s question" : "Start airway question"}{" "}
+            <Icon name="arrow" size={17} />
           </Link>
         </section>
       )}

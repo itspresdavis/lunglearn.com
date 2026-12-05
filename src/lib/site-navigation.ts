@@ -1,6 +1,7 @@
 import type { IconName } from "@/components/ui/icon";
 
 export const abgPracticeHref = "/practice/abg/quick";
+export const dailyPracticeHref = "/practice/daily";
 
 export const primaryNavigation: {
   href: string;
@@ -48,6 +49,7 @@ const titles: Record<string, string> = {
   "/report": "Help & feedback",
   "/practice/abg": "ABG laboratory",
   [abgPracticeHref]: "ABG practice",
+  [dailyPracticeHref]: "Daily practice",
   "/practice/ventilation": "Ventilation laboratory",
   "/atlas/physiology": "Physiology diagrams",
   "/board-prep": "Exam preparation",

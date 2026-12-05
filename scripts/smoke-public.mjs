@@ -30,6 +30,7 @@ const paths = [
     "/atlas/physiology?study=gas-exchange",
     "/atlas/physiology?study=blood-flow",
     "/practice/abg/quick",
+    "/practice/daily",
     "/learn",
     "/study",
     "/resources",
@@ -61,6 +62,9 @@ for (let offset = 0; offset < paths.length; offset += 6) {
         (path !== "/practice/abg/quick" ||
           (body.includes("Respiratory acidosis") &&
             body.includes("Metabolic alkalosis") &&
+            /name="robots" content="[^"]*noindex/.test(body))) &&
+        (path !== "/practice/daily" ||
+          (body.includes("Browse the question library") &&
             /name="robots" content="[^"]*noindex/.test(body))) &&
         (path !== "/professionals/organizer" ||
           (body.includes("Organizer not yet available") &&

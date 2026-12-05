@@ -1,4 +1,9 @@
 import * as z from "zod/mini";
+import {
+  findTopicPosition,
+  topicStepHref,
+  type TopicContext,
+} from "@/lib/topic-navigation";
 
 export const GUEST_LEARNING_KEY = "lunglearn.learning.v1";
 export const GUEST_LEARNING_EVENT = "lunglearn:learning-changed";
@@ -15,6 +20,7 @@ const lessonSchema = z.strictObject({
   slug,
   viewedAt: timestamp,
   completed: z.boolean(),
+  topic: z.optional(slug.check(z.maxLength(80))),
 });
 const summarySchema = z
   .strictObject({
@@ -305,6 +311,18 @@ export function guestLessonHref(
     slug.safeParse(lesson.slug).success
     ? `/academy/${lesson.course}/${lesson.slug}`
     : null;
+}
+
+/** Restore only a topic that still contains this publicly readable lesson. */
+export function guestLessonTopicPosition(
+  lesson: Pick<GuestLesson, "course" | "slug" | "topic">,
+  topics: readonly TopicContext[],
+) {
+  const href = guestLessonHref(lesson);
+  if (!href || !lesson.topic) return null;
+  const position = findTopicPosition(topics, lesson.topic, href);
+  if (!position) return null;
+  return { ...position, href: topicStepHref(position.topic.slug, href) };
 }
 
 export const guestLearningGoals = goals;

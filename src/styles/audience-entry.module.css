@@ -77,6 +77,10 @@
   max-width: 44rem;
 }
 
+.studentQuickLinks :global(.study-hub-links) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .quickLinks li {
   min-width: 0;
   border-bottom: 1px solid var(--line);
@@ -98,6 +102,12 @@
 @media (max-width: 400px) {
   .quickLinks :global(.study-hub-link-arrow) {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .studentQuickLinks :global(.study-hub-links) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

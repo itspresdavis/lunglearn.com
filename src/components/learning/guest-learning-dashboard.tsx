@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useRef } from "react";
 import { Icon } from "@/components/ui/icon";
 import { restoreAnatomyPracticeSession } from "@/lib/anatomy-practice";
-import { guestLessonHref, readGuestAnatomy } from "@/lib/guest-learning";
+import {
+  guestLessonHref,
+  guestLessonTopicPosition,
+  readGuestAnatomy,
+} from "@/lib/guest-learning";
+import type { TopicContext } from "@/lib/topic-navigation";
 import {
   GuestBoardReview,
   type BoardReviewQuestion,
@@ -137,11 +142,13 @@ export function GuestLearningDashboard({
   structures,
   practiceAvailable,
   reviewQuestions,
+  topics = [],
 }: {
   courses: StudentCourseSummary[];
   structures: { id: string; name: string }[];
   practiceAvailable: boolean;
   reviewQuestions: BoardReviewQuestion[];
+  topics?: readonly TopicContext[];
 }) {
   const guest = useGuestLearning();
   if (!guest) return null;
@@ -161,15 +168,15 @@ export function GuestLearningDashboard({
   for (const item of history) {
     const key = `${item.course}/${item.slug}` as const;
     const lesson = knownLessons.get(key);
-    const href = guestLessonHref(item);
+    const topic = guestLessonTopicPosition(item, topics);
+    const href = topic?.href ?? guestLessonHref(item);
     if (!lesson || !href) continue;
-    const completed =
-      item.completed || (savedLessons.get(key)?.completed ?? false);
+    const existing = savedLessons.get(key);
     savedLessons.set(key, {
       title: lesson.title,
-      href,
+      href: existing?.href ?? href,
       icon: "book",
-      completed,
+      completed: item.completed || (existing?.completed ?? false),
     });
   }
   const recent = [...savedLessons.values()].filter((item) => !item.completed);
@@ -222,10 +229,8 @@ export function GuestLearningDashboard({
           ? "Review saved practice"
           : "Open saved practice",
     };
-  const courseStep =
-    recent.length === 0 && completed.length > 0
-      ? studentCourseProgress(courses, history).destination
-      : undefined;
+  const progress = studentCourseProgress(courses, history, topics);
+  const courseStep = recent.length === 0 ? progress.destination : undefined;
   const courseHref =
     courseStep &&
     guestLessonHref({
@@ -243,6 +248,7 @@ export function GuestLearningDashboard({
     guest.data?.boardReviewIds.includes(id),
   );
   const primary =
+    progress.topicDestination ||
     (recent[0] && { ...recent[0], action: "Continue reading" }) ||
     (practice?.phase !== "summary" && practiceDestination) ||
     courseDestination ||

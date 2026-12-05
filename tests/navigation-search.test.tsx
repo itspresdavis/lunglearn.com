@@ -118,6 +118,17 @@ describe("learning search", () => {
       "/educators/resources",
     );
   });
+
+  it.each(["daily practice", "question of the day"])(
+    "opens the real daily activity for %s",
+    (query) => {
+      expect(queryCatalog(query)[0]).toMatchObject({
+        href: "/practice/daily",
+        title: "Daily practice",
+        type: "Practice",
+      });
+    },
+  );
 });
 
 describe("search discovery", () => {

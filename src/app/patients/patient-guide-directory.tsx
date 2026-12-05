@@ -3,31 +3,23 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import type { PatientGuide } from "@/content/patient-guides";
+import { searchPatientGuides, type GuideEntry } from "./patient-guide-search";
 import styles from "./patient-reading.module.css";
-
-type GuideEntry = Pick<
-  PatientGuide,
-  "category" | "slug" | "title" | "summary"
-> & { plainTopic?: string };
 
 const categories = [
   {
     category: "Lung conditions",
     label: "Lung conditions",
-    action: "Understand a lung condition",
     id: "lung-conditions",
   },
   {
     category: "Equipment & tests",
     label: "Tests and equipment",
-    action: "Read about a test or device",
     id: "equipment-tests",
   },
   {
     category: "Living well",
     label: "Living well",
-    action: "Explore rehabilitation",
     id: "living-well",
   },
 ] as const;
@@ -35,14 +27,13 @@ const categories = [
 export function PatientGuideDirectory({ guides }: { guides: GuideEntry[] }) {
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
-  const terms = query
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-  const matching = guides.filter(({ slug, title, plainTopic, summary }) => {
-    const name =
-      `${title} ${plainTopic ?? ""} ${slug.replaceAll("-", " ")} ${summary}`.toLowerCase();
-    return terms.every((term) => name.includes(term));
+  const results = useRef<HTMLParagraphElement>(null);
+  const { matching, isSearching } = searchPatientGuides(guides, query);
+  const groups = categories.flatMap((group) => {
+    const entries = matching.filter(
+      ({ category }) => category === group.category,
+    );
+    return entries.length > 0 ? [{ ...group, entries }] : [];
   });
 
   function clearSearch() {
@@ -57,71 +48,94 @@ export function PatientGuideDirectory({ guides }: { guides: GuideEntry[] }) {
     >
       <h2 id="patient-directory-title">Find a guide</h2>
       <search className={styles.search} aria-label="Patient guides">
-        <label htmlFor="patient-guide-query">Search guide topics</label>
-        <div className={styles.searchField}>
-          <Icon name="search" size={19} />
-          <input
-            ref={search}
-            id="patient-guide-query"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Try asthma, inhaler, or oxygen"
-          />
-          {query && (
-            <button type="button" onClick={clearSearch}>
-              Clear
-            </button>
-          )}
-        </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            results.current?.focus();
+          }}
+        >
+          <label htmlFor="patient-guide-query">Search guide topics</label>
+          <div className={styles.searchField}>
+            <Icon name="search" size={19} />
+            <input
+              ref={search}
+              id="patient-guide-query"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Try asthma, inhaler, or oxygen"
+              enterKeyHint="search"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query && (
+              <button type="button" onClick={clearSearch}>
+                Clear
+              </button>
+            )}
+          </div>
+        </form>
       </search>
 
-      {terms.length > 0 ? (
-        <p className={styles.resultsStatus} role="status">
+      {isSearching ? (
+        <p
+          ref={results}
+          className={styles.resultsStatus}
+          role="status"
+          tabIndex={-1}
+        >
           {matching.length === 0
             ? "No guides match. Try a topic name like asthma or oxygen."
             : `${matching.length} ${matching.length === 1 ? "guide" : "guides"} found.`}
         </p>
       ) : (
-        <nav
-          className={styles.categoryLinks}
-          aria-label="Browse guides by topic"
-        >
-          {categories.map(({ id, action }) => (
-            <a key={id} href={`#${id}`}>
-              {action}
-            </a>
-          ))}
-        </nav>
+        groups.length > 0 && (
+          <nav
+            className={styles.categoryLinks}
+            aria-label="Browse guides by topic"
+          >
+            {groups.map(({ id, category, label, entries }) =>
+              category === "Living well" && entries.length === 1 ? (
+                <Link
+                  key={id}
+                  href={`/patients/${entries[0].slug}`}
+                  prefetch={false}
+                >
+                  {entries[0].title}
+                </Link>
+              ) : (
+                <a key={id} href={`#${id}`}>
+                  {label}
+                </a>
+              ),
+            )}
+          </nav>
+        )
       )}
 
-      {categories.map(({ category, label, id }) => {
-        const entries = matching.filter((guide) => guide.category === category);
-        if (!entries.length) return null;
-        return (
-          <section
-            className={styles.directoryGroup}
-            id={id}
-            key={id}
-            tabIndex={-1}
-          >
-            <h3>{label}</h3>
-            <ul className={styles.guideList} role="list">
-              {entries.map(({ slug, title, plainTopic }) => (
-                <li key={slug}>
-                  <Link href={`/patients/${slug}`}>
-                    <span>
-                      <strong>{title}</strong>
-                      {plainTopic && <span>{plainTopic}</span>}
-                    </span>
-                    <Icon name="arrow" size={17} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {groups.map(({ label, id, entries }) => (
+        <section
+          className={styles.directoryGroup}
+          id={id}
+          key={id}
+          tabIndex={-1}
+        >
+          <h3>{label}</h3>
+          <ul className={styles.guideList} role="list">
+            {entries.map(({ slug, title, plainTopic }) => (
+              <li key={slug}>
+                <Link href={`/patients/${slug}`} prefetch={false}>
+                  <span>
+                    <strong>{title}</strong>
+                    {plainTopic && <span>{plainTopic}</span>}
+                  </span>
+                  <Icon name="arrow" size={17} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </section>
   );
 }

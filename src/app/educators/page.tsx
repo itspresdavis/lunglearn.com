@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { getLesson } from "@/content/curriculum";
 import { getTopicPath } from "@/content/topic-paths";
 import { isPubliclyReadableItem } from "@/lib/editorial";
+import { siteShareImage } from "@/lib/site-social";
 import { currentSession } from "@/lib/session";
 import { topicStepHref } from "@/lib/topic-navigation";
 import { accountsAvailable } from "@/server/runtime-store";
@@ -15,12 +16,23 @@ import styles from "./educator.module.css";
 
 export const dynamic = "force-dynamic";
 
+const title = "Teaching resources for respiratory care";
+const description =
+  "Find printable teaching outlines, classroom activities, and shareable respiratory care lessons.";
+
 export const metadata: Metadata = {
-  title: "Teaching resources for respiratory care",
-  description:
-    "Find printable teaching outlines, classroom activities, and shareable respiratory care lessons.",
+  title,
+  description,
   alternates: { canonical: "/educators" },
   robots: { index: false, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: "Lung Learn",
+    title: `${title} · Lung Learn`,
+    description,
+    url: "/educators",
+    images: [siteShareImage],
+  },
 };
 
 export default async function EducatorsPage() {

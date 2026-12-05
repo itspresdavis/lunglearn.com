@@ -4,21 +4,33 @@ import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { patientGuides, patientTopicLabels } from "@/content/patient-guides";
 import { isPubliclyReadableItem } from "@/lib/editorial";
+import { siteShareImage } from "@/lib/site-social";
 import { PatientGuideDirectory } from "./patient-guide-directory";
 
+const title = "Patients & families";
+const description =
+  "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.";
+
 export const metadata: Metadata = {
-  title: "Patients & families",
-  description:
-    "Free lung-health education, medicine information, inhaler and equipment guides, and questions for your care team.",
+  title,
+  description,
   alternates: { canonical: "/patients" },
+  openGraph: {
+    type: "website",
+    siteName: "Lung Learn",
+    title: `${title} · Lung Learn`,
+    description,
+    url: "/patients",
+    images: [siteShareImage],
+  },
 };
 
 export default function PatientsPage() {
   return (
     <div className="section wrap-wide study-hub">
       <HubHeading title="Patients and families">
-        Find a guide for a lung condition, a breathing test, or equipment you
-        use. Each guide gives you questions to bring to your care team.
+        Learn about lung conditions, tests, and equipment. Find questions for
+        your next visit.
       </HubHeading>
 
       <PatientGuideDirectory

@@ -15,6 +15,7 @@ import {
 } from "@/lib/atlas-exploration";
 import { ATLAS_GLB_PATH, readGlbMeshes } from "@/lib/atlas";
 import { visibleMeshIds } from "@/lib/atlas-model";
+import { AtlasViewer } from "@/components/atlas-viewer";
 import { FeatureAvailability } from "@/components/feature-availability";
 import { BookmarkButton } from "@/components/learning/study-actions";
 
@@ -189,6 +190,38 @@ describe("respiratory exploration", () => {
     );
     expect(atlasCameraOrientation(0.4, 0.1, atlasDisplayAxes.anteriorZ)).toBe(
       "rotated",
+    );
+  });
+});
+
+describe("model selection record", () => {
+  const props = {
+    highlight: "FMA7396",
+    recordHref: (id: string) => `/atlas/${id}?structure=${id}&view=3d`,
+    onTourChange: vi.fn(),
+    onSelectionChange: vi.fn(),
+    practiceSession: null,
+    onPracticeSessionChange: vi.fn(),
+    onRetry: vi.fn(),
+  };
+
+  it("keeps one named record link beside the model even while it loads", () => {
+    const html = renderToStaticMarkup(<AtlasViewer {...props} />);
+    const stage = html.slice(0, html.indexOf('aria-label="Structure details"'));
+    expect(stage).toContain('<p role="status">Left main bronchus</p>');
+    expect(stage).toContain('aria-label="Read record for Left main bronchus"');
+    expect(
+      html.match(/href="\/atlas\/fma-7396\?structure=fma-7396&amp;view=3d"/g),
+    ).toHaveLength(1);
+  });
+
+  it("does not reveal a practice selection next to the model", () => {
+    const html = renderToStaticMarkup(
+      <AtlasViewer {...props} mode="practice" />,
+    );
+    expect(html).not.toContain('class="atlas-model-selection"');
+    expect(html).not.toContain(
+      'aria-label="Read record for Left main bronchus"',
     );
   });
 });

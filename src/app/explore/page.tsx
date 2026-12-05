@@ -2,12 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { articles, specialties } from "@/content/career";
 import { statisticReleases, money } from "@/content/statistics";
+import { siteShareImage } from "@/lib/site-social";
+
+const title = "Explore respiratory therapy";
+const description =
+  "What respiratory therapists do, how people enter the profession, and what the U.S. Bureau of Labor Statistics reports.";
 
 export const metadata: Metadata = {
-  title: "Explore respiratory therapy",
-  description:
-    "What respiratory therapists do, how people enter the profession, and what the U.S. Bureau of Labor Statistics reports.",
+  title,
+  description,
   alternates: { canonical: "/explore" },
+  openGraph: {
+    type: "website",
+    siteName: "Lung Learn",
+    title: `${title} · Lung Learn`,
+    description,
+    url: "/explore",
+    images: [siteShareImage],
+  },
 };
 
 export default function ExplorePage() {

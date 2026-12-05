@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PatientAirwayFigure } from "@/components/education/patient-airway-figure";
 import PatientsPage from "@/app/patients/page";
+import { searchPatientGuides } from "@/app/patients/patient-guide-search";
 import PatientGuidePage, { generateMetadata } from "@/app/patients/[slug]/page";
 import DiseasesPage, { metadata as diseaseMetadata } from "@/app/diseases/page";
 import DiseasePage from "@/app/diseases/[slug]/page";
 import ReferenceArticlePage, {
   generateMetadata as referenceMetadata,
 } from "@/app/reference/[slug]/page";
-import { patientGuides } from "@/content/patient-guides";
+import { patientGuides, patientTopicLabels } from "@/content/patient-guides";
 import { diseases } from "@/content/diseases";
 import { getReferenceArticle } from "@/content/tools";
 import { ventilationLab } from "@/content/ventilation-lab";
@@ -19,9 +20,45 @@ describe("educational reference integrity", () => {
     const html = renderToStaticMarkup(<PatientsPage />);
     expect(html).toContain('for="patient-guide-query"');
     expect(html).toContain("Lung scarring");
-    expect(html).toContain("Read about a test or device");
+    expect(html).toContain('href="#equipment-tests">Tests and equipment');
+    expect(html).toContain(
+      'href="/patients/pulmonary-rehabilitation">Pulmonary rehabilitation',
+    );
     for (const guide of patientGuides) {
       expect(html).toContain(`href="/patients/${guide.slug}"`);
+    }
+  });
+
+  it("matches appointment shorthand and plain-language names in guide search", () => {
+    const entries = patientGuides.map((guide) => ({
+      ...guide,
+      plainTopic: patientTopicLabels[guide.slug],
+    }));
+    for (const [term, slug] of [
+      ["PFTs", "breathing-tests"],
+      ["CPAP", "sleep-apnea"],
+      ["home O₂", "home-oxygen"],
+      ["PE", "pulmonary-embolism"],
+      ["lung scarring", "pulmonary-fibrosis"],
+    ]) {
+      const result = searchPatientGuides(entries, term);
+      expect(result.isSearching).toBe(true);
+      expect(result.matching.map((guide) => guide.slug)).toEqual([slug]);
+    }
+  });
+
+  it("omits the direct guide shortcut if its subject is withdrawn", () => {
+    const rehab = patientGuides.find(
+      ({ slug }) => slug === "pulmonary-rehabilitation",
+    )!;
+    const initialStatus = rehab.editorial.status;
+    try {
+      rehab.editorial.status = "archived";
+      const html = renderToStaticMarkup(<PatientsPage />);
+      expect(html).not.toContain('href="/patients/pulmonary-rehabilitation"');
+      expect(html).toContain('href="#equipment-tests"');
+    } finally {
+      rehab.editorial.status = initialStatus;
     }
   });
 

@@ -8,6 +8,7 @@ import {
   type StudentCourseSummary,
 } from "@/components/learning/student-course-progress";
 import { courses, getLesson, lessons, lessonsIn } from "@/content/curriculum";
+import { topicContexts } from "@/content/topic-paths";
 import type { GuestLesson } from "@/lib/guest-learning";
 import { canAccess } from "@/lib/entitlements";
 
@@ -80,6 +81,66 @@ describe("student starting routes", () => {
 });
 
 describe("course progress from actual browser reading marks", () => {
+  const sharedLesson: GuestLesson = {
+    course: "gases-and-ventilation",
+    slug: "oxygen-content-and-delivery",
+    completed: false,
+    viewedAt: 200,
+  };
+  const sharedHref = `/academy/${sharedLesson.course}/${sharedLesson.slug}`;
+
+  it.each(["oxygenation", "cardiopulmonary-circulation"])(
+    "reopens an unfinished shared lesson in the selected %s path",
+    (topic) => {
+      const progress = studentCourseProgress(
+        summaries,
+        [{ ...sharedLesson, topic }],
+        topicContexts,
+      );
+      expect(progress.topicDestination).toMatchObject({
+        action: "Continue reading",
+        href: `${sharedHref}?topic=${topic}`,
+      });
+    },
+  );
+
+  it.each([
+    ["oxygenation", "/calculators/oxygen-content", null],
+    [
+      "cardiopulmonary-circulation",
+      "/atlas/fma-9291",
+      `${sharedHref}?topic=cardiopulmonary-circulation#key-concepts`,
+    ],
+  ])(
+    "continues a completed shared lesson in the %s path",
+    (topic, href, source) => {
+      const progress = studentCourseProgress(
+        summaries,
+        [{ ...sharedLesson, topic, completed: true }, saved()],
+        topicContexts,
+      );
+      const destination = progress.topicDestination!;
+      const url = new URL(destination.href, "https://lunglearn.com");
+      expect(destination.action).toBe("Next in topic");
+      expect(url.pathname).toBe(href);
+      expect(url.searchParams.get("topic")).toBe(topic);
+      expect(url.searchParams.get("from")).toBe(source);
+      expect(
+        progress.courses.find(({ slug }) => slug === sharedLesson.course)
+          ?.completed,
+      ).toBe(1);
+    },
+  );
+
+  it("falls back to the course if the lesson is removed from its saved topic or the topic is unknown", () => {
+    for (const topic of ["blood-gases", "removed-topic"]) {
+      const history = [{ ...sharedLesson, topic }];
+      expect(studentCourseProgress(summaries, history, topicContexts)).toEqual(
+        studentCourseProgress(summaries, history),
+      );
+    }
+  });
+
   it("returns to the most recently stored unfinished lesson without inventing completion", () => {
     const progress = studentCourseProgress(summaries, [saved()]);
     expect(progress.destination?.lesson).toEqual(first);

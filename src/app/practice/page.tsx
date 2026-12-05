@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { abgPracticeHref } from "@/lib/site-navigation";
+import { hasDailyPractice } from "@/lib/daily-practice";
+import { abgPracticeHref, dailyPracticeHref } from "@/lib/site-navigation";
 import {
   questions,
   practiceForms,
@@ -58,6 +59,18 @@ export default function PracticePage() {
               </div>
             </div>
           </article>
+          {hasDailyPractice(availableQuestions) && (
+            <article className="practice-hub-activity">
+              <Icon name="practice" size={24} />
+              <div>
+                <h3>Daily practice</h3>
+                <p>Answer one question and read the reasoning.</p>
+                <Link className="practice-hub-action" href={dailyPracticeHref}>
+                  Try today’s question <Icon name="arrow" size={17} />
+                </Link>
+              </div>
+            </article>
+          )}
           <article className="practice-hub-activity">
             <Icon name="layers" size={24} />
             <div>

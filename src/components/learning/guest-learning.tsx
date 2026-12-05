@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -17,6 +18,7 @@ import {
   completeGuestLesson,
   enableGuestLearning,
   guestLessonHref,
+  guestLessonTopicPosition,
   readGuestAnatomy,
   readGuestLearning,
   recordGuestBoardQuestionResult,
@@ -32,6 +34,7 @@ import {
   type GuestPracticeSummary,
   type GuestStorage,
 } from "@/lib/guest-learning";
+import type { TopicContext } from "@/lib/topic-navigation";
 
 function storage(): GuestStorage {
   // Access itself can throw under browser privacy policies, not just setItem.
@@ -203,30 +206,37 @@ export function GuestLearningControls({
   );
 }
 
+type GuestLessonTrackingProps = {
+  course: string;
+  slug: string;
+  topics: readonly TopicContext[];
+};
+
 export function GuestLessonTracker({
   course,
   slug,
-}: {
-  course: string;
-  slug: string;
-}) {
+  topics,
+}: GuestLessonTrackingProps) {
   const guest = useGuestLearning();
   const enabled = guest?.enabled ?? false;
   const visit = guest?.visitLesson;
+  const params = useSearchParams();
+  const topic = guestLessonTopicPosition(
+    { course, slug, topic: params?.get("topic") ?? undefined },
+    topics,
+  )?.topic.slug;
   useEffect(() => {
     if (enabled && visit)
-      visit({ course, slug, viewedAt: Date.now(), completed: false });
-  }, [course, slug, enabled, visit]);
+      visit({ course, slug, topic, viewedAt: Date.now(), completed: false });
+  }, [course, slug, topic, enabled, visit]);
   return null;
 }
 
 export function GuestCompleteLesson({
   course,
   slug,
-}: {
-  course: string;
-  slug: string;
-}) {
+  topics,
+}: GuestLessonTrackingProps) {
   const guest = useGuestLearning();
   if (!guest)
     return <span className="muted">Lesson marks require browser saving.</span>;
@@ -242,9 +252,15 @@ export function GuestCompleteLesson({
         className="btn-quiet"
         disabled={complete}
         onClick={() => {
+          const params = new URLSearchParams(window.location.search);
+          const topic = guestLessonTopicPosition(
+            { course, slug, topic: params.get("topic") ?? undefined },
+            topics,
+          )?.topic.slug;
           guest.completeLesson({
             course,
             slug,
+            topic,
             viewedAt: Date.now(),
           });
         }}

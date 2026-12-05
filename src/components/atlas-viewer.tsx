@@ -1094,8 +1094,11 @@ export function AtlasViewer({
   const selectedRecords = selected
     .map((id) => BY_ID.get(id))
     .filter((item): item is MeshInfo => Boolean(item));
-  const record = selectedRecords[0]
+  const selectedRecord = selectedRecords[0]
     ? getAnatomy(selectedRecords[0].id)
+    : undefined;
+  const record = isPubliclyReadableItem(selectedRecord)
+    ? selectedRecord
     : undefined;
 
   const showsCirculation = enabled.some((layer) =>
@@ -1277,6 +1280,27 @@ export function AtlasViewer({
                 </div>
               )}
             </div>
+            {mode === "explore" && (
+              <div className="atlas-model-selection">
+                <p role="status">
+                  {ready && record && (
+                    <span
+                      className="atlas-model-selection-marker"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {record?.name ?? "No structure selected"}
+                </p>
+                {record && (
+                  <Link
+                    href={recordHref(record.id)}
+                    aria-label={`Read record for ${record.name}`}
+                  >
+                    Read record <Icon name="arrow" size={15} />
+                  </Link>
+                )}
+              </div>
+            )}
             {ready && (
               <div className="atlas-model-controls-panel">
                 <div className="atlas-model-touch-controls">
@@ -1363,9 +1387,13 @@ export function AtlasViewer({
               {status}
             </p>
           )}
-          {ready && mode !== "practice" && selected.length > 0 && (
+          {ready && mode === "guided" && selected.length > 0 && (
             <p className="atlas-model-selection-key">
-              <span aria-hidden="true" /> Gold marks the selected structure.
+              <span
+                className="atlas-model-selection-marker"
+                aria-hidden="true"
+              />{" "}
+              Gold marks the selected structure.
             </p>
           )}
           <p className="sr-only" id={movementHelpId}>
@@ -1450,8 +1478,11 @@ export function AtlasViewer({
                   onSelect={selectStructure}
                 />
               )}
-              {isPubliclyReadableItem(record) ? (
-                <section className="atlas-detail" aria-live="polite">
+              {record ? (
+                <section
+                  className="atlas-detail"
+                  aria-live={mode === "guided" ? "polite" : undefined}
+                >
                   <h2>{record.name}</h2>
                   <dl className="atlas-structure-facts">
                     <div>
@@ -1466,10 +1497,7 @@ export function AtlasViewer({
                     )}
                   </dl>
                   <div className="atlas-selection-actions">
-                    <Link className="btn" href={recordHref(record.id)}>
-                      Read anatomy and sources <Icon name="arrow" size={15} />
-                    </Link>
-                    {mode === "explore" && (
+                    {mode === "explore" ? (
                       <>
                         <button
                           type="button"
@@ -1489,6 +1517,10 @@ export function AtlasViewer({
                           Clear selection
                         </button>
                       </>
+                    ) : (
+                      <Link className="btn" href={recordHref(record.id)}>
+                        Read anatomy and sources <Icon name="arrow" size={15} />
+                      </Link>
                     )}
                   </div>
                   {selectedRecords.length > 1 ? (
