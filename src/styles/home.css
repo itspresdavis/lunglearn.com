@@ -42,6 +42,7 @@
   color: var(--hero-muted);
   font-size: clamp(1rem, 1.6vw, 1.22rem);
   line-height: 1.52;
+  text-wrap: balance;
 }
 
 .home-hero-actions {
