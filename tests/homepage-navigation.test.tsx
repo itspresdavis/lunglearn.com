@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import HomePage from "@/app/page";
+import HomePage, { metadata } from "@/app/page";
 import { quickAbgCases } from "@/content/abg-quick";
 
 describe("homepage starting points", () => {
@@ -43,6 +43,8 @@ describe("homepage starting points", () => {
       'href="/board-prep/questions/q2?topic=airway-anatomy"',
     );
     expect(html).toContain('href="/anatomy/ATTRIBUTION.txt"');
+    expect(html).toContain("Airway tree, front view");
+    expect(html).toContain("BodyParts3D · CC BY 4.0");
   });
 
   it("uses the canonical ABG sample and exposes a no-script rationale", () => {
@@ -84,5 +86,7 @@ describe("homepage starting points", () => {
       html.indexOf('id="learning-paths"'),
     );
     expect(html).toContain("Patients and families");
+    expect(audience).toContain("Printable teaching outlines");
+    expect(metadata.description).toContain("printable teaching outlines");
   });
 });

@@ -346,7 +346,7 @@ export function SiteHeader() {
               ref={menuButton}
               type="button"
               className="mobile-toggle icon-button"
-              aria-label="Open navigation"
+              aria-label="Open navigation menu"
               aria-expanded={open}
               aria-controls="site-navigation"
               onClick={() => {
@@ -356,6 +356,7 @@ export function SiteHeader() {
               }}
             >
               <Icon name="menu" size={23} />
+              <span className="mobile-toggle-label">Menu</span>
             </button>
           </div>
         </div>

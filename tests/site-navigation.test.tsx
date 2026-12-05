@@ -105,7 +105,9 @@ describe("site orientation", () => {
       /<header class="app-toolbar">(.*?)<\/header>/s,
     )![1];
     expect(header).toContain('class="toolbar-theme" aria-pressed="false"');
-    expect(header).toContain("Dark mode");
+    expect(header).toContain('aria-label="Dark mode"');
+    expect(header).toContain('aria-label="Open navigation menu"');
+    expect(header).toContain('<span class="mobile-toggle-label">Menu</span>');
     expect(header).toContain('href="/academy">Courses</a>');
     expect(header).toContain('href="/learn">My learning</a>');
   });
