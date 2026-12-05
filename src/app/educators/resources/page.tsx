@@ -4,13 +4,28 @@ import { HubHeading, HubLinks } from "@/components/learning/hub-layout";
 import { Icon } from "@/components/ui/icon";
 import { courses, lessonsIn } from "@/content/curriculum";
 import { isPubliclyReadableItem } from "@/lib/editorial";
+import { siteShareImage } from "@/lib/site-social";
 import entryStyles from "@/styles/audience-entry.module.css";
 import styles from "./outlines.module.css";
 
+const title = "Teaching outlines";
+const description =
+  "Find printable respiratory therapy teaching outlines with learning objectives, questions for class discussion, and links to student readings.";
+const url = "/educators/resources";
+
 export const metadata: Metadata = {
-  title: "Teaching outlines",
-  alternates: { canonical: "/educators/resources" },
+  title,
+  description,
+  alternates: { canonical: url },
   robots: { index: false, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: "Lung Learn",
+    title: `${title} · Lung Learn`,
+    description,
+    url,
+    images: [siteShareImage],
+  },
 };
 
 export default function TeachingResourcesPage() {

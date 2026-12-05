@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { HomeAbgExample } from "@/components/learning/home-abg-example";
+import { HomeResumeLink } from "@/components/learning/home-resume-link";
 import { PathPreview } from "@/components/learning/path-preview";
+import { LibrarySearchForm } from "@/components/library-search-form";
 import { Icon } from "@/components/ui/icon";
 import {
   quickAbgCases,
@@ -101,7 +103,17 @@ export default function HomePage() {
           <header className="home-hero-copy">
             <h1>Learn respiratory care</h1>
             <p>
-              Free lessons, an anatomy atlas, and practice with explanations.
+              {featuredAbg && dailyPractice ? (
+                <>
+                  Free lessons and an anatomy atlas.{" "}
+                  <a className="home-example-link" href="#blood-gas-question">
+                    Try a blood gas example
+                  </a>
+                  .
+                </>
+              ) : (
+                "Free lessons, an anatomy atlas, and practice with explanations."
+              )}
             </p>
             <nav className="home-hero-actions" aria-label="Start studying">
               <Link className="btn" href={airwayStart ?? "/academy"}>
@@ -165,6 +177,18 @@ export default function HomePage() {
         </nav>
       </section>
 
+      <section
+        className="home-discovery home-frame"
+        aria-label="Find and resume study"
+      >
+        <LibrarySearchForm
+          id="home-library-query"
+          ariaLabel="Search the Lung Learn library"
+          placeholder="Asthma or ABG"
+        />
+        <HomeResumeLink />
+      </section>
+
       <div className="home-content home-frame">
         <div
           className="home-directory"
@@ -208,6 +232,9 @@ export default function HomePage() {
               <HomeAbgExample
                 example={featuredAbg}
                 lessonHref={bloodGasLessonHref}
+                dailyPracticeHref={
+                  dailyPractice ? dailyPracticeHref : undefined
+                }
                 reviewPending={
                   !isIndexable({
                     editorial: quickAbgEditorial,

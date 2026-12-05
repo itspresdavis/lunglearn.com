@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { quickAbgEditorial } from "@/content/abg-quick";
+import { lessons } from "@/content/curriculum";
 import { diseases } from "@/content/diseases";
 import { questions } from "@/content/questions";
 import { documents, queryCatalog } from "@/lib/catalog";
@@ -8,11 +9,16 @@ import { publicationRecords } from "@/lib/publication-records";
 const originalDisease = diseases[0];
 const originalQuestion = questions[0];
 const originalAbgStatus = quickAbgEditorial.status;
+const airwayIndex = lessons.findIndex(
+  ({ slug }) => slug === "airway-nose-to-alveolus",
+);
+const originalAirwayLesson = lessons[airwayIndex];
 
 afterEach(() => {
   diseases[0] = originalDisease;
   questions[0] = originalQuestion;
   quickAbgEditorial.status = originalAbgStatus;
+  lessons[airwayIndex] = originalAirwayLesson;
 });
 
 describe("search publication status", () => {
@@ -78,4 +84,21 @@ describe("search publication status", () => {
       expect.objectContaining({ href, access: "free" }),
     );
   });
+
+  it.each(["draft", "archived"] as const)(
+    "removes a teaching outline from current search when its source is %s",
+    (status) => {
+      const href =
+        "/educators/resources/cardiopulmonary/airway-nose-to-alveolus";
+      expect(queryCatalog("airway teaching outline")[0]?.href).toBe(href);
+      lessons[airwayIndex] = {
+        ...originalAirwayLesson,
+        editorial: { ...originalAirwayLesson.editorial, status },
+      };
+      expect(documents()).not.toContainEqual(expect.objectContaining({ href }));
+      expect(
+        queryCatalog("airway teaching outline", Infinity),
+      ).not.toContainEqual(expect.objectContaining({ href }));
+    },
+  );
 });

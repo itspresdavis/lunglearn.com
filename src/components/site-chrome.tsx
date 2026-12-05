@@ -57,6 +57,7 @@ export function SiteHeader() {
   const navigationPath = useRef(pathname);
   const current = (href: string) => isNavigationPath(pathname, href);
   const location = siteNavigationLocation(pathname);
+  const drawerPrefetch = open ? undefined : false;
 
   const closeNavigation = useCallback(() => {
     returnToTrigger.current = true;
@@ -128,6 +129,7 @@ export function SiteHeader() {
       >
         <Link
           href="/"
+          prefetch={drawerPrefetch}
           className="brand"
           onClick={(event) => followNavigation(event, "/")}
           aria-current={pathname === "/" ? "page" : undefined}
@@ -145,6 +147,7 @@ export function SiteHeader() {
         <nav className="sidebar-start" aria-label="Find and continue learning">
           <Link
             href="/search"
+            prefetch={drawerPrefetch}
             className="mobile-nav-search"
             aria-current={pathname === "/search" ? "page" : undefined}
             onClick={(event) => followNavigation(event, "/search")}
@@ -153,6 +156,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/resources"
+            prefetch={drawerPrefetch}
             aria-current={pathname === "/resources" ? "page" : undefined}
             onClick={(event) => followNavigation(event, "/resources")}
           >
@@ -160,6 +164,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/learn"
+            prefetch={drawerPrefetch}
             aria-current={pathname === "/learn" ? "page" : undefined}
             onClick={(event) => followNavigation(event, "/learn")}
           >
@@ -175,6 +180,7 @@ export function SiteHeader() {
               <Link
                 key={href}
                 href={href}
+                prefetch={drawerPrefetch}
                 aria-current={
                   current(href)
                     ? pathname === href
@@ -197,6 +203,7 @@ export function SiteHeader() {
             <Link
               key={href}
               href={href}
+              prefetch={drawerPrefetch}
               aria-current={
                 pathname === href
                   ? "page"
@@ -222,6 +229,7 @@ export function SiteHeader() {
               <Link
                 key={href}
                 href={href}
+                prefetch={drawerPrefetch}
                 aria-current={
                   current(href)
                     ? pathname === href
@@ -239,6 +247,7 @@ export function SiteHeader() {
         <div className="sidebar-bottom">
           <Link
             href={`/report?${new URLSearchParams({ href: pathname })}`}
+            prefetch={drawerPrefetch}
             onClick={(event) => followNavigation(event, "/report")}
           >
             <Icon name="help" />

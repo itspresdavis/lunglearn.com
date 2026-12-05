@@ -64,7 +64,24 @@ function buildDocuments(): SearchDocument[] {
       title: "Teaching outlines",
       href: "/educators/resources",
       text: "Find individual, printable lesson outlines with learning objectives, classroom questions, and references.",
-      keywords: ["teaching", "classroom", "educators", "lesson plans"],
+      keywords: [
+        "teaching outline",
+        "printable",
+        "classroom",
+        "teacher",
+        "educators",
+        "educator resources",
+        "lesson plans",
+      ],
+      access: "free",
+    },
+    {
+      id: "patient-guide-directory",
+      type: "Directory",
+      title: "Patient guides",
+      href: "/patients",
+      text: "Browse plain-language guides about breathing conditions, tests, and respiratory equipment.",
+      keywords: ["patient guide", "patient education", "patient resources"],
       access: "free",
     },
     {
@@ -199,15 +216,36 @@ function buildDocuments(): SearchDocument[] {
     });
   }
   for (const lesson of lessons) {
-    docs.push({
-      id: `lesson-${lesson.slug}`,
-      type: "Lesson",
-      title: lesson.title,
-      href: `/academy/${lesson.course}/${lesson.slug}`,
-      text: lesson.blocks.map(blockText).join(" "),
-      keywords: lesson.terms.map(({ term }) => term),
-      access: "free",
-    });
+    const lessonHref = `/academy/${lesson.course}/${lesson.slug}`;
+    docs.push(
+      {
+        id: `lesson-${lesson.slug}`,
+        type: "Lesson",
+        title: lesson.title,
+        href: lessonHref,
+        text: lesson.blocks.map(blockText).join(" "),
+        keywords: lesson.terms.map(({ term }) => term),
+        access: "free",
+      },
+      {
+        id: `outline-${lesson.course}-${lesson.slug}`,
+        type: "Teaching outline",
+        title: lesson.title,
+        href: `/educators/resources/${lesson.course}/${lesson.slug}`,
+        publicationHref: lessonHref,
+        text: lesson.checks.length
+          ? "Print the learning objectives and a starter question, or share the lesson with your class."
+          : "Print the learning objectives or share the lesson with your class.",
+        keywords: [
+          "teaching outline",
+          "teaching outlines",
+          "class handout",
+          "lesson plan",
+          "printable",
+        ],
+        access: "free",
+      },
+    );
   }
   for (const guide of patientGuides)
     docs.push({
@@ -317,7 +355,9 @@ function buildDocuments(): SearchDocument[] {
   // Reuse authored learning relationships; incidental prose is a weaker signal.
   for (const doc of docs) {
     const topics = topicPaths.filter((topic) =>
-      topic.steps.some((step) => step.href === doc.href),
+      topic.steps.some(
+        (step) => step.href === (doc.publicationHref ?? doc.href),
+      ),
     );
     doc.keywords = [
       ...(doc.keywords ?? []),
@@ -336,7 +376,10 @@ function readableDocuments(docs: SearchDocument[]): SearchDocument[] {
       .filter(({ item }) => !isPubliclyReadable(item.editorial.status))
       .map(({ href }) => href),
   );
-  return docs.filter(({ href }) => !unavailable.has(href));
+  return docs.filter(
+    ({ href, publicationHref = href }) =>
+      !unavailable.has(href) && !unavailable.has(publicationHref),
+  );
 }
 
 export function documents(): SearchDocument[] {

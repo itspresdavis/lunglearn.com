@@ -66,6 +66,10 @@ export function TopicTrail({
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, [pathname]);
+  const lesson = /^\/academy\/[^/]+\/[^/]+$/.test(pathname);
+  const anatomyRecord = /^\/atlas\/[^/]+$/.test(pathname);
+  if (footer && (lesson || anatomyRecord)) return null;
+  const inline = inLesson || anatomyRecord;
   const search = params.size ? `?${params}` : "";
   const slug = params.get("topic");
   const followUp = findTopicFollowUp(topics, slug, pathname, search);
@@ -80,8 +84,6 @@ export function TopicTrail({
       ? findTopicPosition(topics, params.get("topic"), params.get("from")!)
       : null;
   const context = position ?? sourcePosition;
-  const lesson = /^\/academy\/[^/]+\/[^/]+$/.test(pathname);
-  if (footer && lesson) return null;
   const topic = followUp ?? context?.topic;
   if (!topic) return fallback ?? null;
   const next = context?.next;
@@ -97,9 +99,9 @@ export function TopicTrail({
     : undefined;
   return (
     <nav
-      className={`topic-trail${inLesson ? " topic-trail--inline" : ""}${lessonHeading ? " topic-trail--lesson-heading wrap" : ""}`}
+      className={`topic-trail${inline ? " topic-trail--inline" : ""}${lessonHeading ? " topic-trail--lesson-heading wrap" : ""}`}
       aria-label={
-        footer || inLesson ? "Continue your topic path" : "Your topic path"
+        footer || inline ? "Continue your topic path" : "Your topic path"
       }
     >
       <div>

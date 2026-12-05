@@ -1,0 +1,51 @@
+.outcome[data-matched="false"] {
+  color: var(--warn);
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 6px;
+  margin-block: 10px 12px;
+}
+
+.comparison > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-raise);
+}
+
+.comparison > div:first-child {
+  background: var(--accent-soft);
+}
+
+.comparison dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.comparison dd {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.reasoning {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.actions {
+  align-items: center;
+  padding-block-start: 8px;
+}
+
+.actions a.primary {
+  color: var(--button-ink);
+  text-decoration: none;
+}

@@ -9,6 +9,7 @@ import {
   AtlasRecordStudyTools,
   AtlasRelatedRecords,
 } from "@/components/learning/atlas-record-actions";
+import { TopicTrail } from "@/components/learning/topic-trail";
 import { lessons } from "@/content/curriculum";
 import { getDisease } from "@/content/diseases";
 import { topicContexts } from "@/content/topic-paths";
@@ -242,6 +243,9 @@ export default async function AnatomyPage({
               </details>
             </section>
           )}
+          <Suspense fallback={null}>
+            <TopicTrail topics={topicContexts} />
+          </Suspense>
           {relatedRecords.length > 0 && (
             <nav className={styles.related} aria-labelledby="related-anatomy">
               <h2 id="related-anatomy">Related structures</h2>
