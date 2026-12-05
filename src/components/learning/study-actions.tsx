@@ -5,6 +5,7 @@ import { useAccountAvailability } from "@/components/feature-availability";
 import { useState } from "react";
 import { postJson } from "@/lib/client-api";
 import { GuestCompleteLesson } from "@/components/learning/guest-learning";
+import type { TopicContext } from "@/lib/topic-navigation";
 
 type Result = Awaited<ReturnType<typeof postJson>>;
 function StudyAction({
@@ -111,11 +112,19 @@ export function AddTermsButton({
     />
   );
 }
-export function CompleteLessonButton({ slug }: { slug: string }) {
+export function CompleteLessonButton({
+  slug,
+  topics = [],
+}: {
+  slug: string;
+  topics?: readonly TopicContext[];
+}) {
   const accounts = useAccountAvailability();
   const [course, lessonSlug] = slug.split("/");
   if (!accounts && course && lessonSlug)
-    return <GuestCompleteLesson course={course} slug={lessonSlug} />;
+    return (
+      <GuestCompleteLesson course={course} slug={lessonSlug} topics={topics} />
+    );
   return (
     <StudyAction
       label="Mark complete"

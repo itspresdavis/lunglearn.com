@@ -5,15 +5,27 @@ import { Icon } from "@/components/ui/icon";
 import { quickAbgEditorial } from "@/content/abg-quick";
 import { referenceArticles, calculators } from "@/content/tools";
 import { isPubliclyReadable, isPubliclyReadableItem } from "@/lib/editorial";
+import { siteShareImage } from "@/lib/site-social";
 import { professionalOrganizerAvailable } from "@/server/professional-availability";
 import entryStyles from "@/styles/audience-entry.module.css";
 import styles from "./professional.module.css";
 
+const title = "Resources for respiratory therapists";
+const description =
+  "Find respiratory education references, worked formulas, quick ABG practice, and continuing education providers.";
+
 export const metadata: Metadata = {
-  title: "Resources for respiratory therapists",
-  description:
-    "Find respiratory education references, worked formulas, quick ABG practice, and continuing education providers.",
+  title,
+  description,
   alternates: { canonical: "/professionals" },
+  openGraph: {
+    type: "website",
+    siteName: "Lung Learn",
+    title: `${title} · Lung Learn`,
+    description,
+    url: "/professionals",
+    images: [siteShareImage],
+  },
 };
 
 const commonCalculators = [

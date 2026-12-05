@@ -9,7 +9,10 @@ import { anatomyRecords } from "@/content/anatomy";
 import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { courses, getLesson, lessons } from "@/content/curriculum";
 import { publicQuestions } from "@/content/questions";
+import { topicContexts } from "@/content/topic-paths";
+import { hasDailyPractice } from "@/lib/daily-practice";
 import { isPubliclyReadableItem } from "@/lib/editorial";
+import { dailyPracticeHref } from "@/lib/site-navigation";
 import { topicStudyLinks } from "@/lib/study-links";
 import { currentSession } from "@/lib/session";
 import { accountsAvailable, getStore } from "@/server/runtime-store";
@@ -30,13 +33,20 @@ const studyLinks = [
 ] as const;
 
 function StudyLinks() {
+  const daily = {
+    href: dailyPracticeHref,
+    title: "Daily practice",
+    icon: "practice",
+  } as const;
   return (
     <section
       className="study-hub-panel"
       aria-labelledby="learning-desk-tools-title"
     >
       <h2 id="learning-desk-tools-title">Open an activity</h2>
-      <HubLinks links={studyLinks} />
+      <HubLinks
+        links={hasDailyPractice() ? [daily, ...studyLinks] : studyLinks}
+      />
     </section>
   );
 }
@@ -70,6 +80,7 @@ export default async function LearnPage() {
         </HubHeading>
         <div className="study-hub-grid study-hub-grid-main">
           <GuestLearningDashboard
+            topics={topicContexts}
             courses={courses.map(({ slug, title }) => ({
               slug,
               title,

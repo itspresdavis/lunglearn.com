@@ -6,7 +6,11 @@ import {
   GuestLearningControls,
   useGuestLearning,
 } from "@/components/learning/guest-learning";
-import type { GuestLesson } from "@/lib/guest-learning";
+import {
+  guestLessonTopicPosition,
+  type GuestLesson,
+} from "@/lib/guest-learning";
+import { topicStepHref, type TopicContext } from "@/lib/topic-navigation";
 
 export type StudentCourseSummary = {
   slug: string;
@@ -18,6 +22,7 @@ export type StudentCourseSummary = {
 export function studentCourseProgress(
   courses: StudentCourseSummary[],
   saved: readonly GuestLesson[],
+  topics: readonly TopicContext[] = [],
 ) {
   const known = new Map(
     courses.flatMap((course) =>
@@ -39,6 +44,7 @@ export function studentCourseProgress(
   const current = recent
     ? known.get(`${recent.course}/${recent.slug}`)
     : undefined;
+  const isComplete = recent && completed.has(`${recent.course}/${recent.slug}`);
   const currentIndex = current?.course.lessons.findIndex(
     (lesson) => lesson.slug === current.lesson.slug,
   );
@@ -49,7 +55,7 @@ export function studentCourseProgress(
     .find(isUnfinished);
   const earlier = current?.course.lessons.find(isUnfinished);
   const destination = current
-    ? completed.has(`${current.course.slug}/${current.lesson.slug}`)
+    ? isComplete
       ? next
         ? { course: current.course, lesson: next, action: "Next lesson" }
         : earlier
@@ -61,9 +67,31 @@ export function studentCourseProgress(
           : { ...current, action: "Revisit lesson" }
       : { ...current, action: "Continue reading" }
     : undefined;
+  const topicPlace = recent && guestLessonTopicPosition(recent, topics);
+  const topicDestination = topicPlace && {
+    action: !isComplete
+      ? "Continue reading"
+      : topicPlace.next
+        ? "Next in topic"
+        : "Return to topic",
+    title: isComplete
+      ? (topicPlace.next?.title ?? topicPlace.topic.title)
+      : (current?.lesson.title ?? topicPlace.topic.title),
+    description: topicPlace.topic.title,
+    href: !isComplete
+      ? topicPlace.href
+      : topicPlace.next
+        ? topicStepHref(
+            topicPlace.topic.slug,
+            topicPlace.next.href,
+            `${topicPlace.href}#key-concepts`,
+          )
+        : `/topics/${topicPlace.topic.slug}`,
+  };
   const touched = new Set(recognized.map((entry) => entry.course));
   return {
     destination,
+    ...(topicDestination && { topicDestination }),
     courses: courses
       .filter((course) => touched.has(course.slug))
       .map((course) => ({
@@ -77,14 +105,29 @@ export function studentCourseProgress(
 
 export function StudentCourseProgress({
   courses,
+  topics,
 }: {
   courses: StudentCourseSummary[];
+  topics?: readonly TopicContext[];
 }) {
   const guest = useGuestLearning();
   const id = useId();
   if (!guest) return null;
-  const progress = studentCourseProgress(courses, guest.data?.lessons ?? []);
-  if (!guest.enabled || !guest.data || !progress.destination) {
+  const progress = studentCourseProgress(
+    courses,
+    guest.data?.lessons ?? [],
+    topics,
+  );
+  const coursePlace = progress.destination;
+  const destination =
+    progress.topicDestination ??
+    (coursePlace && {
+      action: coursePlace.action,
+      title: coursePlace.lesson.title,
+      description: coursePlace.course.title,
+      href: `/academy/${coursePlace.course.slug}/${coursePlace.lesson.slug}`,
+    });
+  if (!guest.enabled || !destination) {
     return (
       <details className="student-browser-saving">
         <summary>
@@ -105,26 +148,12 @@ export function StudentCourseProgress({
     >
       <div className="student-progress-next">
         <p className="kicker">Saved in this browser</p>
-        <h2 id={`${id}-title`}>
-          {progress.destination ? "Continue studying" : "Your reading history"}
-        </h2>
-        {progress.destination ? (
-          <>
-            <p>{progress.destination.course.title}</p>
-            <Link
-              className="student-progress-link"
-              href={`/academy/${progress.destination.course.slug}/${progress.destination.lesson.slug}`}
-            >
-              <span>{progress.destination.action}</span>
-              <strong>{progress.destination.lesson.title}</strong>
-            </Link>
-          </>
-        ) : (
-          <p>
-            Open a lesson to save a starting point here. No lessons have been
-            marked complete yet.
-          </p>
-        )}
+        <h2 id={`${id}-title`}>Continue studying</h2>
+        <p>{destination.description}</p>
+        <Link className="student-progress-link" href={destination.href}>
+          <span>{destination.action}</span>
+          <strong>{destination.title}</strong>
+        </Link>
       </div>
       {progress.courses.length > 0 && (
         <div className="student-progress-counts">

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LibrarySearchForm } from "@/components/library-search-form";
 import { Icon } from "@/components/ui/icon";
+import { hasDailyPractice } from "@/lib/daily-practice";
+import { dailyPracticeHref } from "@/lib/site-navigation";
+import { siteShareImage } from "@/lib/site-social";
 import { accountsAvailable } from "@/server/runtime-store";
 import styles from "./resources.module.css";
 
@@ -20,6 +23,7 @@ export const metadata: Metadata = {
     title: "Respiratory therapy resource guide · Lung Learn",
     description,
     url: "/resources",
+    images: [siteShareImage],
   },
 };
 
@@ -49,6 +53,15 @@ const groups = [
     id: "practice",
     title: "Practice",
     resources: [
+      ...(hasDailyPractice()
+        ? [
+            {
+              href: dailyPracticeHref,
+              title: "Daily practice",
+              description: "Answer one question and read the reasoning.",
+            },
+          ]
+        : []),
       {
         href: "/board-prep",
         title: "Board practice",

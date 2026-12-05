@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { StudyPathShare } from "@/components/learning/study-path-share";
 import { Icon } from "@/components/ui/icon";
 import { getTopicPath, topicPaths } from "@/content/topic-paths";
+import { siteShareImage } from "@/lib/site-social";
 import { topicStepHref } from "@/lib/topic-navigation";
 import "@/styles/study-courses.css";
 import "@/styles/topic-workspace.css";
@@ -31,6 +32,7 @@ export async function generateMetadata({
         title: `${topic.title} study path · Lung Learn`,
         description: topic.summary,
         url: canonical,
+        images: [siteShareImage],
       },
     }),
   };

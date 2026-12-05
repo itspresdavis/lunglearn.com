@@ -2,12 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { COARC_DIRECTORY, schools } from "@/content/schools";
 import { SchoolFilters } from "@/components/school-filters";
+import { siteShareImage } from "@/lib/site-social";
+
+const title = "Respiratory therapy schools";
+const description =
+  "A short directory of respiratory therapy programs checked on each school's own website.";
 
 export const metadata: Metadata = {
-  title: "Respiratory therapy schools",
-  description:
-    "A short directory of respiratory therapy programs checked on each school's own website.",
+  title,
+  description,
   alternates: { canonical: "/schools" },
+  openGraph: {
+    type: "website",
+    siteName: "Lung Learn",
+    title: `${title} · Lung Learn`,
+    description,
+    url: "/schools",
+    images: [siteShareImage],
+  },
 };
 
 export default function SchoolsPage() {

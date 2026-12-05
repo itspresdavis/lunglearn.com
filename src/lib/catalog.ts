@@ -15,8 +15,10 @@ import { schools } from "@/content/schools";
 import { simulations } from "@/content/simulation-cases";
 import { statisticReleases } from "@/content/statistics";
 import { calculators, referenceArticles } from "@/content/tools";
+import { hasDailyPractice } from "@/lib/daily-practice";
 import { isIndexable, isPubliclyReadable } from "@/lib/editorial";
 import { searchDocuments, type SearchDocument } from "@/lib/search";
+import { dailyPracticeHref } from "@/lib/site-navigation";
 
 function blockText(block: Block): string {
   if ("text" in block) return block.text;
@@ -107,6 +109,17 @@ function buildDocuments(): SearchDocument[] {
       access: "free",
     },
   );
+  if (hasDailyPractice()) {
+    docs.push({
+      id: "daily-practice",
+      type: "Practice",
+      title: "Daily practice",
+      href: dailyPracticeHref,
+      text: "Answer one respiratory care question each day and read the reasoning.",
+      keywords: ["daily question", "question of the day"],
+      access: "free",
+    });
+  }
   docs.push({
     id: "ventilation-lab",
     type: "Learning lab",

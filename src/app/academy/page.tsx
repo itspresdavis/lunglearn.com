@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { courses, getLesson, lessonsIn } from "@/content/curriculum";
+import { topicContexts } from "@/content/topic-paths";
 import { CourseLibrary } from "@/components/learning/course-library";
 import { StudentCourseProgress } from "@/components/learning/student-course-progress";
 import { Icon } from "@/components/ui/icon";
@@ -55,7 +56,7 @@ export default function AcademyPage() {
           )
         }
       >
-        <StudentCourseProgress courses={catalog} />
+        <StudentCourseProgress courses={catalog} topics={topicContexts} />
       </CourseLibrary>
       <nav className="study-catalog-footer" aria-label="Other ways to study">
         <Link href="/topics">

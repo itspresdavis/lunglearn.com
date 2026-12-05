@@ -10,7 +10,9 @@ import {
   quickAbgReferences,
 } from "@/content/abg-quick";
 import { getTopicPath } from "@/content/topic-paths";
+import { hasDailyPractice } from "@/lib/daily-practice";
 import { isIndexable, isPubliclyReadable } from "@/lib/editorial";
+import { dailyPracticeHref } from "@/lib/site-navigation";
 import { topicStepHref } from "@/lib/topic-navigation";
 
 const homeTitle = "Lung Learn | Free respiratory therapy education";
@@ -96,6 +98,7 @@ const tools = [
 ];
 
 export default function HomePage() {
+  const dailyPractice = hasDailyPractice();
   return (
     <div className="learning-home">
       <div className="home-opening wrap">
@@ -107,11 +110,15 @@ export default function HomePage() {
               {airwayStart ? "Start with airway anatomy" : "Browse courses"}
               <Icon name="arrow" size={20} />
             </Link>
-            {featuredAbg && (
-              <Link className="home-try-link" href="#blood-gas-question">
-                Try one blood gas question <Icon name="chevron" size={16} />
+            {dailyPractice ? (
+              <Link className="home-try-link" href={dailyPracticeHref}>
+                Try today’s question <Icon name="arrow" size={16} />
               </Link>
-            )}
+            ) : featuredAbg ? (
+              <a className="home-try-link" href="#blood-gas-question">
+                Try one blood gas question <Icon name="chevron" size={16} />
+              </a>
+            ) : null}
           </nav>
         </header>
 

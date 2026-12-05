@@ -113,7 +113,13 @@ export default async function LessonPage({
   return (
     <div className="section wrap lesson-layout study-lesson">
       <article className="reading course-reading">
-        <GuestLessonTracker course={course} slug={slug} />
+        <Suspense fallback={null}>
+          <GuestLessonTracker
+            course={course}
+            slug={slug}
+            topics={topicContexts}
+          />
+        </Suspense>
         <header className="study-lesson-header">
           <Link className="study-back" href={`/academy#${course}`}>
             <Icon name="back" size={17} />
@@ -215,7 +221,10 @@ export default async function LessonPage({
             />
           </Suspense>
           <div className="lesson-actions">
-            <CompleteLessonButton slug={`${course}/${slug}`} />
+            <CompleteLessonButton
+              slug={`${course}/${slug}`}
+              topics={topicContexts}
+            />
           </div>
         </section>
         <details className="course-outline lesson-supplement">

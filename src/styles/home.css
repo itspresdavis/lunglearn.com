@@ -60,7 +60,7 @@
   text-underline-offset: 0.19em;
 }
 
-.home-try-link svg {
+.home-try-link[href^="#"] svg {
   transform: rotate(90deg);
 }
 
