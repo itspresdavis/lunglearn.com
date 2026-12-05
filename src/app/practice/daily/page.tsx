@@ -36,7 +36,6 @@ export default function DailyPracticePage() {
     <article className={`section wrap ${styles.questionPage}`}>
       <header className={styles.questionHeader}>
         <h1>Daily practice</h1>
-        <p className="meta">Check your reasoning after you answer.</p>
         {item && <EditorialNote editorial={item.editorial} compact />}
       </header>
       {item ? (

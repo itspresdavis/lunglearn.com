@@ -90,7 +90,7 @@ describe("daily practice", () => {
 
     expect(metadata.robots).toEqual({ index: false, follow: true });
     expect(html).toContain("<h1>Daily practice</h1>");
-    expect(html).toContain("Check your reasoning after you answer.");
+    expect(html).toContain("Choose an answer, then check the reasoning.");
     expect(html).toContain("Clinical review required");
     expect(html).toContain(item.stem);
     expect(html).toContain("Untimed practice");
