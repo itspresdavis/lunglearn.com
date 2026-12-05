@@ -4,7 +4,7 @@ import HomePage from "@/app/page";
 import { quickAbgCases } from "@/content/abg-quick";
 
 describe("homepage starting points", () => {
-  it("offers the first airway lesson with topic context and the course library", () => {
+  it("offers the first airway lesson with topic context, daily practice and the course library", () => {
     const html = renderToStaticMarkup(<HomePage />);
 
     expect(html).toContain("<h1>Learn respiratory care</h1>");
@@ -15,7 +15,7 @@ describe("homepage starting points", () => {
       [...startingActions.matchAll(/href="([^"]+)"/g)].map((match) => match[1]),
     ).toEqual([
       "/academy/cardiopulmonary/airway-nose-to-alveolus?topic=airway-anatomy",
-      "#blood-gas-question",
+      "/practice/daily",
     ]);
     const library = html.match(
       /<nav[^>]*aria-label="Browse more study material">(.*?)<\/nav>/s,
