@@ -1,4 +1,5 @@
 import { isIndexable } from "@/lib/editorial";
+import { practiceFollowUp } from "@/lib/practice-follow-up";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { QuestionPractice } from "@/components/practice/exam-runner";
@@ -46,7 +47,10 @@ export default async function QuestionPage({
         <h1>One practice question</h1>
         <EditorialNote editorial={question.editorial} compact />
       </header>
-      <QuestionPractice item={question} />
+      <QuestionPractice
+        item={question}
+        followUp={practiceFollowUp(question.id)}
+      />
       <References references={question.references} />
     </article>
   );

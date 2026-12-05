@@ -8,7 +8,11 @@ import { getAnatomy } from "@/content/anatomy";
 import { getCalculator } from "@/content/tools";
 import { getQuestion } from "@/content/questions";
 import { getSimulation } from "@/content/simulation-cases";
-import { findTopicPosition, topicStepHref } from "@/lib/topic-navigation";
+import {
+  findTopicFollowUp,
+  findTopicPosition,
+  topicStepHref,
+} from "@/lib/topic-navigation";
 import TopicPage, { generateMetadata } from "@/app/topics/[slug]/page";
 import SearchPage from "@/app/search/page";
 
@@ -79,6 +83,24 @@ describe("connected topic resources", () => {
         index: false,
         follow: true,
       });
+    }
+  });
+  it("offers a different authored activity after each topic without adding a numbered step", async () => {
+    for (const topic of topicPaths) {
+      const followUp = topic.followUp!;
+      expect(followUp).toBeDefined();
+      expect(topic.steps.some(({ href }) => href === followUp.href)).toBe(
+        false,
+      );
+      const html = renderToStaticMarkup(
+        await TopicPage({ params: Promise.resolve({ slug: topic.slug }) }),
+      );
+      const href = topicStepHref(topic.slug, followUp.href).replaceAll(
+        "&",
+        "&amp;",
+      );
+      expect(html.split(`href="${href}"`)).toHaveLength(2);
+      expect(html).toContain(followUp.title);
     }
   });
   it("makes paths discoverable without presenting them as reviewed", async () => {
@@ -173,6 +195,36 @@ describe("topic navigation context", () => {
         "/atlas",
         "?mode=practice",
       ),
+    ).toBeNull();
+  });
+  it("recognizes only the selected topic's follow-up and keeps it through a view change", () => {
+    const slug = "airway-anatomy";
+    expect(
+      findTopicFollowUp(topicContexts, slug, "/atlas", "?mode=practice&view=3d")
+        ?.slug,
+    ).toBe(slug);
+    expect(
+      findTopicFollowUp(
+        topicContexts,
+        slug,
+        "/atlas",
+        "?mode=guided&tour=airway",
+      ),
+    ).toBeNull();
+    expect(
+      findTopicFollowUp(
+        topicContexts,
+        "blood-gases",
+        "/atlas",
+        "?mode=practice",
+      ),
+    ).toBeNull();
+    expect(
+      findTopicFollowUp(topicContexts, "blood-gases", "/practice/abg/quick")
+        ?.slug,
+    ).toBe("blood-gases");
+    expect(
+      findTopicFollowUp(topicContexts, null, "/practice/abg/quick"),
     ).toBeNull();
   });
 });

@@ -432,6 +432,38 @@ describe("anatomy learning continuity", () => {
     expect(html).toContain("Step 2 of");
     expect(html).toContain("Next in topic: Airway question");
   });
+  it("takes the end of the airway topic to text practice without looping back to a path step", () => {
+    location.pathname = "/atlas/text-alveolus";
+    location.query = "topic=airway-anatomy";
+    const terminal = renderToStaticMarkup(
+      <TopicTrail topics={topicContexts} footer />,
+    );
+    const [back, followUp] = links(terminal);
+    expect(back.pathname).toBe("/topics/airway-anatomy");
+    expect(followUp.pathname).toBe("/atlas");
+    expect(Object.fromEntries(followUp.searchParams)).toEqual({
+      mode: "practice",
+      view: "text",
+      topic: "airway-anatomy",
+    });
+    expect(terminal).toContain("Practice airway anatomy");
+    const fallbackTopics = topicContexts.map((topic) => ({
+      ...topic,
+      followUp: undefined,
+    }));
+    expect(
+      renderToStaticMarkup(<TopicTrail topics={fallbackTopics} footer />),
+    ).toContain("Return to topic");
+    location.pathname = followUp.pathname;
+    location.query = followUp.search;
+    const practice = renderToStaticMarkup(
+      <TopicTrail topics={topicContexts} footer />,
+    );
+    expect(practice).toContain("Follow-up activity");
+    expect(links(practice).map(({ pathname }) => pathname)).toEqual([
+      "/topics/airway-anatomy",
+    ]);
+  });
   it("defers shared topic trails until the browser can render the current route", () => {
     location.query = new URLSearchParams({
       topic: "airway-anatomy",

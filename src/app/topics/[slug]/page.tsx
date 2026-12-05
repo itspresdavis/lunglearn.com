@@ -97,6 +97,20 @@ export default async function TopicPage({
               </li>
             ))}
           </ol>
+          {topic.followUp && (
+            <section
+              className="study-pathway-follow-up"
+              aria-labelledby="topic-follow-up-title"
+            >
+              <h2 id="topic-follow-up-title">Keep studying</h2>
+              <Link
+                className="btn"
+                href={topicStepHref(topic.slug, topic.followUp.href)}
+              >
+                {topic.followUp.title} <Icon name="arrow" size={17} />
+              </Link>
+            </section>
+          )}
         </section>
         <aside className="study-pathway-aside" aria-label="Related resources">
           {topic.patient && (

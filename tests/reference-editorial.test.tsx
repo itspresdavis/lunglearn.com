@@ -78,8 +78,13 @@ describe("educational reference integrity", () => {
       html.indexOf('id="airway-figure-title"'),
     );
     expect(html).toContain('id="questions"');
-    expect(html).toContain(asthma.questions[0]);
-    expect(html).toContain("Copy this question");
+    for (const question of asthma.questions) {
+      expect(html).toContain(question);
+      expect(html.indexOf(question)).toBeLessThan(
+        html.indexOf("Copy visit questions"),
+      );
+    }
+    expect(html.split("Copy visit questions")).toHaveLength(2);
     expect(html).toContain('id="references"');
     expect(html).toContain(asthma.references[0].url);
     expect(html.indexOf('id="references"')).toBeLessThan(
@@ -87,9 +92,16 @@ describe("educational reference integrity", () => {
     );
     expect(html).toContain('href="/patients/inhalers-and-spacers"');
     expect(html).toContain('href="/patients/breathing-tests"');
-    expect((await generateMetadata({ params })).robots).toEqual({
+    const metadata = await generateMetadata({ params });
+    expect(metadata.robots).toEqual({
       index: false,
       follow: true,
+    });
+    expect(metadata.openGraph).toMatchObject({
+      title: "Asthma | Patient guide · Lung Learn",
+      description: asthma.summary,
+      url: "/patients/asthma",
+      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
     });
   });
 
@@ -107,6 +119,23 @@ describe("educational reference integrity", () => {
       expect(html).toContain('href="/patients"');
     } finally {
       inhalers.editorial.status = original;
+    }
+  });
+
+  it("omits visit sharing for a withdrawn guide without indexing it", async () => {
+    const params = Promise.resolve({ slug: "asthma" });
+    const asthma = patientGuides.find(({ slug }) => slug === "asthma")!;
+    const original = asthma.editorial.status;
+    try {
+      asthma.editorial.status = "archived";
+      const metadata = await generateMetadata({ params });
+      expect(metadata.openGraph).toBeUndefined();
+      expect(metadata.robots).toMatchObject({ index: false });
+      expect(
+        renderToStaticMarkup(await PatientGuidePage({ params })),
+      ).not.toContain("Copy visit questions");
+    } finally {
+      asthma.editorial.status = original;
     }
   });
 

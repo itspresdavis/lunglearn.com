@@ -3,6 +3,7 @@ import Link from "next/link";
 import { QuestionPractice } from "@/components/practice/exam-runner";
 import { EditorialNote } from "@/components/prose";
 import { dailyPracticeQuestion } from "@/lib/daily-practice";
+import { practiceFollowUp } from "@/lib/practice-follow-up";
 import { dailyPracticeHref } from "@/lib/site-navigation";
 import { siteShareImage } from "@/lib/site-social";
 import styles from "../../board-prep/board-prep.module.css";
@@ -39,7 +40,11 @@ export default function DailyPracticePage() {
         {item && <EditorialNote editorial={item.editorial} compact />}
       </header>
       {item ? (
-        <QuestionPractice key={item.id} item={item} />
+        <QuestionPractice
+          key={item.id}
+          item={item}
+          followUp={practiceFollowUp(item.id)}
+        />
       ) : (
         <p>Today’s question is unavailable.</p>
       )}

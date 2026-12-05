@@ -8,6 +8,7 @@ import { References } from "@/components/prose";
 import { useAccountAvailability } from "@/components/feature-availability";
 import { postJson } from "@/lib/client-api";
 import { isPubliclyReadable } from "@/lib/editorial";
+import type { PracticeFollowUp } from "@/lib/practice-follow-up";
 import { topicStudyLinks } from "@/lib/study-links";
 import { createPracticeTimer } from "@/lib/practice-timer";
 import { questionChoiceFeedback } from "@/lib/question-feedback";
@@ -23,12 +24,14 @@ export function ExamRunner({
   items,
   note,
   singleQuestion = false,
+  followUp,
 }: {
   title: string;
   minutes: number;
   items: Question[];
   note: string;
   singleQuestion?: boolean;
+  followUp?: PracticeFollowUp;
 }) {
   const [session, setSession] = useState({ items, number: 0 });
 
@@ -40,6 +43,7 @@ export function ExamRunner({
       items={session.items}
       note={note}
       singleQuestion={singleQuestion}
+      followUp={followUp}
       isRetry={session.number > 0}
       retry={(nextItems) =>
         setSession((previous) => ({
@@ -58,6 +62,7 @@ function ExamSession({
   items,
   note,
   singleQuestion,
+  followUp,
   isRetry,
   retry,
   allItems,
@@ -67,6 +72,7 @@ function ExamSession({
   items: Question[];
   note: string;
   singleQuestion: boolean;
+  followUp?: PracticeFollowUp;
   isRetry: boolean;
   retry: (items: Question[]) => void;
   allItems: Question[];
@@ -196,6 +202,8 @@ function ExamSession({
 
   const study = singleQuestion ? topicStudyLinks[current.topic] : undefined;
   const checkedChoice = picked[current.id];
+  const nextQuestion =
+    !expired && checkedChoice !== undefined ? followUp : undefined;
   const showStudyFeedback =
     singleQuestion && !score && checkedChoice !== undefined;
   const savedForReview =
@@ -439,9 +447,18 @@ function ExamSession({
                     <div className="practice-one-next">
                       <h4>Keep studying</h4>
                       <div className="actions">
+                        {nextQuestion && (
+                          <Link className="btn" href={nextQuestion.href}>
+                            {nextQuestion.label}
+                          </Link>
+                        )}
                         <button
                           type="button"
-                          className={score && study ? "btn-quiet" : "btn"}
+                          className={
+                            nextQuestion || (score && study)
+                              ? "btn-quiet"
+                              : "btn"
+                          }
                           disabled={savePending}
                           onClick={() => retry(allItems)}
                         >
@@ -449,7 +466,9 @@ function ExamSession({
                         </button>
                         {study && (
                           <Link
-                            className={score ? "btn" : "btn-quiet"}
+                            className={
+                              score && !nextQuestion ? "btn" : "btn-quiet"
+                            }
                             href={`/academy/${study.course}/${study.slug}`}
                           >
                             {study.label}
@@ -745,13 +764,20 @@ export function PracticeChoiceReview({
   );
 }
 
-export function QuestionPractice({ item }: { item: Question }) {
+export function QuestionPractice({
+  item,
+  followUp,
+}: {
+  item: Question;
+  followUp?: PracticeFollowUp;
+}) {
   return (
     <ExamRunner
       title="Single question"
       minutes={4}
       items={[item]}
       note="Choose an answer, then check the reasoning."
+      followUp={followUp}
       singleQuestion
     />
   );

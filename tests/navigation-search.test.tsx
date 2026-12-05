@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { searchDocuments, type SearchDocument } from "@/lib/search";
-import { queryCatalog } from "@/lib/catalog";
+import {
+  searchDocuments,
+  suggestSearchQuery,
+  type SearchDocument,
+} from "@/lib/search";
+import { queryCatalog, suggestCatalogQuery } from "@/lib/catalog";
 import SearchPage from "@/app/search/page";
 
 function document(id: string, title: string, text = ""): SearchDocument {
@@ -129,6 +133,35 @@ describe("learning search", () => {
       });
     },
   );
+
+  it.each([
+    ["CPAP", "/patients/sleep-apnea"],
+    ["lung rehab", "/patients/pulmonary-rehabilitation"],
+    ["O₂ tank", "/patients/home-oxygen"],
+    ["PE", "/patients/pulmonary-embolism"],
+  ])("finds the same guide for %s from the whole library", (query, href) => {
+    expect(queryCatalog(query)).toContainEqual(
+      expect.objectContaining({ href, type: "Patient guide" }),
+    );
+  });
+
+  it.each([
+    ["ashtma", "asthma"],
+    ["albuteral", "albuterol"],
+    ["pulmonery embolism", "pulmonary embolism"],
+    ["chonic bronchitis", "chronic bronchitis"],
+  ])("offers a single useful spelling for %s", (query, corrected) => {
+    expect(queryCatalog(query)).toEqual([]);
+    expect(suggestCatalogQuery(query)).toBe(corrected);
+    expect(queryCatalog(corrected).length).toBeGreaterThan(0);
+  });
+
+  it("skips ambiguous corrections, recognized words and short inputs", () => {
+    const docs = [document("stack", "Stack"), document("slack", "Slack")];
+    expect(suggestSearchQuery(docs, "sback")).toBeUndefined();
+    expect(suggestSearchQuery(docs, "stack")).toBeUndefined();
+    expect(suggestSearchQuery(docs, "sak")).toBeUndefined();
+  });
 });
 
 describe("search discovery", () => {
@@ -169,5 +202,31 @@ describe("search discovery", () => {
       expect(html).toContain('href="/resources"');
       expect(html).toContain('href="/search?q=ABG"');
     }
+  });
+  it("makes a possible spelling correction a deliberate native link", async () => {
+    const html = renderToStaticMarkup(
+      await SearchPage({ searchParams: Promise.resolve({ q: "ashtma" }) }),
+    );
+    expect(html).toContain('name="q" value="ashtma"');
+    expect(html).toContain('href="/search?q=asthma">asthma</a>');
+    expect(html).toContain("Try searching for");
+  });
+
+  it("names the selected anatomy models and links to the workspace", async () => {
+    const html = renderToStaticMarkup(
+      await SearchPage({
+        searchParams: Promise.resolve({ q: "main bronchus", type: "Anatomy" }),
+      }),
+    );
+    expect(html).toContain(
+      'aria-label="Open in 3D atlas for Left main bronchus"',
+    );
+    expect(html).toContain(
+      'aria-label="Open in 3D atlas for Right main bronchus"',
+    );
+    expect(html).toContain(
+      "/atlas?structure=fma-7396&amp;view=3d#atlas-model-workspace",
+    );
+    expect(html).toContain('href="/atlas/fma-7396"');
   });
 });

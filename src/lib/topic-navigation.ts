@@ -1,8 +1,11 @@
 /** Small serializable navigation model; contains no clinical content or answers. */
+export type TopicFollowUp = { title: string; href: string };
+
 export type TopicContext = {
   slug: string;
   title: string;
   steps: { title: string; stage: string; href: string }[];
+  followUp?: TopicFollowUp;
 };
 
 export type LessonSource = { href: string; title: string };
@@ -56,6 +59,27 @@ export function topicStepHref(topic: string, href: string, from?: string) {
     url.searchParams.set("from", source.pathname + source.search + source.hash);
   }
   return url.pathname + url.search + url.hash;
+}
+
+export function findTopicFollowUp(
+  topics: readonly TopicContext[],
+  slug: string | null,
+  pathname: string,
+  search = "",
+) {
+  const topic = topics.find((item) => item.slug === slug);
+  const destination = internalLearningUrl(topic?.followUp?.href);
+  const current = internalLearningUrl(pathname + search);
+  if (!topic || !destination || current?.pathname !== destination.pathname)
+    return null;
+  // The Atlas path also serves exploration and guided study. Display format
+  // can change within practice without leaving the follow-up activity.
+  if (
+    destination.searchParams.has("mode") &&
+    current.searchParams.get("mode") !== destination.searchParams.get("mode")
+  )
+    return null;
+  return topic;
 }
 
 export function findTopicPosition(

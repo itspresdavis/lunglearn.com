@@ -17,7 +17,12 @@ import { statisticReleases } from "@/content/statistics";
 import { calculators, referenceArticles } from "@/content/tools";
 import { hasDailyPractice } from "@/lib/daily-practice";
 import { isIndexable, isPubliclyReadable } from "@/lib/editorial";
-import { searchDocuments, type SearchDocument } from "@/lib/search";
+import { patientGuideKeywords } from "@/lib/patient-guide-keywords";
+import {
+  searchDocuments,
+  suggestSearchQuery,
+  type SearchDocument,
+} from "@/lib/search";
 import { dailyPracticeHref } from "@/lib/site-navigation";
 
 function blockText(block: Block): string {
@@ -216,6 +221,7 @@ function buildDocuments(): SearchDocument[] {
       keywords: [
         ...guide.sections.map(({ title }) => title),
         patientTopicLabels[guide.slug] ?? "",
+        patientGuideKeywords[guide.slug] ?? "",
       ],
       access: "free",
     });
@@ -344,6 +350,13 @@ export function queryCatalog(query: string, limit = 24) {
     readableDocuments(catalogDocuments),
     query.slice(0, 160),
     limit,
+  );
+}
+
+export function suggestCatalogQuery(query: string) {
+  return suggestSearchQuery(
+    readableDocuments(catalogDocuments),
+    query.slice(0, 160),
   );
 }
 
