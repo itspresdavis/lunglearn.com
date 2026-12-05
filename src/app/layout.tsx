@@ -60,7 +60,6 @@ export default function RootLayout({
         <main id="content">
           <GuestLearningProvider>
             <FeatureAvailability accounts={accountsAvailable()}>
-              <HydratedTopicTrail topics={topicContexts} />
               {children}
               <HydratedTopicTrail topics={topicContexts} footer />
             </FeatureAvailability>

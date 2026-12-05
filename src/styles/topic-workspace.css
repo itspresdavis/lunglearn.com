@@ -209,6 +209,35 @@
   margin: 2px 0 4px;
 }
 
+.study-pathway-follow-up {
+  align-items: center;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: space-between;
+  margin-block-start: 16px;
+  padding: clamp(12px, 2vw, 18px);
+}
+
+.study-pathway-follow-up h2 {
+  font: 400 clamp(1.25rem, 2.4vw, 1.55rem) / 1.15 var(--display);
+  margin: 0;
+}
+
+.study-pathway-follow-up .btn {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.study-pathway-follow-up .btn svg {
+  flex: none;
+}
+
 .study-pathway-aside {
   border-inline-start: 1px solid var(--line);
   display: grid;

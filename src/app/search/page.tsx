@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LibrarySearchForm } from "@/components/library-search-form";
 import { Icon } from "@/components/ui/icon";
-import { queryCatalog } from "@/lib/catalog";
+import { queryCatalog, suggestCatalogQuery } from "@/lib/catalog";
 import { publicationRecords } from "@/lib/publication-records";
 import { getAnatomy } from "@/content/anatomy";
 import { atlasHref } from "@/lib/atlas-location";
@@ -36,6 +36,8 @@ export default async function SearchPage({
   const params = await searchParams;
   const q = (typeof params.q === "string" ? params.q : "").slice(0, 160).trim();
   const allHits = q ? queryCatalog(q, Infinity) : [];
+  const suggestedQuery =
+    q && !allHits.length ? suggestCatalogQuery(q) : undefined;
   const counts = new Map<string, number>();
   for (const hit of allHits)
     counts.set(hit.type, (counts.get(hit.type) ?? 0) + 1);
@@ -64,7 +66,7 @@ export default async function SearchPage({
           <p className="search-result-summary" role="status">
             {matches.length
               ? `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${q}”${type ? ` · ${type}` : ""}.${results.pages > 1 ? ` Showing ${results.start}–${results.end}.` : ""}`
-              : `No results for “${q}”. Try a shorter search or choose a topic below.`}
+              : `No results for “${q}”.${suggestedQuery ? "" : " Try a shorter search or choose a topic below."}`}
           </p>
           {types.length > 1 && (
             <form
@@ -104,6 +106,12 @@ export default async function SearchPage({
           )}
         </div>
       )}
+      {suggestedQuery && (
+        <p className="search-correction">
+          Try searching for{" "}
+          <Link href={searchHref(suggestedQuery)}>{suggestedQuery}</Link>.
+        </p>
+      )}
       {hits.length ? (
         <>
           <ol className="search-results" start={results.start}>
@@ -134,7 +142,11 @@ export default async function SearchPage({
                   {anatomy?.mesh && (
                     <Link
                       className="search-atlas-action"
-                      href={atlasHref({ structure: anatomy.id, view: "3d" })}
+                      href={atlasHref(
+                        { structure: anatomy.id, view: "3d" },
+                        { hash: "#atlas-model-workspace" },
+                      )}
+                      aria-label={`Open in 3D atlas for ${anatomy.name}`}
                     >
                       Open in 3D atlas
                     </Link>
@@ -172,15 +184,17 @@ export default async function SearchPage({
         >
           <h2 id="suggestions-title">Try a topic</h2>
           <div>
-            {suggestions.map((topic) => (
-              <Link
-                key={topic}
-                href={`/search?${new URLSearchParams({ q: topic })}`}
-              >
-                {topic}
-                <Icon name="arrow" size={14} />
-              </Link>
-            ))}
+            {suggestions
+              .filter((topic) => topic.toLowerCase() !== suggestedQuery)
+              .map((topic) => (
+                <Link
+                  key={topic}
+                  href={`/search?${new URLSearchParams({ q: topic })}`}
+                >
+                  {topic}
+                  <Icon name="arrow" size={14} />
+                </Link>
+              ))}
           </div>
           <p>
             <Link href="/resources">Browse the site guide</Link> or{" "}

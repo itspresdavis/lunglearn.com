@@ -84,31 +84,54 @@ describe("topic paths and publication status", () => {
     }
   });
 
-  it("hides a topic-practice link when none of its questions remain available", () => {
+  it("hides the topic-practice follow-up when only questions covered by the path remain", () => {
     const matching = questions.filter(
-      (question) => question.topic === "Cardiopulmonary circulation",
+      (question) =>
+        question.topic === "Cardiopulmonary circulation" &&
+        !["q13", "q17"].includes(question.id),
     );
     expect(matching.length).toBeGreaterThan(0);
     const originals = new Map(
-      matching.map((question) => [
-        question.editorial,
-        question.editorial.status,
-      ]),
+      matching.map((question) => [question, question.editorial]),
     );
     try {
-      for (const editorial of originals.keys()) editorial.status = "archived";
+      for (const [question, editorial] of originals)
+        question.editorial = { ...editorial, status: "archived" };
       const path = buildTopicPaths().find(
         (item) => item.slug === "cardiopulmonary-circulation",
       );
-      expect(path?.resources).not.toContainEqual(
-        expect.objectContaining({
-          href: "/board-prep/topics/cardiopulmonary-circulation",
-        }),
+      expect(path?.steps).toContainEqual(
+        expect.objectContaining({ id: "q17" }),
       );
+      expect(path?.followUp).toBeUndefined();
     } finally {
-      for (const [editorial, status] of originals) editorial.status = status;
+      for (const [question, editorial] of originals)
+        question.editorial = editorial;
     }
   });
+
+  it.each([
+    ["airway-anatomy", "/atlas?mode=practice"],
+    ["oxygenation", "/calculators/oxygen-delivery"],
+    ["blood-gases", "/practice/abg/quick"],
+  ])(
+    "removes the %s follow-up when its canonical destination is withdrawn",
+    (slug, href) => {
+      const record = publicationRecords().find((item) => item.href === href)!;
+      const original = record.item.editorial.status;
+      try {
+        expect(
+          buildTopicPaths().find((path) => path.slug === slug)?.followUp,
+        ).toBeDefined();
+        record.item.editorial.status = "archived";
+        const path = buildTopicPaths().find((item) => item.slug === slug);
+        expect(path?.followUp).toBeUndefined();
+        expect(path?.steps.length).toBeGreaterThan(0);
+      } finally {
+        record.item.editorial.status = original;
+      }
+    },
+  );
 
   it("omits empty paths and renders the homepage preview safely with no paths", () => {
     const originals = new Map(

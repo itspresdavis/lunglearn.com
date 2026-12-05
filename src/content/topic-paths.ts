@@ -2,6 +2,7 @@ import { abgLab } from "@/content/abg-lab";
 import { ventilationLab } from "@/content/ventilation-lab";
 import { findLesson } from "@/content/curriculum";
 import { getAnatomy } from "@/content/anatomy";
+import { anatomyPracticeActivity } from "@/content/anatomy-practice";
 import { getCalculator } from "@/content/tools";
 import { getQuestion } from "@/content/questions";
 import { isPubliclyReadable } from "@/lib/editorial";
@@ -9,7 +10,7 @@ import { getSimulation } from "@/content/simulation-cases";
 import { getPatientGuide } from "@/content/patient-guides";
 import { publicationRecords } from "@/lib/publication-records";
 import { getPracticeTopic } from "@/lib/practice-topics";
-import type { TopicContext } from "@/lib/topic-navigation";
+import type { TopicContext, TopicFollowUp } from "@/lib/topic-navigation";
 
 type ResourceKind =
   "lesson" | "anatomy" | "calculator" | "question" | "case" | "lab";
@@ -27,6 +28,7 @@ type Topic = {
   patient: string;
   steps: Step[];
   resources?: { title: string; href: string }[];
+  followUp?: TopicFollowUp & { availabilityHref?: string };
 };
 
 const definitions: Topic[] = [
@@ -36,6 +38,11 @@ const definitions: Topic[] = [
     summary:
       "Study the major airways, then identify them in anatomy records and practice.",
     patient: "breathing-tests",
+    followUp: {
+      title: "Practice airway anatomy",
+      href: `${anatomyPracticeActivity.href}&view=text`,
+      availabilityHref: anatomyPracticeActivity.href,
+    },
     steps: [
       {
         kind: "lesson",
@@ -72,6 +79,10 @@ const definitions: Topic[] = [
     summary:
       "Distinguish oxygen saturation, oxygen content and oxygen delivery.",
     patient: "home-oxygen",
+    followUp: {
+      title: "Calculate oxygen delivery",
+      href: "/calculators/oxygen-delivery",
+    },
     steps: [
       {
         kind: "lesson",
@@ -108,6 +119,10 @@ const definitions: Topic[] = [
     summary:
       "Follow blood through the heart and lungs, then connect flow and pressure to oxygen delivery.",
     patient: "pulmonary-hypertension",
+    followUp: {
+      title: "Practice cardiopulmonary circulation",
+      href: "/board-prep/topics/cardiopulmonary-circulation",
+    },
     resources: [
       {
         title: "Follow blood flow through the heart and lungs",
@@ -116,10 +131,6 @@ const definitions: Topic[] = [
       {
         title: "Explore pressure, flow and resistance",
         href: "/atlas#hemodynamics",
-      },
-      {
-        title: "Practice cardiopulmonary circulation",
-        href: "/board-prep/topics/cardiopulmonary-circulation",
       },
     ],
     steps: [
@@ -173,6 +184,10 @@ const definitions: Topic[] = [
     summary:
       "Interpret pH, carbon dioxide and bicarbonate in fictional blood-gas samples.",
     patient: "breathing-tests",
+    followUp: {
+      title: "Play an ABG round",
+      href: "/practice/abg/quick",
+    },
     steps: [
       {
         kind: "lesson",
@@ -216,6 +231,10 @@ const definitions: Topic[] = [
     summary:
       "Learn basic ventilator concepts and investigate a fictional pressure alarm.",
     patient: "breathing-tests",
+    followUp: {
+      title: "Practice ventilation questions",
+      href: "/board-prep/topics/ventilation",
+    },
     steps: [
       {
         kind: "lesson",
@@ -332,10 +351,11 @@ function resolveStep(step: Step) {
 
 /** Fail at build time if a curated path points to a missing resource. */
 export function buildTopicPaths() {
-  const unavailable = new Set(
-    publicationRecords()
-      .filter(({ item }) => !isPubliclyReadable(item.editorial.status))
-      .map(({ href }) => href),
+  const resourceAvailability = new Map(
+    publicationRecords().map(({ href, item }) => [
+      href,
+      isPubliclyReadable(item.editorial.status),
+    ]),
   );
   return (
     definitions
@@ -346,13 +366,14 @@ export function buildTopicPaths() {
         const steps = topic.steps
           .map(resolveStep)
           .filter((step): step is NonNullable<typeof step> => step !== null);
+        const followUp = resolveFollowUp(topic, resourceAvailability);
         return {
           ...topic,
           patient: isPubliclyReadable(patient.editorial.status)
             ? { title: patient.title, href: `/patients/${patient.slug}` }
             : null,
           resources: topic.resources?.filter(({ href }) => {
-            if (unavailable.has(href)) return false;
+            if (resourceAvailability.get(href) === false) return false;
             const prefix = "/board-prep/topics/";
             return (
               !href.startsWith(prefix) ||
@@ -360,6 +381,7 @@ export function buildTopicPaths() {
             );
           }),
           steps,
+          followUp,
         };
       })
       // Do not send learners to an empty sequence when all its steps are withdrawn.
@@ -367,10 +389,27 @@ export function buildTopicPaths() {
   );
 }
 
+function resolveFollowUp(
+  topic: Topic,
+  availability: ReadonlyMap<string, boolean>,
+): TopicFollowUp | undefined {
+  if (!topic.followUp) return;
+  const { title, href, availabilityHref = href } = topic.followUp;
+  const prefix = "/board-prep/topics/";
+  if (href.startsWith(prefix)) {
+    const questions = getPracticeTopic(href.slice(prefix.length))?.questions;
+    const pathQuestions = new Set(
+      topic.steps.filter(({ kind }) => kind === "question").map(({ id }) => id),
+    );
+    if (!questions?.some(({ id }) => !pathQuestions.has(id))) return;
+  } else if (!availability.get(availabilityHref)) return;
+  return { title, href };
+}
+
 export const topicPaths = buildTopicPaths();
 
 export const topicContexts: TopicContext[] = topicPaths.map(
-  ({ slug, title, steps }) => ({
+  ({ slug, title, steps, followUp }) => ({
     slug,
     title,
     steps: steps.map(({ title: name, stage, href }) => ({
@@ -378,6 +417,7 @@ export const topicContexts: TopicContext[] = topicPaths.map(
       stage,
       href,
     })),
+    followUp,
   }),
 );
 export function getTopicPath(slug: string) {

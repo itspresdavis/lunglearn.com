@@ -8,7 +8,8 @@ import { EditorialNote, References } from "@/components/prose";
 import { PrintButton } from "@/components/print-button";
 import { Icon } from "@/components/ui/icon";
 import { isIndexable, isPubliclyReadableItem } from "@/lib/editorial";
-import { CopyQuestion } from "../copy-question";
+import { siteShareImage } from "@/lib/site-social";
+import { CopyVisitQuestions } from "../copy-question";
 import styles from "../patient-reading.module.css";
 
 export function generateStaticParams() {
@@ -23,11 +24,23 @@ export async function generateMetadata({
   const { slug } = await params;
   const guide = getPatientGuide(slug);
   if (!guide) return {};
+  const title = `${guide.title} | Patient guide`;
+  const url = `/patients/${guide.slug}`;
   return {
-    title: guide.title + " | Patient guide",
+    title,
     description: guide.summary,
-    alternates: { canonical: "/patients/" + guide.slug },
+    alternates: { canonical: url },
     robots: { index: isIndexable(guide), follow: true },
+    ...(isPubliclyReadableItem(guide) && {
+      openGraph: {
+        type: "website",
+        siteName: "Lung Learn",
+        title: `${title} · Lung Learn`,
+        description: guide.summary,
+        url,
+        images: [siteShareImage],
+      },
+    }),
   };
 }
 
@@ -104,6 +117,24 @@ export default async function PatientGuidePage({
       ? [safety, ...sections.filter(({ id }) => id !== "safety")]
       : sections;
   const [firstQuestion, ...otherQuestions] = guide.questions;
+  const visitQuestions =
+    firstQuestion && isPubliclyReadableItem(guide)
+      ? [
+          `Questions for your care team | ${guide.title}`,
+          "",
+          ...guide.questions.map(
+            (question, index) => `${index + 1}. ${question}`,
+          ),
+          "",
+          guide.editorial.status === "clinical_review_required"
+            ? "Lung Learn patient guide (clinical review pending)"
+            : "Lung Learn patient guide",
+          new URL(
+            `/patients/${guide.slug}#questions`,
+            process.env.NEXT_PUBLIC_SITE_URL || "https://lunglearn.com",
+          ).href,
+        ].join("\n")
+      : null;
   const contents = (
     <ul className={styles.contents} role="list">
       {chapters.map(({ id, title }) => (
@@ -206,7 +237,6 @@ export default async function PatientGuidePage({
               <div className={styles.firstQuestion}>
                 <h3>Start with this question</h3>
                 <p>{firstQuestion}</p>
-                <CopyQuestion question={firstQuestion} />
               </div>
             )}
             {otherQuestions.length > 0 && (
@@ -216,6 +246,7 @@ export default async function PatientGuidePage({
                 ))}
               </ul>
             )}
+            {visitQuestions && <CopyVisitQuestions text={visitQuestions} />}
           </section>
 
           <section

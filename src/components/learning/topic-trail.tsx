@@ -11,6 +11,7 @@ import {
 import { usePathname, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import {
+  findTopicFollowUp,
   findTopicPosition,
   topicStepHref,
   type TopicContext,
@@ -65,13 +66,14 @@ export function TopicTrail({
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, [pathname]);
-  const position = findTopicPosition(
-    topics,
-    params.get("topic"),
-    pathname,
-    params.size ? `?${params}` : "",
-  );
+  const search = params.size ? `?${params}` : "";
+  const slug = params.get("topic");
+  const followUp = findTopicFollowUp(topics, slug, pathname, search);
+  const position = followUp
+    ? null
+    : findTopicPosition(topics, slug, pathname, search);
   const sourcePosition =
+    !followUp &&
     !position &&
     (pathname === "/atlas" || pathname.startsWith("/atlas/")) &&
     params.get("from")?.startsWith("/academy/")
@@ -80,11 +82,18 @@ export function TopicTrail({
   const context = position ?? sourcePosition;
   const lesson = /^\/academy\/[^/]+\/[^/]+$/.test(pathname);
   if (footer && lesson) return null;
-  if (!context) return fallback ?? null;
-  const { topic, index, next } = context;
+  const topic = followUp ?? context?.topic;
+  if (!topic) return fallback ?? null;
+  const next = context?.next;
+  const description = followUp
+    ? "Follow-up activity"
+    : sourcePosition
+      ? `Anatomy linked from ${sourcePosition.topic.steps[sourcePosition.index].title}`
+      : context &&
+        `Step ${context.index + 1} of ${topic.steps.length} · ${topic.steps[context.index].stage}`;
   const lessonHeading = lesson && !inLesson;
   const from = pathname.startsWith("/academy/")
-    ? pathname + (params.size ? `?${params}` : "") + hash
+    ? pathname + search + hash
     : undefined;
   return (
     <nav
@@ -95,15 +104,21 @@ export function TopicTrail({
     >
       <div>
         <Link href={`/topics/${topic.slug}`}>{topic.title}</Link>
-        <span>
-          {sourcePosition
-            ? `Anatomy linked from ${topic.steps[index].title}`
-            : `Step ${index + 1} of ${topic.steps.length} · ${topic.steps[index].stage}`}
-        </span>
+        <span>{description}</span>
       </div>
-      {lessonHeading ? null : next ? (
+      {lessonHeading || followUp ? null : next ? (
         <Link href={topicStepHref(topic.slug, next.href, from)}>
           Next in topic: {next.title} <Icon name="arrow" size={17} />
+        </Link>
+      ) : topic.followUp ? (
+        <Link
+          href={topicStepHref(
+            topic.slug,
+            topic.followUp.href,
+            from ?? params.get("from") ?? undefined,
+          )}
+        >
+          {topic.followUp.title} <Icon name="arrow" size={17} />
         </Link>
       ) : (
         <Link href={`/topics/${topic.slug}`}>

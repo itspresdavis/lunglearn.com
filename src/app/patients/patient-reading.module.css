@@ -305,17 +305,40 @@
   color: var(--ink);
 }
 
-.copyQuestion {
+.copyVisit {
+  margin-top: 12px;
+}
+
+.copyVisitControls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
-  margin-top: 10px;
 }
 
-.copyQuestion span {
+.copyVisitControls span {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.copyVisitFallback {
+  display: grid;
+  gap: 6px;
+  max-width: 60ch;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.copyVisitFallback textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--bg-raise);
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--sans);
+  resize: vertical;
 }
 
 .reader .questions ul {

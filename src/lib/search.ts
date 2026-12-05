@@ -102,15 +102,61 @@ function queryTerms(normalized: string) {
   ];
 }
 
+function normalizedQuery(query: string) {
+  return normalize(query).replace(
+    /^(?:what (?:is|are) (?:a |an |the )?|define )/,
+    "",
+  );
+}
+
+function isCloseSpelling(first: string, second: string) {
+  const [shorter, longer] =
+    first.length > second.length ? [second, first] : [first, second];
+  if (longer.length - shorter.length > 1) return false;
+  const index = [...shorter].findIndex((letter, i) => letter !== longer[i]);
+  if (index === -1) return shorter.length < longer.length;
+  if (longer.length > shorter.length)
+    return shorter.slice(index) === longer.slice(index + 1);
+  return (
+    shorter.slice(index + 1) === longer.slice(index + 1) ||
+    (shorter[index] === longer[index + 1] &&
+      shorter[index + 1] === longer[index] &&
+      shorter.slice(index + 2) === longer.slice(index + 2))
+  );
+}
+
+/** Offer one unambiguous spelling from a readable title after a failed search. */
+export function suggestSearchQuery(documents: SearchDocument[], query: string) {
+  const words = normalizedQuery(query).split(" ");
+  if (words.length > 4 || words.some((word) => !/^[a-z]{2,24}$/.test(word)))
+    return;
+
+  const knownWords = new Set(
+    documents.flatMap(({ title }) => normalize(title).split(" ")),
+  );
+  const unknown = words.filter((word) => !knownWords.has(word));
+  if (unknown.length !== 1 || unknown[0].length < 4) return;
+
+  const typo = unknown[0];
+  let suggestion: string | undefined;
+  for (const word of knownWords) {
+    if (!/^[a-z]{4,24}$/.test(word) || !isCloseSpelling(typo, word)) continue;
+    const corrected = words
+      .map((token) => (token === typo ? word : token))
+      .join(" ");
+    if (searchDocuments(documents, corrected, 1).length === 0) continue;
+    if (suggestion) return;
+    suggestion = corrected;
+  }
+  return suggestion;
+}
+
 export function searchDocuments(
   documents: SearchDocument[],
   query: string,
   limit = 24,
 ): SearchHit[] {
-  const normalized = normalize(query).replace(
-    /^(?:what (?:is|are) (?:a |an |the )?|define )/,
-    "",
-  );
+  const normalized = normalizedQuery(query);
   const terms = queryTerms(normalized);
   if (terms.length === 0) return [];
   const groups = terms.map((term) => [term, ...(aliases[term] ?? [])]);

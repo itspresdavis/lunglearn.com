@@ -81,6 +81,18 @@
   min-height: 44px;
 }
 
+.search-correction {
+  margin-block: 5px 17px;
+  color: var(--muted);
+}
+
+.search-correction a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
+
 .search-page .search-results {
   margin-block: 9px 24px;
   border: 1px solid var(--line);
