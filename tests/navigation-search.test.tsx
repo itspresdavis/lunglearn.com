@@ -209,6 +209,7 @@ describe("search discovery", () => {
     );
     expect(html).toContain('name="q" value="ashtma"');
     expect(html).toContain('href="/search?q=asthma">asthma</a>');
+    expect(html).not.toContain('href="/search?q=Asthma"');
     expect(html).toContain("Try searching for");
   });
 

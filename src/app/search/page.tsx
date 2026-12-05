@@ -184,15 +184,17 @@ export default async function SearchPage({
         >
           <h2 id="suggestions-title">Try a topic</h2>
           <div>
-            {suggestions.map((topic) => (
-              <Link
-                key={topic}
-                href={`/search?${new URLSearchParams({ q: topic })}`}
-              >
-                {topic}
-                <Icon name="arrow" size={14} />
-              </Link>
-            ))}
+            {suggestions
+              .filter((topic) => topic.toLowerCase() !== suggestedQuery)
+              .map((topic) => (
+                <Link
+                  key={topic}
+                  href={`/search?${new URLSearchParams({ q: topic })}`}
+                >
+                  {topic}
+                  <Icon name="arrow" size={14} />
+                </Link>
+              ))}
           </div>
           <p>
             <Link href="/resources">Browse the site guide</Link> or{" "}
