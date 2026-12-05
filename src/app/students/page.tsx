@@ -85,7 +85,10 @@ export default function StudentsPage() {
               Start airway lesson <Icon name="arrow" size={18} />
             </Link>
             {airwayQuestion && (
-              <Link className={styles.secondary} href={airwayQuestion.href}>
+              <Link
+                className={styles.secondary}
+                href={topicStepHref(airway.slug, airwayQuestion.href)}
+              >
                 Try one airway question
               </Link>
             )}

@@ -45,6 +45,13 @@ describe("homepage starting points", () => {
     expect(html).toContain('href="/anatomy/ATTRIBUTION.txt"');
     expect(html).toContain("Airway tree, front view");
     expect(html).toContain("BodyParts3D · CC BY 4.0");
+    expect(html).toContain(
+      'href="#blood-gas-question">Try a blood gas example</a>',
+    );
+    const search = html.match(/<form[^>]*action="\/search"[^>]*>/)?.[0];
+    expect(search).toContain('role="search"');
+    expect(html).toContain('id="home-library-query"');
+    expect(html).toContain('class="home-resume-link" href="/learn"');
   });
 
   it("uses the canonical ABG sample and exposes a no-script rationale", () => {

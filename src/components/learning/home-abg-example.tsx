@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { QuickAbgCase } from "@/content/abg-quick";
 import { quickAbgChoices, type QuickAbgChoice } from "@/lib/abg-quick";
+import styles from "./home-abg-example.module.css";
 
 const choices: readonly QuickAbgChoice[] = [
   "respiratory-acidosis",
@@ -20,6 +21,7 @@ const choices: readonly QuickAbgChoice[] = [
 const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
+const practiceHref = "/practice/abg/quick";
 
 function Reasoning({ example }: { example: QuickAbgCase }) {
   return (
@@ -34,10 +36,12 @@ function Reasoning({ example }: { example: QuickAbgCase }) {
 export function HomeAbgExample({
   example,
   lessonHref,
+  dailyPracticeHref,
   reviewPending,
 }: {
   example: QuickAbgCase;
   lessonHref?: string;
+  dailyPracticeHref?: string;
   reviewPending: boolean;
 }) {
   const [answer, setAnswer] = useState<QuickAbgChoice | null>(null);
@@ -47,6 +51,8 @@ export function HomeAbgExample({
   const firstChoice = useRef<HTMLInputElement>(null);
   const attempted = useRef(false);
   const { sample } = example;
+  const matches = answer === example.answer;
+  const revisitLesson = !matches && lessonHref;
 
   useEffect(() => {
     if (answer) result.current?.focus();
@@ -80,18 +86,40 @@ export function HomeAbgExample({
       <div className="home-demo-interaction">
         {answer ? (
           <div className="home-demo-reasoning">
-            <h3 ref={result} tabIndex={-1}>
-              {example.interpretation}
+            <h3
+              ref={result}
+              tabIndex={-1}
+              className={styles.outcome}
+              data-matched={matches}
+            >
+              {matches ? "Correct" : "Incorrect"}
             </h3>
-            <p className="home-demo-result">
-              {answer === example.answer ? "Correct" : "Review the reasoning"}
-            </p>
-            <Reasoning example={example} />
-            <div className="home-demo-next">
-              {answer !== example.answer && lessonHref && (
-                <Link href={lessonHref}>Read the blood gas lesson</Link>
+            <dl className={styles.comparison}>
+              <div>
+                <dt>{matches ? "Your correct answer" : "Correct answer"}</dt>
+                <dd>{example.interpretation}</dd>
+              </div>
+              {!matches && (
+                <div>
+                  <dt>Your answer</dt>
+                  <dd>{quickAbgChoices[answer]}</dd>
+                </div>
               )}
-              <Link href="/practice/abg/quick">Keep practicing ABGs</Link>
+            </dl>
+            <h4 className={styles.reasoning}>Why this answer fits</h4>
+            <Reasoning example={example} />
+            <div className={`home-demo-next ${styles.actions}`}>
+              <Link
+                className={`btn ${styles.primary}`}
+                href={revisitLesson || practiceHref}
+              >
+                {revisitLesson
+                  ? "Read the blood gas lesson"
+                  : "Keep practicing ABGs"}
+              </Link>
+              {revisitLesson && (
+                <Link href={practiceHref}>Keep practicing ABGs</Link>
+              )}
               <button
                 type="button"
                 className="home-demo-reset"
@@ -103,7 +131,7 @@ export function HomeAbgExample({
           </div>
         ) : (
           <form
-            action="/practice/abg/quick"
+            action={practiceHref}
             onSubmit={(event) => {
               event.preventDefault();
               const value = new FormData(event.currentTarget).get(choiceName);
@@ -146,7 +174,9 @@ export function HomeAbgExample({
           {lessonHref && (
             <Link href={lessonHref}>Read the blood gas lesson</Link>
           )}
-          <Link href="/practice/abg/quick">Open ABG practice</Link>
+          {dailyPracticeHref && (
+            <Link href={dailyPracticeHref}>Try the daily question</Link>
+          )}
         </div>
       </details>
       <p className="home-demo-note">

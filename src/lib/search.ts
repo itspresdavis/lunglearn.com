@@ -5,6 +5,7 @@ export type SearchDocument = {
   type: string;
   title: string;
   href: string;
+  publicationHref?: string;
   text: string;
   access: "free" | "premium";
   keywords?: readonly string[];

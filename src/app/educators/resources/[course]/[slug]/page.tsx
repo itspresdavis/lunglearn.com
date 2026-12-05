@@ -6,6 +6,7 @@ import { EditorialNote, References } from "@/components/prose";
 import { Icon } from "@/components/ui/icon";
 import { getCourse, getLesson, lessons } from "@/content/curriculum";
 import { isPubliclyReadableItem } from "@/lib/editorial";
+import { siteShareImage } from "@/lib/site-social";
 import styles from "../../outlines.module.css";
 
 type Params = { course: string; slug: string };
@@ -24,10 +25,26 @@ export async function generateMetadata({
   const { course, slug } = await params;
   const lesson = getLesson(course, slug);
   if (!isPubliclyReadableItem(lesson)) return {};
+
+  const title = `Teaching outline · ${lesson.title}`;
+  const description = lesson.checks.length
+    ? `Printable outline for “${lesson.title}” with learning objectives, a class discussion question, and a link to the student reading.`
+    : `Printable outline for “${lesson.title}” with learning objectives and a link to the student reading.`;
+  const url = `/educators/resources/${course}/${slug}`;
+
   return {
-    title: `Teaching outline · ${lesson.title}`,
+    title,
+    description,
     robots: { index: false, follow: true },
-    alternates: { canonical: `/educators/resources/${course}/${slug}` },
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      siteName: "Lung Learn",
+      title: `${title} · Lung Learn`,
+      description,
+      url,
+      images: [siteShareImage],
+    },
   };
 }
 

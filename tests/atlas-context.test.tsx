@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import AnatomyPage from "@/app/atlas/[id]/page";
 import {
   AtlasRecordActions,
   AtlasRelatedRecords,
@@ -432,11 +433,34 @@ describe("anatomy learning continuity", () => {
     expect(html).toContain("Step 2 of");
     expect(html).toContain("Next in topic: Airway question");
   });
+  it("continues from the structure recall to the next topic activity without a duplicate footer", async () => {
+    const page = await AnatomyPage({
+      params: Promise.resolve({ id: "fma-7394" }),
+    });
+    const nextLabel = "Next in topic: Airway question";
+    expect(renderToStaticMarkup(page)).not.toContain(nextLabel);
+
+    location.query = "topic=airway-anatomy";
+    const html = renderToStaticMarkup(page);
+    expect(html).toContain('aria-label="Continue your topic path"');
+    expect(html).toContain(
+      'href="/board-prep/questions/q2?topic=airway-anatomy"',
+    );
+    expect(html.indexOf(nextLabel)).toBeGreaterThan(
+      html.indexOf("Reveal an answer"),
+    );
+    expect(html.indexOf(nextLabel)).toBeLessThan(
+      html.indexOf('id="related-anatomy"'),
+    );
+    expect(
+      renderToStaticMarkup(<TopicTrail topics={topicContexts} footer />),
+    ).toBe("");
+  });
   it("takes the end of the airway topic to text practice without looping back to a path step", () => {
     location.pathname = "/atlas/text-alveolus";
     location.query = "topic=airway-anatomy";
     const terminal = renderToStaticMarkup(
-      <TopicTrail topics={topicContexts} footer />,
+      <TopicTrail topics={topicContexts} />,
     );
     const [back, followUp] = links(terminal);
     expect(back.pathname).toBe("/topics/airway-anatomy");
@@ -452,7 +476,7 @@ describe("anatomy learning continuity", () => {
       followUp: undefined,
     }));
     expect(
-      renderToStaticMarkup(<TopicTrail topics={fallbackTopics} footer />),
+      renderToStaticMarkup(<TopicTrail topics={fallbackTopics} />),
     ).toContain("Return to topic");
     location.pathname = followUp.pathname;
     location.query = followUp.search;

@@ -5,8 +5,13 @@ import {
   suggestSearchQuery,
   type SearchDocument,
 } from "@/lib/search";
-import { queryCatalog, suggestCatalogQuery } from "@/lib/catalog";
+import {
+  indexablePaths,
+  queryCatalog,
+  suggestCatalogQuery,
+} from "@/lib/catalog";
 import SearchPage from "@/app/search/page";
+import { LibrarySearchForm } from "@/components/library-search-form";
 
 function document(id: string, title: string, text = ""): SearchDocument {
   return { id, title, text, href: `/${id}`, type: "Lesson", access: "free" };
@@ -118,9 +123,35 @@ describe("learning search", () => {
         (hit) => hit.href === "/topics/mechanical-ventilation",
       ),
     ).toBe(true);
-    expect(queryCatalog("teaching outlines")[0]?.href).toBe(
-      "/educators/resources",
-    );
+  });
+
+  it.each([
+    ["teaching outlines", "/educators/resources"],
+    ["printable teaching outline", "/educators/resources"],
+    ["educator resources", "/educators/resources"],
+    ["patient guides", "/patients"],
+    ["patient education", "/patients"],
+    ["asthma", "/patients/asthma"],
+  ])("ranks the existing starting point for %s first", (query, href) => {
+    expect(queryCatalog(query)[0]?.href).toBe(href);
+  });
+
+  it.each([
+    ["airway teaching outline", "cardiopulmonary/airway-nose-to-alveolus"],
+    ["airway anatomy teaching", "cardiopulmonary/airway-nose-to-alveolus"],
+    ["airway handout", "cardiopulmonary/airway-nose-to-alveolus"],
+    [
+      "blood gas teaching outline",
+      "gases-and-ventilation/arterial-blood-gas-framework",
+    ],
+  ])("ranks the exact outline for %s", (query, path) => {
+    const href = `/educators/resources/${path}`;
+    expect(queryCatalog(query)[0]).toMatchObject({
+      href,
+      type: "Teaching outline",
+      publicationHref: `/academy/${path}`,
+    });
+    expect(indexablePaths()).not.toContain(href);
   });
 
   it.each(["daily practice", "question of the day"])(
@@ -165,6 +196,40 @@ describe("learning search", () => {
 });
 
 describe("search discovery", () => {
+  it("gives a contextual search field its own matching label and keeps existing defaults", () => {
+    const html = renderToStaticMarkup(
+      <LibrarySearchForm
+        id="home-library-query"
+        ariaLabel="Search topics, lessons, and guides"
+        placeholder="Try asthma or ABG"
+      />,
+    );
+    expect(html).toContain('for="home-library-query"');
+    expect(html).toContain('id="home-library-query"');
+    expect(html).toContain("Search topics, lessons, and guides");
+    expect(html).toContain('placeholder="Try asthma or ABG"');
+    expect(html).toContain('action="/search"');
+
+    const defaults = renderToStaticMarkup(<LibrarySearchForm query="oxygen" />);
+    expect(defaults).toContain('for="library-query"');
+    expect(defaults).toContain('id="library-query"');
+    expect(defaults).toContain('name="q" value="oxygen"');
+    expect(defaults).toContain("Search topic");
+  });
+
+  it("shows the source lesson's review notice on a teaching outline result", async () => {
+    const html = renderToStaticMarkup(
+      await SearchPage({
+        searchParams: Promise.resolve({ q: "airway teaching outline" }),
+      }),
+    );
+    expect(html).toContain("Teaching outline");
+    expect(html).toContain("Draft or review required");
+    expect(html).toContain(
+      'href="/educators/resources/cardiopulmonary/airway-nose-to-alveolus"',
+    );
+  });
+
   it("filters the complete result set before limiting and preserves the query in the form", async () => {
     const all = queryCatalog("oxygen", Infinity);
     const expected = all.filter((hit) => hit.type === "Lesson");

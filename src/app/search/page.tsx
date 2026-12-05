@@ -116,7 +116,9 @@ export default async function SearchPage({
         <>
           <ol className="search-results" start={results.start}>
             {hits.map((hit) => {
-              const publication = publications.get(hit.href);
+              const publication = publications.get(
+                hit.publicationHref ?? hit.href,
+              );
               const anatomy = hit.href.startsWith("/atlas/")
                 ? getAnatomy(hit.href.slice(7))
                 : undefined;
